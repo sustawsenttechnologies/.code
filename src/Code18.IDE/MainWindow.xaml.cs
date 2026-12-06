@@ -145,7 +145,7 @@ public partial class MainWindow : Window
         var dirty = _docs.Where(d => d.IsDirty).ToList();
         if (dirty.Count > 0)
         {
-            var answer = MessageBox.Show(this,
+            var answer = GlassMessageBox.Show(this,
                 Loc.T("ide.save.promptMany") + "\n\n" + string.Join("\n", dirty.Select(d => d.DisplayName)),
                 ".code 18", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
             if (answer == MessageBoxResult.Cancel) { e.Cancel = true; return; }
@@ -354,14 +354,14 @@ public partial class MainWindow : Window
             var info = new FileInfo(path);
             if (info.Length > 20 * 1024 * 1024)
             {
-                MessageBox.Show(this, Loc.T("ide.open.tooLarge"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Warning);
+                GlassMessageBox.Show(this, Loc.T("ide.open.tooLarge"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             text = File.ReadAllText(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
+            GlassMessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
         NewDocument(path, text);
@@ -436,7 +436,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
+            GlassMessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
         bool renamed = doc.FilePath != path;
@@ -476,7 +476,7 @@ public partial class MainWindow : Window
     {
         var doc = _docs.FirstOrDefault(d => d.Layout == e.Document);
         if (doc is null || !doc.IsDirty || _closingConfirmed.Remove(e.Document)) return;
-        var answer = MessageBox.Show(this, Loc.T("ide.save.promptOne", doc.DisplayName), ".code 18",
+        var answer = GlassMessageBox.Show(this, Loc.T("ide.save.promptOne", doc.DisplayName), ".code 18",
             MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         if (answer == MessageBoxResult.No) return;
         e.Cancel = true;
@@ -574,7 +574,10 @@ public partial class MainWindow : Window
         if (sender is MenuItem { Tag: string name }) ApplyDockTheme(name);
     }
 
-    private void ApplyDockTheme(string name)
+    public string DockThemeName => _settings.DockTheme;
+    public string EditorThemeName => _settings.EditorTheme;
+
+    public void ApplyDockTheme(string name)
     {
         Dock.Theme = name switch
         {
@@ -591,7 +594,11 @@ public partial class MainWindow : Window
 
     private void EditorTheme_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not MenuItem { Tag: string theme }) return;
+        if (sender is MenuItem { Tag: string theme }) SetEditorTheme(theme);
+    }
+
+    public void SetEditorTheme(string theme)
+    {
         _settings.EditorTheme = theme;
         foreach (MenuItem item in EditorThemeMenu.Items) item.IsChecked = (string)item.Tag == theme;
         foreach (var doc in _docs) _ = doc.View.SetThemeAsync(theme);
@@ -718,7 +725,7 @@ public partial class MainWindow : Window
     }
 
     private void ShowSetupMissing() =>
-        MessageBox.Show(this, Loc.T("ide.setup.missing"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
+        GlassMessageBox.Show(this, Loc.T("ide.setup.missing"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
 
     private void LanguagesAndTools_Click(object sender, RoutedEventArgs e) => OpenLanguagesAndTools(null);
 
@@ -745,7 +752,7 @@ public partial class MainWindow : Window
     private void OfferInstall(string toolchainId)
     {
         string name = ToolchainCatalog.Get(toolchainId)?.Name ?? toolchainId;
-        var answer = MessageBox.Show(this, Loc.T("ide.install.prompt", name), ".code 18", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        var answer = GlassMessageBox.Show(this, Loc.T("ide.install.prompt", name), ".code 18", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer == MessageBoxResult.Yes) OpenLanguagesAndTools([toolchainId]);
     }
 

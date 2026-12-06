@@ -2,6 +2,11 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.7
+
+- Settings, message boxes and all dialogs use the window frame of the editor, with the same caption buttons and animations.
+- Settings: new Themes page to choose the window theme and the editor theme directly; both are also still in the View menu.
+- Help Translate: the language list shows the translated share of every language from 0 to 100 % and marks finished languages; the finished state also covers languages that are not installed.
 ## 18.1.6
 
 - Release Notes and Help Translate use the same window frame as the editor: the caption buttons sit at the top edge, and opening, closing, minimizing and maximizing are animated the same way.

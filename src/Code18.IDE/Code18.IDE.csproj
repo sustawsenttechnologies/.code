@@ -38,6 +38,19 @@
     <!-- Translation editor and release notes: every pack and the changelog are built in. -->
     <EmbeddedResource Include="..\..\languages\*.json" LogicalName="Code18.Translate.%(Filename).json" />
     <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="Code18.Changelog.md" />
+  </ItemGroup>
+  <!-- List of all Instructions pages in the repository (the translation editor tells finished languages by it, also
+       when only some languages are installed). -->
+  <Target Name="Code18DocsIndex" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <_Code18Doc Include="..\..\docs\instructions\**\*.md" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)docs-index.txt" Lines="@(_Code18Doc->'%(RecursiveDir)%(Filename)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)docs-index.txt" LogicalName="Code18.DocsIndex.txt" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
     <None Include="..\..\languages\*.json" LinkBase="Languages" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
   </ItemGroup>
 </Project>

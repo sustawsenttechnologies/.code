@@ -53,6 +53,7 @@ public partial class TranslateWindow : Window
         public string Code => Info.Code;
         public string NativeName => Info.NativeName;
         public string EnglishName => Info.EnglishName;
+        public string Status => Locked ? Loc.T("tr.finished") : "";
     }
 
     private static readonly Regex Placeholder = new(@"\{\d+[^{}]*\}", RegexOptions.Compiled);
@@ -92,7 +93,8 @@ public partial class TranslateWindow : Window
             {
                 var rows = BuildRows(l, withDraft: false, locked: false);
                 int done = rows.Count(r => r.Translation.Length > 0);
-                return new LanguageEntry(l, (rows.Count == 0 ? 0 : done * 100 / rows.Count) + " %", IsFinished(l.Code));
+                int percent = rows.Count == 0 ? 0 : done * 100 / rows.Count;
+                return new LanguageEntry(l, percent + " %", IsFinished(l.Code, percent));
             }).ToList();
         LangBox.ItemsSource = languages;
         LangBox.SelectedItem = languages.FirstOrDefault(l => l.Code == Loc.Language) ?? languages.First();
@@ -103,12 +105,30 @@ public partial class TranslateWindow : Window
     /// A language is finished when its interface and all its Instructions pages are translated: then it is closed for
     /// editing. Languages whose Instructions are still in English stay open.
     /// </summary>
-    private static bool IsFinished(string code)
+    private static bool IsFinished(string code, int percent)
     {
-        string root = Path.Combine(AppContext.BaseDirectory, "Instructions");
-        int Count(string folder) => Directory.Exists(Path.Combine(root, folder)) ? Directory.GetFiles(Path.Combine(root, folder), "*.md").Length : 0;
-        int english = Count("en");
-        return english > 0 && Count(code.Split('-')[0]) >= english;
+        if (percent < 100) return false;
+        int english = DocsCount("en");
+        return english > 0 && DocsCount(code.Split('-')[0]) >= english;
+    }
+
+    private static Dictionary<string, int>? _docs;
+
+    /// <summary>Instructions pages per language folder, from the index built with the IDE (all languages of the repository).</summary>
+    private static int DocsCount(string folder)
+    {
+        if (_docs is null)
+        {
+            _docs = new(StringComparer.OrdinalIgnoreCase);
+            using var stream = typeof(TranslateWindow).Assembly.GetManifestResourceStream("Code18.DocsIndex.txt");
+            if (stream is not null)
+                foreach (string line in new StreamReader(stream).ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    int slash = line.IndexOfAny(['\\', '/']);
+                    if (slash > 0) _docs[line[..slash]] = _docs.GetValueOrDefault(line[..slash]) + 1;
+                }
+        }
+        return _docs.GetValueOrDefault(folder);
     }
 
     // ---------------------------------------------------------------- loading
@@ -287,7 +307,7 @@ public partial class TranslateWindow : Window
         var dlg = new SaveFileDialog { FileName = _language.Code + ".json", Filter = "JSON (*.json)|*.json" };
         if (dlg.ShowDialog(this) != true) return;
         try { File.WriteAllText(dlg.FileName, BuildJson()); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MessageBox.Show(this, ex.Message, Title); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GlassMessageBox.Show(this, ex.Message, Title); }
     }
 
     private void Send_Click(object sender, RoutedEventArgs e)

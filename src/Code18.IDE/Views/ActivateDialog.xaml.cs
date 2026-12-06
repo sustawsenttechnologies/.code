@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -27,6 +27,7 @@ public partial class ActivateDialog : Window
     public ActivateDialog()
     {
         InitializeComponent();
+        GlassChrome.Apply(this);
         _owned = [new Owned(null), .. Licensing.OwnedKeys.Select(k => new Owned(k))];
         OwnedList.ItemsSource = _owned;
         Loaded += (_, _) => KeyBox.Focus();
@@ -87,7 +88,7 @@ public partial class ActivateDialog : Window
             return;
         }
         string from = Licensing.Name(Licensing.Current), to = Licensing.Name(choice.Edition);
-        if (MessageBox.Show(this, Loc.T("act.confirm", from, to), Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+        if (GlassMessageBox.Show(this, Loc.T("act.confirm", from, to), Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         Licensing.Activate(choice.Key);
         DialogResult = true;

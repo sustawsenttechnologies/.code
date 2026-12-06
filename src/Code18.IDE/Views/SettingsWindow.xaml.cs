@@ -21,6 +21,7 @@ public partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
+        GlassChrome.Apply(this);
         var parts = new List<Part>
         {
             new Part(TryFindResource("Icon.Logo") as System.Windows.Media.ImageSource, ".code 18", Loc.T("set.part.ide")),
@@ -60,13 +61,37 @@ public partial class SettingsWindow : Window
 
     private void ShowPage(FrameworkElement page)
     {
-        foreach (var p in new FrameworkElement[] { ProductPage, LicensesPage, AboutPage, LanguagePage, UpdatesPage }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var p in new FrameworkElement[] { ProductPage, LicensesPage, AboutPage, LanguagePage, ThemesPage, UpdatesPage }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ---------------------------------------------------------------- themes
+
+    private bool _fillingThemes;
+
+    private void FillThemes()
+    {
+        if (Owner is not MainWindow main) return;
+        _fillingThemes = true;
+        foreach (RadioButton r in WindowThemes.Children) r.IsChecked = r.Uid == main.DockThemeName;
+        foreach (RadioButton r in EditorThemes.Children) r.IsChecked = r.Uid == main.EditorThemeName;
+        _fillingThemes = false;
+    }
+
+    private void WindowTheme_Checked(object sender, RoutedEventArgs e)
+    {
+        if (!_fillingThemes && Owner is MainWindow main && sender is RadioButton r) main.ApplyDockTheme(r.Uid);
+    }
+
+    private void EditorTheme_Checked(object sender, RoutedEventArgs e)
+    {
+        if (!_fillingThemes && Owner is MainWindow main && sender is RadioButton r) main.SetEditorTheme(r.Uid);
     }
 
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {
         if (ProductPage is null) return;   // raised while the window is still being built
         if (sender == NavLanguage) { FillLanguage(); ShowPage(LanguagePage); }
+        else if (sender == NavThemes) { FillThemes(); ShowPage(ThemesPage); }
         else if (sender == NavUpdates) { FillUpdates(); ShowPage(UpdatesPage); }
         else ShowPage(ProductPage);
     }
@@ -130,7 +155,7 @@ public partial class SettingsWindow : Window
     private void OpenSetup(bool languages = false, bool update = false)
     {
         if (!SetupLauncher.Open(languages: languages, update: update))
-            MessageBox.Show(this, Loc.T("ide.setup.missing"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
+            GlassMessageBox.Show(this, Loc.T("ide.setup.missing"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private static void OpenUrl(string url)

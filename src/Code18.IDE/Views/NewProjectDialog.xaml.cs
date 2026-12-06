@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -47,6 +47,7 @@ public partial class NewProjectDialog : Window
     {
         _settings = settings;
         InitializeComponent();
+        GlassChrome.Apply(this);
         _items = ProjectTemplates.All.Select(t => new TemplateItem { Template = t, Logo = Logos.Get(t.Logo) }).ToList();
 
         string all = Loc.T("ide.newProject.allLanguages");
@@ -213,7 +214,7 @@ public partial class NewProjectDialog : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, ex.Message, Loc.T("ide.newProject.title"), MessageBoxButton.OK, MessageBoxImage.Error);
+            GlassMessageBox.Show(this, ex.Message, Loc.T("ide.newProject.title"), MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
         ProjectFolder = folder;

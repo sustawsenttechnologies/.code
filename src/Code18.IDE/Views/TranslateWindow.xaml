@@ -89,45 +89,37 @@
                                         <Setter Property="Foreground" Value="#FF8A97A8" />
                                     </Style>
                                 </ComboBox.Resources>
-                                <!-- Selected language: names and code, centred on the same line -->
+                                <!-- One template for the box and the list: names, code, and in the list only the state
+                                     (finished languages) and how much of the language is translated, in fixed columns. -->
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <Grid VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Style="{StaticResource LangName}">
                                                 <Run Text="{Binding NativeName, Mode=OneWay}" Foreground="#FF1F2A37" /><Run Text="   " /><Run Text="{Binding EnglishName, Mode=OneWay}" Foreground="#FF8A97A8" />
                                             </TextBlock>
-                                            <TextBlock Grid.Column="1" Style="{StaticResource LangCode}" Text="{Binding Code}" Margin="12,0,4,0" />
+                                            <TextBlock Grid.Column="1" Style="{StaticResource LangCode}" Text="{Binding Code}" Width="52" Margin="12,0,0,0" />
+                                            <TextBlock x:Name="State" Grid.Column="2" Text="{Binding Status}" Width="104" Margin="8,0,0,0" FontSize="12" Foreground="#FF5A7FA8" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock x:Name="Share" Grid.Column="3" Text="{Binding Percent}" Width="44" Foreground="#FF1B3A60" VerticalAlignment="Center" TextAlignment="Right" />
                                         </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" Value="{x:Null}">
+                                                <Setter TargetName="State" Property="Visibility" Value="Collapsed" />
+                                                <Setter TargetName="Share" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
-                                <!-- List: the same columns plus how much of each language is translated -->
                                 <ComboBox.ItemContainerStyle>
                                     <Style TargetType="ComboBoxItem">
                                         <Setter Property="Padding" Value="9,6,8,6" />
                                         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                         <Setter Property="VerticalContentAlignment" Value="Center" />
-                                        <Setter Property="ContentTemplate">
-                                            <Setter.Value>
-                                                <DataTemplate>
-                                                    <Grid VerticalAlignment="Center">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="58" />
-                                                            <ColumnDefinition Width="46" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <TextBlock Style="{StaticResource LangName}">
-                                                            <Run Text="{Binding NativeName, Mode=OneWay}" Foreground="#FF1F2A37" /><Run Text="   " /><Run Text="{Binding EnglishName, Mode=OneWay}" Foreground="#FF8A97A8" />
-                                                        </TextBlock>
-                                                        <TextBlock Grid.Column="1" Style="{StaticResource LangCode}" Text="{Binding Code}" HorizontalAlignment="Left" Margin="10,0,0,0" />
-                                                        <TextBlock Grid.Column="2" Text="{Binding Percent}" Foreground="#FF1B3A60" VerticalAlignment="Center" HorizontalAlignment="Right" />
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </Setter.Value>
-                                        </Setter>
                                     </Style>
                                 </ComboBox.ItemContainerStyle>
                             </ComboBox>

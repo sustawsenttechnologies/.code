@@ -1,7 +1,8 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Code18.Branding;
+using Code18.IDE.Views;
 
 namespace Code18.IDE;
 
@@ -25,7 +26,7 @@ public partial class App : Application
 
     private static void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show(e.Exception.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
+        GlassMessageBox.Show(e.Exception.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
 }

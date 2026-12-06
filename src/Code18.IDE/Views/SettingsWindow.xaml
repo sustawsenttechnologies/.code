@@ -139,6 +139,51 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Theme choice: a preview (content) with the name (Tag) under it; the chosen one has a blue frame and a check. -->
+        <Style x:Key="ThemeOption" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="156" />
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="White" BorderBrush="#FFCFCFCF" BorderThickness="1" CornerRadius="4" Padding="8">
+                            <StackPanel>
+                                <Border BorderBrush="#FFBDBDBD" BorderThickness="1" Height="92" ClipToBounds="True">
+                                    <ContentPresenter />
+                                </Border>
+                                <DockPanel Margin="2,8,0,0">
+                                    <Border x:Name="Mark" DockPanel.Dock="Right" Width="18" Height="18" CornerRadius="9" BorderThickness="1" BorderBrush="#FF9A9A9A" Background="White">
+                                        <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden" />
+                                    </Border>
+                                    <TextBlock Text="{TemplateBinding Tag}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brand}" />
+                                <Setter TargetName="Bd" Property="Background" Value="#FFF4F8FC" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brand}" />
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="Bd" Property="Padding" Value="7" />
+                                <Setter TargetName="Mark" Property="Background" Value="{StaticResource Brand}" />
+                                <Setter TargetName="Mark" Property="BorderBrush" Value="{StaticResource Brand}" />
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Miniature window: title bar (Tag) above a body with two panels. -->
+        <Style x:Key="MiniTitle" TargetType="Border">
+            <Setter Property="Height" Value="14" />
+            <Setter Property="DockPanel.Dock" Value="Top" />
+        </Style>
     </Window.Resources>
 
     <DockPanel>
@@ -148,6 +193,7 @@
                 <TextBlock Text="{b:Tr set.title}" Foreground="White" FontSize="22" FontWeight="Light" Margin="22,26,16,22" />
                 <RadioButton x:Name="NavProduct" Style="{StaticResource Nav}" Tag="&#xE946;" IsChecked="True" Checked="Nav_Checked" Content="{b:Tr set.nav.product}" />
                 <RadioButton x:Name="NavLanguage" Style="{StaticResource Nav}" Tag="&#xE774;" Checked="Nav_Checked" Content="{b:Tr set.nav.language}" />
+                <RadioButton x:Name="NavThemes" Style="{StaticResource Nav}" Tag="&#xE790;" Checked="Nav_Checked" Content="{b:Tr set.nav.themes}" />
                 <RadioButton x:Name="NavUpdates" Style="{StaticResource Nav}" Tag="&#xE895;" Checked="Nav_Checked" Content="{b:Tr set.nav.updates}" />
             </StackPanel>
         </Border>
@@ -343,6 +389,75 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= Themes ================= -->
+            <ScrollViewer x:Name="ThemesPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="40,28,40,32" MaxWidth="820" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{b:Tr set.nav.themes}" />
+                    <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.theme.desc}" Margin="0,6,0,0" />
+
+                    <TextBlock Style="{StaticResource PageTitle}" FontSize="15" Text="{b:Tr ide.menu.windowTheme}" Margin="0,26,0,4" />
+                    <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.theme.window.desc}" Margin="0,0,0,14" />
+                    <WrapPanel x:Name="WindowThemes">
+                        <RadioButton Style="{StaticResource ThemeOption}" GroupName="WindowTheme" Tag="Aero (Liquid Glass)" Uid="Aero" Checked="WindowTheme_Checked">
+                            <DockPanel Background="White">
+                                <Border Style="{StaticResource MiniTitle}" Background="{StaticResource Glass.TitleBackground}" />
+                                <Border DockPanel.Dock="Left" Width="40" Background="#FFE4ECF5" BorderBrush="#FFB9CCE2" BorderThickness="0,0,1,0" />
+                                <Border DockPanel.Dock="Top" Height="10" Background="#FFD5E3F2" />
+                                <Border />
+                            </DockPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource ThemeOption}" GroupName="WindowTheme" Tag="VS2013 Blue" Uid="VS2013 Blue" Checked="WindowTheme_Checked">
+                            <DockPanel Background="#FF293955">
+                                <Border Style="{StaticResource MiniTitle}" Background="#FF293955" />
+                                <Border DockPanel.Dock="Left" Width="40" Background="#FFCFD6E5" Margin="0,0,3,0" />
+                                <Border DockPanel.Dock="Top" Height="10" Background="#FFFFF29D" />
+                                <Border Background="White" />
+                            </DockPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource ThemeOption}" GroupName="WindowTheme" Tag="VS2013 Light" Uid="VS2013 Light" Checked="WindowTheme_Checked">
+                            <DockPanel Background="#FFEEEEF2">
+                                <Border Style="{StaticResource MiniTitle}" Background="#FFEEEEF2" />
+                                <Border DockPanel.Dock="Left" Width="40" Background="#FFF5F5F5" Margin="0,0,3,0" />
+                                <Border DockPanel.Dock="Top" Height="10" Background="#FF007ACC" />
+                                <Border Background="White" />
+                            </DockPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource ThemeOption}" GroupName="WindowTheme" Tag="VS2013 Dark" Uid="VS2013 Dark" Checked="WindowTheme_Checked">
+                            <DockPanel Background="#FF2D2D30">
+                                <Border Style="{StaticResource MiniTitle}" Background="#FF2D2D30" />
+                                <Border DockPanel.Dock="Left" Width="40" Background="#FF252526" Margin="0,0,3,0" />
+                                <Border DockPanel.Dock="Top" Height="10" Background="#FF007ACC" />
+                                <Border Background="#FF1E1E1E" />
+                            </DockPanel>
+                        </RadioButton>
+                    </WrapPanel>
+
+                    <TextBlock Style="{StaticResource PageTitle}" FontSize="15" Text="{b:Tr ide.menu.editorTheme}" Margin="0,18,0,4" />
+                    <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.theme.editor.desc}" Margin="0,0,0,14" />
+                    <WrapPanel x:Name="EditorThemes">
+                        <RadioButton Style="{StaticResource ThemeOption}" GroupName="EditorTheme" Tag="{b:Tr ide.menu.theme.light}" Uid="light" Checked="EditorTheme_Checked">
+                            <StackPanel Background="White" Margin="0">
+                                <Rectangle Width="70" Height="5" Fill="#FF0000FF" HorizontalAlignment="Left" Margin="10,12,0,0" />
+                                <Rectangle Width="110" Height="5" Fill="#FF333333" HorizontalAlignment="Left" Margin="22,7,0,0" />
+                                <Rectangle Width="88" Height="5" Fill="#FFA31515" HorizontalAlignment="Left" Margin="22,7,0,0" />
+                                <Rectangle Width="100" Height="5" Fill="#FF008000" HorizontalAlignment="Left" Margin="22,7,0,0" />
+                                <Rectangle Width="30" Height="5" Fill="#FF333333" HorizontalAlignment="Left" Margin="10,7,0,20" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource ThemeOption}" GroupName="EditorTheme" Tag="{b:Tr ide.menu.theme.dark}" Uid="dark" Checked="EditorTheme_Checked">
+                            <StackPanel Background="#FF1E1E1E">
+                                <Rectangle Width="70" Height="5" Fill="#FF569CD6" HorizontalAlignment="Left" Margin="10,12,0,0" />
+                                <Rectangle Width="110" Height="5" Fill="#FFD4D4D4" HorizontalAlignment="Left" Margin="22,7,0,0" />
+                                <Rectangle Width="88" Height="5" Fill="#FFCE9178" HorizontalAlignment="Left" Margin="22,7,0,0" />
+                                <Rectangle Width="100" Height="5" Fill="#FF6A9955" HorizontalAlignment="Left" Margin="22,7,0,0" />
+                                <Rectangle Width="30" Height="5" Fill="#FFD4D4D4" HorizontalAlignment="Left" Margin="10,7,0,20" />
+                            </StackPanel>
+                        </RadioButton>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.theme.menu}" Margin="0,10,0,0" />
                 </StackPanel>
             </ScrollViewer>
 
