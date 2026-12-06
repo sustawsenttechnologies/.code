@@ -41,17 +41,28 @@ language normally runs. When a single file is more convenient, the same project 
 - **Always up to date.** Setup checks for new releases and installs them in place.
 - **Localized.** English, Polish, German and Russian, with regional variants; more languages are on the way.
 
-## Installation
+## Getting started
 
-1. Download `Code18Setup.exe` from the [latest release](https://github.com/sustawsenttechnologies/.code/releases/latest).
+There are two ways to get .code 18. Choose the one that fits you.
+
+| | Installer | Build from source |
+|---|---|---|
+| **For** | Everyone who wants to start working right away | Developers who want to study, change or contribute to .code 18 |
+| **You need** | Windows 10 or 11 (x64) | Windows, the .NET 8 SDK and Git |
+| **Updates** | Built in: Setup installs new releases for you | Pull the latest source and build again |
+
+### Option 1: Installer (recommended)
+
+1. Download **`Code18Setup.exe`** from the [latest release](https://github.com/sustawsenttechnologies/.code/releases/latest).
 2. Run it and follow the steps: display language, installation, then the languages and tools you want to use.
 
-**Requirements:** Windows 10 or Windows 11 (x64) and the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
-Windows offers to install the runtime automatically if it is missing.
+That is all: the installer contains the complete environment, nothing has to be built.
+If the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) is missing, Windows offers to install it.
 
 To update, open **.code 18 Setup** and choose **Update**. Setup finds the newest release, downloads it and installs it.
 
-### Command-line options
+<details>
+<summary>Command-line options for administrators</summary>
 
 | Option | Description |
 |---|---|
@@ -63,9 +74,11 @@ To update, open **.code 18 Setup** and choose **Update**. Setup finds the newest
 | `/modify`, `/langpage` | Change installed tools or display languages |
 | `/uninstall` | Remove .code 18 |
 
-## Building from source
+</details>
 
-Requirements: Windows, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and Git.
+### Option 2: Build from source
+
+Requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and Git.
 
 ```powershell
 git clone https://github.com/sustawsenttechnologies/.code.git
@@ -73,7 +86,7 @@ cd .code
 dotnet build Code18.sln
 ```
 
-To produce the installer, publish the Setup project. It builds the IDE, the compiler CLI and the Redistributable,
+To create your own installer, publish the Setup project. It builds the IDE, the compiler CLI and the Redistributable,
 embeds them and writes `dist\Code18Setup.exe`:
 
 ```powershell
@@ -81,7 +94,6 @@ dotnet publish src/Code18.Installer -c Release
 ```
 
 In Visual Studio, open `Code18.sln`, right-click **Code18.Installer** and choose **Publish**.
-
 ## Repository layout
 
 | Path | Contents |
