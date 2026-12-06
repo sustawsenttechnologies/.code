@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -471,16 +471,21 @@ public sealed class InstallerEngine(InstallOptions options)
     {
         string ideExe = Path.Combine(dir, IdeExe);
         string icons = Path.Combine(dir, "Icons");
+        // The icon comes from the program itself (Windows Search kept the old picture cached for the old ide.ico
+        // path), and the shortcuts are recreated so that the cache entry of the old file is not reused.
+        TryDeleteFile(Path.Combine(StartMenuFolder, ShortcutNames[0]));
         if (ide)
             ShellLink.Create(Path.Combine(StartMenuFolder, ShortcutNames[0]), ideExe,
-                iconPath: Path.Combine(icons, IconFactory.FileNames[Code18Icon.Ide]), description: Loc.T("setup.lnk.ide"));
+                iconPath: ideExe, description: Loc.T("setup.lnk.ide"));
         // The Redistributable is a set of libraries: it has no shortcuts (earlier versions had them).
         TryDeleteFile(Path.Combine(StartMenuFolder, ShortcutNames[1]));
         TryDeleteFile(Path.Combine(DesktopFolder, ShortcutNames[1]));
 
         if (options.DesktopShortcut && ide)
-            ShellLink.Create(Path.Combine(DesktopFolder, ShortcutNames[0]), ideExe,
-                iconPath: Path.Combine(icons, IconFactory.FileNames[Code18Icon.Ide]), description: Loc.T("setup.lnk.ide"));
+        {
+            TryDeleteFile(Path.Combine(DesktopFolder, ShortcutNames[0]));
+            ShellLink.Create(Path.Combine(DesktopFolder, ShortcutNames[0]), ideExe, iconPath: ideExe, description: Loc.T("setup.lnk.ide"));
+        }
     }
 
     private static bool IsRuntime(Payload.Entry e) => e.RelativePath.StartsWith(@"Runtime\", StringComparison.OrdinalIgnoreCase);
@@ -652,6 +657,10 @@ public sealed class InstallerEngine(InstallOptions options)
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
+        // Windows 10 search keeps its own icon cache in these shell processes; they restart by themselves.
+        foreach (string name in new[] { "SearchApp", "SearchUI", "SearchHost", "StartMenuExperienceHost" })
+            foreach (var p in Process.GetProcessesByName(name))
+                try { p.Kill(); } catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { } finally { p.Dispose(); }
     }
 
     private static void ScheduleDeleteFile(string file)

@@ -2,6 +2,10 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.4
+
+- The new .code 18 icon now also appears in Windows 10 search: the shortcuts take their icon from the program and Setup restarts the search host so that it drops the cached old picture.
+
 ## 18.1.3
 
 - Settings has new Language and Updates pages with tiles; Updates opens Setup like Help > Check for updates.
