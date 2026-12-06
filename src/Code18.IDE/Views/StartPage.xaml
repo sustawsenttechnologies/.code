@@ -84,7 +84,7 @@
                     <Image Source="{StaticResource Icon.Logo}" Width="64" Height="64" Effect="{StaticResource Glass.SoftShadow}" />
                     <StackPanel Margin="18,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text=".code 18" FontSize="34" FontWeight="Light" Foreground="#FF1B3A60" />
-                        <TextBlock Text="{b:Tr ide.start.subtitle}" FontSize="14" Foreground="{StaticResource Glass.TextMuted}" />
+                        <TextBlock Text="{b:Tr ide.start.subtitle}" FontSize="14" Foreground="{StaticResource Glass.TextMuted}" TextWrapping="Wrap" />
                     </StackPanel>
                 </StackPanel>
 

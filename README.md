@@ -15,6 +15,11 @@
   <img src="https://img.shields.io/badge/.NET-8-512bd4" alt=".NET 8" />
 </p>
 
+<p align="center">
+  <img src="assets/screenshots/run.gif" width="720" alt="Building and running a project in .code 18" /><br />
+  <sub>Open a project, press F5: .code 18 builds it with the language's own toolchain and runs it.</sub>
+</p>
+
 ---
 
 ## Overview
@@ -40,6 +45,27 @@ language normally runs. When a single file is more convenient, the same project 
   .code 18 Redistributable.
 - **Always up to date.** Setup checks for new releases and installs them in place.
 - **Localized.** English, Polish, German and Russian, with regional variants; more languages are on the way.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="assets/screenshots/start.png" width="400" alt="Start page" /></td>
+    <td><img src="assets/screenshots/editor.png" width="400" alt="Editor and Project Explorer" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Start page with project templates</sub></td>
+    <td align="center"><sub>Editor, Project Explorer and output</sub></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/tools.png" width="400" alt="Languages and tools in Setup" /></td>
+    <td><img src="assets/screenshots/update.png" width="400" alt="Update available in Setup" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Compilers and SDKs, installed from their publishers</sub></td>
+    <td align="center"><sub>Updates with release notes, straight from GitHub</sub></td>
+  </tr>
+</table>
 
 ## Getting started
 
