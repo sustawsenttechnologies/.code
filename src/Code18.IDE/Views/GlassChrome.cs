@@ -77,6 +77,19 @@ public static class GlassChrome
         var root = new Border { BorderBrush = (Brush)window.FindResource("Glass.TitleEdge"), BorderThickness = new Thickness(1), Child = layout };
         window.Content = root;
 
+        // A window that sizes to its content was measured with the standard Windows frame; without remeasuring,
+        // that frame stays as empty white bars at the right and bottom once WindowChrome removes it.
+        if (window.SizeToContent != SizeToContent.Manual)
+        {
+            var mode = window.SizeToContent;
+            window.SourceInitialized += (_, _) =>
+            {
+                window.SizeToContent = SizeToContent.Manual;
+                window.SizeToContent = mode;
+            };
+            window.ContentRendered += (_, _) => window.InvalidateMeasure();
+        }
+
         window.StateChanged += (_, _) =>
         {
             bool max = window.WindowState == WindowState.Maximized;

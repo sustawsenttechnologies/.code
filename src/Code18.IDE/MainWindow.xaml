@@ -17,13 +17,30 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Themes/IdeLight.xaml" />
+        </ResourceDictionary.MergedDictionaries>
+        <!-- Menu bar titles follow the window theme; the drop-down menus stay light glass. -->
+        <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+            <Style.Triggers>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="Role" Value="TopLevelHeader" />
+                        <Condition Property="IsHighlighted" Value="False" />
+                        <Condition Property="IsSubmenuOpen" Value="False" />
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Foreground" Value="{DynamicResource Ide.MenuText}" />
+                </MultiTrigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="ToolImage" TargetType="Image">
             <Setter Property="Width" Value="16" />
             <Setter Property="Height" Value="16" />
             <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
         </Style>
         <Style x:Key="PaneHeader" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Glass.TextMuted}" />
+            <Setter Property="Foreground" Value="{DynamicResource Ide.TextMuted}" />
             <Setter Property="Margin" Value="6,4" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
@@ -37,6 +54,7 @@
             <Setter Property="CaretBrush" Value="White" />
             <Setter Property="SelectionBrush" Value="#FF264F78" />
         </Style>
+        </ResourceDictionary>
     </Window.Resources>
 
     <Border x:Name="RootBorder" BorderBrush="{StaticResource Glass.TitleEdge}" BorderThickness="1">
@@ -100,7 +118,7 @@
             </Border>
 
             <!-- ============================================================ Menu -->
-            <Border Grid.Row="1" Background="{StaticResource Glass.MenuBackground}" BorderBrush="#FFFFFFFF" BorderThickness="0,1,0,0">
+            <Border Grid.Row="1" Background="{DynamicResource Ide.Menu}" BorderBrush="{DynamicResource Ide.MenuRim}" BorderThickness="0,1,0,0">
                 <Menu x:Name="MainMenu" Style="{StaticResource Glass.Menu}" Background="Transparent">
                     <MenuItem Header="{b:Tr ide.menu.file}">
                         <MenuItem Header="{b:Tr ide.cmd.newProject}" Command="{x:Static local:IdeCommands.NewProject}"><MenuItem.Icon><Image Source="{StaticResource Icon.NewFile}" /></MenuItem.Icon></MenuItem>
@@ -143,9 +161,7 @@
                         <Separator />
                         <MenuItem x:Name="DockThemeMenu" Header="{b:Tr ide.menu.windowTheme}">
                             <MenuItem Header="Aero (Liquid Glass)" Tag="Aero" Click="DockTheme_Click" />
-                            <MenuItem Header="VS2013 Blue" Tag="VS2013 Blue" Click="DockTheme_Click" />
-                            <MenuItem Header="VS2013 Light" Tag="VS2013 Light" Click="DockTheme_Click" />
-                            <MenuItem Header="VS2013 Dark" Tag="VS2013 Dark" Click="DockTheme_Click" />
+                            <MenuItem Header="{b:Tr ide.menu.theme.aeroDark}" Tag="Aero Dark" Click="DockTheme_Click" />
                         </MenuItem>
                         <MenuItem x:Name="EditorThemeMenu" Header="{b:Tr ide.menu.editorTheme}">
                             <MenuItem Header="{b:Tr ide.menu.theme.dark}" Tag="dark" Click="EditorTheme_Click" />
@@ -184,7 +200,7 @@
             </Border>
 
             <!-- ============================================================ Glass toolbar -->
-            <Border Grid.Row="2" Background="{StaticResource Glass.BarBackground}" BorderBrush="{StaticResource Glass.BarBorder}" BorderThickness="0,1,0,1">
+            <Border Grid.Row="2" Background="{DynamicResource Ide.Bar}" BorderBrush="{DynamicResource Ide.BarBorder}" BorderThickness="0,1,0,1">
                 <Border BorderBrush="{StaticResource Glass.BarInnerRim}" BorderThickness="0,1,0,0">
                     <WrapPanel Margin="4,3" VerticalAlignment="Center">
                         <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.NewProject}" ToolTip="{b:Tr ide.tip.newProject}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.NewFile}" /></Button>
@@ -238,8 +254,8 @@
                                 <ad:LayoutAnchorablePane>
                                     <ad:LayoutAnchorable x:Name="ExplorerPane" ContentId="explorer" CanClose="False" CanHide="True"
                                                          IconSource="{StaticResource Icon.SolutionExplorer}">
-                                        <DockPanel Background="White">
-                                            <Border DockPanel.Dock="Top" Background="{StaticResource Glass.BarBackground}" BorderBrush="{StaticResource Glass.BarBorder}" BorderThickness="0,0,0,1">
+                                        <DockPanel Background="{DynamicResource Ide.Panel}">
+                                            <Border DockPanel.Dock="Top" Background="{DynamicResource Ide.Bar}" BorderBrush="{DynamicResource Ide.BarBorder}" BorderThickness="0,0,0,1">
                                                 <StackPanel Orientation="Horizontal" Margin="2">
                                                     <Button Style="{StaticResource Glass.ToolButton}" Click="RefreshTree_Click" ToolTip="{b:Tr ide.tip.refresh}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Refresh}" /></Button>
                                                     <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.OpenFolder}" ToolTip="{b:Tr ide.cmd.openFolder}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Folder}" /></Button>
@@ -247,11 +263,12 @@
                                                 </StackPanel>
                                             </Border>
                                             <TextBlock x:Name="EntryText" DockPanel.Dock="Bottom" Style="{StaticResource PaneHeader}" />
-                                            <TreeView x:Name="ProjectTree" BorderThickness="0" MouseDoubleClick="ProjectTree_MouseDoubleClick" KeyDown="ProjectTree_KeyDown">
+                                            <TreeView x:Name="ProjectTree" BorderThickness="0" Background="{DynamicResource Ide.Panel}" Foreground="{DynamicResource Ide.PanelText}" MouseDoubleClick="ProjectTree_MouseDoubleClick" KeyDown="ProjectTree_KeyDown">
                                                 <TreeView.ItemContainerStyle>
                                                     <Style TargetType="TreeViewItem">
                                                         <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                                                         <Setter Property="Padding" Value="1,1" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource Ide.PanelText}" />
                                                     </Style>
                                                 </TreeView.ItemContainerStyle>
                                                 <TreeView.ItemTemplate>
@@ -267,7 +284,7 @@
                                     </ad:LayoutAnchorable>
                                     <ad:LayoutAnchorable x:Name="InspectorPane" ContentId="inspector" CanClose="False" CanHide="True"
                                                          IconSource="{StaticResource Icon.Inspector}">
-                                        <Grid Background="White">
+                                        <Grid Background="{DynamicResource Ide.Panel}">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="*" />
@@ -275,7 +292,7 @@
                                                 <RowDefinition Height="*" />
                                             </Grid.RowDefinitions>
                                             <TextBlock x:Name="InspectorHeader" Style="{StaticResource PaneHeader}" TextWrapping="Wrap" Text="{b:Tr ide.inspector.empty}" />
-                                            <ListView x:Name="SectionList" Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Glass.BarBorder}"
+                                            <ListView x:Name="SectionList" Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ide.BarBorder}" Background="{DynamicResource Ide.Panel}" Foreground="{DynamicResource Ide.PanelText}"
                                                       SelectionChanged="SectionList_SelectionChanged">
                                                 <ListView.View>
                                                     <GridView>
@@ -295,7 +312,7 @@
                                                     </GridView>
                                                 </ListView.View>
                                             </ListView>
-                                            <GridSplitter Grid.Row="2" HorizontalAlignment="Stretch" Background="{StaticResource Glass.BarBackground}" />
+                                            <GridSplitter Grid.Row="2" HorizontalAlignment="Stretch" Background="{DynamicResource Ide.Bar}" />
                                             <TextBox x:Name="SectionPreview" Grid.Row="3" Style="{StaticResource ConsoleBox}" IsReadOnly="True"
                                                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
                                         </Grid>
@@ -308,9 +325,9 @@
                                 <ad:LayoutAnchorable x:Name="OutputPane" ContentId="output" CanClose="False" CanHide="True"
                                                      IconSource="{StaticResource Icon.Output}">
                                     <DockPanel>
-                                        <Border DockPanel.Dock="Top" Background="{StaticResource Glass.BarBackground}" BorderBrush="{StaticResource Glass.BarBorder}" BorderThickness="0,0,0,1">
+                                        <Border DockPanel.Dock="Top" Background="{DynamicResource Ide.Bar}" BorderBrush="{DynamicResource Ide.BarBorder}" BorderThickness="0,0,0,1">
                                             <DockPanel Margin="2">
-                                                <TextBlock Text="{b:Tr ide.output.header}" Margin="6,0" VerticalAlignment="Center" Foreground="{StaticResource Glass.TextMuted}" />
+                                                <TextBlock Text="{b:Tr ide.output.header}" Margin="6,0" VerticalAlignment="Center" Foreground="{DynamicResource Ide.TextMuted}" />
                                                 <Button DockPanel.Dock="Right" Style="{StaticResource Glass.ToolButton}" Click="ClearOutput_Click" ToolTip="{b:Tr ide.tip.clear}" HorizontalAlignment="Right">
                                                     <Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Close}" />
                                                 </Button>
@@ -329,7 +346,7 @@
                                 </ad:LayoutAnchorable>
                                 <ad:LayoutAnchorable x:Name="ErrorPane" ContentId="errors" CanClose="False" CanHide="True"
                                                      IconSource="{StaticResource Icon.ErrorList}">
-                                    <ListView x:Name="ErrorList" BorderThickness="0" MouseDoubleClick="ErrorList_MouseDoubleClick">
+                                    <ListView x:Name="ErrorList" BorderThickness="0" Background="{DynamicResource Ide.Panel}" Foreground="{DynamicResource Ide.PanelText}" MouseDoubleClick="ErrorList_MouseDoubleClick">
                                         <ListView.View>
                                             <GridView>
                                                 <GridViewColumn Width="26">

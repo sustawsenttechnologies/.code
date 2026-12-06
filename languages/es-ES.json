@@ -177,6 +177,7 @@
     "ide.menu.editorTheme": "Tema del editor",
     "ide.menu.theme.dark": "Oscuro",
     "ide.menu.theme.light": "Claro",
+    "ide.menu.theme.aeroDark": "Aero oscuro (Liquid Glass)",
     "ide.menu.openOutput": "Abrir la carpeta de salida",
     "ide.menu.inspectContainer": "Abrir contenedor en el Inspector...",
     "ide.menu.languagesTools": "Lenguajes y herramientas...",

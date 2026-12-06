@@ -1,0 +1,93 @@
+<!-- Aero Dark: the docking layout of the VS2013 dark theme painted with the deep-blue Liquid Glass of .code 18. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:k="clr-namespace:AvalonDock.Themes.VS2013.Themes;assembly=AvalonDock.Themes.VS2013">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/AvalonDock.Themes.VS2013;component/DarkTheme.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <LinearGradientBrush x:Key="AeroDark.Glass" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF3F86CF" />
+        <GradientStop Offset="0.48" Color="#FF2167AE" />
+        <GradientStop Offset="0.52" Color="#FF14579C" />
+        <GradientStop Offset="1" Color="#FF1A64AD" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AeroDark.GlassDim" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF2E5480" />
+        <GradientStop Offset="0.5" Color="#FF23466F" />
+        <GradientStop Offset="0.5" Color="#FF1C3C62" />
+        <GradientStop Offset="1" Color="#FF20426A" />
+    </LinearGradientBrush>
+
+    <Color x:Key="{x:Static k:ResourceKeys.ControlAccentColorKey}">#FF3B8EDB</Color>
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ControlAccentBrushKey}" Color="#FF3B8EDB" />
+
+    <LinearGradientBrush x:Key="{x:Static k:ResourceKeys.Background}" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF15304F" />
+        <GradientStop Offset="1" Color="#FF0D1F35" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.PanelBorderBrush}" Color="#FF2A4D78" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.TabBackground}" Color="#FF102540" />
+
+    <!-- Document tabs -->
+    <LinearGradientBrush x:Key="{x:Static k:ResourceKeys.DocumentWellTabSelectedActiveBackground}" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF3F86CF" />
+        <GradientStop Offset="0.48" Color="#FF2167AE" />
+        <GradientStop Offset="0.52" Color="#FF14579C" />
+        <GradientStop Offset="1" Color="#FF1A64AD" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.DocumentWellTabSelectedActiveText}" Color="#FFFFFFFF" />
+    <LinearGradientBrush x:Key="{x:Static k:ResourceKeys.DocumentWellTabSelectedInactiveBackground}" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF2E5480" />
+        <GradientStop Offset="0.5" Color="#FF23466F" />
+        <GradientStop Offset="0.5" Color="#FF1C3C62" />
+        <GradientStop Offset="1" Color="#FF20426A" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.DocumentWellTabSelectedInactiveText}" Color="#FFE4EDF8" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.DocumentWellTabUnselectedBackground}" Color="Transparent" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.DocumentWellTabUnselectedText}" Color="#FFB4C6DB" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.DocumentWellTabUnselectedHoveredBackground}" Color="#FF1F3E66" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.DocumentWellTabUnselectedHoveredText}" Color="#FFFFFFFF" />
+
+    <!-- Tool window captions and tabs -->
+    <LinearGradientBrush x:Key="{x:Static k:ResourceKeys.ToolWindowCaptionActiveBackground}" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF3F86CF" />
+        <GradientStop Offset="0.48" Color="#FF2167AE" />
+        <GradientStop Offset="0.52" Color="#FF14579C" />
+        <GradientStop Offset="1" Color="#FF1A64AD" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowCaptionActiveGrip}" Color="#00000000" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowCaptionActiveText}" Color="#FFFFFFFF" />
+    <LinearGradientBrush x:Key="{x:Static k:ResourceKeys.ToolWindowCaptionInactiveBackground}" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF2E5480" />
+        <GradientStop Offset="0.5" Color="#FF23466F" />
+        <GradientStop Offset="0.5" Color="#FF1C3C62" />
+        <GradientStop Offset="1" Color="#FF20426A" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowCaptionInactiveGrip}" Color="#00000000" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowCaptionInactiveText}" Color="#FFD3DFEC" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowTabSelectedActiveBackground}" Color="#FF13263D" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowTabSelectedActiveText}" Color="#FF8CC4F5" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowTabSelectedInactiveBackground}" Color="#FF13263D" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowTabSelectedInactiveText}" Color="#FFD3DFEC" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowTabUnselectedBackground}" Color="Transparent" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowTabUnselectedText}" Color="#FFA9BCD2" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowTabUnselectedHoveredBackground}" Color="#FF1F3E66" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.ToolWindowTabUnselectedHoveredText}" Color="#FFFFFFFF" />
+
+    <!-- Auto-hide tabs, floating windows, navigator -->
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.AutoHideTabDefaultBackground}" Color="#FF102540" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.AutoHideTabDefaultBorder}" Color="#FF2A4D78" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.AutoHideTabDefaultText}" Color="#FFB4C6DB" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.AutoHideTabHoveredBackground}" Color="#FF1F3E66" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.AutoHideTabHoveredBorder}" Color="#FF3B8EDB" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.AutoHideTabHoveredText}" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.FloatingDocumentWindowBackground}" Color="#FF102540" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.FloatingDocumentWindowBorder}" Color="#FF2A4D78" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.FloatingToolWindowBackground}" Color="#FF102540" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.FloatingToolWindowBorder}" Color="#FF2A4D78" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.NavigatorWindowBackground}" Color="#FF13263D" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.NavigatorWindowForeground}" Color="#FFDCE6F2" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.NavigatorWindowSelectedBackground}" Color="#FF2167AE" />
+    <SolidColorBrush x:Key="{x:Static k:ResourceKeys.NavigatorWindowSelectedText}" Color="#FFFFFFFF" />
+</ResourceDictionary>

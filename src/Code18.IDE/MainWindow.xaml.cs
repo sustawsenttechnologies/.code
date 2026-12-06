@@ -579,12 +579,13 @@ public partial class MainWindow : Window
 
     public void ApplyDockTheme(string name)
     {
-        Dock.Theme = name switch
+        // Window themes: Aero (light Liquid Glass) and Aero Dark. Older names (VS2013 themes) fall back to Aero.
+        if (name != "Aero Dark") name = "Aero";
+        bool dark = name == "Aero Dark";
+        Dock.Theme = dark ? new Themes.AeroDarkTheme() : new AeroTheme();
+        Resources.MergedDictionaries[0] = new ResourceDictionary
         {
-            "Aero" => new AeroTheme(),
-            "VS2013 Light" => new Vs2013LightTheme(),
-            "VS2013 Dark" => new Vs2013DarkTheme(),
-            _ => new Vs2013BlueTheme(),
+            Source = new Uri($"/Code18.IDE;component/Themes/{(dark ? "IdeDark" : "IdeLight")}.xaml", UriKind.Relative),
         };
         _settings.DockTheme = name;
         foreach (MenuItem item in DockThemeMenu.Items) item.IsChecked = (string)item.Tag == name;

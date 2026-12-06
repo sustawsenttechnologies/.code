@@ -35,23 +35,24 @@ public static class GlassMessageBox
         };
         TextOptions.SetTextFormattingMode(window, TextFormattingMode.Display);
 
-        var (glyph, color) = image switch
+        // The glossy icons of the editor (error list, toolbar), at the size of the Windows message box icons.
+        string? iconKey = image switch
         {
-            MessageBoxImage.Error => ("", Color.FromRgb(0xC0, 0x39, 0x2B)),
-            MessageBoxImage.Warning => ("", Color.FromRgb(0xC2, 0x7C, 0x0E)),
-            MessageBoxImage.Question => ("", Color.FromRgb(0x1C, 0x6F, 0xB5)),
-            MessageBoxImage.Information => ("", Color.FromRgb(0x1C, 0x6F, 0xB5)),
-            _ => ("", Colors.Transparent),
+            MessageBoxImage.Error => "Icon.Error",
+            MessageBoxImage.Warning => "Icon.Warning",
+            MessageBoxImage.Question => "Icon.Help",
+            MessageBoxImage.Information => "Icon.Info",
+            _ => null,
         };
 
-        var message = new DockPanel { Margin = new Thickness(26, 22, 30, 24) };
-        if (glyph.Length > 0)
+        var message = new DockPanel { Margin = new Thickness(24, 22, 30, 24) };
+        if (iconKey is not null && Application.Current.TryFindResource(iconKey) is ImageSource source)
         {
-            var icon = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 30, Foreground = new SolidColorBrush(color), Margin = new Thickness(0, 0, 18, 0), VerticalAlignment = VerticalAlignment.Top };
+            var icon = new Image { Source = source, Width = 32, Height = 32, Margin = new Thickness(0, 0, 18, 0), VerticalAlignment = VerticalAlignment.Center };
+            RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
             DockPanel.SetDock(icon, Dock.Left);
             message.Children.Add(icon);
-        }
-        message.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(0x2B, 0x33, 0x40)), LineHeight = 20, VerticalAlignment = VerticalAlignment.Center });
+        }        message.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromRgb(0x2B, 0x33, 0x40)), LineHeight = 20, VerticalAlignment = VerticalAlignment.Center });
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         var choices = buttons switch

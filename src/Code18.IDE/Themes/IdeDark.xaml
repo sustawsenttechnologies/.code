@@ -1,0 +1,63 @@
+<!-- Colours of the editor window around the docking layout: Aero Dark (deep-blue Liquid Glass). Same keys as IdeLight.xaml. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <LinearGradientBrush x:Key="Ide.Menu" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF1F4068" />
+        <GradientStop Offset="1" Color="#FF173356" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Ide.MenuRim" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="Ide.MenuText" Color="#FFEAF1FA" />
+    <LinearGradientBrush x:Key="Ide.Bar" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF244670" />
+        <GradientStop Offset="0.5" Color="#FF1B3A5E" />
+        <GradientStop Offset="0.5" Color="#FF163253" />
+        <GradientStop Offset="1" Color="#FF132D4B" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Ide.BarBorder" Color="#FF0B1E36" />
+    <SolidColorBrush x:Key="Ide.Panel" Color="#FF13263D" />
+    <SolidColorBrush x:Key="Ide.PanelText" Color="#FFDCE6F2" />
+    <SolidColorBrush x:Key="Ide.TextMuted" Color="#FF93A8C1" />
+
+    <!-- Start page -->
+    <LinearGradientBrush x:Key="Ide.StartBackground" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF1A3A60" />
+        <GradientStop Offset="0.35" Color="#FF102540" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Ide.Heading" Color="#FFE3EDF8" />
+    <SolidColorBrush x:Key="Ide.Link" Color="#FF72B6F2" />
+    <SolidColorBrush x:Key="Ide.LinkHot" Color="#FFA8D4FF" />
+    <LinearGradientBrush x:Key="Ide.Card" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF1D3A5E" />
+        <GradientStop Offset="1" Color="#FF162F4E" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Ide.CardBorder" Color="#FF2E5079" />
+    <SolidColorBrush x:Key="Ide.Tile" Color="#FF1A3557" />
+    <SolidColorBrush x:Key="Ide.TileBorder" Color="#FF30547E" />
+    <SolidColorBrush x:Key="Ide.TileHover" Color="#FF234873" />
+    <SolidColorBrush x:Key="Ide.TileHoverBorder" Color="#FF5F9BDB" />
+    <SolidColorBrush x:Key="Ide.TilePressed" Color="#FF2B5689" />
+    <SolidColorBrush x:Key="Ide.TileText" Color="#FFE6EEF8" />
+    <SolidColorBrush x:Key="Ide.TileSub" Color="#FF9DB1C8" />
+    <SolidColorBrush x:Key="Ide.Good" Color="#FF7DD08A" />
+
+    <!-- Column headers of the lists (inspector, error list) -->
+    <Style TargetType="GridViewColumnHeader">
+        <Setter Property="Foreground" Value="#FFD3DFEC" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="GridViewColumnHeader">
+                    <Grid>
+                        <Border Background="#FF1B3A5E" BorderBrush="#FF0B1E36" BorderThickness="0,0,1,1" Padding="6,3">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        </Border>
+                        <Thumb x:Name="PART_HeaderGripper" HorizontalAlignment="Right" Width="6" Margin="0,0,-3,0" Cursor="SizeWE">
+                            <Thumb.Template>
+                                <ControlTemplate TargetType="Thumb"><Border Background="Transparent" /></ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

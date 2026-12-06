@@ -2,6 +2,12 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.9
+
+- New window theme Aero Dark: the Liquid Glass of .code 18 in deep blue, for the docking panels, tabs, menu bar, toolbar, panels and the start page. The VS2013 window themes were removed; Aero and Aero Dark remain.
+- Settings, Themes: larger previews, and the editor themes are shown with a short Python program in their real colors.
+- Message boxes use the glossy icons of the editor and no longer show empty white bars at the right and bottom; the same applies to the other dialogs that size to their content.
+
 ## 18.1.8
 
 - Help Translate: the percentage of a language now counts everything in that language, the interface and the Instructions pages, weighted by the length of the English text. Only languages at 100 % are marked as finished.
