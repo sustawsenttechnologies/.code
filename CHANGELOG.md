@@ -2,6 +2,10 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.10
+
+- Aero Dark: the Settings menu title and the Build and Run label are light on the dark bars, selected files and list rows use a dark-blue highlight, and the scroll bars are dark.
+
 ## 18.1.9
 
 - New window theme Aero Dark: the Liquid Glass of .code 18 in deep blue, for the docking panels, tabs, menu bar, toolbar, panels and the start page. The VS2013 window themes were removed; Aero and Aero Dark remain.

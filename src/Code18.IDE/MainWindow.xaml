@@ -32,9 +32,28 @@
                     </MultiTrigger.Conditions>
                     <Setter Property="Foreground" Value="{DynamicResource Ide.MenuText}" />
                 </MultiTrigger>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="Role" Value="TopLevelItem" />
+                        <Condition Property="IsHighlighted" Value="False" />
+                        <Condition Property="IsSubmenuOpen" Value="False" />
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Foreground" Value="{DynamicResource Ide.MenuText}" />
+                </MultiTrigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="ToolImage" TargetType="Image">
+        <!-- Build and Run: its label follows the window theme and turns dark on the light glass of hover and press. -->
+        <Style x:Key="RunToolButton" TargetType="Button" BasedOn="{StaticResource Glass.ToolButton}">
+            <Setter Property="Foreground" Value="{DynamicResource Ide.MenuText}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#FF1E1E1E" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Foreground" Value="#FF1E1E1E" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>        <Style x:Key="ToolImage" TargetType="Image">
             <Setter Property="Width" Value="16" />
             <Setter Property="Height" Value="16" />
             <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
@@ -224,7 +243,7 @@
                             <ComboBoxItem Content=".code18" />
                             <ComboBoxItem Content=".code" />
                         </ComboBox>
-                        <Button x:Name="RunButton" Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.BuildRun}" ToolTip="{b:Tr ide.tip.buildRun}" Margin="4,0,1,0">
+                        <Button x:Name="RunButton" Style="{StaticResource RunToolButton}" Command="{x:Static local:IdeCommands.BuildRun}" ToolTip="{b:Tr ide.tip.buildRun}" Margin="4,0,1,0">
                             <StackPanel Orientation="Horizontal">
                                 <Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Run}" />
                                 <TextBlock Text="{b:Tr ide.cmd.buildRun}" Margin="5,0,2,0" VerticalAlignment="Center" FontWeight="SemiBold" />
