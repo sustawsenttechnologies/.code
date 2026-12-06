@@ -153,7 +153,7 @@
     "ide.window.minimize": "Minimize",
     "ide.window.maximize": "Maximize",
     "ide.window.close": "Close",
-    "ide.quickLaunch.hint": "Quick Launch (Ctrl+Q)",
+    "ide.quickLaunch.hint": "Search commands, files, projects (Ctrl+Q)",
     "ide.quickLaunch.none": "Quick Launch: no results for \"{0}\"",
     "ide.webview.missing": "The Microsoft Edge WebView2 Runtime is required for the code editor and the Instructions tab. Download it from:",
     "ide.untitled": "Untitled {0}",
@@ -177,9 +177,14 @@
     "ide.menu.editorTheme": "Editor Theme",
     "ide.menu.theme.dark": "Dark",
     "ide.menu.theme.light": "Light",
-    "ide.menu.theme.aeroDark": "Aero Dark (Liquid Glass)",
+    "ide.menu.theme.aeroDark": "Aero Dark (Liquid Glass)",
+    "ide.ql.recent": "Recent project",
+    "ide.ql.gotoLine": "Go to line {0}",
+    "ide.container.project": "{0} was built from the project {1}, which is now open",
+    "ide.container.recovered": "{0} has no stored source: {1} files recovered from the program (minified) in {2}",
+    "ide.menu.openContainer": "Open .code / .code18 File...",
     "ide.container.opened": "{0}: {1} source files opened as a project in {2}",
-    "ide.container.noSource": "{0} contains no source code (it was built without it or by an earlier version). The Inspector shows its contents.",
+    "ide.container.noSource": "{0} has no source code that can be opened: it holds a compiled program (built before version 18.1.12 or without source). The Container Inspector shows its contents.",
     "ide.menu.includeSource": "Include Source Code in .code Files",
     "ide.menu.autoSave": "Auto Save",
     "ide.menu.restoreSession": "Reopen Files at Start",

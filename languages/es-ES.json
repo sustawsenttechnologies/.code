@@ -153,7 +153,7 @@
     "ide.window.minimize": "Minimizar",
     "ide.window.maximize": "Maximizar",
     "ide.window.close": "Cerrar",
-    "ide.quickLaunch.hint": "Inicio rápido (Ctrl+Q)",
+    "ide.quickLaunch.hint": "Buscar comandos, archivos, proyectos (Ctrl+Q)",
     "ide.quickLaunch.none": "Inicio rápido: no hay resultados para \"{0}\"",
     "ide.webview.missing": "El editor de código y la pestaña Instrucciones requieren Microsoft Edge WebView2 Runtime. Descárguelo de:",
     "ide.untitled": "Sin título {0}",
@@ -177,9 +177,14 @@
     "ide.menu.editorTheme": "Tema del editor",
     "ide.menu.theme.dark": "Oscuro",
     "ide.menu.theme.light": "Claro",
-    "ide.menu.theme.aeroDark": "Aero oscuro (Liquid Glass)",
+    "ide.menu.theme.aeroDark": "Aero oscuro (Liquid Glass)",
+    "ide.ql.recent": "Proyecto reciente",
+    "ide.ql.gotoLine": "Ir a la línea {0}",
+    "ide.container.project": "{0} se compiló a partir del proyecto {1}, que ahora está abierto",
+    "ide.container.recovered": "{0} no tiene código guardado: se recuperaron {1} archivos del programa (minificados) en {2}",
+    "ide.menu.openContainer": "Abrir archivo .code / .code18...",
     "ide.container.opened": "{0}: {1} archivos de código abiertos como proyecto en {2}",
-    "ide.container.noSource": "{0} no contiene código fuente (se compiló sin él o con una versión anterior). El Inspector muestra su contenido.",
+    "ide.container.noSource": "{0} no contiene código fuente que se pueda abrir: contiene un programa compilado (compilado antes de la versión 18.1.12 o sin código). El Inspector de contenedor muestra su contenido.",
     "ide.menu.includeSource": "Incluir el código fuente en los archivos .code",
     "ide.menu.autoSave": "Guardado automático",
     "ide.menu.restoreSession": "Volver a abrir los archivos al iniciar",

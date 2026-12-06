@@ -271,23 +271,6 @@ public partial class MainWindow : Window
         if (cmd is RoutedCommand routed && routed.CanExecute(null, this)) routed.Execute(null, this);
     }
 
-    private void QuickLaunch_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Escape) { QuickLaunchBox.Clear(); _activeDoc?.View.FocusEditor(); return; }
-        if (e.Key != Key.Enter) return;
-        string query = QuickLaunchBox.Text.Trim();
-        if (query.Length == 0) return;
-        var match = Flatten(MainMenu.Items.OfType<MenuItem>())
-            .FirstOrDefault(m => m.Items.Count == 0 && m.IsEnabled && HeaderText(m).Contains(query, StringComparison.CurrentCultureIgnoreCase));
-        if (match is null) { SetStatus(Loc.T("ide.quickLaunch.none", query), StatusKind.Ready); return; }
-        QuickLaunchBox.Clear();
-        if (match.Command is RoutedCommand rc) rc.Execute(null, this);
-        else match.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-    }
-
-    private static IEnumerable<MenuItem> Flatten(IEnumerable<MenuItem> items) =>
-        items.SelectMany(i => new[] { i }.Concat(Flatten(i.Items.OfType<MenuItem>())));
-
     private static string HeaderText(MenuItem m) =>
         (m.Header as string ?? (m.Command as RoutedUICommand)?.Text ?? "").Replace("_", "");
 
@@ -396,18 +379,22 @@ public partial class MainWindow : Window
     public void OpenContainer(string path)
     {
         ShowInspector(path, activate: false);
+        // Built by .code 18 into <project>\bin\<configuration>: the project itself is right there.
+        if (ProjectOfBuildOutput(path) is { } project)
+        {
+            _settings.Remember(_settings.RecentFiles, path);
+            OpenProject(project);
+            SetStatus(Loc.T("ide.container.project", Path.GetFileName(path), project), StatusKind.Ready);
+            return;
+        }
         string target;
         int count;
         string? entry;
+        bool stored;
         try
         {
             using var reader = ContainerReader.Open(path);
-            if (!SourceBundle.Has(reader))
-            {
-                InspectorPane.IsActive = true;
-                SetStatus(Loc.T("ide.container.noSource", Path.GetFileName(path)), StatusKind.Ready);
-                return;
-            }
+            stored = SourceBundle.Has(reader);
             var manifest = reader.Manifest;
             string origin = path + "|" + reader.Header.BuildUnixMs;
             string name = string.Concat(Path.GetFileNameWithoutExtension(path)
@@ -418,11 +405,19 @@ public partial class MainWindow : Window
             if (Directory.Exists(target))
             {
                 // Opened before: keep the changes made since then.
-                count = reader.Sections.Count(SourceBundle.IsSource);
+                count = Directory.EnumerateFiles(target, "*", SearchOption.AllDirectories).Count() - 1;
             }
             else
             {
-                count = SourceBundle.Extract(reader, target);
+                // Older containers have no stored source: recover what the program carries (Python modules, scripts).
+                count = stored ? SourceBundle.Extract(reader, target) : SourceBundle.Recover(reader, target);
+                if (count == 0)
+                {
+                    if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
+                    InspectorPane.IsActive = true;
+                    GlassMessageBox.Show(this, Loc.T("ide.container.noSource", Path.GetFileName(path)), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
                 File.WriteAllText(Path.Combine(target, OriginFile), origin);
                 File.SetAttributes(Path.Combine(target, OriginFile), FileAttributes.Hidden);
             }
@@ -436,11 +431,31 @@ public partial class MainWindow : Window
         _settings.Remember(_settings.RecentFiles, path);
         OpenFolder(target);
         if (entry is not null) OpenFile(entry);
-        SetStatus(Loc.T("ide.container.opened", Path.GetFileName(path), count, target), StatusKind.Ready);
+        SetStatus(Loc.T(stored ? "ide.container.opened" : "ide.container.recovered", Path.GetFileName(path), count, target), StatusKind.Ready);
+    }
+
+    private static string? ProjectOfBuildOutput(string container)
+    {
+        for (var dir = new DirectoryInfo(Path.GetDirectoryName(container)!); dir?.Parent is { } parent; dir = parent)
+        {
+            if (!dir.Name.Equals("bin", StringComparison.OrdinalIgnoreCase)) continue;
+            try
+            {
+                return parent.EnumerateFiles().Any(f => !f.Name.StartsWith('.')) ? parent.FullName : null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+        }
+        return null;
     }
 
     /// <summary>Hidden file in a project unpacked from a container: which container (and build) it came from.</summary>
     private const string OriginFile = ".code18origin";
+
+    private void OpenContainer_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog { Filter = Loc.T("ide.filter.containers") + "|*.code;*.code18", InitialDirectory = _projectRoot ?? "" };
+        if (dlg.ShowDialog(this) == true) OpenContainer(dlg.FileName);
+    }
 
     private static bool IsOrigin(string folder, string origin)
     {
@@ -1154,6 +1169,8 @@ public partial class MainWindow : Window
             SectionList.ItemsSource = reader.Sections.Select(s => new SectionRow(s, s.Index == h.EntrySection)).ToList();
             SectionPreview.Clear();
             _inspectedPath = path;
+            // Show the entry section right away instead of an empty preview.
+            SectionList.SelectedIndex = (int)h.EntrySection;
         }
         catch (Exception ex) when (ex is ContainerFormatException or IOException or UnauthorizedAccessException)
         {

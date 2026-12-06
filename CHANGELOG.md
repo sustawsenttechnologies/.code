@@ -2,6 +2,13 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.14
+
+- Opening a .code / .code18 file always leads to code: a file built into a project's bin folder opens that project; a file without stored source (built before 18.1.12) is recovered into a project: Python modules with their functions put back in place, and the script files of other programs. Only compiled programs without source show a message and the Container Inspector.
+- The Container Inspector shows the entry section right away instead of an empty preview.
+- File > Open .code / .code18 File... lists only .code and .code18 files.
+- Quick Launch (Ctrl+Q) is now a search with a result list: menu commands with their place in the menu and shortcut, files of the open project and recent projects. Arrow keys and Enter choose, and ":42" goes to line 42.
+
 ## 18.1.13
 
 - Start page: a recent project opens with its main file in a tab next to the start page, and the list shows the project name above its path.

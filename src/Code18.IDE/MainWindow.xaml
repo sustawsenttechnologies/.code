@@ -109,11 +109,56 @@
                             </StackPanel>
                         </Border>
 
-                        <Border DockPanel.Dock="Right" Width="230" Height="21" Margin="0,0,10,0" CornerRadius="2" VerticalAlignment="Center"
+                        <Border DockPanel.Dock="Right" Width="300" Height="21" Margin="0,0,10,0" CornerRadius="2" VerticalAlignment="Center"
                                 Background="#40FFFFFF" BorderBrush="#60FFFFFF" BorderThickness="1" WindowChrome.IsHitTestVisibleInChrome="True">
                             <Grid>
                                 <TextBox x:Name="QuickLaunchBox" Background="Transparent" BorderThickness="0" Foreground="White" CaretBrush="White"
-                                         VerticalContentAlignment="Center" Padding="4,0,22,0" KeyDown="QuickLaunch_KeyDown" />
+                                         VerticalContentAlignment="Center" Padding="4,0,22,0" PreviewKeyDown="QuickLaunch_KeyDown"
+                                         TextChanged="QuickLaunch_TextChanged" />
+                                <Popup x:Name="QuickLaunchPopup" PlacementTarget="{Binding ElementName=QuickLaunchBox}" Placement="Bottom" VerticalOffset="3"
+                                       StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                                    <Border Width="420" Background="{DynamicResource Menu.PopupBackground}" BorderBrush="{DynamicResource Menu.PopupBorder}" BorderThickness="1" Padding="2">
+                                        <ListBox x:Name="QuickLaunchList" MaxHeight="440" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Menu.Text}"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseLeftButtonUp="QuickLaunchList_Click">
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Menu.Text}" />
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ListBoxItem">
+                                                                <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="2" Padding="4,1">
+                                                                    <ContentPresenter />
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Menu.HoverFill}" />
+                                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Menu.HoverBorder}" />
+                                                                    </Trigger>
+                                                                    <Trigger Property="IsSelected" Value="True">
+                                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Menu.HoverFill}" />
+                                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Menu.HoverBorder}" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="2,2">
+                                                        <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Gesture}" Margin="12,0,2,0" VerticalAlignment="Center" Foreground="{DynamicResource Menu.TextMuted}" />
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{Binding Detail}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Menu.TextMuted}" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </Border>
+                                </Popup>
                                 <TextBlock Text="{b:Tr ide.quickLaunch.hint}" Foreground="#B0FFFFFF" Margin="7,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
@@ -145,6 +190,7 @@
                         <Separator />
                         <MenuItem Header="{b:Tr ide.cmd.openFolder}" Command="{x:Static local:IdeCommands.OpenFolder}"><MenuItem.Icon><Image Source="{StaticResource Icon.Folder}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.cmd.openFile}" Command="{x:Static local:IdeCommands.OpenFile}"><MenuItem.Icon><Image Source="{StaticResource Icon.OpenFolder}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.menu.openContainer}" Click="OpenContainer_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.CodeFile}" /></MenuItem.Icon></MenuItem>
                         <Separator />
                         <MenuItem Header="{b:Tr ide.cmd.save}" Command="{x:Static local:IdeCommands.Save}"><MenuItem.Icon><Image Source="{StaticResource Icon.Save}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.cmd.saveAs}" Command="{x:Static local:IdeCommands.SaveAs}" />

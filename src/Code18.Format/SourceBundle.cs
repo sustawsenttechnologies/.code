@@ -116,6 +116,56 @@ public static class SourceBundle
 
     public static bool IsSource(SectionInfo s) => s.Kind == SectionKind.Resource && s.Name.StartsWith(Prefix, StringComparison.Ordinal);
 
+    private static readonly HashSet<string> ScriptExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".py", ".js", ".mjs", ".cjs", ".ts", ".php", ".rb", ".json", ".html", ".css", ".txt", ".md", ".toml", ".yaml", ".yml", ".xml",
+    };
+
+    /// <summary>
+    /// For containers without stored source (built before 18.1.12, or with it turned off): rebuilds what the program itself
+    /// carries. Python modules come back minified, with their lazily loaded functions put back in place; script files of
+    /// other programs (JavaScript, PHP, Ruby ...) are written as they are. Returns how many files were written.
+    /// </summary>
+    public static int Recover(ContainerReader reader, string destination)
+    {
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(destination)) + Path.DirectorySeparatorChar;
+        int count = 0;
+        void Write(string rel, byte[] data)
+        {
+            string full = Path.GetFullPath(Path.Combine(root, rel));
+            if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return;
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            File.WriteAllBytes(full, data);
+            count++;
+        }
+
+        var functions = reader.Sections.Where(s => s.Kind == SectionKind.Function)
+            .ToDictionary(s => s.Name, s => s.Index, StringComparer.Ordinal);
+        foreach (var s in reader.Sections)
+        {
+            if (s.Kind is SectionKind.Module or SectionKind.Package)
+            {
+                string text = reader.ReadSectionText(s.Index);
+                // name=__c18_lazy__('name') stands for a function stored in its own section ("module:name").
+                text = System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^(\s*)([A-Za-z_]\w*)=__c18_lazy__\('\2'\)\s*$", m =>
+                    functions.TryGetValue(s.Name + ":" + m.Groups[2].Value, out int f)
+                        ? Indent(reader.ReadSectionText(f).TrimEnd('\n'), m.Groups[1].Value)
+                        : m.Value);
+                string rel = s.Name.Replace('.', '/') + (s.Kind == SectionKind.Package ? "/__init__.py" : ".py");
+                Write(rel, System.Text.Encoding.UTF8.GetBytes(text));
+            }
+            else if (s.Kind == SectionKind.File && ScriptExtensions.Contains(Path.GetExtension(s.Name))
+                     && !s.Name.Contains("node_modules/", StringComparison.OrdinalIgnoreCase))
+            {
+                Write(s.Name, reader.ReadSection(s.Index));
+            }
+        }
+        return count;
+    }
+
+    private static string Indent(string text, string indent) =>
+        indent.Length == 0 ? text : string.Join('\n', text.Split('\n').Select(l => l.Length == 0 ? l : indent + l));
+
     /// <summary>Writes the stored source files into <paramref name="destination"/>; returns how many were written.</summary>
     public static int Extract(ContainerReader reader, string destination)
     {

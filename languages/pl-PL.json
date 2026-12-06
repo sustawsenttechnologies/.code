@@ -144,7 +144,7 @@
     "ide.window.minimize": "Minimalizuj",
     "ide.window.maximize": "Maksymalizuj",
     "ide.window.close": "Zamknij",
-    "ide.quickLaunch.hint": "Szybkie uruchamianie (Ctrl+Q)",
+    "ide.quickLaunch.hint": "Szukaj poleceń, plików, projektów (Ctrl+Q)",
     "ide.quickLaunch.none": "Szybkie uruchamianie: brak wyników dla „{0}”",
     "ide.webview.missing": "Edytor kodu i karta Instrukcje wymagają środowiska Microsoft Edge WebView2. Pobierz je z:",
     "ide.untitled": "Bez tytułu {0}",
@@ -167,9 +167,14 @@
     "ide.menu.editorTheme": "Motyw edytora",
     "ide.menu.theme.dark": "Ciemny",
     "ide.menu.theme.light": "Jasny",
-    "ide.menu.theme.aeroDark": "Aero ciemny (Liquid Glass)",
+    "ide.menu.theme.aeroDark": "Aero ciemny (Liquid Glass)",
+    "ide.ql.recent": "Ostatni projekt",
+    "ide.ql.gotoLine": "Przejdź do wiersza {0}",
+    "ide.container.project": "{0} został zbudowany z projektu {1}, który jest teraz otwarty",
+    "ide.container.recovered": "{0} nie zawiera zapisanego kodu: odzyskano {1} plików z programu (zminifikowane) w {2}",
+    "ide.menu.openContainer": "Otwórz plik .code / .code18...",
     "ide.container.opened": "{0}: otwarto {1} plików źródłowych jako projekt w {2}",
-    "ide.container.noSource": "{0} nie zawiera kodu źródłowego (został zbudowany bez niego lub we wcześniejszej wersji). Inspektor pokazuje jego zawartość.",
+    "ide.container.noSource": "{0} nie zawiera kodu źródłowego, który można otworzyć: zawiera skompilowany program (zbudowany przed wersją 18.1.12 lub bez kodu). Inspektor kontenera pokazuje jego zawartość.",
     "ide.menu.includeSource": "Dołączaj kod źródłowy do plików .code",
     "ide.menu.autoSave": "Autozapis",
     "ide.menu.restoreSession": "Otwieraj pliki przy starcie",

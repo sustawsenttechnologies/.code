@@ -20,6 +20,9 @@ public sealed record FindHit(string File, string RelativePath, int Line, int Col
     public string LineText => Line.ToString(Loc.Culture);
 }
 
+/// <summary>A Quick Launch result: a menu command, a file of the open project, a recent project or "go to line".</summary>
+public sealed record QuickItem(string Title, string Detail, string Gesture, ImageSource? Icon, Action Run, int Rank);
+
 /// <summary>Editor view options, auto save, session restore, Find in Files, Task List and the explorer context menu.</summary>
 public partial class MainWindow
 {
@@ -174,6 +177,126 @@ public partial class MainWindow
         OpenFile(hit.File);
         var doc = _docs.FirstOrDefault(d => string.Equals(d.FilePath, hit.File, StringComparison.OrdinalIgnoreCase));
         if (doc is not null) await doc.View.RevealLineAsync(hit.Line, hit.Column);
+    }
+
+    // ================================================================== quick launch (Ctrl+Q)
+
+    private List<(string Full, string Rel)>? _projectFiles;
+    private string? _projectFilesRoot;
+
+    private void QuickLaunch_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        string query = QuickLaunchBox.Text.Trim();
+        if (query.Length == 0) { QuickLaunchPopup.IsOpen = false; return; }
+        if (!QuickLaunchPopup.IsOpen) _projectFilesRoot = null; // a new search sees new files
+        var items = QuickResults(query);
+        QuickLaunchList.ItemsSource = items;
+        QuickLaunchList.SelectedIndex = items.Count > 0 ? 0 : -1;
+        QuickLaunchPopup.IsOpen = true;
+    }
+
+    private void QuickLaunch_KeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Escape:
+                QuickLaunchBox.Clear();
+                _activeDoc?.View.FocusEditor();
+                e.Handled = true;
+                break;
+            case Key.Down or Key.Up when QuickLaunchList.Items.Count > 0:
+                int i = QuickLaunchList.SelectedIndex + (e.Key == Key.Down ? 1 : -1);
+                QuickLaunchList.SelectedIndex = Math.Clamp(i, 0, QuickLaunchList.Items.Count - 1);
+                QuickLaunchList.ScrollIntoView(QuickLaunchList.SelectedItem);
+                e.Handled = true;
+                break;
+            case Key.Enter:
+                RunQuickItem(QuickLaunchList.SelectedItem as QuickItem);
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void QuickLaunchList_Click(object sender, MouseButtonEventArgs e)
+    {
+        var source = e.OriginalSource as DependencyObject;
+        while (source is not null and not ListBoxItem) source = VisualTreeHelper.GetParent(source);
+        if (source is ListBoxItem { DataContext: QuickItem item }) RunQuickItem(item);
+    }
+
+    private void RunQuickItem(QuickItem? item)
+    {
+        if (item is null)
+        {
+            if (QuickLaunchBox.Text.Trim() is { Length: > 0 } q) SetStatus(Loc.T("ide.quickLaunch.none", q), StatusKind.Ready);
+            return;
+        }
+        QuickLaunchPopup.IsOpen = false;
+        QuickLaunchBox.Clear();
+        item.Run();
+    }
+
+    private List<QuickItem> QuickResults(string query)
+    {
+        var results = new List<QuickItem>();
+        int Score(string title, string detail) =>
+            title.StartsWith(query, StringComparison.CurrentCultureIgnoreCase) ? 0
+            : title.Contains(query, StringComparison.CurrentCultureIgnoreCase) ? 1
+            : detail.Contains(query, StringComparison.CurrentCultureIgnoreCase) ? 2 : -1;
+
+        // ":42" jumps to a line of the open file.
+        if (query.StartsWith(':') && int.TryParse(query[1..], out int line) && line > 0 && _activeDoc is { } doc)
+            results.Add(new QuickItem(Loc.T("ide.ql.gotoLine", line), doc.DisplayName, "Ctrl+G", (ImageSource)FindResource("Icon.Find"),
+                () => _ = doc.View.RevealLineAsync(line), -1));
+
+        // Menu commands, with their place in the menu and their shortcut.
+        void Walk(ItemsControl parent, string path)
+        {
+            foreach (var m in parent.Items.OfType<MenuItem>())
+            {
+                string header = HeaderText(m);
+                string place = path.Length == 0 ? header : path + " > " + header;
+                if (m.Items.OfType<MenuItem>().Any()) { Walk(m, place); continue; }
+                if (!m.IsEnabled || header.Length == 0 || header == "...") continue;
+                if (m.Command is RoutedCommand rc && !rc.CanExecute(null, this)) continue;
+                int s = Score(header, path);
+                if (s < 0) continue;
+                var item = m;
+                string gesture = m.InputGestureText is { Length: > 0 } g ? g
+                    : (m.Command as RoutedUICommand)?.InputGestures.OfType<KeyGesture>().FirstOrDefault()?.GetDisplayStringForCulture(Loc.Culture) ?? "";
+                results.Add(new QuickItem(header, path, gesture, (m.Icon as Image)?.Source, () =>
+                {
+                    if (item.IsCheckable && item.Command is null) item.IsChecked = !item.IsChecked;
+                    if (item.Command is RoutedCommand cmd) cmd.Execute(null, this);
+                    else item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                }, s));
+            }
+        }
+        Walk(MainMenu, "");
+
+        // Files of the open project.
+        if (_projectRoot is { } root)
+        {
+            if (_projectFilesRoot != root)
+            {
+                _projectFiles = SourceBundle.Collect(root);
+                _projectFilesRoot = root;
+            }
+            foreach (var (full, rel) in _projectFiles!)
+            {
+                int s = Score(Path.GetFileName(full), rel);
+                if (s >= 0) results.Add(new QuickItem(Path.GetFileName(full), rel, "", FileNode.IconFor(full, false), () => OpenFile(full), 10 + s));
+            }
+        }
+
+        // Recent projects.
+        foreach (string folder in _settings.RecentFolders.Where(Directory.Exists))
+        {
+            string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+            int s = Score(name, folder);
+            if (s >= 0) results.Add(new QuickItem(name, Loc.T("ide.ql.recent") + " - " + folder, "", (ImageSource)FindResource("Icon.Folder"), () => OpenProject(folder), 20 + s));
+        }
+        return results.OrderBy(r => r.Rank).Take(40).ToList();
     }
 
     // ================================================================== explorer context menu
