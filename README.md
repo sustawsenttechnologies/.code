@@ -2,7 +2,7 @@
   <img src="assets/icons/ide.png" width="96" alt=".code 18" />
 </p>
 
-<h1 align="center">.code 18</h1>
+<h1 align="center">.code 18 (2018)</h1>
 
 <p align="center">
   A complete development environment for Windows.<br />
