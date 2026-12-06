@@ -312,6 +312,7 @@ public partial class MainWindow : Window
         DocumentPane.Children.Add(layout);
         layout.IsActive = true;
         _activeDoc = doc;
+        UpdateStartPageClose();
         _ = view.SetThemeAsync(_settings.EditorTheme);
         _ = view.SetOptionsAsync(_settings.WordWrap, _settings.Minimap, _settings.FontSize);
         _ = view.SetTextAsync(text, LanguageFor(path));
@@ -500,6 +501,17 @@ public partial class MainWindow : Window
         _ = UpdateProjectStatusAsync();
     }
 
+    /// <summary>Recent projects on the start page: opens the folder and its main file in a tab next to the start page.</summary>
+    public void OpenProject(string folder)
+    {
+        if (!Directory.Exists(folder)) return;
+        OpenFolder(folder);
+        string? main;
+        try { main = EntryFile(folder, new ContainerManifest()); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { main = null; }
+        if (main is not null) OpenFile(main);
+    }
+
     public void ShowNewProject(string? templateId)
     {
         var dialog = new NewProjectDialog(_settings, templateId) { Owner = this };
@@ -565,7 +577,7 @@ public partial class MainWindow : Window
             _docs.FirstOrDefault(d => d.View == view)?.Layout.Close();
         else if (Dock.ActiveContent is InstructionsView) _instructionsDoc?.Close();
         else if (_activeDoc is not null) _activeDoc.Layout.Close();
-        else _startPage?.Close();
+        else if (_startPage is { CanClose: true }) _startPage.Close();
     }
 
     private readonly HashSet<LayoutDocument> _closingConfirmed = [];
@@ -593,13 +605,16 @@ public partial class MainWindow : Window
             _instructions?.Detach();
             _instructions = null;
             _instructionsDoc = null;
-            return;
         }
-        var doc = _docs.FirstOrDefault(d => d.Layout == e.Document);
-        if (doc is null) return;
-        _docs.Remove(doc);
-        doc.View.DisposeWebView();
-        if (_activeDoc == doc) _activeDoc = _docs.LastOrDefault();
+        else if (_docs.FirstOrDefault(d => d.Layout == e.Document) is { } doc)
+        {
+            _docs.Remove(doc);
+            doc.View.DisposeWebView();
+            if (_activeDoc == doc) _activeDoc = _docs.LastOrDefault();
+        }
+        // The last tab closed: the start page comes back (and cannot be closed while it is alone).
+        if (!Dock.Layout.Descendents().OfType<LayoutDocument>().Any()) ShowStartPage();
+        UpdateStartPageClose();
     }
 
     private void Dock_ActiveContentChanged(object? sender, EventArgs e)
@@ -629,6 +644,14 @@ public partial class MainWindow : Window
             DocumentPane.Children.Insert(0, _startPage);
         }
         _startPage.IsActive = true;
+        UpdateStartPageClose();
+    }
+
+    /// <summary>The start page can be closed only while another tab is open (its close button is hidden otherwise).</summary>
+    private void UpdateStartPageClose()
+    {
+        if (_startPage is null) return;
+        _startPage.CanClose = Dock.Layout.Descendents().OfType<LayoutDocument>().Any(d => d != _startPage);
     }
 
     private void ShowStartPage_Click(object sender, RoutedEventArgs e) => ShowStartPage();
@@ -647,6 +670,7 @@ public partial class MainWindow : Window
                 Content = _instructions,
             };
             DocumentPane.Children.Add(_instructionsDoc);
+            UpdateStartPageClose();
         }
         _instructionsDoc.IsActive = true;
         _instructions!.Show(toolchainId ?? InstructionsView.OverviewId);

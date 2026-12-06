@@ -10,6 +10,8 @@ namespace Code18.IDE.Views;
 
 public sealed record StartTemplate(string Id, string Name, string Language, string Description, ImageSource? Logo);
 
+public sealed record RecentProject(string Name, string Path);
+
 public sealed record StartTool(string Id, string Name, string Version, string Home, ImageSource? Logo);
 
 public partial class StartPage : UserControl
@@ -49,7 +51,7 @@ public partial class StartPage : UserControl
     private async Task RefreshAsync()
     {
         var recent = _recent.Where(Directory.Exists).ToList();
-        RecentList.ItemsSource = recent;
+        RecentList.ItemsSource = recent.Select(p => new RecentProject(Path.GetFileName(Path.TrimEndingDirectorySeparator(p)), p)).ToList();
         NoRecent.Visibility = recent.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         RefreshTemplates();
 
@@ -96,7 +98,7 @@ public partial class StartPage : UserControl
 
     private void Recent_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: string path }) _main.OpenFolder(path);
+        if (sender is Button { Tag: string path }) _main.OpenProject(path);
     }
 
     private static void CopyDirectory(string source, string target)

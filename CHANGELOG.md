@@ -2,6 +2,11 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.13
+
+- Start page: a recent project opens with its main file in a tab next to the start page, and the list shows the project name above its path.
+- The start page can be closed only while another tab is open; its close button appears then. When the last tab is closed, the start page returns.
+
 ## 18.1.12
 
 - .code and .code18 files open in .code 18 again, without the Redistributable. Packing now stores the project's source code in the file, and opening it unpacks the source as a project that can be edited and built again. The Inspector still shows the container. Build > Include Source Code in .code Files (or c18c build --no-source) turns this off.
