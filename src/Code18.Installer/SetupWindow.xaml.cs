@@ -457,7 +457,7 @@ public partial class SetupWindow : Window
             row.Children.Add(text);
             FixLegend.Children.Add(row);
         }
-        SetUpdateState("Icon.Find", Loc.T("setup.fix.upd.checking"), Loc.T("setup.upd.source", UpdateFeed.Repository));
+        SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.checking"), Loc.T("setup.upd.source", UpdateFeed.Repository));
         _ = Task.Run(async () =>
         {
             using var http = UpdateFeed.CreateClient();
@@ -467,7 +467,7 @@ public partial class SetupWindow : Window
             if (t.IsFaulted)
                 SetUpdateState("Icon.Warning", Loc.T("setup.fix.upd.failed"), Loc.T("setup.fix.upd.how"));
             else if (t.Result is { } newer)
-                SetUpdateState("Icon.Refresh", Loc.T("setup.fix.upd.available", newer.Version.ToString(3)), Loc.T("setup.fix.upd.how"));
+                SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.available", newer.Version.ToString(3)), Loc.T("setup.fix.upd.how"));
             else
                 SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.latest"), Loc.T("setup.upd.checked", UpdateFeed.Repository));
         }));

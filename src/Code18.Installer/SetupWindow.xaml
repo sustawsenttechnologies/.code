@@ -741,7 +741,7 @@
                             <Border Style="{StaticResource Row}">
                                 <DockPanel>
                                     <Image x:Name="FixUpdateIcon" Style="{StaticResource Ico}" />
-                                    <TextBlock Style="{StaticResource Label}" Text="{b:Tr setup.upd.check}" />
+                                    <TextBlock Style="{StaticResource Label}" Text="{b:Tr setup.fix.updates}" />
                                     <StackPanel>
                                         <TextBlock x:Name="FixUpdateTitle" Foreground="#FF16324F" TextWrapping="Wrap" />
                                         <TextBlock x:Name="FixUpdateText" FontSize="11.5" Foreground="{StaticResource Glass.TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0" />
