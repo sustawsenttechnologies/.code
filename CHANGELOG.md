@@ -2,6 +2,10 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.17
+
+- The Repair page of Setup is a plain list (product, installed version, folder, updates, size on disk) with the icons of the editor menus, and the "Repair > Finish" step bar of Setup.
+
 ## 18.1.16
 
 - Repair is opened only from Settings > Updates > Modify Installation; the Repair button is no longer on the Languages and tools page of Setup.

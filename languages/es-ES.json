@@ -16,6 +16,7 @@
     "setup.step.install": "Instalar",
     "setup.step.tools": "Lenguajes y herramientas",
     "setup.step.runtimes": "Entornos de ejecución",
+    "setup.step.repair": "Reparación",
     "setup.step.finish": "Finalizar",
 
     "setup.choose.title": "Elija qué desea instalar",

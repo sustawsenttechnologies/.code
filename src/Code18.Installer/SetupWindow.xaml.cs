@@ -25,7 +25,7 @@ public partial class SetupWindow : Window
 {
     private enum Page { Choose, Language, Progress, Components, Downloads, Update, Fix, Result, Legal }
     private enum ResultKind { Installed, Modified, Uninstalled, Failed, ConfirmUninstall, MissingPayload, NotInstalled, UpToDate, Repaired }
-    private enum Step { Product, Language, Install, Tools, Finish }
+    private enum Step { Product, Language, Install, Tools, Repair, Finish }
 
     private readonly InstallOptions _options;
     private readonly DispatcherTimer _ticker;
@@ -209,6 +209,7 @@ public partial class SetupWindow : Window
                 Step.Language => "setup.step.language",
                 Step.Install => "setup.step.install",
                 Step.Tools => _mode == InstallMode.Redistributable ? "setup.step.runtimes" : "setup.step.tools",
+                Step.Repair => "setup.step.repair",
                 _ => "setup.step.finish",
             };
             if (i > 0)
@@ -401,7 +402,10 @@ public partial class SetupWindow : Window
         Loc.ApplySavedOrSystem();
         _options.Repair = true;
         _installed = product;
-        HeroSubtitle.Text = Loc.T("setup.fix.hero");
+        _steps = [Step.Repair, Step.Finish];
+        SetStep(Step.Repair, compact: true, animate: false);
+        FixProductIcon.Source = IconFactory.CreateImage(product.Mode == InstallMode.Full ? Code18Icon.Ide : Code18Icon.Runtime, 16);
+        FixSource.Text = Loc.T("setup.upd.source", UpdateFeed.Repository);
         FixVersion.Text = $"{product.Version}  ·  {Loc.T(product.Mode == InstallMode.Full ? "setup.mode.full" : "setup.mode.redist")}";
         FixFolder.Text = product.Directory;
         FixFolder.ToolTip = product.Directory;
@@ -423,25 +427,37 @@ public partial class SetupWindow : Window
                 "Icons" => Color.FromRgb(0x5B, 0xB8, 0xF0),
                 _ => Color.FromRgb(0x9A, 0xA6, 0xB4),
             };
-            var fill = new LinearGradientBrush(Color.Multiply(color, 1.18f), color, 90);
+            var fill = new SolidColorBrush(color);
             FixBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(bytes, total / 200.0), GridUnitType.Star) });
-            var segment = new Border { Background = fill, BorderBrush = new SolidColorBrush(Color.FromArgb(0x60, 0xFF, 0xFF, 0xFF)), BorderThickness = new Thickness(0, 0, 1, 0) };
+            var segment = new Border { Background = fill, BorderBrush = Brushes.White, BorderThickness = new Thickness(0, 0, 1, 0) };
             Grid.SetColumn(segment, FixBar.ColumnDefinitions.Count - 1);
             FixBar.Children.Add(segment);
 
             string name = Loc.T("setup.fix.part." + (part.Length == 0 ? "other" : part.ToLowerInvariant()));
-            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 5) };
-            var swatch = new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(2), Background = fill, Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center };
+            ImageSource? icon = part switch
+            {
+                "IDE" => IconFactory.CreateImage(Code18Icon.Ide, 16),
+                "Setup" => IconFactory.CreateImage(Code18Icon.Setup, 16),
+                "Toolchains" => TryFindResource("Icon.Build") as ImageSource,
+                "Languages" => TryFindResource("Icon.TextFile") as ImageSource,
+                "Icons" => TryFindResource("Icon.Code18File") as ImageSource,
+                _ => TryFindResource("Icon.NewFile") as ImageSource,
+            };
+            var row = new DockPanel { Margin = new Thickness(0, 0, 22, 4) };
+            var image = new Image { Source = icon, Width = 16, Height = 16, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+            var swatch = new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Background = fill, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(swatch, Dock.Left);
-            var size = new TextBlock { Text = $"{Loc.Size(bytes)}  ({100.0 * bytes / total:0.#}%)", FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C)) };
-            DockPanel.SetDock(size, Dock.Right);
+            DockPanel.SetDock(image, Dock.Left);
+            var text = new TextBlock { FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x16, 0x32, 0x4F)), VerticalAlignment = VerticalAlignment.Center };
+            text.Inlines.Add(new System.Windows.Documents.Run(name + "  "));
+            text.Inlines.Add(new System.Windows.Documents.Run(Loc.Size(bytes)) { Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C)) });
             row.Children.Add(swatch);
-            row.Children.Add(size);
-            row.Children.Add(new TextBlock { Text = name, FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x16, 0x32, 0x4F)) });
+            row.Children.Add(image);
+            row.Children.Add(text);
             FixLegend.Children.Add(row);
         }
-
-        SetUpdateState("\uE895", Loc.T("setup.fix.upd.checking"), Loc.T("setup.upd.source", UpdateFeed.Repository));
+        SetUpdateState("Icon.Find", Loc.T("setup.fix.upd.checking"), Loc.T("setup.upd.source", UpdateFeed.Repository));
         _ = Task.Run(async () =>
         {
             using var http = UpdateFeed.CreateClient();
@@ -449,19 +465,19 @@ public partial class SetupWindow : Window
         }).ContinueWith(t => Dispatcher.BeginInvoke(() =>
         {
             if (t.IsFaulted)
-                SetUpdateState("\uE783", Loc.T("setup.fix.upd.failed"), Loc.T("setup.fix.upd.how"));
+                SetUpdateState("Icon.Warning", Loc.T("setup.fix.upd.failed"), Loc.T("setup.fix.upd.how"));
             else if (t.Result is { } newer)
-                SetUpdateState("\uE896", Loc.T("setup.fix.upd.available", newer.Version.ToString(3)), Loc.T("setup.fix.upd.how"));
+                SetUpdateState("Icon.Refresh", Loc.T("setup.fix.upd.available", newer.Version.ToString(3)), Loc.T("setup.fix.upd.how"));
             else
-                SetUpdateState("\uE930", Loc.T("setup.fix.upd.latest"), Loc.T("setup.upd.checked", UpdateFeed.Repository));
+                SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.latest"), Loc.T("setup.upd.checked", UpdateFeed.Repository));
         }));
         ShowPage(Page.Fix);
     }
 
-    /// <summary>Update state with a line icon from Segoe MDL2 Assets, like the tiles of the editor's Settings.</summary>
-    private void SetUpdateState(string glyph, string title, string text)
+    /// <summary>Update state with an Aero icon of the .code 18 icon set.</summary>
+    private void SetUpdateState(string icon, string title, string text)
     {
-        FixUpdateIcon.Text = glyph;
+        FixUpdateIcon.Source = TryFindResource(icon) as ImageSource;
         FixUpdateTitle.Text = title;
         FixUpdateText.Text = text;
     }
@@ -973,7 +989,7 @@ public partial class SetupWindow : Window
     private void ShowResult(ResultKind kind)
     {
         _result = kind;
-        if (kind is ResultKind.Installed or ResultKind.Modified) SetStep(Step.Finish, compact: _heroCompact || _options.Modify);
+        if (kind is ResultKind.Installed or ResultKind.Modified or ResultKind.Repaired) SetStep(Step.Finish, compact: _heroCompact || _options.Modify || _options.Repair);
         ResultExtra.Visibility = Visibility.Collapsed;
         ResultFailed.Visibility = Visibility.Collapsed;
         UninstallChoices.Visibility = Visibility.Collapsed;

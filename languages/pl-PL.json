@@ -15,6 +15,7 @@
     "setup.step.install": "Instalacja",
     "setup.step.tools": "Języki i narzędzia",
     "setup.step.runtimes": "Środowiska uruchomieniowe",
+    "setup.step.repair": "Naprawa",
     "setup.step.finish": "Zakończenie",
     "setup.choose.title": "Wybierz, co zainstalować",
     "setup.full.title": "Środowisko programistyczne .code 18",
