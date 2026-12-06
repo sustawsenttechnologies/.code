@@ -10,10 +10,10 @@
     <Code18Root>$(MSBuildThisFileDirectory)</Code18Root>
 
     <!-- Every released patch raises the last number (18.0.1, 18.0.2, ...). The GitHub release tag is v<Version>. -->
-    <Version>18.0.1</Version>
-    <FileVersion>18.0.1.0</FileVersion>
+    <Version>18.0.2</Version>
+    <FileVersion>18.0.2.0</FileVersion>
     <!-- Setup looks for updates in the latest release of this GitHub repository (owner/name). Detected automatically:
-         GitHub Actions sets GITHUB_REPOSITORY, build.ps1 reads it from the git remote "origin". -->
+         GitHub Actions sets GITHUB_REPOSITORY; local builds read the git remote "origin" (Code18.Installer.csproj). -->
     <UpdateRepository Condition="'$(UpdateRepository)' == ''">$(GITHUB_REPOSITORY)</UpdateRepository>
     <Company>.code 18</Company>
     <Product>.code 18</Product>

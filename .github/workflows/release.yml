@@ -37,7 +37,7 @@ jobs:
       - name: Build
         if: steps.version.outputs.exists != 'True'
         shell: pwsh
-        run: ./build.ps1
+        run: dotnet publish src/Code18.Installer/Code18.Installer.csproj -c Release
         env:
           CODE18_LICENSING_SECRET: ${{ secrets.CODE18_LICENSING_SECRET }}
 

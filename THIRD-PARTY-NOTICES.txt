@@ -1,4 +1,4 @@
-﻿.code 18 — THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+﻿.code 18 â€” THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
 
 .code 18 (the IDE, the Redistributable runtime and the installer) incorporates the third-party components
 listed below. Each component is licensed to you by its authors under the license reproduced here, not under
@@ -16,7 +16,7 @@ Devicon (language logos)                2.16.0         MIT                IDE, S
 
 IMPORTANT NOTE ABOUT LICENSE TYPES
 AvalonDock is MS-PL, WPF UI, Monaco and .NET are MIT. The WebView2 SDK (the managed wrapper and loader DLLs) is
-distributed by Microsoft under its own BSD-3-Clause-style license reproduced below — it is a permissive license
+distributed by Microsoft under its own BSD-3-Clause-style license reproduced below â€” it is a permissive license
 that allows commercial redistribution, but it is NOT one of MIT / Apache-2.0 / MS-PL. The WebView2 *Runtime*
 (Microsoft Edge engine) is not redistributed by .code 18; it is part of Windows 10/11 or installed by Microsoft.
 
@@ -35,9 +35,9 @@ Windows are trademarks of the Microsoft group of companies). Their use does not 
 
 ================================================================================
 Dirkster.AvalonDock, Dirkster.AvalonDock.Themes.Aero, Dirkster.AvalonDock.Themes.VS2013
-Version 4.72.1 — https://github.com/Dirkster99/AvalonDock
+Version 4.72.1 â€” https://github.com/Dirkster99/AvalonDock
 Copyright (c) 2007-2013 Xceed Software Inc.; Copyright (c) 2017-2023 Dirkster99 and AvalonDock contributors
-License: Microsoft Public License (MS-PL) — text copied from the package's LICENSE file
+License: Microsoft Public License (MS-PL) â€” text copied from the package's LICENSE file
 ================================================================================
 
 
@@ -76,7 +76,7 @@ A "contributor" is any person that distributes its contribution under this licen
 
 ================================================================================
 WPF UI (NuGet: WPF-UI)
-Version 3.0.5 — https://github.com/lepoco/wpfui
+Version 3.0.5 â€” https://github.com/lepoco/wpfui
 License: MIT (package license expression "MIT")
 ================================================================================
 
@@ -104,8 +104,8 @@ SOFTWARE.
 
 ================================================================================
 Monaco Editor (npm: monaco-editor)
-Version 0.52.2 — https://github.com/microsoft/monaco-editor
-License: MIT — text copied from the package's LICENSE file
+Version 0.52.2 â€” https://github.com/microsoft/monaco-editor
+License: MIT â€” text copied from the package's LICENSE file
 ================================================================================
 
 The MIT License (MIT)
@@ -132,8 +132,8 @@ SOFTWARE.
 
 ================================================================================
 Microsoft.Web.WebView2 SDK
-Version 1.0.2903.40 — https://aka.ms/webview2
-License: Microsoft BSD-3-Clause-style license — text copied from the package's LICENSE.txt
+Version 1.0.2903.40 â€” https://aka.ms/webview2
+License: Microsoft BSD-3-Clause-style license â€” text copied from the package's LICENSE.txt
 ================================================================================
 
 Copyright (C) Microsoft Corporation. All rights reserved.
@@ -165,7 +165,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
-Microsoft.Web.WebView2 — NOTICE.txt (third-party components of the WebView2 SDK), verbatim:
+Microsoft.Web.WebView2 â€” NOTICE.txt (third-party components of the WebView2 SDK), verbatim:
 --------------------------------------------------------------------------------
 NOTICES AND INFORMATION
 Do Not Translate or Localize
@@ -255,8 +255,8 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
 .NET Runtime and Windows Desktop (WPF) runtime
-Version 8.0 — https://github.com/dotnet/runtime, https://github.com/dotnet/wpf
-Redistributed only when .code 18 is built with build.ps1 -SelfContained. In that case the runtime's own
+Version 8.0 â€” https://github.com/dotnet/runtime, https://github.com/dotnet/wpf
+Redistributed only when .code 18 is published self-contained. In that case the runtime's own
 ThirdPartyNotices are also copied next to the binaries as DOTNET-THIRD-PARTY-NOTICES.txt.
 License: MIT
 ================================================================================
@@ -316,7 +316,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-APPENDIX A — Monaco Editor ThirdPartyNotices.txt (components bundled inside Monaco), verbatim
+APPENDIX A â€” Monaco Editor ThirdPartyNotices.txt (components bundled inside Monaco), verbatim
 
 ================================================================================
 

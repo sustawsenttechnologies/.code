@@ -9,14 +9,13 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Description>.code 18 Setup</Description>
     <Product>.code 18 Setup</Product>
-    <!-- Payload produced by build.ps1 (IDE + Runtime publish output). -->
     <Code18PayloadZip Condition="'$(Code18PayloadZip)' == ''">$(Code18Root)artifacts\payload.zip</Code18PayloadZip>
   </PropertyGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="$(Code18Root)LICENSE.txt" LogicalName="Code18.LICENSE.txt" />
     <EmbeddedResource Include="$(Code18Root)THIRD-PARTY-NOTICES.txt" LogicalName="Code18.THIRD-PARTY-NOTICES.txt" />
-    <EmbeddedResource Include="$(Code18PayloadZip)" LogicalName="Code18.payload.zip" Condition="Exists('$(Code18PayloadZip)')" />
+    <EmbeddedResource Include="$(Code18PayloadZip)" LogicalName="Code18.payload.zip" Condition="Exists('$(Code18PayloadZip)') and '$(_IsPublishing)' != 'true'" />
     <!-- Every language pack ships inside Setup; only the selected ones are copied to <install>\Languages. -->
     <EmbeddedResource Include="$(Code18Root)languages\*.json" LogicalName="Code18.Strings.%(Filename).json" />
   </ItemGroup>
@@ -28,4 +27,63 @@
   <ItemGroup>
     <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
   </ItemGroup>
-</Project>
+
+  <!--
+    Distribution build: `dotnet publish src\Code18.Installer -c Release` (or Publish in Visual Studio).
+    The IDE, c18c and the Redistributable are published into artifacts\stage, packed into payload.zip and embedded
+    in Setup; dist\ receives Code18Setup.exe with the legal files.
+  -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <Code18Stage>$(Code18Root)artifacts\stage\</Code18Stage>
+  </PropertyGroup>
+
+  <!-- Update source: the GitHub repository (GitHub Actions sets GITHUB_REPOSITORY, otherwise the git remote "origin"). -->
+  <Target Name="Code18UpdateSource" BeforeTargets="BeforeBuild" Condition="'$(UpdateRepository)' == ''">
+    <Exec Command="git remote get-url origin" ConsoleToMSBuild="true" IgnoreExitCode="true" ContinueOnError="true"
+          StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_Code18Origin" />
+    </Exec>
+    <PropertyGroup>
+      <UpdateRepository>$([System.Text.RegularExpressions.Regex]::Match('$(_Code18Origin)', 'github\.com[:/]([^/\s]+/[^/\s]+?)(\.git)?/?\s*$').Groups[1].Value)</UpdateRepository>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyMetadata Remove="UpdateRepository" />
+      <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="Code18Payload" BeforeTargets="BeforeBuild" DependsOnTargets="Code18UpdateSource" Condition="'$(_IsPublishing)' == 'true'">
+    <PropertyGroup>
+      <_Code18Publish>-c $(Configuration) -r win-x64 --self-contained false -p:PublishReadyToRun=true --nologo -v q</_Code18Publish>
+    </PropertyGroup>
+    <Message Importance="high" Text=".code 18 $(Version): publishing the payload (update source: $(UpdateRepository))" />
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(Code18Root)tools\fetch-monaco.ps1&quot;"
+          Condition="!Exists('$(Code18Root)src\Code18.IDE\wwwroot\monaco\vs\loader.js')" />
+    <RemoveDir Directories="$(Code18Stage)" />
+    <Exec Command="dotnet publish &quot;$(Code18Root)src\Code18.IDE\Code18.IDE.csproj&quot; $(_Code18Publish) -o &quot;$(Code18Stage)IDE&quot;" />
+    <Exec Command="dotnet publish &quot;$(Code18Root)src\Code18.Cli\Code18.Cli.csproj&quot; $(_Code18Publish) -o &quot;$(Code18Stage)IDE&quot;" />
+    <Exec Command="dotnet publish &quot;$(Code18Root)src\Code18.Runtime\Code18.Runtime.csproj&quot; $(_Code18Publish) -o &quot;$(Code18Stage)Runtime&quot;" />
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(Code18Root)tools\gen-notices.ps1&quot; -Output &quot;$(Code18Root)THIRD-PARTY-NOTICES.txt&quot;" />
+    <Copy SourceFiles="$(Code18Root)THIRD-PARTY-NOTICES.txt" DestinationFolder="$(Code18Stage)IDE" />
+    <Copy SourceFiles="$(Code18Root)THIRD-PARTY-NOTICES.txt" DestinationFolder="$(Code18Stage)Runtime" />
+    <ItemGroup>
+      <_Code18Pdb Include="$(Code18Stage)**\*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(_Code18Pdb)" />
+    <WriteLinesToFile File="$(Code18Stage)payload.json" Lines="{ &quot;version&quot;: &quot;$(Version)&quot;, &quot;selfContained&quot;: false }" Overwrite="true" />
+    <Delete Files="$(Code18PayloadZip)" />
+    <ZipDirectory SourceDirectory="$(Code18Stage)" DestinationFile="$(Code18PayloadZip)" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(Code18PayloadZip)" LogicalName="Code18.payload.zip" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="Code18Dist" AfterTargets="Publish" Condition="'$(_IsPublishing)' == 'true'">
+    <RemoveDir Directories="$(Code18Root)dist" />
+    <Copy SourceFiles="$(PublishDir)Code18Setup.exe;$(Code18Root)LICENSE.txt;$(Code18Root)THIRD-PARTY-NOTICES.txt" DestinationFolder="$(Code18Root)dist" />
+    <Message Importance="high" Text=".code 18 $(Version) installer: $(Code18Root)dist\Code18Setup.exe" />
+  </Target></Project>

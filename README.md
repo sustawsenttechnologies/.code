@@ -1,65 +1,112 @@
-# .code 18
+<p align="center">
+  <img src="assets/icons/ide.png" width="96" alt=".code 18" />
+</p>
 
-A development environment for Windows 10/11 (C#, .NET 8, WPF) with a Visual Studio 2018 style interface. It builds projects with each language's own compiler into normal program files in `bin\<configuration>` (Python runs from its `.py` files). Optionally, the result is also packed into one `.code` or `.code18` file that runs with a double-click.
+<h1 align="center">.code 18</h1>
 
-![IDE](assets/icons/ide.png) ![Runtime](assets/icons/runtime.png) ![.code18](assets/icons/code18.png)
+<p align="center">
+  A complete development environment for Windows.<br />
+  Write, build, run and package applications in 16 languages from one IDE.
+</p>
 
-## Languages and tools
+<p align="center">
+  <a href="https://github.com/sustawsenttechnologies/.code/releases/latest"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?label=release" alt="Latest release" /></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0a72c2" alt="Platform" />
+  <img src="https://img.shields.io/badge/.NET-8-512bd4" alt=".NET 8" />
+</p>
 
-C#, F#, Visual Basic (Console, Windows Forms, WPF), C, C++ (MSVC, Clang, Zig), Rust, Go, Zig, JavaScript, TypeScript, Electron, Deno, Bun, Python, PHP, Ruby, Java, Kotlin, Dart.
+---
 
-Setup downloads each toolchain from its publisher. None of them is bundled. Instructions for each one are built into the IDE (English and Polish).
+## Overview
 
-## Interface languages
+.code 18 brings the tools of a modern development workflow into a single, consistent environment. Projects are built
+with each language's own compiler and produce ordinary program files, so what you build in .code 18 runs anywhere the
+language normally runs. When a single file is more convenient, the same project can also be packed into a `.code` or
+`.code18` program that starts with a double-click.
 
-| Available | English (US), English (UK), Polski, Deutsch (Deutschland), Deutsch (Schweiz), Русский |
+### Highlights
+
+- **One IDE, 16 languages.** C#, F#, Visual Basic, C, C++, Rust, Go, Zig, JavaScript, TypeScript, Python, Java,
+  Kotlin, PHP, Ruby and Dart, plus Electron, Deno and Bun.
+- **Native builds.** Every project is compiled by its official toolchain into `bin\<configuration>`; nothing is
+  emulated or reinterpreted.
+- **Professional editor.** Monaco, the editor behind Visual Studio Code, with syntax highlighting, code completion
+  and a dockable window layout.
+- **Managed toolchains.** Setup downloads compilers and runtimes directly from their publishers, keeps them in one
+  place and detects toolchains that are already installed.
+- **Project templates.** Ready-to-run templates for console, desktop (Windows Forms, WPF) and web projects.
+- **Built-in documentation.** Step-by-step instructions for each language and tool, available inside the IDE.
+- **Single-file programs.** Optional `.code` (smallest size) and `.code18` (fastest start-up) packages, run by the
+  .code 18 Redistributable.
+- **Always up to date.** Setup checks for new releases and installs them in place.
+- **Localized.** English, Polish, German and Russian, with regional variants; more languages are on the way.
+
+## Installation
+
+1. Download `Code18Setup.exe` from the [latest release](https://github.com/sustawsenttechnologies/.code/releases/latest).
+2. Run it and follow the steps: display language, installation, then the languages and tools you want to use.
+
+**Requirements:** Windows 10 or Windows 11 (x64) and the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
+Windows offers to install the runtime automatically if it is missing.
+
+To update, open **.code 18 Setup** and choose **Update**. Setup finds the newest release, downloads it and installs it.
+
+### Command-line options
+
+| Option | Description |
 |---|---|
-| Coming soon | Français (France, Suisse), Italiano (Italia, Svizzera), Español (España, México), Português (Brasil, Portugal), Nederlands, Svenska, Norsk bokmål, Dansk, Suomi, Čeština, Slovenčina, Magyar, Română, Lietuvių, Українська, Türkçe, 日本語, 中文（简体）, 한국어 |
+| `/passive` | Install with a progress window only |
+| `/quiet` | Install without any user interface (log: `%TEMP%\code18-setup.log`) |
+| `/dir <path>` | Installation folder |
+| `/allusers` | Install for all users of the computer |
+| `/nodesktop` | Do not create a desktop shortcut |
+| `/modify`, `/langpage` | Change installed tools or display languages |
+| `/uninstall` | Remove .code 18 |
 
-A language pack is one file, `languages\<code>.json`. Missing texts are shown in English.
+## Building from source
 
-## Build
-
-Requires the .NET 8 SDK.
+Requirements: Windows, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and Git.
 
 ```powershell
-./build.ps1
+git clone https://github.com/sustawsenttechnologies/.code.git
+cd .code
+dotnet build Code18.sln
 ```
 
-The installer is written to `dist\Code18Setup.exe`. Add `-SelfContained` to bundle the .NET runtime.
+To produce the installer, publish the Setup project. It builds the IDE, the compiler CLI and the Redistributable,
+embeds them and writes `dist\Code18Setup.exe`:
 
-For development, `dotnet build Code18.sln` is enough.
+```powershell
+dotnet publish src/Code18.Installer -c Release
+```
 
-## Setup
+In Visual Studio, open `Code18.sln`, right-click **Code18.Installer** and choose **Publish**.
 
-Setup starts in English. Choose the full environment or the Redistributable, then the display language and language packs, install, and then choose the languages and tools (or runtimes) to download.
+## Repository layout
 
-| Option | Effect |
+| Path | Contents |
 |---|---|
-| `/redist`, `/ide` | install without asking which edition |
-| `/quiet`, `/passive` | no UI, or progress only |
-| `/dir <path>` | installation folder |
-| `/nodesktop` | no desktop shortcut |
-| `/modify`, `/langpage` | change tools or display languages |
-| `/uninstall` | remove |
+| `src/Code18.IDE` | The development environment: editor, docking, projects, templates, documentation |
+| `src/Code18.Compiler` | Project builders for every supported language |
+| `src/Code18.Toolchains` | Toolchain catalog, detection and installation |
+| `src/Code18.Runtime`, `src/Code18.Runtime.Core` | The Redistributable and program execution |
+| `src/Code18.Format` | The `.code` / `.code18` container format |
+| `src/Code18.Installer` | Setup, updates and the Redistributable installer |
+| `src/Code18.Cli` | `c18c`, the command-line compiler (`build`, `run`, `info`, `toolchains`) |
+| `src/Code18.Branding` | Theme, icons, logos and localization |
+| `languages` | Interface language packs |
+| `docs` | Language and tool instructions shown in the IDE |
 
-## Projects
+## Releases
 
-| Project | Contents |
-|---|---|
-| `Code18.IDE` | editor (Monaco in WebView2), docking, templates, Instructions |
-| `Code18.Runtime` | Redistributable window |
-| `Code18.Installer` | Setup |
-| `Code18.Cli` | `c18c build / run / info / toolchains` |
-| `Code18.Compiler` | project builders and the Python compiler |
-| `Code18.Toolchains` | toolchain catalog, detection, installation |
-| `Code18.Format`, `Code18.Runtime.Core` | container format and execution |
-| `Code18.Branding` | theme, icons, logos, localization |
+Releases are built and published automatically by GitHub Actions when the version in `Directory.Build.props`
+changes. Every release is tagged `v<version>` and contains `Code18Setup.exe`.
 
-## Container format
+## Language packs
 
-Little-endian, magic `C18\x1A`: a 64-byte header, a jump table of 32-byte section entries, a UTF-8 name pool and 8-byte aligned section data (raw or zlib, CRC32 per section). A `$manifest` section names the runtime and entry file. `.code` favours size; `.code18` favours start-up speed.
+Each interface language is a single file, `languages/<code>.json`. Texts that are not translated yet are shown in
+English, so a pack can be added and completed step by step.
 
-## License
+---
 
-MIT (`LICENSE.txt`). Replace ".code 18 Authors" with the rights holder in `LICENSE.txt` and `Directory.Build.props` before publishing. Dependency licences are in `THIRD-PARTY-NOTICES.txt`. The WebView2 SDK uses Microsoft's BSD-style licence. Language logos are trademarks of their owners.
+<sub>Language names and logos are trademarks of their respective owners.</sub>

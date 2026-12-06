@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Regenerates THIRD-PARTY-NOTICES.txt from the license files shipped inside the NuGet packages and Monaco,
   so every license text is copied verbatim (never retyped).
@@ -126,7 +126,7 @@ Add
 # ---------------------------------------------------------------- .NET
 Section '.NET Runtime and Windows Desktop (WPF) runtime' @"
 Version 8.0 — https://github.com/dotnet/runtime, https://github.com/dotnet/wpf
-Redistributed only when .code 18 is built with build.ps1 -SelfContained. In that case the runtime's own
+Redistributed only when .code 18 is published self-contained. In that case the runtime's own
 ThirdPartyNotices are also copied next to the binaries as DOTNET-THIRD-PARTY-NOTICES.txt.
 License: MIT
 "@

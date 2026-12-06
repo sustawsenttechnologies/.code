@@ -27,11 +27,6 @@ public partial class SettingsWindow : Window
             new Part(TryFindResource("Icon.Runtime") as System.Windows.Media.ImageSource, ".code 18 Redistributable", Loc.T("set.part.runtime")),
             new Part(IconFactory.CreateImage(Code18Icon.Setup, 32), ".code 18 Setup", Loc.T("set.part.setup")),
         };
-        if (Licensing.Current != Edition.Free)
-        {
-            parts.Add(new Part(IconFactory.CreateImage(Code18Icon.Collate, 32), "Collate", Loc.T("set.part.collate")));
-            parts.Add(new Part(IconFactory.CreateImage(Code18Icon.Vision, 32), ".vision", Loc.T("set.part.vision")));
-        }
         ProgramsList.ItemsSource = parts;
         Refresh();
     }
@@ -103,6 +98,7 @@ public partial class SettingsWindow : Window
             Loc.T("set.lic.key", Licensing.ActiveKey is { } k ? Licensing.Mask(k) : Loc.T("set.lic.noKey")),
             Loc.T("set.lic.status", Loc.T(Licensing.IsActive ? "set.status.active" : "set.status.inactive")),
             Loc.T("set.lic.support", ends is { } d ? d.ToString("d MMMM yyyy", Loc.Culture) : Loc.T("set.lic.supportFree")),
+            Loc.T("set.lic.only"),
             "",
             Loc.T("set.lic.owned"),
         };

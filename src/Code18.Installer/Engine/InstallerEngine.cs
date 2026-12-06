@@ -207,7 +207,7 @@ public sealed class InstallerEngine(InstallOptions options)
         // ---- shortcuts (0.95 .. 1.0)
         progress.Report(new(0.95, Loc.T("setup.status.shortcuts"), StartMenuFolder));
         CreateShortcuts(dir, ide);
-        if (ide) SyncProApps(payload, dir, progress);
+        RemoveRetiredApps(dir);
 
         progress.Report(new(1.0, "", ""));
         return new InstalledProduct(dir, mode, Version, options.AllUsers);
@@ -500,47 +500,16 @@ public sealed class InstallerEngine(InstallOptions options)
 
     // ================================================================== uninstall
 
-    // ================================================================== Collate and .vision (Professional editions)
+    // ================================================================== retired applications
 
-    /// <summary>Applications of the Professional editions: payload folder, program, icon, Start menu shortcut, its description.</summary>
-    private static readonly (string Folder, string Exe, Code18Icon Icon, string Link, string Description)[] ProApps =
-    [
-        ("Collate", "Collate.exe", Code18Icon.Collate, "Collate.lnk", "setup.lnk.collate"),
-        ("Vision", "Vision.exe", Code18Icon.Vision, ".vision.lnk", "setup.lnk.vision"),
-    ];
-
-    /// <summary>They sit in the Start menu on their own: they are separate applications.</summary>
-    private string ProShortcut(string link) => Path.Combine(
-        Environment.GetFolderPath(options.AllUsers ? Environment.SpecialFolder.CommonPrograms : Environment.SpecialFolder.Programs), link);
-
-    /// <summary>
-    /// Brings an installation in line with the licence: Professional editions get Collate and .vision, Free has them
-    /// removed. Removal keeps the user's data (%LOCALAPPDATA%\Collate), so it is there again after a new activation.
-    /// </summary>
-    public void SyncProApps(Payload payload, string dir, IProgress<InstallProgress> progress)
+    /// <summary>Earlier versions installed Collate and .vision; an update removes them (user data stays).</summary>
+    private void RemoveRetiredApps(string dir)
     {
-        bool pro = Licensing.Current != Edition.Free;
-        string icons = Path.Combine(dir, "Icons");
-        foreach (var app in ProApps)
+        foreach (var (folder, link) in new[] { ("Collate", "Collate.lnk"), ("Vision", ".vision.lnk") })
         {
-            string folder = Path.Combine(dir, app.Folder);
-            TryDeleteFile(ProShortcut(app.Link));
-            TryDeleteDirectory(folder);
-            if (!pro) continue;
-            var files = payload.Entries.Where(e => e.RelativePath.StartsWith(app.Folder + @"\", StringComparison.OrdinalIgnoreCase)).ToList();
-            if (files.Count == 0) throw new InstallerException(Loc.T("setup.err.incomplete"));
-            foreach (var f in files)
-            {
-                string target = SafeCombine(dir, f.RelativePath);
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                using (var src = f.Open())
-                using (var dst = File.Create(target)) src.CopyTo(dst);
-                progress.Report(new(0.97, Loc.T("setup.status.files"), f.RelativePath));
-            }
-            Directory.CreateDirectory(icons);
-            string ico = Path.Combine(icons, IconFactory.FileNames[app.Icon]);
-            IconFactory.WriteIco(app.Icon, ico);
-            ShellLink.Create(ProShortcut(app.Link), Path.Combine(folder, app.Exe), iconPath: ico, description: Loc.T(app.Description));
+            foreach (var programs in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms })
+                TryDeleteFile(Path.Combine(Environment.GetFolderPath(programs), link));
+            TryDeleteDirectory(Path.Combine(dir, folder));
         }
     }
 
@@ -565,7 +534,7 @@ public sealed class InstallerEngine(InstallOptions options)
         progress.Report(new(0.15, Loc.T("setup.status.removeShortcuts"), StartMenuFolder));
         TryDeleteDirectory(StartMenuFolder);
         foreach (var name in ShortcutNames) TryDeleteFile(Path.Combine(DesktopFolder, name));
-        foreach (var app in ProApps) TryDeleteFile(ProShortcut(app.Link));
+        RemoveRetiredApps(dir);
 
         progress.Report(new(0.30, Loc.T("setup.status.unregister"), null));
         using (var classes = Root.OpenSubKey(@"Software\Classes", writable: true))

@@ -18,10 +18,6 @@ public enum Code18Icon
     Code18File,
     /// <summary>Installer icon.</summary>
     Setup,
-    /// <summary>Collate (file and folder comparison, Professional editions).</summary>
-    Collate,
-    /// <summary>.vision (Professional editions).</summary>
-    Vision,
 }
 
 /// <summary>
@@ -39,8 +35,6 @@ public static class IconFactory
         [Code18Icon.CodeFile] = "code.ico",
         [Code18Icon.Code18File] = "code18.ico",
         [Code18Icon.Setup] = "setup.ico",
-        [Code18Icon.Collate] = "collate.ico",
-        [Code18Icon.Vision] = "vision.ico",
     };
 
     /// <summary>Writes all icons into a directory (ide.ico, runtime.ico, code.ico, code18.ico, setup.ico).</summary>
@@ -116,8 +110,6 @@ public static class IconFactory
                 case Code18Icon.Ide: DrawTile(dc, LogoBrush(), "#FF1B2F6E", detailed); DrawLogoGlyph(dc, detailed); Gloss(dc); break;
                 case Code18Icon.Runtime: DrawTile(dc, RuntimeBrush(), "#FF0D4A5A", detailed); Fill(dc, "M5.2,3.6 L12.6,8 L5.2,12.4 Z", Brushes.White); Gloss(dc); break;
                 case Code18Icon.Setup: DrawTile(dc, LogoBrush(), "#FF1B2F6E", detailed); DrawSetupGlyph(dc); Gloss(dc); break;
-                case Code18Icon.Collate: DrawTile(dc, new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#FFA8434E"), (Color)ColorConverter.ConvertFromString("#FF5E1C25"), 90), "#FF4A141C", detailed); DrawCollateGlyph(dc); Gloss(dc); break;
-                case Code18Icon.Vision: DrawTile(dc, new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#FF4A5A8C"), (Color)ColorConverter.ConvertFromString("#FF1C2345"), 90), "#FF141A36", detailed); DrawVisionGlyph(dc); Gloss(dc); break;
                 case Code18Icon.CodeFile: DrawDocument(dc, detailed, ".code", code18: false); break;
                 case Code18Icon.Code18File: DrawDocument(dc, detailed, ".code18", code18: true); break;
             }
@@ -125,27 +117,6 @@ public static class IconFactory
         }
         g.Freeze();
         return g;
-    }
-
-    /// <summary>Two pages side by side with one compared line marked across both.</summary>
-    private static void DrawCollateGlyph(DrawingContext dc)
-    {
-        var line = new SolidColorBrush(Color.FromRgb(0x9A, 0x8F, 0x91));
-        foreach (double x in new[] { 3.0, 8.4 })
-        {
-            dc.DrawRectangle(Brushes.White, null, new Rect(x, 3.4, 4.6, 9.2));
-            foreach (double y in new[] { 4.8, 6.2, 9.4, 10.8 }) dc.DrawRectangle(line, null, new Rect(x + 0.8, y, 3.0, 0.55));
-        }
-        dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0xF2, 0xB7, 0x4A)), null, new Rect(2.4, 7.45, 11.2, 1.2));
-    }
-
-    /// <summary>A lens: an eye outline with an iris and a highlight.</summary>
-    private static void DrawVisionGlyph(DrawingContext dc)
-    {
-        dc.DrawGeometry(Brushes.White, null, Geometry.Parse("M2.4,8 C4.2,4.6 11.8,4.6 13.6,8 C11.8,11.4 4.2,11.4 2.4,8 Z"));
-        dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0x4E, 0x8F, 0xD0)), null, new Point(8, 8), 2.5, 2.5);
-        dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0x14, 0x1A, 0x36)), null, new Point(8, 8), 1.15, 1.15);
-        dc.DrawEllipse(Brushes.White, null, new Point(8.9, 7.1), 0.5, 0.5);
     }
 
     private static void DrawTile(DrawingContext dc, Brush fill, string edge, bool shadow)

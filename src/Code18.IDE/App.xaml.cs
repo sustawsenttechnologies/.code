@@ -13,14 +13,6 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandled;
         // The language chosen in Setup or in Tools > Display Language; otherwise the closest match to Windows.
         Loc.ApplySavedOrSystem();
-        // After a licence change: Setup adds or removes Collate before .code 18 can be used again.
-        if (Views.EditionDialog.Pending(out string install, out bool add))
-        {
-            ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            new Views.EditionDialog(install, add).ShowDialog();
-            Shutdown();
-            return;
-        }
         var window = new MainWindow();
         MainWindow = window;
         window.Show();
