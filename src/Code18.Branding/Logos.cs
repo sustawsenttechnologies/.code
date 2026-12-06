@@ -1,0 +1,70 @@
+using System.Collections.Concurrent;
+using System.IO;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace Code18.Branding;
+
+/// <summary>
+/// Official language and toolchain logos (128 px PNG, transparent), embedded as WPF resources under Logos/.
+/// Keys match assets/logos: python, rust, cplusplus, csharp, dotnet, go, java, ...
+/// </summary>
+public static class Logos
+{
+    private static readonly ConcurrentDictionary<string, ImageSource?> Cache = new(StringComparer.OrdinalIgnoreCase);
+
+    public static ImageSource? Get(string? key)
+    {
+        if (string.IsNullOrEmpty(key)) return null;
+        return Cache.GetOrAdd(key, static k =>
+        {
+            try
+            {
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.UriSource = new Uri($"pack://application:,,,/Code18.Branding;component/Logos/{k.ToLowerInvariant()}.png", UriKind.Absolute);
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
+            catch (IOException)
+            {
+                return null;
+            }
+        });
+    }
+
+    /// <summary>Logo key for a source file, by extension (null when there is no specific logo).</summary>
+    public static string? KeyForFile(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".py" or ".pyw" => "python",
+        ".cs" or ".csproj" => "csharp",
+        ".fs" or ".fsx" or ".fsproj" => "fsharp",
+        ".vb" or ".vbproj" => "vb",
+        ".sln" or ".slnx" => "visualstudio",
+        ".c" or ".h" => "c",
+        ".cpp" or ".cc" or ".cxx" or ".hpp" or ".hh" or ".hxx" => "cplusplus",
+        ".rs" => "rust",
+        ".go" => "go",
+        ".zig" => "zig",
+        ".js" or ".mjs" or ".cjs" => "javascript",
+        ".ts" or ".mts" or ".cts" or ".tsx" => "typescript",
+        ".java" or ".jar" => "java",
+        ".kt" or ".kts" => "kotlin",
+        ".php" => "php",
+        ".rb" => "ruby",
+        ".dart" => "dart",
+        _ => Path.GetFileName(path).ToLowerInvariant() switch
+        {
+            "cargo.toml" => "rust",
+            "go.mod" => "go",
+            "build.zig" => "zig",
+            "package.json" => "nodejs",
+            "deno.json" or "deno.jsonc" => "deno",
+            "bunfig.toml" => "bun",
+            "pubspec.yaml" => "dart",
+            _ => null,
+        },
+    };
+}

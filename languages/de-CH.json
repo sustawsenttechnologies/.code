@@ -1,0 +1,4 @@
+{
+  "meta": { "code": "de-CH", "name": "Deutsch (Schweiz)", "englishName": "German (Switzerland)", "base": "de-DE", "replace": { "ß": "ss" } },
+  "strings": {}
+}

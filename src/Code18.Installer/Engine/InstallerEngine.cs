@@ -1,0 +1,655 @@
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using Code18.Branding;
+using Code18.Toolchains;
+using Microsoft.Win32;
+
+namespace Code18.Installer.Engine;
+
+public sealed record InstallProgress(double Fraction, string Status, string? Detail = null);
+
+public sealed record InstalledProduct(string Directory, InstallMode Mode, string Version, bool AllUsers);
+
+public sealed class InstallerException(string message, Exception? inner = null) : Exception(message, inner);
+
+/// <summary>
+/// Does the actual work: copies files, writes icons, registers .code/.code18, creates shortcuts and the
+/// "Apps &amp; features" entry — and the reverse for uninstall. UI-agnostic; reports progress through <see cref="IProgress{T}"/>.
+/// </summary>
+public sealed class InstallerEngine(InstallOptions options)
+{
+    public const string ProductName = ".code 18";
+    public const string RedistName = ".code 18 Redistributable";
+    private const string UninstallKeyName = "code18";
+    private const string StateKey = @"Software\code18\Setup";
+    private const string IdeExe = @"IDE\Code18.IDE.exe";
+    private const string RuntimeExe = @"Runtime\Code18.Runtime.exe";
+    private const string SetupExe = @"Setup\Code18Setup.exe";
+
+    private static readonly (string Ext, string ProgId, string Description, Code18Icon Icon)[] FileTypes =
+    [
+        (".code", "Code18.Code.1", "setup.reg.code", Code18Icon.CodeFile),
+        (".code18", "Code18.Code18.1", "setup.reg.code18", Code18Icon.Code18File),
+    ];
+
+    private RegistryKey Root => options.AllUsers ? Registry.LocalMachine : Registry.CurrentUser;
+
+    // ================================================================== queries
+
+    public static InstalledProduct? FindInstalled(bool allUsers)
+    {
+        using var key = (allUsers ? Registry.LocalMachine : Registry.CurrentUser).OpenSubKey(StateKey);
+        if (key?.GetValue("InstallDir") is not string dir || !Directory.Exists(dir)) return null;
+        var mode = Enum.TryParse<InstallMode>(key.GetValue("Mode") as string, out var m) ? m : InstallMode.Full;
+        return new InstalledProduct(dir, mode, key.GetValue("Version") as string ?? "?", allUsers);
+    }
+
+    public static InstalledProduct? FindInstalled() => FindInstalled(false) ?? FindInstalled(true);
+
+    public static string Version =>
+        Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
+        ?? "18.0.0";
+
+    /// <summary>.code 18 processes running from <paramref name="directory"/> (they would lock files).</summary>
+    public static List<Process> FindRunning(string directory)
+    {
+        var result = new List<Process>();
+        string prefix = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)) + Path.DirectorySeparatorChar;
+        foreach (var name in new[] { "Code18.IDE", "Code18.Runtime", "Collate", "Vision" })
+        foreach (var p in Process.GetProcessesByName(name))
+        {
+            try
+            {
+                if (p.MainModule?.FileName is { } f && f.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) { result.Add(p); continue; }
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+            p.Dispose();
+        }
+        return result;
+    }
+
+    public static void CloseRunning(string directory)
+    {
+        foreach (var p in FindRunning(directory))
+        {
+            using (p)
+            {
+                try
+                {
+                    if (!p.CloseMainWindow() || !p.WaitForExit(3000)) p.Kill(entireProcessTree: true);
+                    p.WaitForExit(5000);
+                }
+                catch (InvalidOperationException) { }
+            }
+        }
+    }
+
+    // ================================================================== install
+
+    public InstalledProduct Install(Payload payload, IProgress<InstallProgress> progress, CancellationToken ct)
+    {
+        string dir = options.InstallDirectory;
+        var previous = FindInstalled(options.AllUsers);
+        // Installing the Redistributable over a full install keeps the IDE (it is just refreshed).
+        // Only the full product is installed; the Redistributable comes with it (InstallRuntime).
+        bool ide = true;
+        var mode = ide ? InstallMode.Full : InstallMode.Redistributable;
+
+        progress.Report(new(0.01, Loc.T("setup.status.files"), dir));
+        var files = payload.Select(ide).ToList();
+        if (files.Count == 0 || !files.Any(f => f.RelativePath.Equals(RuntimeExe, StringComparison.OrdinalIgnoreCase)))
+            throw new InstallerException(Loc.T("setup.err.incomplete"));
+        if (ide && !files.Any(f => f.RelativePath.Equals(IdeExe, StringComparison.OrdinalIgnoreCase)))
+            throw new InstallerException(Loc.T("setup.err.noIde"));
+
+        long total = files.Where(f => !IsRuntime(f)).Sum(f => f.Length);
+        CheckDiskSpace(dir, total);
+        if (FindRunning(dir) is { Count: > 0 } running)
+        {
+            running.ForEach(p => p.Dispose());
+            throw new InstallerException(Loc.T("setup.err.running"));
+        }
+
+        Directory.CreateDirectory(dir);
+        // The previous binaries are moved aside (so stale DLLs never linger) and put back if anything fails:
+        // a failed installation leaves the previous one working, shortcuts included.
+        var aside = new List<(string Live, string Old)>();
+        try
+        {
+            foreach (var part in ide ? new[] { "IDE", "Runtime" } : ["Runtime"])
+            {
+                string live = Path.Combine(dir, part), old = live + ".old";
+                TryDeleteDirectory(old);
+                if (!Directory.Exists(live)) continue;
+                MoveDirectory(live, old);
+                aside.Add((live, old));
+            }
+            var result = InstallFiles(payload, dir, ide, mode, files, total, progress, ct);
+            foreach (var (_, old) in aside)
+                try { Directory.Delete(old, recursive: true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            return result;
+        }
+        catch
+        {
+            foreach (var (live, old) in aside)
+            {
+                try
+                {
+                    if (Directory.Exists(live)) Directory.Delete(live, recursive: true);
+                    Directory.Move(old, live);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            throw;
+        }
+    }
+
+    private static void MoveDirectory(string from, string to)
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            try { Directory.Move(from, to); return; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (attempt == 9) throw new InstallerException(Loc.T("setup.err.delete", from, ex.Message), ex);
+                Thread.Sleep(500);
+            }
+        }
+    }
+
+    private InstalledProduct InstallFiles(Payload payload, string dir, bool ide, InstallMode mode, List<Payload.Entry> files, long total,
+                                          IProgress<InstallProgress> progress, CancellationToken ct)
+    {
+        // ---- files (0.02 .. 0.80)
+        long done = 0;
+        var buffer = new byte[1 << 17];
+        foreach (var f in files.Where(f => !IsRuntime(f)))
+        {
+            ct.ThrowIfCancellationRequested();
+            string target = SafeCombine(dir, f.RelativePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            using (var src = f.Open())
+            using (var dst = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
+            {
+                int n;
+                while ((n = src.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    dst.Write(buffer, 0, n);
+                    done += n;
+                }
+            }
+            progress.Report(new(0.02 + 0.78 * (total == 0 ? 1 : (double)done / total), Loc.T("setup.status.files"), f.RelativePath));
+        }
+
+        // ---- legal files, icons, setup copy (0.80 .. 0.88)
+        ct.ThrowIfCancellationRequested();
+        progress.Report(new(0.81, Loc.T("setup.status.legal"), "LICENSE.txt, THIRD-PARTY-NOTICES.txt"));
+        WriteLegalFiles(dir);
+        progress.Report(new(0.84, Loc.T("setup.status.icons"), "Icons\\*.ico"));
+        string icons = Path.Combine(dir, "Icons");
+        Directory.CreateDirectory(icons);
+        IconFactory.WriteAll(icons);
+        CopySetup(dir);
+        progress.Report(new(0.86, Loc.T("setup.status.languages"), "Languages\\*.json"));
+        InstallLanguagePacks(dir, options.Language, options.LanguagePacks);
+
+        // ---- registry (0.88 .. 0.95)
+        ct.ThrowIfCancellationRequested();
+        progress.Report(new(0.88, Loc.T("setup.status.register"), ".code, .code18"));
+        RegisterFileTypes(dir, ide);
+        RegisterApplication(dir, ide);
+        WriteUninstallEntry(dir, ide, total);
+        WriteState(dir, mode);
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
+
+        // ---- shortcuts (0.95 .. 1.0)
+        progress.Report(new(0.95, Loc.T("setup.status.shortcuts"), StartMenuFolder));
+        CreateShortcuts(dir, ide);
+        if (ide) SyncProApps(payload, dir, progress);
+
+        progress.Report(new(1.0, "", ""));
+        return new InstalledProduct(dir, mode, Version, options.AllUsers);
+    }
+
+    private static void CheckDiskSpace(string dir, long bytes)
+    {
+        try
+        {
+            var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(dir))!);
+            long needed = bytes + 16L * 1024 * 1024;
+            if (drive.IsReady && drive.AvailableFreeSpace < needed)
+                throw new InstallerException(Loc.T("setup.err.disk", drive.Name, (needed / 1048576.0).ToString("0"), (drive.AvailableFreeSpace / 1048576.0).ToString("0")));
+        }
+        catch (ArgumentException) { /* UNC path etc. */ }
+    }
+
+    /// <summary>Zip-slip guard: entries may never escape the installation folder.</summary>
+    private static string SafeCombine(string dir, string relative)
+    {
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir)) + Path.DirectorySeparatorChar;
+        string full = Path.GetFullPath(Path.Combine(root, relative));
+        if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+            throw new InstallerException(Loc.T("setup.err.path", relative));
+        return full;
+    }
+
+    /// <summary>LICENSE.txt and THIRD-PARTY-NOTICES.txt are embedded in Setup.exe and always land in the install root.</summary>
+    public static void WriteLegalFiles(string dir)
+    {
+        var asm = Assembly.GetExecutingAssembly();
+        foreach (var name in new[] { "LICENSE.txt", "THIRD-PARTY-NOTICES.txt" })
+        {
+            using var s = asm.GetManifestResourceStream("Code18." + name)
+                          ?? throw new InstallerException(Loc.T("setup.err.embedded", name));
+            using var f = File.Create(Path.Combine(dir, name));
+            s.CopyTo(f);
+        }
+    }
+
+    /// <summary>
+    /// Copies the display language and the selected packs (with the base pack of every regional variant) from
+    /// Setup into &lt;dir&gt;\Languages and records the display language. English (United States) is built in.
+    /// </summary>
+    public static void InstallLanguagePacks(string dir, string? displayLanguage, IEnumerable<string> packs)
+    {
+        var wanted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Add(string? code)
+        {
+            var info = LanguageCatalog.Get(code);
+            if (info is null || info.Code == LanguageCatalog.Default || !wanted.Add(info.Code)) return;
+            Add(info.Base);
+        }
+        var list = packs.ToList();
+        if (list.Any(p => p.Equals("all", StringComparison.OrdinalIgnoreCase))) list = LanguageCatalog.All.Select(l => l.Code).ToList();
+        foreach (string p in list) Add(p);
+        Add(displayLanguage);
+
+        string target = Path.Combine(dir, "Languages");
+        Directory.CreateDirectory(target);
+        var asm = Assembly.GetExecutingAssembly();
+        foreach (string code in wanted)
+        {
+            using var s = asm.GetManifestResourceStream($"Code18.Strings.{code}.json");
+            if (s is null) continue;
+            using var f = File.Create(Path.Combine(target, code + ".json"));
+            s.CopyTo(f);
+        }
+        if (displayLanguage is not null && LanguageCatalog.Get(displayLanguage) is { } chosen) Loc.SavedLanguage = chosen.Code;
+    }
+
+    /// <summary>Language packs present in an installation folder.</summary>
+    public static IReadOnlyList<string> InstalledLanguagePacks(string dir)
+    {
+        string folder = Path.Combine(dir, "Languages");
+        return Directory.Exists(folder)
+            ? Directory.EnumerateFiles(folder, "*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>().ToList()
+            : [];
+    }
+
+    private static void CopySetup(string dir)
+    {
+        string? self = Environment.ProcessPath;
+        string target = Path.Combine(dir, SetupExe);
+        if (self is null || string.Equals(Path.GetFullPath(self), target, StringComparison.OrdinalIgnoreCase)) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(self, target, overwrite: true);
+        // Framework-dependent (non single-file) builds need their companion files too.
+        string selfDir = Path.GetDirectoryName(self)!;
+        foreach (var companion in Directory.EnumerateFiles(selfDir, "Code18Setup.*").Concat(Directory.EnumerateFiles(selfDir, "Code18.*.dll")))
+        {
+            if (string.Equals(companion, self, StringComparison.OrdinalIgnoreCase)) continue;
+            File.Copy(companion, Path.Combine(Path.GetDirectoryName(target)!, Path.GetFileName(companion)), overwrite: true);
+        }
+    }
+
+    // ================================================================== registry
+
+    private void RegisterFileTypes(string dir, bool ide)
+    {
+        using var classes = Root.CreateSubKey(@"Software\Classes");
+        string runtime = Path.Combine(dir, RuntimeExe);
+        string ideExe = Path.Combine(dir, IdeExe);
+        foreach (var (ext, progId, description, icon) in FileTypes)
+        {
+            string iconPath = Path.Combine(dir, "Icons", IconFactory.FileNames[icon]);
+            using (var e = classes.CreateSubKey(ext))
+            {
+                e.SetValue("", progId);
+                e.SetValue("Content Type", "application/x-code18");
+                using var owp = e.CreateSubKey("OpenWithProgids");
+                owp.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.None);
+            }
+            classes.DeleteSubKeyTree(progId, throwOnMissingSubKey: false);
+            using var p = classes.CreateSubKey(progId);
+            p.SetValue("", Loc.T(description));
+            p.SetValue("FriendlyTypeName", Loc.T(description));
+            using (var di = p.CreateSubKey("DefaultIcon")) di.SetValue("", $"\"{iconPath}\",0");
+            using (var shell = p.CreateSubKey("shell"))
+            {
+                shell.SetValue("", "open");
+                using (var open = shell.CreateSubKey("open"))
+                {
+                    open.SetValue("", Loc.T("setup.reg.run"));
+                    open.SetValue("Icon", $"\"{runtime}\",0");
+                    using var cmd = open.CreateSubKey("command");
+                    cmd.SetValue("", $"\"{runtime}\" \"%1\" %*");
+                }
+                if (ide)
+                {
+                    using var edit = shell.CreateSubKey("inspect");
+                    edit.SetValue("", Loc.T("setup.reg.inspect"));
+                    edit.SetValue("Icon", $"\"{ideExe}\",0");
+                    using var cmd = edit.CreateSubKey("command");
+                    cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
+                }
+            }
+        }
+
+        // Earlier versions registered a Python-only entry; it is replaced by the generic one below.
+        RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]);
+        if (ide)
+        {
+            // "Open with > .code 18" for source files of every supported language. The default program is not changed.
+            foreach (string ext in SourceExtensions)
+            {
+                using var owp = classes.CreateSubKey(ext + @"\OpenWithProgids");
+                owp.SetValue(SourceProgId, Array.Empty<byte>(), RegistryValueKind.None);
+            }
+            using var src = classes.CreateSubKey(SourceProgId);
+            src.SetValue("", Loc.T("setup.reg.source"));
+            using (var di = src.CreateSubKey("DefaultIcon")) di.SetValue("", $"\"{ideExe}\",0");
+            using var cmd = src.CreateSubKey(@"shell\open\command");
+            cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
+        }
+    }
+
+    private const string SourceProgId = "Code18.Source.1";
+    private const string LegacySourceProgId = "Code18.PySource.1";
+
+    /// <summary>Source files offered in "Open with" (project files included).</summary>
+    public static readonly string[] SourceExtensions =
+    [
+        ".py", ".pyw", ".cs", ".fs", ".vb", ".csproj", ".fsproj", ".vbproj", ".c", ".h", ".cpp", ".hpp", ".cc", ".rs", ".go", ".zig",
+        ".js", ".mjs", ".ts", ".java", ".kt", ".php", ".rb", ".dart",
+    ];
+
+    private static void RemoveSourceAssociation(RegistryKey classes, string progId, IEnumerable<string> extensions)
+    {
+        classes.DeleteSubKeyTree(progId, false);
+        foreach (string ext in extensions)
+        {
+            bool empty;
+            using (var owp = classes.OpenSubKey(ext + @"\OpenWithProgids", writable: true))
+            {
+                if (owp is null) continue;
+                owp.DeleteValue(progId, false);
+                empty = owp is { ValueCount: 0, SubKeyCount: 0 };
+            }
+            if (empty) classes.DeleteSubKey(ext + @"\OpenWithProgids", false);
+            bool extEmpty;
+            using (var e = classes.OpenSubKey(ext))
+                extEmpty = e is { ValueCount: 0, SubKeyCount: 0 };
+            if (extEmpty) classes.DeleteSubKey(ext, false);
+        }
+    }
+
+    private void RegisterApplication(string dir, bool ide)
+    {
+        using var classes = Root.CreateSubKey(@"Software\Classes\Applications");
+        using (var rt = classes.CreateSubKey("Code18.Runtime.exe"))
+        {
+            rt.SetValue("FriendlyAppName", RedistName);
+            using var st = rt.CreateSubKey("SupportedTypes");
+            st.SetValue(".code", ""); st.SetValue(".code18", "");
+        }
+        using (var paths = Root.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.Runtime.exe"))
+        {
+            paths.SetValue("", Path.Combine(dir, RuntimeExe));
+            paths.SetValue("Path", Path.Combine(dir, "Runtime"));
+        }
+        if (!ide) return;
+        using (var app = classes.CreateSubKey("Code18.IDE.exe"))
+        {
+            app.SetValue("FriendlyAppName", ProductName);
+            using var st = app.CreateSubKey("SupportedTypes");
+            foreach (var t in SourceExtensions.Append(".code").Append(".code18")) st.SetValue(t, "");
+        }
+        using (var paths = Root.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe"))
+        {
+            paths.SetValue("", Path.Combine(dir, IdeExe));
+            paths.SetValue("Path", Path.Combine(dir, "IDE"));
+        }
+    }
+
+    private void WriteUninstallEntry(string dir, bool ide, long bytes)
+    {
+        using var key = Root.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName);
+        string setup = Path.Combine(dir, SetupExe);
+        string scope = options.AllUsers ? " /allusers" : "";
+        key.SetValue("DisplayName", ide ? ProductName : RedistName);
+        key.SetValue("DisplayVersion", Version);
+        key.SetValue("Publisher", ".code 18");
+        key.SetValue("DisplayIcon", $"\"{Path.Combine(dir, "Icons", IconFactory.FileNames[ide ? Code18Icon.Ide : Code18Icon.Runtime])}\"");
+        key.SetValue("InstallLocation", dir);
+        key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
+        key.SetValue("UninstallString", $"\"{setup}\" /uninstall{scope}");
+        key.SetValue("QuietUninstallString", $"\"{setup}\" /uninstall /quiet{scope}");
+        key.SetValue("EstimatedSize", (int)Math.Min(int.MaxValue, bytes / 1024), RegistryValueKind.DWord);
+        // "Modify" in Apps & features opens Setup on the Languages and tools page.
+        key.SetValue("ModifyPath", $"\"{setup}\" /modify{scope}");
+        key.SetValue("NoModify", 0, RegistryValueKind.DWord);
+        key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+    }
+
+    private void WriteState(string dir, InstallMode mode)
+    {
+        using var key = Root.CreateSubKey(StateKey);
+        key.SetValue("InstallDir", dir);
+        key.SetValue("Mode", mode.ToString());
+        key.SetValue("Version", Version);
+    }
+
+    // ================================================================== shortcuts
+
+    private string StartMenuFolder => Path.Combine(
+        Environment.GetFolderPath(options.AllUsers ? Environment.SpecialFolder.CommonPrograms : Environment.SpecialFolder.Programs), ProductName);
+
+    private string DesktopFolder => Environment.GetFolderPath(
+        options.AllUsers ? Environment.SpecialFolder.CommonDesktopDirectory : Environment.SpecialFolder.DesktopDirectory);
+
+    private static readonly string[] ShortcutNames = [ProductName + ".lnk", RedistName + ".lnk"];
+
+    private void CreateShortcuts(string dir, bool ide)
+    {
+        string ideExe = Path.Combine(dir, IdeExe);
+        string icons = Path.Combine(dir, "Icons");
+        if (ide)
+            ShellLink.Create(Path.Combine(StartMenuFolder, ShortcutNames[0]), ideExe,
+                iconPath: Path.Combine(icons, IconFactory.FileNames[Code18Icon.Ide]), description: Loc.T("setup.lnk.ide"));
+        // The Redistributable is a set of libraries: it has no shortcuts (earlier versions had them).
+        TryDeleteFile(Path.Combine(StartMenuFolder, ShortcutNames[1]));
+        TryDeleteFile(Path.Combine(DesktopFolder, ShortcutNames[1]));
+
+        if (options.DesktopShortcut && ide)
+            ShellLink.Create(Path.Combine(DesktopFolder, ShortcutNames[0]), ideExe,
+                iconPath: Path.Combine(icons, IconFactory.FileNames[Code18Icon.Ide]), description: Loc.T("setup.lnk.ide"));
+    }
+
+    private static bool IsRuntime(Payload.Entry e) => e.RelativePath.StartsWith(@"Runtime\", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>.code 18 Redistributable: the Runtime libraries, installed as a separate step after the product files.</summary>
+    public static void InstallRuntime(Payload payload, string dir, IProgress<(double Value, string File)> progress, CancellationToken ct)
+    {
+        var files = payload.Entries.Where(IsRuntime).ToList();
+        if (files.Count == 0) throw new InstallerException(Loc.T("setup.err.incomplete"));
+        TryDeleteDirectory(Path.Combine(dir, "Runtime"));
+        long total = Math.Max(1, files.Sum(f => f.Length)), done = 0;
+        foreach (var f in files)
+        {
+            ct.ThrowIfCancellationRequested();
+            string target = SafeCombine(dir, f.RelativePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            using (var src = f.Open())
+            using (var dst = File.Create(target)) src.CopyTo(dst);
+            done += f.Length;
+            progress.Report(((double)done / total, f.RelativePath));
+        }
+    }
+
+    // ================================================================== uninstall
+
+    // ================================================================== Collate and .vision (Professional editions)
+
+    /// <summary>Applications of the Professional editions: payload folder, program, icon, Start menu shortcut, its description.</summary>
+    private static readonly (string Folder, string Exe, Code18Icon Icon, string Link, string Description)[] ProApps =
+    [
+        ("Collate", "Collate.exe", Code18Icon.Collate, "Collate.lnk", "setup.lnk.collate"),
+        ("Vision", "Vision.exe", Code18Icon.Vision, ".vision.lnk", "setup.lnk.vision"),
+    ];
+
+    /// <summary>They sit in the Start menu on their own: they are separate applications.</summary>
+    private string ProShortcut(string link) => Path.Combine(
+        Environment.GetFolderPath(options.AllUsers ? Environment.SpecialFolder.CommonPrograms : Environment.SpecialFolder.Programs), link);
+
+    /// <summary>
+    /// Brings an installation in line with the licence: Professional editions get Collate and .vision, Free has them
+    /// removed. Removal keeps the user's data (%LOCALAPPDATA%\Collate), so it is there again after a new activation.
+    /// </summary>
+    public void SyncProApps(Payload payload, string dir, IProgress<InstallProgress> progress)
+    {
+        bool pro = Licensing.Current != Edition.Free;
+        string icons = Path.Combine(dir, "Icons");
+        foreach (var app in ProApps)
+        {
+            string folder = Path.Combine(dir, app.Folder);
+            TryDeleteFile(ProShortcut(app.Link));
+            TryDeleteDirectory(folder);
+            if (!pro) continue;
+            var files = payload.Entries.Where(e => e.RelativePath.StartsWith(app.Folder + @"\", StringComparison.OrdinalIgnoreCase)).ToList();
+            if (files.Count == 0) throw new InstallerException(Loc.T("setup.err.incomplete"));
+            foreach (var f in files)
+            {
+                string target = SafeCombine(dir, f.RelativePath);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                using (var src = f.Open())
+                using (var dst = File.Create(target)) src.CopyTo(dst);
+                progress.Report(new(0.97, Loc.T("setup.status.files"), f.RelativePath));
+            }
+            Directory.CreateDirectory(icons);
+            string ico = Path.Combine(icons, IconFactory.FileNames[app.Icon]);
+            IconFactory.WriteIco(app.Icon, ico);
+            ShellLink.Create(ProShortcut(app.Link), Path.Combine(folder, app.Exe), iconPath: ico, description: Loc.T(app.Description));
+        }
+    }
+
+    public void Uninstall(IProgress<InstallProgress> progress)
+    {
+        var installed = FindInstalled(options.AllUsers)
+                        ?? throw new InstallerException(Loc.T(options.AllUsers ? "setup.err.notInstalled.allusers" : "setup.err.notInstalled.user"));
+        string dir = installed.Directory;
+
+        progress.Report(new(0.05, Loc.T("setup.status.closing"), dir));
+        CloseRunning(dir);
+
+        // Toolchains that ran their own installer (RubyInstaller) have an uninstaller and an Apps & features entry.
+        progress.Report(new(0.10, Loc.T("setup.status.removeTools"), Path.Combine(dir, "Toolchains")));
+        ToolchainPaths.SetRoot(Path.Combine(dir, "Toolchains"));
+        foreach (var t in ToolchainState.Load())
+        {
+            try { ToolchainInstaller.Uninstall(t.Id); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ToolchainException) { }
+        }
+
+        progress.Report(new(0.15, Loc.T("setup.status.removeShortcuts"), StartMenuFolder));
+        TryDeleteDirectory(StartMenuFolder);
+        foreach (var name in ShortcutNames) TryDeleteFile(Path.Combine(DesktopFolder, name));
+        foreach (var app in ProApps) TryDeleteFile(ProShortcut(app.Link));
+
+        progress.Report(new(0.30, Loc.T("setup.status.unregister"), null));
+        using (var classes = Root.OpenSubKey(@"Software\Classes", writable: true))
+        {
+            if (classes is not null)
+            {
+                foreach (var (ext, progId, _, _) in FileTypes)
+                {
+                    classes.DeleteSubKeyTree(progId, false);
+                    using var e = classes.OpenSubKey(ext, writable: true);
+                    if (e is null) continue;
+                    bool ours = string.Equals(e.GetValue("") as string, progId, StringComparison.Ordinal);
+                    using (var owp = e.OpenSubKey("OpenWithProgids", writable: true)) owp?.DeleteValue(progId, false);
+                    if (ours) { e.Close(); classes.DeleteSubKeyTree(ext, false); }
+                }
+                RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]);
+                RemoveSourceAssociation(classes, SourceProgId, SourceExtensions);
+                classes.DeleteSubKeyTree(@"Applications\Code18.Runtime.exe", false);
+                classes.DeleteSubKeyTree(@"Applications\Code18.IDE.exe", false);
+            }
+        }
+        Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.Runtime.exe", false);
+        Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe", false);
+        Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName, false);
+        Root.DeleteSubKeyTree(@"Software\code18", false);
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
+
+        progress.Report(new(0.50, Loc.T("setup.status.removeFiles"), dir));
+        string? self = Environment.ProcessPath is { } p ? Path.GetFullPath(p) : null;
+        string root = Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar;
+        bool runningFromInside = self is not null && self.StartsWith(root, StringComparison.OrdinalIgnoreCase);
+        var entries = Directory.EnumerateFileSystemEntries(dir).ToList();
+        for (int i = 0; i < entries.Count; i++)
+        {
+            string e = entries[i];
+            if (runningFromInside && self!.StartsWith(e + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
+            if (Directory.Exists(e)) TryDeleteDirectory(e); else TryDeleteFile(e);
+            progress.Report(new(0.50 + 0.45 * (i + 1) / entries.Count, Loc.T("setup.status.removeFiles"), e));
+        }
+        if (runningFromInside) ScheduleDelete(dir);
+        else TryDeleteDirectory(dir);
+        progress.Report(new(1.0, "", null));
+    }
+
+    /// <summary>The uninstaller lives inside the folder it deletes: a detached cmd removes it after we exit.</summary>
+    private static void ScheduleDelete(string dir)
+    {
+        var psi = new ProcessStartInfo("cmd.exe", $"/d /c ping 127.0.0.1 -n 4 >nul & rd /s /q \"{dir}\"")
+        {
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetTempPath(),
+        };
+        Process.Start(psi)?.Dispose();
+    }
+
+    private static void TryDeleteDirectory(string path)
+    {
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            try
+            {
+                if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (attempt == 2) throw new InstallerException(Loc.T("setup.err.delete", path, ex.Message), ex);
+                Thread.Sleep(300);
+            }
+        }
+    }
+
+    private static void TryDeleteFile(string path)
+    {
+        try { if (File.Exists(path)) File.Delete(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    // ================================================================== shell notify
+
+    private const int SHCNE_ASSOCCHANGED = 0x08000000;
+    private const int SHCNF_IDLIST = 0;
+
+    [DllImport("shell32.dll")]
+    private static extern void SHChangeNotify(int wEventId, int uFlags, IntPtr dwItem1, IntPtr dwItem2);
+}

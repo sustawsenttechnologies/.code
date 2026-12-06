@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>Code18.Toolchains</RootNamespace>
+    <Description>.code 18 toolchain catalog, locator and installer</Description>
+  </PropertyGroup>
+</Project>

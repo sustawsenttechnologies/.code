@@ -1,0 +1,171 @@
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+
+namespace Code18.IDE.Editor;
+
+/// <summary>Monaco Editor (the editor engine of VS Code) hosted in WebView2.</summary>
+public sealed class EditorView : Border
+{
+    private const string VirtualHost = "code18.editor";
+    private static Task<CoreWebView2Environment>? _environment;
+
+    private readonly WebView2 _web = new();
+    private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private string _theme = "dark";
+
+    public event Action<bool>? DirtyChanged;
+    public event Action<int, int>? CaretMoved;
+    public event Action<string>? CommandRequested;
+    public event Action? EditorFocused;
+
+    public Task Ready => _ready.Task;
+
+    public EditorView()
+    {
+        Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E));
+        _web.DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 0x1E, 0x1E, 0x1E);
+        Child = _web;
+        Loaded += async (_, _) => await InitializeAsync();
+    }
+
+    internal static Task<CoreWebView2Environment> Environment()
+    {
+        string userData = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "code18", "WebView2");
+        return _environment ??= CoreWebView2Environment.CreateAsync(null, userData);
+    }
+
+    private bool _initStarted;
+
+    private async Task InitializeAsync()
+    {
+        if (_initStarted) return;
+        _initStarted = true;
+        try
+        {
+            await _web.EnsureCoreWebView2Async(await Environment());
+        }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            ShowRuntimeMissing();
+            return;
+        }
+        catch (Exception ex)
+        {
+            ShowRuntimeMissing(ex.Message);
+            return;
+        }
+
+        var core = _web.CoreWebView2;
+        core.Settings.AreDefaultContextMenusEnabled = true;
+        core.Settings.IsStatusBarEnabled = false;
+        core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+        core.Settings.IsZoomControlEnabled = false;
+#if !DEBUG
+        core.Settings.AreDevToolsEnabled = false;
+#endif
+        string wwwroot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+        core.SetVirtualHostNameToFolderMapping(VirtualHost, wwwroot, CoreWebView2HostResourceAccessKind.Allow);
+        core.WebMessageReceived += OnMessage;
+        core.NewWindowRequested += (_, e) => e.Handled = true;
+        bool offline = File.Exists(Path.Combine(wwwroot, "monaco", "vs", "loader.js"));
+        _web.Source = new Uri($"https://{VirtualHost}/editor.html{(offline ? "" : "?cdn=1")}");
+    }
+
+    private void ShowRuntimeMissing(string? detail = null)
+    {
+        Child = new TextBlock
+        {
+            Text = Code18.Branding.Loc.T("ide.webview.missing") + "\nhttps://developer.microsoft.com/microsoft-edge/webview2/" + (detail is null ? "" : "\n\n" + detail),
+            Foreground = Brushes.White,
+            Margin = new Thickness(24),
+            TextWrapping = TextWrapping.Wrap,
+        };
+        _ready.TrySetException(new InvalidOperationException("WebView2 runtime not available."));
+    }
+
+    private void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        using var doc = JsonDocument.Parse(e.WebMessageAsJson);
+        var root = doc.RootElement;
+        switch (root.GetProperty("type").GetString())
+        {
+            case "ready":
+                _ = Exec($"window.code18.setTheme({Json(_theme)})");
+                _ready.TrySetResult();
+                break;
+            case "dirty":
+                DirtyChanged?.Invoke(root.GetProperty("value").GetBoolean());
+                break;
+            case "cursor":
+                CaretMoved?.Invoke(root.GetProperty("line").GetInt32(), root.GetProperty("column").GetInt32());
+                break;
+            case "command":
+                CommandRequested?.Invoke(root.GetProperty("name").GetString() ?? "");
+                break;
+            case "focus":
+                EditorFocused?.Invoke();
+                break;
+        }
+    }
+
+    private Task<string> Exec(string script) => _web.CoreWebView2 is { } core ? core.ExecuteScriptAsync(script) : Task.FromResult("null");
+
+    private static string Json(string s) => JsonSerializer.Serialize(s);
+
+    public async Task SetTextAsync(string text, string language = "plaintext")
+    {
+        await Ready;
+        await Exec($"window.code18.setText({Json(text)}, {Json(language)})");
+    }
+
+    public async Task SetLanguageAsync(string language)
+    {
+        await Ready;
+        await Exec($"window.code18.setLanguage({Json(language)})");
+    }
+
+    public async Task<string> GetTextAsync()
+    {
+        await Ready;
+        string json = await Exec("window.code18.getText()");
+        return JsonSerializer.Deserialize<string>(json) ?? "";
+    }
+
+    public async Task MarkSavedAsync()
+    {
+        await Ready;
+        await Exec("window.code18.markSaved()");
+    }
+
+    public async Task RevealLineAsync(int line, int column = 1)
+    {
+        await Ready;
+        await Exec($"window.code18.revealLine({line}, {column})");
+    }
+
+    public async Task ActionAsync(string id)
+    {
+        if (!Ready.IsCompletedSuccessfully) return;
+        await Exec($"window.code18.action({Json(id)})");
+    }
+
+    public async Task SetThemeAsync(string theme)
+    {
+        _theme = theme;
+        Background = theme == "light" ? Brushes.White : new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E));
+        if (Ready.IsCompletedSuccessfully) await Exec($"window.code18.setTheme({Json(theme)})");
+    }
+
+    public void FocusEditor()
+    {
+        _web.Focus();
+        if (Ready.IsCompletedSuccessfully) _ = Exec("window.code18.focus()");
+    }
+
+    public void DisposeWebView() => _web.Dispose();
+}

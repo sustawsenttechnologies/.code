@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Code18.IDE</AssemblyName>
+    <RootNamespace>Code18.IDE</RootNamespace>
+    <ApplicationIcon>..\..\assets\icons\ide.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Description>.code 18 IDE</Description>
+    <TieredCompilationQuickStartForLoops>true</TieredCompilationQuickStartForLoops>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- MS-PL -->
+    <PackageReference Include="Dirkster.AvalonDock" Version="4.72.1" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.Aero" Version="4.72.1" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" Version="4.72.1" />
+    <!-- MIT -->
+    <PackageReference Include="WPF-UI" Version="3.0.5" />
+    <!-- BSD-3-Clause (Microsoft) -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Code18.Branding\Code18.Branding.csproj" />
+    <ProjectReference Include="..\Code18.Compiler\Code18.Compiler.csproj" />
+    <ProjectReference Include="..\Code18.Runtime.Core\Code18.Runtime.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\samples\**\*" Exclude="..\..\samples\**\bin\**" LinkBase="Samples" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Instruction documents (Instructions\<language>\<toolchain>.md). -->
+    <Content Include="..\..\docs\instructions\**\*.md" LinkBase="Instructions" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Development builds see every language pack; Setup installs only the chosen ones next to the IDE (build.ps1 leaves these out). -->
+    <None Include="..\..\languages\*.json" LinkBase="Languages" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+</Project>

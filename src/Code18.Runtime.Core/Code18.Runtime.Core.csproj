@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>Code18.Runtime.Core</RootNamespace>
+    <Description>.code 18 execution engine: container extraction, per-runtime launch and process session.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="bootstrap.py" LogicalName="Code18.bootstrap.py" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Code18.Format\Code18.Format.csproj" />
+    <ProjectReference Include="..\Code18.Toolchains\Code18.Toolchains.csproj" />
+  </ItemGroup>
+</Project>

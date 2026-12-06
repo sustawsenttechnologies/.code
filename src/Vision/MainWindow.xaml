@@ -1,0 +1,36 @@
+<Window x:Class="Vision.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:Vision"
+        Title=".vision" Width="560" SizeToContent="Height" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="13" Background="White" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <StackPanel>
+        <Border Background="#FF1C2345" Padding="32,26">
+            <DockPanel>
+                <Border DockPanel.Dock="Left" Width="64" Height="64" CornerRadius="13" BorderBrush="#FF0D1128" BorderThickness="1" Margin="0,0,20,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FF4A5A8C" Offset="0" /><GradientStop Color="#FF1C2345" Offset="1" /></LinearGradientBrush>
+                    </Border.Background>
+                    <Canvas Width="64" Height="64">
+                        <Path Fill="White" Data="M9.6,32 C16.8,18.4 47.2,18.4 54.4,32 C47.2,45.6 16.8,45.6 9.6,32 Z" />
+                        <Ellipse Canvas.Left="22" Canvas.Top="22" Width="20" Height="20" Fill="#FF4E8FD0" />
+                        <Ellipse Canvas.Left="27.4" Canvas.Top="27.4" Width="9.2" Height="9.2" Fill="#FF141A36" />
+                        <Ellipse Canvas.Left="33.6" Canvas.Top="26.4" Width="4" Height="4" Fill="White" />
+                    </Canvas>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text=".vision" FontSize="30" FontWeight="Light" Foreground="White" />
+                    <TextBlock Text="{v:T edition}" Foreground="#FFAEB8D8" Margin="1,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <StackPanel Margin="32,24,32,0">
+            <TextBlock Text="{v:T heading}" FontSize="17" Foreground="#FF1C2345" TextWrapping="Wrap" />
+            <TextBlock Text="{v:T text}" Foreground="#FF3B3B3B" TextWrapping="Wrap" LineHeight="20" Margin="0,10,0,0" />
+            <TextBlock Text="{v:T update}" Foreground="#FF3B3B3B" TextWrapping="Wrap" LineHeight="20" Margin="0,10,0,0" />
+        </StackPanel>
+        <Border Background="#FFF3F3F3" BorderBrush="#FFDDDDDD" BorderThickness="0,1,0,0" Margin="0,26,0,0" Padding="32,12">
+            <Button Content="{v:T close}" HorizontalAlignment="Right" MinWidth="96" Padding="12,3" IsDefault="True" IsCancel="True" Click="Close_Click" />
+        </Border>
+    </StackPanel>
+</Window>

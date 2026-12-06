@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Code18.Branding</RootNamespace>
+    <Description>.code 18 Liquid Glass theme, icons, language logos, localization engine, Aero/Acrylic window glass and .ico generator.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Language and toolchain logos rendered by tools/fetch-logos.ps1 (devicon, MIT; marks belong to their owners). -->
+    <Resource Include="..\..\assets\logos\*.png" LinkBase="Logos" />
+    <!-- English (United States) is the master string table and the fallback for every other language. -->
+    <EmbeddedResource Include="..\..\languages\en-US.json" LogicalName="Code18.Strings.en-US.json" />
+  </ItemGroup>
+  <!-- Licensing secret: secrets\licensing.key (local, not committed) or CODE18_LICENSING_SECRET (GitHub Actions secret). -->
+  <PropertyGroup>
+    <Code18LicensingSecret Condition="'$(Code18LicensingSecret)' == ''">$(CODE18_LICENSING_SECRET)</Code18LicensingSecret>
+    <Code18LicensingSecret Condition="'$(Code18LicensingSecret)' == '' and Exists('$(Code18Root)secrets\licensing.key')">$([System.IO.File]::ReadAllText('$(Code18Root)secrets\licensing.key').Trim())</Code18LicensingSecret>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="LicensingSecret" Value="$(Code18LicensingSecret)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Single entry point: merge this into App.xaml of every .code 18 application. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Code18.Branding;component/Themes/LiquidGlass.xaml" />
+        <ResourceDictionary Source="/Code18.Branding;component/Themes/Icons.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

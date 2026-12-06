@@ -1,0 +1,233 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Windows.Media;
+using Code18.Branding;
+using Code18.Toolchains;
+
+namespace Code18.Installer;
+
+public abstract class Observable : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+        field = value;
+        Raise(name);
+        return true;
+    }
+
+    protected void Raise([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+}
+
+/// <summary>A toolchain card on the "Languages and tools" page.</summary>
+public sealed class ComponentItem : Observable
+{
+    public ComponentItem(ToolchainDef def, InstalledToolchain? installed)
+    {
+        Definition = def;
+        Installed = installed;
+        Logo = Logos.Get(def.Logo);
+    }
+
+    public ToolchainDef Definition { get; }
+    public InstalledToolchain? Installed { get; }
+    public ImageSource? Logo { get; }
+    public string Name => Definition.Name;
+    public string Languages => string.Join(" · ", Definition.Languages);
+    public string Description => Loc.T(Definition.DescriptionKey);
+    public bool IsInstalled => Installed is not null;
+    public bool NeedsAdmin => Definition.NeedsElevation;
+
+    /// <summary>Toolchains installed by .code 18 cannot be selected again; ones found elsewhere on the system can.</summary>
+    public bool CanSelect => Installed is not { Managed: true };
+
+    private static readonly Brush InstalledBrush = Frozen(Color.FromRgb(0x2E, 0x7D, 0x32));
+    private static readonly Brush MutedBrush = Frozen(Color.FromRgb(0x6B, 0x7A, 0x8C));
+    public Brush VersionBrush => IsInstalled ? InstalledBrush : MutedBrush;
+
+    public System.Windows.Visibility NoteVisibility => Note is null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+
+    private static Brush Frozen(Color c)
+    {
+        var b = new SolidColorBrush(c);
+        b.Freeze();
+        return b;
+    }
+
+    private bool _isChecked;
+    public bool IsChecked
+    {
+        get => _isChecked;
+        set { if (Set(ref _isChecked, value)) CheckedChanged?.Invoke(this); }
+    }
+
+    public event Action<ComponentItem>? CheckedChanged;
+
+    private ResolvedPackage? _latest;
+    public ResolvedPackage? Latest
+    {
+        get => _latest;
+        set { if (Set(ref _latest, value)) { Raise(nameof(SizeText)); Raise(nameof(VersionText)); } }
+    }
+
+    /// <summary>Download size: the real size once the latest package is known, otherwise the catalogue estimate.</summary>
+    /// <remarks>Bootstrappers (Visual Studio Installer, rustup) download the real toolchain afterwards: keep the estimate.</remarks>
+    public long DownloadBytes =>
+        Definition.Kind is not (InstallKind.VisualStudio or InstallKind.Rustup) && Latest?.Size is long s and > 0 ? s : Definition.DownloadBytes;
+
+    public string SizeText => Loc.T("setup.tools.sizes", Loc.Size(DownloadBytes), Loc.Size(Definition.DiskBytes));
+
+    public string VersionText =>
+        Installed is { } i
+            ? Loc.T(i.Managed ? "setup.tools.installed" : "setup.tools.onSystem", i.Version)
+            : Latest is { } l && l.Version is not ("stable" or "") ? Loc.T("setup.tools.latest", l.Version) : "";
+
+    public string? Note =>
+        NeedsAdmin ? Loc.T("setup.tools.admin")
+        : Definition.Requires.Length > 0 ? Loc.T("setup.tools.requires", string.Join(", ", Definition.Requires.Select(r => ToolchainCatalog.Get(r)?.Name ?? r)))
+        : null;
+
+    public void Refresh()
+    {
+        Raise(nameof(Description));
+        Raise(nameof(SizeText));
+        Raise(nameof(VersionText));
+        Raise(nameof(Note));
+        Raise(nameof(NoteVisibility));
+    }
+}
+
+public sealed class ComponentGroup(string titleKey, IReadOnlyList<ComponentItem> items) : Observable
+{
+    public string TitleKey { get; } = titleKey;
+    public string Title => Loc.T(TitleKey);
+    public IReadOnlyList<ComponentItem> Items { get; } = items;
+    public void Refresh() => Raise(nameof(Title));
+}
+
+/// <summary>A row of the language page.</summary>
+public sealed class LanguageItem : Observable
+{
+    public LanguageItem(LanguageInfo info, long bytes)
+    {
+        Info = info;
+        Bytes = bytes;
+    }
+
+    public LanguageInfo Info { get; }
+    public long Bytes { get; }
+    public string NativeName => Info.NativeName;
+    public string EnglishName => Info.EnglishName;
+
+    /// <summary>English name, shown only where it differs from the native one.</summary>
+    public string SecondaryName => Info.EnglishName == Info.NativeName ? "" : Info.EnglishName;
+    public string SizeText => Info.Code == LanguageCatalog.Default ? Loc.T("setup.lang.builtin") : Loc.Size(Bytes);
+
+    private bool _isChecked;
+    public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }
+
+    private bool _isMain;
+    /// <summary>The display language is always installed, so its pack checkbox is locked.</summary>
+    public bool IsMain
+    {
+        get => _isMain;
+        set { if (Set(ref _isMain, value)) Raise(nameof(CanToggle)); }
+    }
+
+    public bool CanToggle => !IsMain && Info.Code != LanguageCatalog.Default;
+
+    public void Refresh() => Raise(nameof(SizeText));
+}
+
+/// <summary>A row of the download / install page.</summary>
+public sealed class DownloadRow(ToolchainDef def) : Observable
+{
+    public ToolchainDef Definition { get; } = def;
+    public string Name => Definition.Name;
+    public ImageSource? Logo { get; } = Logos.Get(def.Logo);
+
+    private ToolchainPhase _phase = ToolchainPhase.Waiting;
+    public ToolchainPhase Phase
+    {
+        get => _phase;
+        set
+        {
+            if (!Set(ref _phase, value)) return;
+            Raise(nameof(IsActive));
+            Raise(nameof(IsDone));
+            Raise(nameof(IsFailed));
+            Raise(nameof(IsIndeterminate));
+        }
+    }
+
+    private double _fraction;
+    public double Fraction { get => _fraction; set => Set(ref _fraction, value); }
+
+    private string _status = Loc.T("setup.dl.waiting");
+    public string Status { get => _status; set => Set(ref _status, value); }
+
+    private string _detail = "";
+    public string Detail { get => _detail; set => Set(ref _detail, value); }
+
+    public string? Version { get; set; }
+    public string? Error { get; set; }
+
+    public bool IsActive => Phase is ToolchainPhase.Resolving or ToolchainPhase.Downloading or ToolchainPhase.Verifying or ToolchainPhase.Installing;
+    public bool IsDone => Phase == ToolchainPhase.Done;
+    public bool IsFailed => Phase is ToolchainPhase.Failed or ToolchainPhase.Skipped;
+    public bool IsIndeterminate => Phase is ToolchainPhase.Resolving or ToolchainPhase.Verifying or ToolchainPhase.Installing;
+
+    public void Apply(ToolchainProgress p)
+    {
+        Phase = p.Phase;
+        if (p.Version is not null) Version = p.Version;
+        switch (p.Phase)
+        {
+            case ToolchainPhase.Waiting:
+                Status = Loc.T("setup.dl.waiting");
+                break;
+            case ToolchainPhase.Resolving:
+                Status = Loc.T("setup.dl.resolving");
+                break;
+            case ToolchainPhase.Downloading when p.TotalBytes > 0 && p.Bytes >= p.TotalBytes:
+                // Downloads run two at a time; installs one at a time, so a finished download can wait for its turn.
+                Fraction = 1;
+                Status = Loc.T("setup.dl.queued", Loc.Size(p.TotalBytes));
+                Detail = "";
+                break;
+            case ToolchainPhase.Downloading:
+                Fraction = p.Fraction;
+                Status = p.TotalBytes > 0
+                    ? Loc.T("setup.dl.downloading", Loc.Size(p.Bytes), Loc.Size(p.TotalBytes), Loc.Size((long)p.BytesPerSecond))
+                    : Loc.T("setup.dl.downloadingNoTotal", Loc.Size(p.Bytes), Loc.Size((long)p.BytesPerSecond));
+                Detail = p.TotalBytes > 0 ? $"{p.Fraction:P0}" : "";
+                break;
+            case ToolchainPhase.Verifying:
+                Fraction = 1;
+                Status = Loc.T("setup.dl.verifying");
+                Detail = "";
+                break;
+            case ToolchainPhase.Installing:
+                Status = Loc.T("setup.dl.installing", Version ?? "");
+                if (!string.IsNullOrWhiteSpace(p.Message)) Detail = p.Message.Length > 70 ? p.Message[..70] + "..." : p.Message;
+                break;
+            case ToolchainPhase.Done:
+                Fraction = 1;
+                Status = Loc.T("setup.dl.done", Version ?? "");
+                Detail = "";
+                break;
+            case ToolchainPhase.Failed:
+                Error = p.Message;
+                Status = Loc.T("setup.dl.failed", p.Message ?? "");
+                Detail = "";
+                break;
+            case ToolchainPhase.Skipped:
+                Error = p.Message;
+                Status = Loc.T("setup.dl.skipped", p.Message ?? "");
+                Detail = "";
+                break;
+        }
+    }
+}

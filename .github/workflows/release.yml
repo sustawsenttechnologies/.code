@@ -1,0 +1,49 @@
+# Builds .code 18 and publishes Code18Setup.exe as a GitHub release when the version changes.
+# Version: <Version> in Directory.Build.props (raise the last number for every patch). Release tag: v<Version>.
+# Installed copies of .code 18 find the release through Setup > Update.
+name: Release
+
+on:
+  push:
+    branches: [main, master]
+    paths: [Directory.Build.props]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          "version=$v" >> $env:GITHUB_OUTPUT
+          gh release view "v$v" *> $null
+          "exists=$($LASTEXITCODE -eq 0)" >> $env:GITHUB_OUTPUT
+          $global:LASTEXITCODE = 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build
+        if: steps.version.outputs.exists != 'True'
+        shell: pwsh
+        run: ./build.ps1
+        env:
+          CODE18_LICENSING_SECRET: ${{ secrets.CODE18_LICENSING_SECRET }}
+
+      - name: Publish release
+        if: steps.version.outputs.exists != 'True'
+        shell: pwsh
+        run: gh release create "v${{ steps.version.outputs.version }}" dist/Code18Setup.exe --title ".code 18 ${{ steps.version.outputs.version }}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

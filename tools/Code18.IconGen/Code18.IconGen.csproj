@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Code18.IconGen</RootNamespace>
+    <Description>Generates the .code 18 glass .ico files (assets/icons).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Code18.Branding\Code18.Branding.csproj" />
+  </ItemGroup>
+</Project>

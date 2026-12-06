@@ -1,0 +1,378 @@
+<Window x:Class="Code18.IDE.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ad="https://github.com/Dirkster99/AvalonDock"
+        xmlns:b="clr-namespace:Code18.Branding;assembly=Code18.Branding"
+        xmlns:local="clr-namespace:Code18.IDE"
+        xmlns:m="clr-namespace:Code18.IDE.Models"
+        Title=".code 18" Width="1400" Height="880" MinWidth="760" MinHeight="440"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource Glass.UiFont}" FontSize="12"
+        Background="#FF17375C"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="30" ResizeBorderThickness="6" GlassFrameThickness="-1"
+                      CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="ToolImage" TargetType="Image">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+        </Style>
+        <Style x:Key="PaneHeader" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Glass.TextMuted}" />
+            <Setter Property="Margin" Value="6,4" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="ConsoleBox" TargetType="TextBox">
+            <Setter Property="FontFamily" Value="{StaticResource Glass.MonoFont}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Background" Value="#FF1E1E1E" />
+            <Setter Property="Foreground" Value="#FFDCDCDC" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="CaretBrush" Value="White" />
+            <Setter Property="SelectionBrush" Value="#FF264F78" />
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="RootBorder" BorderBrush="{StaticResource Glass.TitleEdge}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="30" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="24" />
+            </Grid.RowDefinitions>
+
+            <!-- ============================================================ Glass title bar -->
+            <Border Grid.Row="0" Background="{StaticResource Glass.TitleBackground}">
+                <Grid>
+                    <Border Background="{StaticResource Glass.TitleShine}" Height="14" VerticalAlignment="Top" IsHitTestVisible="False" />
+                    <Border BorderBrush="{StaticResource Glass.TitleRim}" BorderThickness="0,1,0,0" IsHitTestVisible="False" />
+                    <DockPanel LastChildFill="True">
+                        <Image Source="{StaticResource Icon.Logo}" Width="18" Height="18" Margin="9,0,7,0" DockPanel.Dock="Left" VerticalAlignment="Center" />
+
+                        <!-- Caption buttons sit on an opaque plate (hides the native DWM buttons under the glass frame) -->
+                        <Border DockPanel.Dock="Right" Background="#FF173A63" WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Stretch" Padding="0,0,6,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+                                <Button Style="{StaticResource Glass.CaptionButton}" Click="Minimize_Click" ToolTip="{b:Tr ide.window.minimize}">
+                                    <Path Data="{StaticResource Glass.Glyph.Minimize}" Fill="White" />
+                                </Button>
+                                <Button Style="{StaticResource Glass.CaptionButton}" Click="Maximize_Click" ToolTip="{b:Tr ide.window.maximize}">
+                                    <Path x:Name="MaxGlyph" Data="{StaticResource Glass.Glyph.Maximize}" Fill="White" />
+                                </Button>
+                                <Button Style="{StaticResource Glass.CaptionCloseButton}" Click="Close_Click" ToolTip="{b:Tr ide.window.close}">
+                                    <Path Data="{StaticResource Glass.Glyph.Close}" Fill="White" />
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <Border DockPanel.Dock="Right" Width="230" Height="21" Margin="0,0,10,0" CornerRadius="2" VerticalAlignment="Center"
+                                Background="#40FFFFFF" BorderBrush="#60FFFFFF" BorderThickness="1" WindowChrome.IsHitTestVisibleInChrome="True">
+                            <Grid>
+                                <TextBox x:Name="QuickLaunchBox" Background="Transparent" BorderThickness="0" Foreground="White" CaretBrush="White"
+                                         VerticalContentAlignment="Center" Padding="4,0,22,0" KeyDown="QuickLaunch_KeyDown" />
+                                <TextBlock Text="{b:Tr ide.quickLaunch.hint}" Foreground="#B0FFFFFF" Margin="7,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=QuickLaunchBox}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Image Source="{StaticResource Icon.Find}" Width="14" Height="14" HorizontalAlignment="Right" Margin="0,0,4,0" IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock x:Name="TitleText" Text=".code 18" Foreground="White" FontSize="12.5" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Effect="{StaticResource Glass.TextGlow}" />
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <!-- ============================================================ Menu -->
+            <Border Grid.Row="1" Background="{StaticResource Glass.MenuBackground}" BorderBrush="#FFFFFFFF" BorderThickness="0,1,0,0">
+                <Menu x:Name="MainMenu" Style="{StaticResource Glass.Menu}" Background="Transparent">
+                    <MenuItem Header="{b:Tr ide.menu.file}">
+                        <MenuItem Header="{b:Tr ide.cmd.newProject}" Command="{x:Static local:IdeCommands.NewProject}"><MenuItem.Icon><Image Source="{StaticResource Icon.NewFile}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.cmd.newFile}" Command="{x:Static local:IdeCommands.NewFile}" />
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.cmd.openFolder}" Command="{x:Static local:IdeCommands.OpenFolder}"><MenuItem.Icon><Image Source="{StaticResource Icon.Folder}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.cmd.openFile}" Command="{x:Static local:IdeCommands.OpenFile}"><MenuItem.Icon><Image Source="{StaticResource Icon.OpenFolder}" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.cmd.save}" Command="{x:Static local:IdeCommands.Save}"><MenuItem.Icon><Image Source="{StaticResource Icon.Save}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.cmd.saveAs}" Command="{x:Static local:IdeCommands.SaveAs}" />
+                        <MenuItem Header="{b:Tr ide.cmd.saveAll}" Command="{x:Static local:IdeCommands.SaveAll}"><MenuItem.Icon><Image Source="{StaticResource Icon.SaveAll}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.cmd.close}" Command="{x:Static local:IdeCommands.CloseDocument}"><MenuItem.Icon><Image Source="{StaticResource Icon.Close}" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem x:Name="RecentMenu" Header="{b:Tr ide.menu.recent}" />
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.cmd.exit}" Command="{x:Static local:IdeCommands.Exit}" />
+                    </MenuItem>
+                    <MenuItem Header="{b:Tr ide.menu.edit}">
+                        <MenuItem Header="{b:Tr ide.cmd.undo}" Command="{x:Static local:IdeCommands.Undo}"><MenuItem.Icon><Image Source="{StaticResource Icon.Undo}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.cmd.redo}" Command="{x:Static local:IdeCommands.Redo}"><MenuItem.Icon><Image Source="{StaticResource Icon.Redo}" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.menu.cut}" InputGestureText="Ctrl+X" Tag="editor.action.clipboardCutAction" Click="EditorAction_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Cut}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.menu.copy}" InputGestureText="Ctrl+C" Tag="editor.action.clipboardCopyAction" Click="EditorAction_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Copy}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.menu.paste}" InputGestureText="Ctrl+V" Tag="editor.action.clipboardPasteAction" Click="EditorAction_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Paste}" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.cmd.find}" Command="{x:Static local:IdeCommands.Find}"><MenuItem.Icon><Image Source="{StaticResource Icon.Find}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.cmd.replace}" Command="{x:Static local:IdeCommands.Replace}" />
+                        <MenuItem Header="{b:Tr ide.menu.gotoLine}" InputGestureText="Ctrl+G" Tag="editor.action.gotoLine" Click="EditorAction_Click" />
+                        <MenuItem Header="{b:Tr ide.menu.toggleComment}" InputGestureText="Ctrl+/" Tag="editor.action.commentLine" Click="EditorAction_Click" />
+                        <MenuItem Header="{b:Tr ide.cmd.palette}" Command="{x:Static local:IdeCommands.CommandPalette}" />
+                    </MenuItem>
+                    <MenuItem Header="{b:Tr ide.menu.view}">
+                        <MenuItem Header="{b:Tr ide.menu.startPage}" Click="ShowStartPage_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Logo}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.cmd.instructions}" Command="{x:Static local:IdeCommands.Instructions}"><MenuItem.Icon><Image Source="{StaticResource Icon.Help}" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.pane.explorer}" Tag="explorer" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.SolutionExplorer}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.pane.inspector}" Tag="inspector" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Inspector}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.pane.output}" Tag="output" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Output}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.pane.errors}" Tag="errors" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.ErrorList}" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem x:Name="DockThemeMenu" Header="{b:Tr ide.menu.windowTheme}">
+                            <MenuItem Header="Aero (Liquid Glass)" Tag="Aero" Click="DockTheme_Click" />
+                            <MenuItem Header="VS2013 Blue" Tag="VS2013 Blue" Click="DockTheme_Click" />
+                            <MenuItem Header="VS2013 Light" Tag="VS2013 Light" Click="DockTheme_Click" />
+                            <MenuItem Header="VS2013 Dark" Tag="VS2013 Dark" Click="DockTheme_Click" />
+                        </MenuItem>
+                        <MenuItem x:Name="EditorThemeMenu" Header="{b:Tr ide.menu.editorTheme}">
+                            <MenuItem Header="{b:Tr ide.menu.theme.dark}" Tag="dark" Click="EditorTheme_Click" />
+                            <MenuItem Header="{b:Tr ide.menu.theme.light}" Tag="light" Click="EditorTheme_Click" />
+                        </MenuItem>
+                    </MenuItem>
+                    <MenuItem Header="{b:Tr ide.menu.build}">
+                        <MenuItem Header="{b:Tr ide.cmd.buildRun}" Command="{x:Static local:IdeCommands.BuildRun}"><MenuItem.Icon><Image Source="{StaticResource Icon.Run}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.cmd.build}" Command="{x:Static local:IdeCommands.Build}"><MenuItem.Icon><Image Source="{StaticResource Icon.Build}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.cmd.runRedist}" Command="{x:Static local:IdeCommands.RunInRedist}"><MenuItem.Icon><Image Source="{StaticResource Icon.Runtime}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.cmd.stop}" Command="{x:Static local:IdeCommands.Stop}"><MenuItem.Icon><Image Source="{StaticResource Icon.Stop}" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.menu.openOutput}" Click="OpenOutputFolder_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.OpenFolder}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.menu.inspectContainer}" Click="InspectContainer_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Inspector}" /></MenuItem.Icon></MenuItem>
+                    </MenuItem>
+                    <MenuItem Header="{b:Tr ide.menu.tools}">
+                        <MenuItem Header="{b:Tr ide.menu.languagesTools}" Click="LanguagesAndTools_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Build}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.menu.refreshTools}" Click="RefreshToolchains_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Refresh}" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem x:Name="DisplayLanguageMenu" Header="{b:Tr ide.menu.displayLanguage}" SubmenuOpened="DisplayLanguageMenu_SubmenuOpened">
+                            <MenuItem Header="..." />
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.menu.dataFolder}" Click="OpenDataFolder_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Settings}" /></MenuItem.Icon></MenuItem>
+                    </MenuItem>
+                    <MenuItem Header="{b:Tr ide.menu.settings}" Click="Settings_Click" />
+                    <MenuItem Header="{b:Tr ide.menu.help}">
+                        <MenuItem Header="{b:Tr ide.cmd.instructions}" Command="{x:Static local:IdeCommands.Instructions}"><MenuItem.Icon><Image Source="{StaticResource Icon.Help}" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.menu.license}" Tag="LICENSE.txt" Click="OpenLegal_Click" />
+                        <MenuItem Header="{b:Tr ide.menu.notices}" Tag="THIRD-PARTY-NOTICES.txt" Click="OpenLegal_Click" />
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.menu.about}" Click="About_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Logo}" /></MenuItem.Icon></MenuItem>
+                    </MenuItem>
+                </Menu>
+            </Border>
+
+            <!-- ============================================================ Glass toolbar -->
+            <Border Grid.Row="2" Background="{StaticResource Glass.BarBackground}" BorderBrush="{StaticResource Glass.BarBorder}" BorderThickness="0,1,0,1">
+                <Border BorderBrush="{StaticResource Glass.BarInnerRim}" BorderThickness="0,1,0,0">
+                    <WrapPanel Margin="4,3" VerticalAlignment="Center">
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.NewProject}" ToolTip="{b:Tr ide.tip.newProject}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.NewFile}" /></Button>
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.OpenFolder}" ToolTip="{b:Tr ide.tip.openFolder}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Folder}" /></Button>
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.OpenFile}" ToolTip="{b:Tr ide.tip.openFile}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.OpenFolder}" /></Button>
+                        <Rectangle Style="{StaticResource Glass.ToolSeparator}" />
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.Save}" ToolTip="{b:Tr ide.tip.save}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Save}" /></Button>
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.SaveAll}" ToolTip="{b:Tr ide.tip.saveAll}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.SaveAll}" /></Button>
+                        <Rectangle Style="{StaticResource Glass.ToolSeparator}" />
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.Undo}" ToolTip="{b:Tr ide.tip.undo}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Undo}" /></Button>
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.Redo}" ToolTip="{b:Tr ide.tip.redo}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Redo}" /></Button>
+                        <Rectangle Style="{StaticResource Glass.ToolSeparator}" />
+                        <ComboBox x:Name="ConfigCombo" Width="78" Height="22" Margin="2,0" VerticalContentAlignment="Center" SelectionChanged="Config_SelectionChanged"
+                                  ToolTip="{b:Tr ide.tip.config}">
+                            <ComboBoxItem Content="Debug" />
+                            <ComboBoxItem Content="Release" />
+                        </ComboBox>
+                        <ComboBox x:Name="ProfileCombo" Width="96" Height="22" Margin="2,0" VerticalContentAlignment="Center" SelectionChanged="Config_SelectionChanged"
+                                  ToolTip="{b:Tr ide.tip.profile}">
+                            <ComboBoxItem Content="{b:Tr ide.profile.native}" />
+                            <ComboBoxItem Content=".code18" />
+                            <ComboBoxItem Content=".code" />
+                        </ComboBox>
+                        <Button x:Name="RunButton" Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.BuildRun}" ToolTip="{b:Tr ide.tip.buildRun}" Margin="4,0,1,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Run}" />
+                                <TextBlock Text="{b:Tr ide.cmd.buildRun}" Margin="5,0,2,0" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.Build}" ToolTip="{b:Tr ide.tip.build}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Build}" /></Button>
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.RunInRedist}" ToolTip="{b:Tr ide.tip.runRedist}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Runtime}" /></Button>
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.Stop}" ToolTip="{b:Tr ide.tip.stop}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Stop}" /></Button>
+                        <Rectangle Style="{StaticResource Glass.ToolSeparator}" />
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.Find}" ToolTip="{b:Tr ide.tip.find}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Find}" /></Button>
+                        <Button Style="{StaticResource Glass.ToolButton}" Tag="inspector" Click="ShowPane_Click" ToolTip="{b:Tr ide.pane.inspector}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Inspector}" /></Button>
+                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.Instructions}" ToolTip="{b:Tr ide.tip.instructions}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Help}" /></Button>
+                    </WrapPanel>
+                </Border>
+            </Border>
+
+            <!-- ============================================================ Docking area -->
+            <ad:DockingManager x:Name="Dock" Grid.Row="3" AllowMixedOrientation="True"
+                               DocumentClosing="Dock_DocumentClosing" DocumentClosed="Dock_DocumentClosed"
+                               ActiveContentChanged="Dock_ActiveContentChanged">
+                <ad:LayoutRoot>
+                    <ad:LayoutPanel Orientation="Vertical">
+                        <ad:LayoutPanel Orientation="Horizontal">
+                            <ad:LayoutDocumentPaneGroup>
+                                <ad:LayoutDocumentPane x:Name="DocumentPane" />
+                            </ad:LayoutDocumentPaneGroup>
+                            <ad:LayoutAnchorablePaneGroup DockWidth="310" Orientation="Vertical">
+                                <ad:LayoutAnchorablePane>
+                                    <ad:LayoutAnchorable x:Name="ExplorerPane" ContentId="explorer" CanClose="False" CanHide="True"
+                                                         IconSource="{StaticResource Icon.SolutionExplorer}">
+                                        <DockPanel Background="White">
+                                            <Border DockPanel.Dock="Top" Background="{StaticResource Glass.BarBackground}" BorderBrush="{StaticResource Glass.BarBorder}" BorderThickness="0,0,0,1">
+                                                <StackPanel Orientation="Horizontal" Margin="2">
+                                                    <Button Style="{StaticResource Glass.ToolButton}" Click="RefreshTree_Click" ToolTip="{b:Tr ide.tip.refresh}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Refresh}" /></Button>
+                                                    <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.OpenFolder}" ToolTip="{b:Tr ide.cmd.openFolder}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Folder}" /></Button>
+                                                    <Button Style="{StaticResource Glass.ToolButton}" Click="SetEntry_Click" ToolTip="{b:Tr ide.tip.setEntry}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Run}" /></Button>
+                                                </StackPanel>
+                                            </Border>
+                                            <TextBlock x:Name="EntryText" DockPanel.Dock="Bottom" Style="{StaticResource PaneHeader}" />
+                                            <TreeView x:Name="ProjectTree" BorderThickness="0" MouseDoubleClick="ProjectTree_MouseDoubleClick" KeyDown="ProjectTree_KeyDown">
+                                                <TreeView.ItemContainerStyle>
+                                                    <Style TargetType="TreeViewItem">
+                                                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                                        <Setter Property="Padding" Value="1,1" />
+                                                    </Style>
+                                                </TreeView.ItemContainerStyle>
+                                                <TreeView.ItemTemplate>
+                                                    <HierarchicalDataTemplate DataType="{x:Type m:FileNode}" ItemsSource="{Binding Children}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,5,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </HierarchicalDataTemplate>
+                                                </TreeView.ItemTemplate>
+                                            </TreeView>
+                                        </DockPanel>
+                                    </ad:LayoutAnchorable>
+                                    <ad:LayoutAnchorable x:Name="InspectorPane" ContentId="inspector" CanClose="False" CanHide="True"
+                                                         IconSource="{StaticResource Icon.Inspector}">
+                                        <Grid Background="White">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
+                                                <RowDefinition Height="5" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+                                            <TextBlock x:Name="InspectorHeader" Style="{StaticResource PaneHeader}" TextWrapping="Wrap" Text="{b:Tr ide.inspector.empty}" />
+                                            <ListView x:Name="SectionList" Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Glass.BarBorder}"
+                                                      SelectionChanged="SectionList_SelectionChanged">
+                                                <ListView.View>
+                                                    <GridView>
+                                                        <GridViewColumn Width="24">
+                                                            <GridViewColumn.CellTemplate>
+                                                                <DataTemplate><Image Source="{Binding Icon}" Width="14" Height="14" RenderOptions.BitmapScalingMode="HighQuality" /></DataTemplate>
+                                                            </GridViewColumn.CellTemplate>
+                                                        </GridViewColumn>
+                                                        <GridViewColumn Header="#" Width="28" DisplayMemberBinding="{Binding Index}" />
+                                                        <GridViewColumn Header="{b:Tr ide.col.section}" Width="150" DisplayMemberBinding="{Binding Name}" />
+                                                        <GridViewColumn Header="{b:Tr ide.col.type}" Width="64" DisplayMemberBinding="{Binding Kind}" />
+                                                        <GridViewColumn Header="{b:Tr ide.col.codec}" Width="46" DisplayMemberBinding="{Binding Codec}" />
+                                                        <GridViewColumn Header="{b:Tr ide.col.offset}" Width="66" DisplayMemberBinding="{Binding Offset}" />
+                                                        <GridViewColumn Header="{b:Tr ide.col.stored}" Width="56" DisplayMemberBinding="{Binding Stored}" />
+                                                        <GridViewColumn Header="{b:Tr ide.col.raw}" Width="56" DisplayMemberBinding="{Binding Raw}" />
+                                                        <GridViewColumn Header="%" Width="42" DisplayMemberBinding="{Binding Ratio}" />
+                                                    </GridView>
+                                                </ListView.View>
+                                            </ListView>
+                                            <GridSplitter Grid.Row="2" HorizontalAlignment="Stretch" Background="{StaticResource Glass.BarBackground}" />
+                                            <TextBox x:Name="SectionPreview" Grid.Row="3" Style="{StaticResource ConsoleBox}" IsReadOnly="True"
+                                                     HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+                                        </Grid>
+                                    </ad:LayoutAnchorable>
+                                </ad:LayoutAnchorablePane>
+                            </ad:LayoutAnchorablePaneGroup>
+                        </ad:LayoutPanel>
+                        <ad:LayoutAnchorablePaneGroup DockHeight="230">
+                            <ad:LayoutAnchorablePane>
+                                <ad:LayoutAnchorable x:Name="OutputPane" ContentId="output" CanClose="False" CanHide="True"
+                                                     IconSource="{StaticResource Icon.Output}">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Top" Background="{StaticResource Glass.BarBackground}" BorderBrush="{StaticResource Glass.BarBorder}" BorderThickness="0,0,0,1">
+                                            <DockPanel Margin="2">
+                                                <TextBlock Text="{b:Tr ide.output.header}" Margin="6,0" VerticalAlignment="Center" Foreground="{StaticResource Glass.TextMuted}" />
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource Glass.ToolButton}" Click="ClearOutput_Click" ToolTip="{b:Tr ide.tip.clear}" HorizontalAlignment="Right">
+                                                    <Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Close}" />
+                                                </Button>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border DockPanel.Dock="Bottom" Background="#FF252526" BorderBrush="#FF3F3F46" BorderThickness="0,1,0,0">
+                                            <DockPanel>
+                                                <TextBlock Text="stdin" Foreground="#FF7CF08A" FontFamily="{StaticResource Glass.MonoFont}" Margin="8,0,6,0" VerticalAlignment="Center" />
+                                                <Button DockPanel.Dock="Right" Content="{b:Tr ide.output.send}" Style="{StaticResource Glass.Button}" MinWidth="60" MinHeight="22" Padding="8,1" Margin="4,2" Click="SendInput_Click" />
+                                                <TextBox x:Name="InputBox" Style="{StaticResource ConsoleBox}" Background="#FF252526" KeyDown="InputBox_KeyDown" />
+                                            </DockPanel>
+                                        </Border>
+                                        <TextBox x:Name="OutputBox" Style="{StaticResource ConsoleBox}" IsReadOnly="True" TextWrapping="NoWrap"
+                                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+                                    </DockPanel>
+                                </ad:LayoutAnchorable>
+                                <ad:LayoutAnchorable x:Name="ErrorPane" ContentId="errors" CanClose="False" CanHide="True"
+                                                     IconSource="{StaticResource Icon.ErrorList}">
+                                    <ListView x:Name="ErrorList" BorderThickness="0" MouseDoubleClick="ErrorList_MouseDoubleClick">
+                                        <ListView.View>
+                                            <GridView>
+                                                <GridViewColumn Width="26">
+                                                    <GridViewColumn.CellTemplate>
+                                                        <DataTemplate><Image Source="{Binding Icon}" Width="14" Height="14" /></DataTemplate>
+                                                    </GridViewColumn.CellTemplate>
+                                                </GridViewColumn>
+                                                <GridViewColumn Header="{b:Tr ide.col.code}" Width="70" DisplayMemberBinding="{Binding Code}" />
+                                                <GridViewColumn Header="{b:Tr ide.col.description}" Width="600" DisplayMemberBinding="{Binding Description}" />
+                                                <GridViewColumn Header="{b:Tr ide.col.file}" Width="160" DisplayMemberBinding="{Binding FileName}" />
+                                                <GridViewColumn Header="{b:Tr ide.col.line}" Width="60" DisplayMemberBinding="{Binding LineText}" />
+                                                <GridViewColumn Header="{b:Tr ide.col.source}" Width="130" DisplayMemberBinding="{Binding Source}" />
+                                            </GridView>
+                                        </ListView.View>
+                                    </ListView>
+                                </ad:LayoutAnchorable>
+                            </ad:LayoutAnchorablePane>
+                        </ad:LayoutAnchorablePaneGroup>
+                    </ad:LayoutPanel>
+                </ad:LayoutRoot>
+            </ad:DockingManager>
+
+            <!-- ============================================================ Status bar -->
+            <Border x:Name="StatusBar" Grid.Row="4" Background="{StaticResource Glass.Accent}">
+                <Grid>
+                    <Border Height="10" VerticalAlignment="Top" IsHitTestVisible="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Offset="0" Color="#40FFFFFF" />
+                                <GradientStop Offset="1" Color="#00FFFFFF" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <DockPanel>
+                        <TextBlock x:Name="ToolchainText" DockPanel.Dock="Right" Style="{StaticResource Glass.StatusText}" Cursor="Hand"
+                                   MouseLeftButtonUp="ToolchainText_Click" />
+                        <TextBlock x:Name="ConfigText" DockPanel.Dock="Right" Style="{StaticResource Glass.StatusText}" />
+                        <TextBlock x:Name="CaretText" DockPanel.Dock="Right" Style="{StaticResource Glass.StatusText}" />
+                        <TextBlock x:Name="StatusText" Style="{StaticResource Glass.StatusText}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Code18.Runtime</AssemblyName>
+    <RootNamespace>Code18.Runtime</RootNamespace>
+    <ApplicationIcon>..\..\assets\icons\runtime.ico</ApplicationIcon>
+    <ApplicationManifest>..\Code18.IDE\app.manifest</ApplicationManifest>
+    <Description>.code 18 Redistributable — runs .code / .code18 programs.</Description>
+    <!-- Fast start-up -->
+    <TieredCompilation>true</TieredCompilation>
+    <TieredCompilationQuickStartForLoops>true</TieredCompilationQuickStartForLoops>
+    <AutoreleasePoolSupport>false</AutoreleasePoolSupport>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Code18.Branding\Code18.Branding.csproj" />
+    <ProjectReference Include="..\Code18.Runtime.Core\Code18.Runtime.Core.csproj" />
+  </ItemGroup>
+</Project>

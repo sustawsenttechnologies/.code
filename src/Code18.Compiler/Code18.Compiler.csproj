@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>Code18.Compiler</RootNamespace>
+    <Description>.code 18 compiler: project builders for every supported language, the Python slimming pipeline and the .code/.code18 packer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Code18.Format\Code18.Format.csproj" />
+    <ProjectReference Include="..\Code18.Toolchains\Code18.Toolchains.csproj" />
+  </ItemGroup>
+</Project>

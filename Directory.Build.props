@@ -1,0 +1,30 @@
+<Project>
+  <!-- Shared build settings for every project of the ".code 18" solution. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <TieredPGO>true</TieredPGO>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Code18Root>$(MSBuildThisFileDirectory)</Code18Root>
+
+    <!-- Every released patch raises the last number (18.0.1, 18.0.2, ...). The GitHub release tag is v<Version>. -->
+    <Version>18.0.1</Version>
+    <FileVersion>18.0.1.0</FileVersion>
+    <!-- Setup looks for updates in the latest release of this GitHub repository (owner/name). Detected automatically:
+         GitHub Actions sets GITHUB_REPOSITORY, build.ps1 reads it from the git remote "origin". -->
+    <UpdateRepository Condition="'$(UpdateRepository)' == ''">$(GITHUB_REPOSITORY)</UpdateRepository>
+    <Company>.code 18</Company>
+    <Product>.code 18</Product>
+    <Authors>.code 18 Authors</Authors>
+    <Copyright>Copyright (c) 2026 .code 18 Authors</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <!-- Every executable ships the legal files next to its binaries (build + publish output). -->
+  <ItemGroup Condition="'$(OutputType)' == 'WinExe' or '$(OutputType)' == 'Exe'">
+    <None Include="$(Code18Root)LICENSE.txt" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(Code18Root)THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

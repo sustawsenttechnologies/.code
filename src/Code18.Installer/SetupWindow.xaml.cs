@@ -1,0 +1,1079 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Net.Http;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using Code18.Branding;
+using Code18.Installer.Engine;
+using Code18.Toolchains;
+using Microsoft.Win32;
+
+namespace Code18.Installer;
+
+/// <summary>
+/// Borderless setup window. Fresh install: product (always English) → display language and language packs →
+/// program installation → languages and tools → downloads → finish. /modify starts at languages and tools.
+/// </summary>
+public partial class SetupWindow : Window
+{
+    private enum Page { Choose, Language, Progress, Components, Downloads, Result, Legal }
+    private enum ResultKind { Installed, Modified, Uninstalled, Failed, ConfirmUninstall, MissingPayload, NotInstalled, UpToDate }
+    private enum Step { Product, Language, Install, Tools, Finish }
+
+    private readonly InstallOptions _options;
+    private readonly DispatcherTimer _ticker;
+    private Payload? _payload;
+    private bool _folderCustomized;
+    private bool _busy;
+    private bool _chooseShown;
+    private ResultKind _result;
+    private InstalledProduct? _installed;
+    private InstallMode _mode = InstallMode.Full;
+    private Page _page = Page.Choose;
+    private Page _pageBeforeLegal;
+    private Step[] _steps = [Step.Product, Step.Language, Step.Install, Step.Tools, Step.Finish];
+    private Step _step = Step.Product;
+
+    // program installation progress
+    private double _target, _shown;
+    private readonly Queue<(string Status, double Fraction)> _statusQueue = new();
+    private string _status = "";
+    private DateTime _statusSince;
+    private int _rotation;
+    private string _detail = "";
+    private bool _workDone;
+    private Exception? _workError;
+    private Action? _onPresented;
+
+    // language page
+    private List<LanguageItem> _languages = [];
+    private LanguageItem? _main;
+    private bool _languageFromModify;
+
+    // languages and tools
+    private List<ComponentItem> _components = [];
+    private List<ComponentGroup> _groups = [];
+    private HttpClient? _http;
+    private CancellationTokenSource? _downloadCts;
+    private readonly ObservableCollection<DownloadRow> _rows = [];
+    private IReadOnlyList<ToolchainResult> _toolResults = [];
+
+    public SetupWindow(InstallOptions options)
+    {
+        InitializeComponent();
+        _options = options;
+        _ticker = new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Render, (_, _) => Tick(), Dispatcher);
+
+        LogoImage.Source = IconFactory.CreateImage(Code18Icon.Setup, 256);
+        SmallLogo.Source = IconFactory.CreateImage(Code18Icon.Setup, 64);
+        Icon = IconFactory.CreateImage(Code18Icon.Setup, 32);
+        FullIcon.Source = IconFactory.CreateImage(Code18Icon.Ide, 64);
+        DownloadList.ItemsSource = _rows;
+
+        Hero.SizeChanged += (_, e) =>
+            Hero.Clip = new RectangleGeometry(new Rect(0, 0, e.NewSize.Width, e.NewSize.Height + 20), 9, 9);
+        Loaded += OnLoaded;
+        Closing += (_, e) => e.Cancel = _busy;
+        Loc.LanguageChanged += RefreshTexts;
+        RefreshTexts();
+    }
+
+    // ================================================================== start-up
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        ((Storyboard)Resources["Aurora"]).Begin(this, true);
+        FadeIn(this, 260);
+
+        if (_options.Uninstall)
+        {
+            HeroSubtitle.Text = Loc.T("setup.hero.uninstall");
+            if (_options.Passive) StartUninstall();
+            else ShowResult(ResultKind.ConfirmUninstall);
+            return;
+        }
+
+        if (_options.Modify)
+        {
+            _installed = InstallerEngine.FindInstalled();
+            if (_installed is null)
+            {
+                ShowResult(ResultKind.NotInstalled);
+                return;
+            }
+            _mode = _installed.Mode;
+            ToolchainPaths.SetRoot(Path.Combine(_installed.Directory, "Toolchains"));
+            _steps = [Step.Tools, Step.Finish];
+            SetStep(Step.Tools, compact: true, animate: false);
+            ComponentsLanguages.Visibility = Visibility.Visible;
+            if (_options.LanguagePage)
+            {
+                // Opened from the IDE's Display language menu: only the language page, then finish.
+                ShowLanguagePage(fromModify: true);
+                return;
+            }
+            ShowComponents();
+            return;
+        }
+
+        _payload = Payload.TryOpen();
+        if (_payload is null)
+        {
+            ShowResult(ResultKind.MissingPayload);
+            return;
+        }
+
+        if (_options.Passive)
+        {
+            _mode = _options.EffectiveMode;
+            StartInstall();
+            return;
+        }
+        if (_options.Mode is { } preset)
+        {
+            // /ide or /redist: the product is decided, so setup starts with the language.
+            _mode = preset;
+            _steps = [Step.Language, Step.Install, Step.Tools, Step.Finish];
+            PrepareChoosePage();
+            ShowLanguagePage();
+            return;
+        }
+        PrepareChoosePage();
+        ShowPage(Page.Choose);
+    }
+
+    /// <summary>Recomputes every text that is set from code (XAML texts follow the language by binding).</summary>
+    private void RefreshTexts()
+    {
+        VersionText.Text = Loc.T("setup.version", InstallerEngine.Version);
+        if (_payload is not null && _chooseShown)
+        {
+            FullSize.Text = Loc.T("setup.required", Loc.Size(_payload.Select(ide: true).Sum(f => f.Length)));
+        }
+        foreach (var l in _languages) l.Refresh();
+        UpdatePacksSummary();
+        UpdateSuggestion();
+        LanguageNext.Content = _languageFromModify ? Loc.T("setup.apply") : Loc.T("setup.install");
+        foreach (var c in _components) c.Refresh();
+        foreach (var g in _groups) g.Refresh();
+        bool redist = _mode == InstallMode.Redistributable;
+        ComponentsTitle.Text = Loc.T(redist ? "setup.runtimes.title" : "setup.tools.title");
+        ComponentsSubtitle.Text = Loc.T(redist ? "setup.runtimes.subtitle" : "setup.tools.subtitle");
+        DownloadsTitle.Text = Loc.T(redist ? "setup.dl.title.runtimes" : "setup.dl.title");
+        UpdateComponentsSummary();
+        UpdateDownloadsSummary();
+        RenderSteps();
+    }
+
+    // ================================================================== step indicator and hero
+
+    private void SetStep(Step step, bool compact, bool animate = true)
+    {
+        _step = step;
+        RenderSteps();
+        if (compact) CompactHero(animate);
+    }
+
+    private void RenderSteps()
+    {
+        StepsPanel.Children.Clear();
+        for (int i = 0; i < _steps.Length; i++)
+        {
+            var s = _steps[i];
+            int current = Array.IndexOf(_steps, _step);
+            string key = s switch
+            {
+                Step.Product => "setup.step.product",
+                Step.Language => "setup.step.language",
+                Step.Install => "setup.step.install",
+                Step.Tools => _mode == InstallMode.Redistributable ? "setup.step.runtimes" : "setup.step.tools",
+                _ => "setup.step.finish",
+            };
+            if (i > 0)
+                StepsPanel.Children.Add(new System.Windows.Shapes.Path
+                {
+                    Data = Geometry.Parse("M0,0 L4,4 L0,8"),
+                    Stroke = new SolidColorBrush(Color.FromArgb(0x70, 0xFF, 0xFF, 0xFF)),
+                    StrokeThickness = 1.2,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(10, 1, 10, 0),
+                });
+            StepsPanel.Children.Add(new TextBlock
+            {
+                Text = Loc.T(key),
+                FontSize = 12,
+                VerticalAlignment = VerticalAlignment.Center,
+                FontWeight = i == current ? FontWeights.SemiBold : FontWeights.Normal,
+                Foreground = new SolidColorBrush(i == current ? Colors.White
+                    : i < current ? Color.FromArgb(0xC0, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x70, 0xFF, 0xFF, 0xFF)),
+            });
+        }
+    }
+
+    private bool _heroCompact;
+
+    private void CompactHero(bool animate)
+    {
+        if (_heroCompact) return;
+        _heroCompact = true;
+        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+        var ms = TimeSpan.FromMilliseconds(animate ? 380 : 0);
+        Hero.BeginAnimation(HeightProperty, new DoubleAnimation(Hero.ActualHeight > 0 ? Hero.ActualHeight : 178, 62, ms) { EasingFunction = ease });
+        var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(animate ? 160 : 0));
+        fadeOut.Completed += (_, _) => HeroLarge.Visibility = Visibility.Collapsed;
+        HeroLarge.BeginAnimation(OpacityProperty, fadeOut);
+        HeroCompact.Visibility = Visibility.Visible;
+        HeroCompact.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(animate ? 320 : 0)) { BeginTime = TimeSpan.FromMilliseconds(animate ? 140 : 0) });
+    }
+
+    // ================================================================== 1. product (always English)
+
+    private void PrepareChoosePage()
+    {
+        _chooseShown = true;
+
+        AllUsersBox.IsChecked = _options.AllUsers;
+        DesktopBox.IsChecked = _options.DesktopShortcut;
+        if (_options.Directory is not null) _folderCustomized = true;
+        if (InstallerEngine.FindInstalled() is { } existing)
+        {
+            ExistingText.Text = Loc.T("setup.existing", existing.Version, Loc.T(existing.Mode == InstallMode.Full ? "setup.mode.full" : "setup.mode.redist"));
+            ExistingText.Visibility = Visibility.Visible;
+            if (!_folderCustomized)
+            {
+                _options.Directory = existing.Directory;
+                _options.AllUsers = existing.AllUsers;
+                AllUsersBox.IsChecked = existing.AllUsers;
+                _folderCustomized = true;
+            }
+            InstallButton.Content = Loc.T("setup.update");
+        }
+        FolderText.Text = _options.InstallDirectory;
+        RefreshTexts();
+    }
+
+    private void AllUsers_Changed(object sender, RoutedEventArgs e)
+    {
+        _options.AllUsers = AllUsersBox.IsChecked == true;
+        if (!_folderCustomized) _options.Directory = null;
+        FolderText.Text = _options.InstallDirectory;
+    }
+
+    private void ChangeFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFolderDialog { Title = Loc.T("setup.folder.dialog"), InitialDirectory = Path.GetDirectoryName(_options.InstallDirectory) };
+        if (dlg.ShowDialog(this) != true) return;
+        string folder = dlg.FolderName;
+        // Installing straight into an existing non-empty folder would mix files: use a "code18" subfolder.
+        if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any() &&
+            !File.Exists(Path.Combine(folder, @"Runtime\Code18.Runtime.exe")))
+            folder = Path.Combine(folder, "code18");
+        _options.Directory = folder;
+        _folderCustomized = true;
+        FolderText.Text = folder;
+    }
+
+    private void Install_Click(object sender, RoutedEventArgs e)
+    {
+        _mode = InstallMode.Full;
+        _options.DesktopShortcut = DesktopBox.IsChecked == true;
+        _options.AllUsers = AllUsersBox.IsChecked == true;
+
+        // .code 18 is installed and this Setup is not newer: Update looks for the latest release online.
+        if (InstallerEngine.FindInstalled() is { } existing && UpdateFeed.Parse(InstallerEngine.Version) <= UpdateFeed.Parse(existing.Version))
+        {
+            StartUpdate(existing);
+            return;
+        }
+
+        if (_options.AllUsers && !InstallOptions.IsAdministrator())
+        {
+            // Hand over to an elevated copy (it continues with the language page), then close.
+            _options.Mode = _mode;
+            _options.Directory ??= _options.InstallDirectory;
+            Hide();
+            int? code = App.RelaunchElevated(_options);
+            if (code is null)
+            {
+                Show();
+                return; // UAC declined: stay on this page
+            }
+            Application.Current.Shutdown(code.Value);
+            return;
+        }
+        ShowLanguagePage();
+    }
+
+    /// <summary>Searching, then downloading the newer Setup, which installs it (passive) in place of this window.</summary>
+    private void StartUpdate(InstalledProduct existing)
+    {
+        Loc.ApplySavedOrSystem();
+        HeroSubtitle.Text = Loc.T("setup.upd.hero");
+        SubStatusText.Text = Loc.T("setup.upd.subtitle", existing.Version);
+        string? setup = null;
+        var progress = Reporter();
+        RunWork(() =>
+        {
+            using var http = UpdateFeed.CreateClient();
+            progress.Report(new(0.04, Loc.T("setup.upd.searching"), "github.com/" + UpdateFeed.Repository));
+            var release = UpdateFeed.FindNewerAsync(http, existing.Version, CancellationToken.None).GetAwaiter().GetResult();
+            if (release is null) return;
+            string v = release.Version.ToString(3);
+            progress.Report(new(0.10, Loc.T("setup.upd.downloading", v), Loc.Size(release.Size)));
+            setup = UpdateFeed.DownloadAsync(http, release,
+                (done, total) => progress.Report(new(0.10 + 0.86 * done / total, Loc.T("setup.upd.downloading", v), $"{Loc.Size(done)} / {Loc.Size(total)}")),
+                CancellationToken.None).GetAwaiter().GetResult();
+            progress.Report(new(1.0, Loc.T("setup.upd.starting", v), Path.GetFileName(setup)));
+        }, () =>
+        {
+            if (setup is null) { ShowResult(ResultKind.UpToDate); return; }
+            var psi = new ProcessStartInfo(setup) { UseShellExecute = true, WorkingDirectory = Path.GetTempPath() };
+            foreach (string a in new[] { "/ide", "/passive", "/lang=" + Loc.Language, "/dir", existing.Directory }) psi.ArgumentList.Add(a);
+            if (existing.AllUsers) psi.ArgumentList.Add("/allusers");
+            if (DesktopBox.IsChecked != true) psi.ArgumentList.Add("/nodesktop");
+            try
+            {
+                Process.Start(psi)?.Dispose();
+                Application.Current.Shutdown();
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                _workError = ex;
+                ShowResult(ResultKind.Failed);
+            }
+        });
+    }
+
+    private void License_Click(object sender, RoutedEventArgs e) => ShowLegal("LICENSE.txt");
+
+    private void Notices_Click(object sender, RoutedEventArgs e) => ShowLegal("THIRD-PARTY-NOTICES.txt");
+
+    private void ShowLegal(string name)
+    {
+        using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Code18." + name);
+        LegalBox.Text = s is null ? Loc.T("setup.legal.missing") : new StreamReader(s).ReadToEnd();
+        LegalBox.ScrollToHome();
+        _pageBeforeLegal = _page;
+        ShowPage(Page.Legal);
+    }
+
+    private void LegalBack_Click(object sender, RoutedEventArgs e) => ShowPage(_pageBeforeLegal);
+
+    // ================================================================== 2. display language and language packs
+
+    private void ShowLanguagePage(bool fromModify = false)
+    {
+        _languageFromModify = fromModify;
+        if (_languages.Count == 0)
+        {
+            var installedPacks = _installed is null ? [] : InstallerEngine.InstalledLanguagePacks(_installed.Directory);
+            _languages = Loc.Available().Select(l => new LanguageItem(l, Loc.PackSize(l.Code))
+            {
+                IsChecked = l.Code == LanguageCatalog.Default || installedPacks.Contains(l.Code, StringComparer.OrdinalIgnoreCase) ||
+                            _options.LanguagePacks.Contains(l.Code, StringComparer.OrdinalIgnoreCase) ||
+                            _options.LanguagePacks.Contains("all", StringComparer.OrdinalIgnoreCase),
+            }).ToList();
+            LanguageList.ItemsSource = _languages;
+            PackList.ItemsSource = _languages;
+            string initial = _options.Language ?? (fromModify ? Loc.Language : LanguageCatalog.Default);
+            LanguageList.SelectedItem = _languages.FirstOrDefault(l => l.Info.Code.Equals(initial, StringComparison.OrdinalIgnoreCase)) ?? _languages[0];
+            LanguageList.ScrollIntoView(LanguageList.SelectedItem);
+        }
+        LanguageBack.Visibility = _chooseShown || fromModify ? Visibility.Visible : Visibility.Collapsed;
+        RefreshTexts();
+        SetStep(Step.Language, compact: true);
+        ShowPage(Page.Language);
+        LanguageList.Focus();
+    }
+
+    private void LanguageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (LanguageList.SelectedItem is not LanguageItem item) return;
+        if (_main is not null) _main.IsMain = false;
+        _main = item;
+        item.IsMain = true;
+        item.IsChecked = true;
+        // The rest of setup is shown in the chosen language straight away.
+        Loc.SetLanguage(item.Info.Code);
+    }
+
+    private void UpdateSuggestion()
+    {
+        string suggested = LanguageCatalog.BestMatch(CultureInfo.InstalledUICulture, Loc.Available().Select(l => l.Code));
+        bool show = _languages.Count > 0 && suggested != LanguageCatalog.Default && _main?.Info.Code != suggested;
+        SuggestLanguage.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (show) SuggestLanguage.Content = Loc.T("setup.lang.suggest", LanguageCatalog.Get(suggested)!.NativeName);
+        SuggestLanguage.Tag = suggested;
+    }
+
+    private void SuggestLanguage_Click(object sender, RoutedEventArgs e)
+    {
+        var item = _languages.FirstOrDefault(l => l.Info.Code == SuggestLanguage.Tag as string);
+        if (item is null) return;
+        LanguageList.SelectedItem = item;
+        LanguageList.ScrollIntoView(item);
+    }
+
+    private void Pack_Changed(object sender, RoutedEventArgs e)
+    {
+        // A regional variant (de-CH) is stored as differences from its base language (de-DE), which comes with it.
+        if ((sender as FrameworkElement)?.DataContext is LanguageItem { IsChecked: true, Info.Base: { } baseCode })
+            if (_languages.FirstOrDefault(l => l.Info.Code == baseCode) is { } b) b.IsChecked = true;
+        UpdatePacksSummary();
+    }
+
+    private void PacksAll_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var l in _languages) l.IsChecked = true;
+        UpdatePacksSummary();
+    }
+
+    private void PacksNone_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var l in _languages.Where(l => l.CanToggle)) l.IsChecked = false;
+        UpdatePacksSummary();
+    }
+
+    private void UpdatePacksSummary()
+    {
+        if (_languages.Count == 0) return;
+        SoonText.Text = Loc.T("setup.lang.soon", string.Join(", ", LanguageCatalog.All.Except(Loc.Available()).Select(l => l.NativeName)));
+        var chosen = _languages.Where(l => l.IsChecked && l.Info.Code != LanguageCatalog.Default).ToList();
+        PacksSummary.Text = Loc.Plural("setup.lang.summary", chosen.Count, Loc.Size(chosen.Sum(l => l.Bytes)));
+    }
+
+    private void LanguageBack_Click(object sender, RoutedEventArgs e)
+    {
+        if (_languageFromModify)
+        {
+            SetStep(Step.Tools, compact: true);
+            ShowPage(Page.Components);
+            return;
+        }
+        ShowPage(Page.Choose);
+    }
+
+    private void LanguageNext_Click(object sender, RoutedEventArgs e)
+    {
+        _options.Language = _main?.Info.Code ?? LanguageCatalog.Default;
+        _options.LanguagePacks.Clear();
+        _options.LanguagePacks.AddRange(_languages.Where(l => l.IsChecked && l.Info.Code != LanguageCatalog.Default).Select(l => l.Info.Code));
+        if (_languageFromModify)
+        {
+            try
+            {
+                InstallerEngine.InstallLanguagePacks(_installed!.Directory, _options.Language, _options.LanguagePacks);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, ex.Message, Loc.T("setup.title"), MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            if (_options.LanguagePage)
+            {
+                ShowResult(ResultKind.Modified);
+                return;
+            }
+            SetStep(Step.Tools, compact: true);
+            ShowPage(Page.Components);
+            return;
+        }
+        StartInstall();
+    }
+
+    // ================================================================== 3. program installation
+
+    private void StartInstall()
+    {
+        _options.Mode = _mode;
+        _options.Language ??= Loc.Language;
+        HeroSubtitle.Text = Loc.T(_mode == InstallMode.Full ? "setup.hero.installing.full" : "setup.hero.installing.redist");
+        SubStatusText.Text = Loc.T(_mode == InstallMode.Full ? "setup.progress.subtitle.full" : "setup.progress.subtitle.redist");
+        string dir = _options.InstallDirectory;
+        var running = InstallerEngine.FindRunning(dir);
+        bool closeRunning = running.Count > 0;
+        running.ForEach(p => p.Dispose());
+        if (closeRunning && !_options.Passive &&
+            MessageBox.Show(this, Loc.T("setup.running"), Loc.T("setup.title"), MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
+            return;
+
+        if (!_options.Passive) SetStep(Step.Install, compact: true);
+        var engine = new InstallerEngine(_options);
+        var payload = _payload!;
+        RunWork(() =>
+        {
+            if (closeRunning) InstallerEngine.CloseRunning(dir);
+            _installed = engine.Install(payload, Reporter(), CancellationToken.None);
+        }, AfterInstall);
+    }
+
+    private void AfterInstall()
+    {
+        // The Redistributable (Runtime libraries) is installed in its own window, like a separate package.
+        if (!RedistWindow.Run(this, _payload!, _installed!.Directory, _options.Passive))
+        {
+            _workError = new InstallerException(Loc.T("redist.required"));
+            ShowResult(ResultKind.Failed);
+            return;
+        }
+        ToolchainPaths.SetRoot(Path.Combine(_installed!.Directory, "Toolchains"));
+        if (_options.Passive)
+        {
+            if (_options.Relaunch && File.Exists(Path.Combine(_installed.Directory, @"IDE\Code18.IDE.exe")))
+                StartAsUser(Path.Combine(_installed.Directory, @"IDE\Code18.IDE.exe"));
+            if (_options.Components.Count > 0) StartDownloads(_options.Components);
+            else ShowResult(ResultKind.Installed);
+            return;
+        }
+        ShowComponents();
+    }
+
+    private void StartUninstall()
+    {
+        SubStatusText.Text = Loc.T("setup.uninstall.subtitle");
+        var engine = new InstallerEngine(_options);
+        RunWork(() => engine.Uninstall(Reporter()), () => ShowResult(ResultKind.Uninstalled));
+    }
+
+    private IProgress<InstallProgress> Reporter() => new SyncProgress(p => Dispatcher.BeginInvoke(() =>
+    {
+        _target = Math.Max(_target, p.Fraction);
+        if (p.Detail is not null) _detail = p.Detail;
+        bool known = p.Status == _status || _statusQueue.Any(q => q.Status == p.Status);
+        if (!known && p.Status.Length > 0) _statusQueue.Enqueue((p.Status, p.Fraction));
+    }));
+
+    private void RunWork(Action work, Action onSuccess)
+    {
+        _busy = true;
+        CloseButton.IsEnabled = false;
+        _target = _shown = 0;
+        _workDone = false;
+        _workError = null;
+        _status = "";
+        StatusText.Text = "";
+        _statusQueue.Clear();
+        Bar.Value = 0;
+        ShowPage(Page.Progress);
+        if (!_heroCompact) ((Storyboard)Resources["LogoBreath"]).Begin(this, true);
+        _onPresented = onSuccess;
+        _ticker.Start();
+
+        Task.Run(work).ContinueWith(t => Dispatcher.BeginInvoke(() =>
+        {
+            _workError = t.Exception?.GetBaseException();
+            _workDone = true;
+            if (_workError is null) _target = 1;
+        }));
+    }
+
+    /// <summary>
+    /// Animation loop: the bar glides toward the real progress, every status line stays readable for a moment,
+    /// and the next page appears only after the bar visibly reached 100 %.
+    /// </summary>
+    private void Tick()
+    {
+        var now = DateTime.UtcNow;
+        double goal = _statusQueue.Count > 0 ? Math.Min(_target, _statusQueue.Peek().Fraction) : _target;
+        double delta = goal - _shown;
+        _shown = delta < 0.0005 ? Math.Max(_shown, goal) : _shown + Math.Max(delta * 0.12, Math.Min(delta, 0.004));
+        Bar.Value = _shown;
+        PercentText.Text = (Math.Floor(_shown * 100) / 100).ToString("P0", Loc.Culture);
+        DetailText.Text = _detail;
+
+        bool statusSettled = (now - _statusSince).TotalMilliseconds >= 850;
+        if (_statusQueue.Count > 0 && (statusSettled || _status.Length == 0))
+        {
+            SetStatus(_statusQueue.Dequeue().Status, now);
+            _rotation = 0;
+        }
+        else if (!_workDone && (now - _statusSince).TotalMilliseconds > 2600 && _status == Loc.T("setup.status.files"))
+        {
+            string[] lines = [Loc.T("setup.status.files"), Loc.T("setup.status.files.2"), Loc.T("setup.status.files.3")];
+            _rotation = (_rotation + 1) % lines.Length;
+            SetStatus(lines[_rotation], now, rotating: true);
+        }
+
+        if (!_workDone) return;
+        if (_workError is not null)
+        {
+            Finish();
+            ShowResult(ResultKind.Failed);
+            return;
+        }
+        if (_shown >= 1 && _statusQueue.Count == 0 && statusSettled)
+        {
+            Finish();
+            _onPresented?.Invoke();
+        }
+    }
+
+    private void SetStatus(string text, DateTime now, bool rotating = false)
+    {
+        if (!rotating) _status = text;
+        _statusSince = now;
+        CrossFade(StatusText, text);
+    }
+
+    private void Finish()
+    {
+        _ticker.Stop();
+        _busy = false;
+        CloseButton.IsEnabled = true;
+        ((Storyboard)Resources["LogoBreath"]).Stop(this);
+    }
+
+    // ================================================================== 4. languages and tools
+
+    private void ShowComponents()
+    {
+        SetStep(Step.Tools, compact: true);
+        RefreshTexts();
+        ShowPage(Page.Components);
+        if (_components.Count > 0) return;
+
+        ComponentsSummary.Text = Loc.T("setup.tools.checking");
+        ComponentsInstall.IsEnabled = false;
+        bool redist = _mode == InstallMode.Redistributable;
+        var defs = ToolchainCatalog.All.Where(d => redist ? d.ForRedistributable : d.ForIde).ToList();
+        Task.Run(() => defs.Select(d => (d, ToolchainLocator.Find(d.Id))).ToList()).ContinueWith(t => Dispatcher.BeginInvoke(() =>
+        {
+            var found = t.IsCompletedSuccessfully ? t.Result : defs.Select(d => (d, (InstalledToolchain?)null)).ToList();
+            var preselect = new HashSet<string>(_options.Components.Concat(_options.Select), StringComparer.OrdinalIgnoreCase);
+            _components = found.Select(x => new ComponentItem(x.d, x.Item2)).ToList();
+            foreach (var c in _components)
+            {
+                if (c.CanSelect && preselect.Contains(c.Definition.Id)) c.IsChecked = true;
+                c.CheckedChanged += OnComponentChecked;
+            }
+            _groups = _components.GroupBy(c => c.Definition.Group)
+                .Select(g => new ComponentGroup(GroupKey(g.Key), g.ToList())).ToList();
+            GroupList.ItemsSource = _groups;
+            UpdateComponentsSummary();
+            ResolveLatestVersions();
+        }));
+    }
+
+    private static string GroupKey(ToolchainGroup g) => g switch
+    {
+        ToolchainGroup.Desktop => "group.desktop",
+        ToolchainGroup.Native => "group.native",
+        ToolchainGroup.Web => "group.web",
+        ToolchainGroup.Scripting => "group.scripting",
+        ToolchainGroup.Jvm => "group.jvm",
+        _ => "group.cross",
+    };
+
+    /// <summary>Asks every publisher feed for its current version, so the cards show real versions and sizes.</summary>
+    private void ResolveLatestVersions()
+    {
+        _http ??= ResolveContext.CreateClient();
+        var ctx = new ResolveContext(_http, CancellationToken.None);
+        foreach (var item in _components.Where(c => c.CanSelect))
+        {
+            var it = item;
+            it.Definition.Resolve(ctx).ContinueWith(t =>
+            {
+                if (t.IsCompletedSuccessfully) Dispatcher.BeginInvoke(() => { it.Latest = t.Result; UpdateComponentsSummary(); });
+            }, TaskScheduler.Default);
+        }
+    }
+
+    private bool _updatingChecks;
+
+    private void OnComponentChecked(ComponentItem item)
+    {
+        if (_updatingChecks) return;
+        _updatingChecks = true;
+        try
+        {
+            // Selecting Kotlin selects the JDK it needs (unless one is installed already).
+            if (item.IsChecked)
+                foreach (string dep in item.Definition.Requires)
+                    if (_components.FirstOrDefault(c => c.Definition.Id == dep) is { CanSelect: true, IsInstalled: false } d) d.IsChecked = true;
+        }
+        finally { _updatingChecks = false; }
+        UpdateComponentsSummary();
+    }
+
+    private void UpdateComponentsSummary()
+    {
+        if (_components.Count == 0) return;
+        var chosen = _components.Where(c => c.IsChecked).ToList();
+        ComponentsSummary.Text = chosen.Count == 0
+            ? Loc.T("setup.tools.summary.none")
+            : Loc.T("setup.tools.summary", chosen.Count, Loc.Size(chosen.Sum(c => c.DownloadBytes)), Loc.Size(chosen.Sum(c => c.Definition.DiskBytes)));
+        ComponentsInstall.IsEnabled = chosen.Count > 0;
+        try
+        {
+            var drive = new DriveInfo(Path.GetPathRoot(ToolchainPaths.Root)!);
+            long need = chosen.Where(c => !c.Definition.SystemWide).Sum(c => c.Definition.DiskBytes + c.DownloadBytes);
+            ComponentsSpace.Text = Loc.T("setup.tools.free", drive.Name.TrimEnd('\\'), Loc.Size(drive.AvailableFreeSpace));
+            bool enough = !drive.IsReady || drive.AvailableFreeSpace > need;
+            ComponentsSpace.Foreground = enough ? (Brush)FindResource("Glass.TextMuted") : new SolidColorBrush(Color.FromRgb(0xB3, 0x26, 0x1E));
+            if (!enough)
+            {
+                ComponentsSpace.Text += " · " + Loc.T("setup.tools.nospace", drive.Name.TrimEnd('\\'));
+                ComponentsInstall.IsEnabled = false;
+            }
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException) { ComponentsSpace.Text = ""; }
+        ComponentsSkip.Content = Loc.T(_options.Modify ? "setup.closeButton" : "setup.skip");
+    }
+
+    private void ComponentsSkip_Click(object sender, RoutedEventArgs e)
+    {
+        if (_options.Modify) Close();
+        else ShowResult(ResultKind.Installed);
+    }
+
+    private void ComponentsLanguages_Click(object sender, RoutedEventArgs e) => ShowLanguagePage(fromModify: true);
+
+    private void ComponentsInstall_Click(object sender, RoutedEventArgs e) =>
+        StartDownloads(_components.Where(c => c.IsChecked).Select(c => c.Definition.Id).ToList());
+
+    // ================================================================== 5. downloads
+
+    private void StartDownloads(IReadOnlyCollection<string> ids)
+    {
+        List<ToolchainDef> defs;
+        try
+        {
+            var managed = ToolchainState.Load().Select(s => s.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            defs = ToolchainCatalog.WithDependencies(ids, id => managed.Contains(id) || ToolchainLocator.Find(id) is not null);
+        }
+        catch (ToolchainException ex)
+        {
+            _workError = ex;
+            ShowResult(ResultKind.Failed);
+            return;
+        }
+        _rows.Clear();
+        foreach (var d in defs) _rows.Add(new DownloadRow(d));
+        DownloadsBar.Value = 0;
+        DownloadsButton.Content = Loc.T("setup.cancel");
+        DownloadsButton.IsEnabled = true;
+        UpdateDownloadsSummary();
+        SetStep(Step.Tools, compact: true);
+        ShowPage(Page.Downloads);
+
+        _busy = true;
+        CloseButton.IsEnabled = false;
+        _downloadCts = new CancellationTokenSource();
+        _http ??= ResolveContext.CreateClient();
+        var installer = new ToolchainInstaller(_http);
+        installer.Progress += p => Dispatcher.BeginInvoke(() =>
+        {
+            _rows.FirstOrDefault(r => r.Definition.Id == p.Id)?.Apply(p);
+            UpdateDownloadsSummary();
+        });
+        var token = _downloadCts.Token;
+        Task.Run(() => installer.InstallAsync(defs, token), token).ContinueWith(t => Dispatcher.BeginInvoke(() =>
+        {
+            _busy = false;
+            CloseButton.IsEnabled = true;
+            if (t.IsCompletedSuccessfully)
+            {
+                _toolResults = t.Result;
+            }
+            else
+            {
+                // Cancelled: whatever finished stays installed, the rest is reported as not installed.
+                foreach (var r in _rows.Where(r => !r.IsDone && !r.IsFailed))
+                    r.Apply(new ToolchainProgress(r.Definition.Id, ToolchainPhase.Skipped, 0, Message: Loc.T("setup.dl.cancelled")));
+                _toolResults = _rows.Select(r => new ToolchainResult(r.Definition,
+                    r.IsDone ? new InstalledToolchain(r.Definition.Id, r.Version ?? "", "", "", true) : null,
+                    r.IsDone ? null : new OperationCanceledException(r.Error))).ToList();
+            }
+            UpdateDownloadsSummary();
+            ShowResult(_options.Modify ? ResultKind.Modified : ResultKind.Installed);
+        }));
+    }
+
+    private void UpdateDownloadsSummary()
+    {
+        if (_rows.Count == 0) return;
+        int done = _rows.Count(r => r.IsDone || r.IsFailed);
+        DownloadsSubtitle.Text = Loc.T("setup.dl.subtitle", done, _rows.Count);
+        double weight = 0, progress = 0;
+        foreach (var r in _rows)
+        {
+            double w = Math.Max(1, r.Definition.DownloadBytes);
+            double p = r.Phase switch
+            {
+                ToolchainPhase.Waiting => 0,
+                ToolchainPhase.Resolving => 0.02,
+                ToolchainPhase.Downloading => 0.04 + 0.8 * r.Fraction,
+                ToolchainPhase.Verifying => 0.86,
+                ToolchainPhase.Installing => 0.9,
+                _ => 1,
+            };
+            weight += w;
+            progress += w * p;
+        }
+        DownloadsBar.Value = weight == 0 ? 0 : progress / weight;
+    }
+
+    private void DownloadsButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_downloadCts is { IsCancellationRequested: false } cts && _busy)
+        {
+            cts.Cancel();
+            DownloadsButton.IsEnabled = false;
+        }
+    }
+
+    // ================================================================== 6. result
+
+    private void ShowResult(ResultKind kind)
+    {
+        _result = kind;
+        if (kind is ResultKind.Installed or ResultKind.Modified) SetStep(Step.Finish, compact: _heroCompact || _options.Modify);
+        ResultExtra.Visibility = Visibility.Collapsed;
+        ResultFailed.Visibility = Visibility.Collapsed;
+        TertiaryButton.Visibility = Visibility.Collapsed;
+        SecondaryButton.Visibility = Visibility.Visible;
+        PrimaryButton.IsEnabled = true;
+        var green = new LinearGradientBrush(Color.FromRgb(0x5C, 0xC8, 0x5E), Color.FromRgb(0x1E, 0x8A, 0x3A), 90);
+        var red = new LinearGradientBrush(Color.FromRgb(0xF0, 0x6A, 0x6A), Color.FromRgb(0xB3, 0x22, 0x2A), 90);
+        var blue = new LinearGradientBrush(Color.FromRgb(0x4F, 0xA8, 0xE8), Color.FromRgb(0x0A, 0x72, 0xC2), 90);
+        var amber = new LinearGradientBrush(Color.FromRgb(0xF5, 0xB9, 0x4A), Color.FromRgb(0xC2, 0x7C, 0x0E), 90);
+        var check = Geometry.Parse("M17,30 L25,38 L41,21");
+        var cross = Geometry.Parse("M20,20 L38,38 M38,20 L20,38");
+        var question = Geometry.Parse("M22,22 C22,14 36,14 36,22 C36,28 29,28 29,34 M29,41 L29,42");
+        var bang = Geometry.Parse("M29,16 L29,33 M29,41 L29,42");
+
+        switch (kind)
+        {
+            case ResultKind.Installed or ResultKind.Modified:
+            {
+                bool ide = (_installed?.Mode ?? _mode) == InstallMode.Full;
+                var failed = _toolResults.Where(r => !r.Success).ToList();
+                var ok = _toolResults.Where(r => r.Success).ToList();
+                SetBadge(failed.Count > 0 ? amber : green, failed.Count > 0 ? bang : check);
+                if (kind == ResultKind.Modified)
+                {
+                    ResultTitle.Text = Loc.T("setup.result.modified.title");
+                    ResultText.Text = Loc.T("setup.result.modified.text");
+                    PrimaryButton.Content = Loc.T("setup.closeButton");
+                    SecondaryButton.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    ResultTitle.Text = Loc.T("setup.result.done");
+                    string where = Loc.T(_options.DesktopShortcut ? "setup.result.where.both" : "setup.result.where.start");
+                    ResultText.Text = Loc.T(ide ? "setup.result.ide" : "setup.result.redist", where);
+                    PrimaryButton.Content = Loc.T(ide ? "setup.result.launchIde" : "setup.result.launchRedist");
+                    SecondaryButton.Content = Loc.T("setup.closeButton");
+                }
+                if (ok.Count > 0)
+                {
+                    ResultExtra.Text = Loc.T("setup.result.tools.ok", string.Join(", ", ok.Select(r => $"{r.Definition.Name} {r.Installed!.Version}".Trim())));
+                    ResultExtra.Foreground = new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32));
+                    ResultExtra.Visibility = Visibility.Visible;
+                }
+                if (failed.Count > 0)
+                {
+                    ResultFailed.Text = Loc.T("setup.result.tools.failed", string.Join("; ", failed.Select(r => $"{r.Definition.Name} ({r.Error?.Message})")));
+                    ResultFailed.Visibility = Visibility.Visible;
+                    TertiaryButton.Content = Loc.T("setup.result.retry");
+                    TertiaryButton.Visibility = Visibility.Visible;
+                }
+                if (_options.Passive) DelayClose();
+                break;
+            }
+            case ResultKind.Uninstalled:
+                SetBadge(green, check);
+                ResultTitle.Text = Loc.T("setup.result.uninstalled.title");
+                ResultText.Text = Loc.T("setup.result.uninstalled.text");
+                PrimaryButton.Content = Loc.T("setup.closeButton");
+                SecondaryButton.Visibility = Visibility.Collapsed;
+                if (_options.Passive) DelayClose();
+                break;
+            case ResultKind.ConfirmUninstall:
+            {
+                SetBadge(blue, question);
+                var inst = InstallerEngine.FindInstalled(_options.AllUsers);
+                ResultTitle.Text = Loc.T("setup.result.confirm.title");
+                ResultText.Text = inst is null
+                    ? Loc.T(_options.AllUsers ? "setup.err.notInstalled.allusers" : "setup.err.notInstalled.user")
+                    : Loc.T("setup.result.confirm.text", inst.Directory);
+                PrimaryButton.Content = Loc.T("setup.result.uninstall");
+                PrimaryButton.IsEnabled = inst is not null;
+                SecondaryButton.Content = Loc.T("setup.cancel");
+                break;
+            }
+            case ResultKind.NotInstalled:
+                SetBadge(red, cross);
+                ResultTitle.Text = Loc.T("setup.result.notInstalled.title");
+                ResultText.Text = Loc.T("setup.err.notInstalled.user");
+                PrimaryButton.Content = Loc.T("setup.closeButton");
+                SecondaryButton.Visibility = Visibility.Collapsed;
+                break;
+            case ResultKind.MissingPayload:
+                SetBadge(red, cross);
+                ResultTitle.Text = Loc.T("setup.result.missing.title");
+                ResultText.Text = Loc.T("setup.result.missing.text");
+                PrimaryButton.Content = Loc.T("setup.closeButton");
+                SecondaryButton.Visibility = Visibility.Collapsed;
+                break;
+            case ResultKind.UpToDate:
+                SetBadge(blue, check);
+                ResultTitle.Text = Loc.T("setup.upd.latest.title");
+                ResultText.Text = Loc.T("setup.upd.latest.text", InstallerEngine.FindInstalled()?.Version ?? InstallerEngine.Version);
+                PrimaryButton.Content = Loc.T("setup.closeButton");
+                SecondaryButton.Visibility = Visibility.Collapsed;
+                break;
+            case ResultKind.Failed:
+                SetBadge(red, cross);
+                ResultTitle.Text = Loc.T(_options.Uninstall ? "setup.result.failed.uninstall" : "setup.result.failed.title");
+                ResultText.Text = _workError?.Message ?? Loc.T("setup.result.failed.unknown");
+                PrimaryButton.Content = Loc.T("setup.result.retry");
+                SecondaryButton.Content = Loc.T("setup.closeButton");
+                break;
+        }
+        ShowPage(Page.Result);
+
+        var pop = new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(420)) { EasingFunction = new BackEase { Amplitude = 0.45, EasingMode = EasingMode.EaseOut } };
+        BadgeScale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
+        BadgeScale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
+    }
+
+    private void SetBadge(Brush fill, Geometry glyph)
+    {
+        BadgeFill.Fill = fill;
+        BadgeGlyph.Data = glyph;
+    }
+
+    private void DelayClose()
+    {
+        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        t.Tick += (_, _) => { t.Stop(); Close(); };
+        t.Start();
+    }
+
+    private void Primary_Click(object sender, RoutedEventArgs e)
+    {
+        switch (_result)
+        {
+            case ResultKind.Installed:
+                LaunchInstalled();
+                Close();
+                break;
+            case ResultKind.ConfirmUninstall:
+                StartUninstall();
+                break;
+            case ResultKind.Failed:
+                if (_options.Uninstall) StartUninstall();
+                else if (_installed is not null) ShowComponents();
+                else if (_chooseShown) ShowPage(Page.Choose);
+                else StartInstall();
+                break;
+            default:
+                Close();
+                break;
+        }
+    }
+
+    private void Secondary_Click(object sender, RoutedEventArgs e) => Close();
+
+    /// <summary>Retry the toolchains that failed.</summary>
+    private void Tertiary_Click(object sender, RoutedEventArgs e) =>
+        StartDownloads(_toolResults.Where(r => !r.Success).Select(r => r.Definition.Id).ToList());
+
+    private void LaunchInstalled()
+    {
+        if (_installed is null) return;
+        string exe = Path.Combine(_installed.Directory, _installed.Mode == InstallMode.Full ? @"IDE\Code18.IDE.exe" : @"Runtime\Code18.Runtime.exe");
+        try
+        {
+            StartAsUser(exe);
+        }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
+
+    /// <summary>
+    /// Setup runs as administrator; the programs it starts must not. Explorer (the user's own shell) starts them
+    /// with the user's normal rights.
+    /// </summary>
+    private static void StartAsUser(string exe) =>
+        Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { exe }, UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) })?.Dispose();
+
+    // ================================================================== page transitions and window chrome
+
+    private void ShowPage(Page page)
+    {
+        _page = page;
+        var all = new FrameworkElement[] { ChoosePage, LanguagePage, ProgressPage, ComponentsPage, DownloadsPage, ResultPage, LegalPage };
+        var target = page switch
+        {
+            Page.Choose => ChoosePage,
+            Page.Language => LanguagePage,
+            Page.Progress => ProgressPage,
+            Page.Components => ComponentsPage,
+            Page.Downloads => DownloadsPage,
+            Page.Result => ResultPage,
+            _ => (FrameworkElement)LegalPage,
+        };
+        foreach (var p in all)
+            if (p != target) p.Visibility = Visibility.Collapsed;
+        target.Visibility = Visibility.Visible;
+        var slide = new TranslateTransform(18, 0);
+        target.RenderTransform = slide;
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        slide.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(18, 0, TimeSpan.FromMilliseconds(320)) { EasingFunction = ease });
+        target.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280)));
+        if (page == Page.Result) PrimaryButton.Focus();
+        if (page == Page.Choose) InstallButton.Focus();
+    }
+
+    private static void FadeIn(UIElement e, int ms) =>
+        e.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(ms)));
+
+    private static void CrossFade(TextBlock block, string text)
+    {
+        var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(140));
+        fadeOut.Completed += (_, _) =>
+        {
+            block.Text = text;
+            block.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
+        };
+        if (string.IsNullOrEmpty(block.Text)) { block.Text = text; return; }
+        block.BeginAnimation(OpacityProperty, fadeOut);
+    }
+
+    private void Hero_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+    }
+
+    private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void Close_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_busy) Close();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        Loc.LanguageChanged -= RefreshTexts;
+        _payload?.Dispose();
+        _http?.Dispose();
+        if (Application.Current is { } app)
+            app.Shutdown(_result is ResultKind.Failed or ResultKind.MissingPayload or ResultKind.NotInstalled ? App.ExitFailed : App.ExitOk);
+        base.OnClosed(e);
+    }
+
+    /// <summary>Progress that invokes synchronously on the worker thread (the callback marshals itself).</summary>
+    private sealed class SyncProgress(Action<InstallProgress> report) : IProgress<InstallProgress>
+    {
+        public void Report(InstallProgress value) => report(value);
+    }
+}

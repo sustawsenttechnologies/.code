@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Code18.Format</RootNamespace>
+    <Description>.code / .code18 container format: header, jump table, memory-mapped reader and writer.</Description>
+  </PropertyGroup>
+</Project>

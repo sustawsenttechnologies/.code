@@ -1,0 +1,5 @@
+{
+  "meta": { "code": "en-GB", "name": "English (United Kingdom)", "englishName": "English (United Kingdom)", "base": "en-US",
+    "replace": { "License": "Licence", "license": "licence", "optimiz": "optimis", "Optimiz": "Optimis" } },
+  "strings": {}
+}

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Code18Setup</AssemblyName>
+    <RootNamespace>Code18.Installer</RootNamespace>
+    <ApplicationIcon>..\..\assets\icons\setup.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Description>.code 18 Setup</Description>
+    <Product>.code 18 Setup</Product>
+    <!-- Payload produced by build.ps1 (IDE + Runtime publish output). -->
+    <Code18PayloadZip Condition="'$(Code18PayloadZip)' == ''">$(Code18Root)artifacts\payload.zip</Code18PayloadZip>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(Code18Root)LICENSE.txt" LogicalName="Code18.LICENSE.txt" />
+    <EmbeddedResource Include="$(Code18Root)THIRD-PARTY-NOTICES.txt" LogicalName="Code18.THIRD-PARTY-NOTICES.txt" />
+    <EmbeddedResource Include="$(Code18PayloadZip)" LogicalName="Code18.payload.zip" Condition="Exists('$(Code18PayloadZip)')" />
+    <!-- Every language pack ships inside Setup; only the selected ones are copied to <install>\Languages. -->
+    <EmbeddedResource Include="$(Code18Root)languages\*.json" LogicalName="Code18.Strings.%(Filename).json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Code18.Branding\Code18.Branding.csproj" />
+    <ProjectReference Include="..\Code18.Runtime.Core\Code18.Runtime.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,145 @@
+<Window x:Class="Code18.IDE.Views.NewProjectDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:b="clr-namespace:Code18.Branding;assembly=Code18.Branding"
+        Title="{b:Tr ide.newProject.title}" Width="900" Height="700" MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResizeWithGrip"
+        FontFamily="{StaticResource Glass.UiFont}" FontSize="12.5" Background="White"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <Style x:Key="TemplateItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="{TemplateBinding Padding}" Margin="0,1">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FFF0F5FB" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FFE1ECF8" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF8DB4E2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Field" TargetType="TextBox">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="4,0" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF1E2A36" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="28,22,28,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{b:Tr ide.newProject.title}" FontSize="24" FontWeight="Light" Foreground="#FF1B3A60" />
+
+        <DockPanel Grid.Row="1" Margin="0,14,0,10">
+            <ComboBox x:Name="LanguageFilter" DockPanel.Dock="Right" Width="190" Height="26" Margin="10,0,0,0"
+                      VerticalContentAlignment="Center" SelectionChanged="Filter_Changed" />
+            <Grid>
+                <TextBox x:Name="SearchBox" Style="{StaticResource Field}" TextChanged="Filter_Changed" />
+                <TextBlock Text="{b:Tr ide.newProject.search}" Foreground="#FF8A97A6" Margin="7,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </DockPanel>
+
+        <Border Grid.Row="2" BorderBrush="#FFDCE3EC" BorderThickness="1">
+            <Grid>
+                <ListBox x:Name="TemplateList" BorderThickness="0" ItemContainerStyle="{StaticResource TemplateItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="TemplateList_SelectionChanged"
+                         MouseDoubleClick="TemplateList_MouseDoubleClick">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Image Source="{Binding Logo}" Width="36" Height="36" Margin="0,0,14,0" VerticalAlignment="Top"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontSize="11.5"
+                                           Margin="12,1,0,0" VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="#FF1E2A36" />
+                                    <TextBlock Text="{Binding Description}" Foreground="#FF4A5868" TextWrapping="Wrap" Margin="0,2,0,5" />
+                                    <ItemsControl ItemsSource="{Binding Tags}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#FFEDF1F6" CornerRadius="2" Padding="6,1" Margin="0,0,5,0">
+                                                    <TextBlock Text="{Binding}" FontSize="11" Foreground="#FF3E4C5B" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="NoResults" Text="{b:Tr ide.newProject.noResults}" Foreground="#FF6B7A8C" Margin="16" Visibility="Collapsed" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="300" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Label}" Text="{b:Tr ide.newProject.name}" />
+                <TextBox x:Name="NameBox" Style="{StaticResource Field}" TextChanged="Fields_Changed" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource Label}" Text="{b:Tr ide.newProject.location}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Glass.Button}" Content="{b:Tr ide.browse}" MinWidth="84" Height="26"
+                            Margin="8,0,0,0" Click="Browse_Click" />
+                    <TextBox x:Name="LocationBox" Style="{StaticResource Field}" TextChanged="Fields_Changed" />
+                </DockPanel>
+            </StackPanel>
+        </Grid>
+
+        <DockPanel Grid.Row="4" Margin="0,14,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                <Button x:Name="CreateButton" Style="{StaticResource Glass.AccentButton}" Content="{b:Tr ide.newProject.create}" MinWidth="100"
+                        IsDefault="True" Click="Create_Click" />
+                <Button Style="{StaticResource Glass.Button}" Content="{b:Tr ide.cancel}" MinWidth="90" Margin="8,0,0,0" IsCancel="True" />
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock x:Name="TargetText" Foreground="#FF6B7A8C" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="ToolchainNote" Foreground="#FF8A5A00" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="Collapsed">
+                    <Run x:Name="ToolchainNoteText" />
+                    <Hyperlink Click="InstallToolchain_Click"><Run Text="{b:Tr ide.newProject.install}" /></Hyperlink>
+                </TextBlock>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>
