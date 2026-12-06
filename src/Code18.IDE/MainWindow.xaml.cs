@@ -714,6 +714,11 @@ public partial class MainWindow : Window
         else ShowSetupMissing();
     }
 
+    private void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        if (!SetupLauncher.Open(update: true)) ShowSetupMissing();
+    }
+
     private void ShowSetupMissing() =>
         MessageBox.Show(this, Loc.T("ide.setup.missing"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
 

@@ -44,6 +44,13 @@ jobs:
       - name: Publish release
         if: steps.version.outputs.exists != 'True'
         shell: pwsh
-        run: gh release create "v${{ steps.version.outputs.version }}" dist/Code18Setup.exe --title ".code 18 ${{ steps.version.outputs.version }}" --notes-file .github/release-notes.md --generate-notes
+        run: |
+          # Release body: this version's section of CHANGELOG.md, a "---" line, then the install notes.
+          # Setup shows the part above "---" as "What's new".
+          $v = "${{ steps.version.outputs.version }}"
+          $section = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## $([regex]::Escape($v))\b[^\n]*\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
+          if (-not $section) { $section = "Maintenance release." }
+          "$section`n`n---`n`n$(Get-Content .github/release-notes.md -Raw)" | Set-Content notes.md -Encoding utf8NoBOM
+          gh release create "v$v" dist/Code18Setup.exe --title ".code 18 $v" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}

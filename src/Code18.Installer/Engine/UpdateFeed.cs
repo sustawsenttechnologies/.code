@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -9,7 +9,7 @@ using Code18.Toolchains;
 namespace Code18.Installer.Engine;
 
 /// <summary>A newer .code 18 Setup published as a GitHub release.</summary>
-public sealed record UpdateRelease(Version Version, string Url, long Size, string? Sha256);
+public sealed record UpdateRelease(Version Version, string Url, long Size, string? Sha256, string Notes, DateTimeOffset? Published);
 
 /// <summary>
 /// Updates come from the latest GitHub release of the repository set in Directory.Build.props (UpdateRepository):
@@ -42,7 +42,9 @@ public static class UpdateFeed
         {
             if (!string.Equals(asset.GetProperty("name").GetString(), AssetName, StringComparison.OrdinalIgnoreCase)) continue;
             string? digest = asset.TryGetProperty("digest", out var d) && d.GetString() is { } s && s.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ? s[7..] : null;
-            return new UpdateRelease(version, asset.GetProperty("browser_download_url").GetString()!, asset.GetProperty("size").GetInt64(), digest);
+            string notes = root.TryGetProperty("body", out var b) && b.ValueKind == JsonValueKind.String ? b.GetString()! : "";
+            DateTimeOffset? published = root.TryGetProperty("published_at", out var p) && p.ValueKind == JsonValueKind.String && DateTimeOffset.TryParse(p.GetString(), out var dt) ? dt : null;
+            return new UpdateRelease(version, asset.GetProperty("browser_download_url").GetString()!, asset.GetProperty("size").GetInt64(), digest, CleanNotes(notes), published);
         }
         throw new InstallerException(Loc.T("setup.upd.noAsset", version.ToString(3)));
     }
@@ -81,6 +83,26 @@ public static class UpdateFeed
             throw new InstallerException(Loc.T("setup.upd.corrupt"));
         }
         return path;
+    }
+
+    /// <summary>
+    /// The changelog part of a release body as plain text: the text before the first "---" line, without Markdown marks.
+    /// </summary>
+    public static string CleanNotes(string markdown)
+    {
+        var lines = new List<string>();
+        foreach (string raw in markdown.Replace("\r", "").Split('\n'))
+        {
+            string line = raw.TrimEnd();
+            if (line.Trim() == "---") break;
+            line = System.Text.RegularExpressions.Regex.Replace(line, @"\[([^\]]+)\]\([^)]+\)", "$1");
+            line = line.Replace("**", "").Replace("`", "");
+            string trimmed = line.TrimStart();
+            if (trimmed.StartsWith('#')) line = trimmed.TrimStart('#').Trim();
+            else if (trimmed.StartsWith("- ") || trimmed.StartsWith("* ")) line = new string(' ', line.Length - trimmed.Length) + "•  " + trimmed[2..];
+            lines.Add(line);
+        }
+        return string.Join(Environment.NewLine, lines).Trim();
     }
 
     public static HttpClient CreateClient() => ResolveContext.CreateClient();

@@ -569,6 +569,8 @@
                                 MinWidth="140" MinHeight="34" FontSize="14" IsDefault="True" Click="ComponentsInstall_Click" />
                         <Button x:Name="ComponentsSkip" DockPanel.Dock="Right" Style="{StaticResource Glass.Button}" Content="{b:Tr setup.skip}"
                                 MinWidth="100" MinHeight="34" Margin="0,0,10,0" Click="ComponentsSkip_Click" />
+                        <Button x:Name="ComponentsUpdate" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{b:Tr setup.upd.check}"
+                                FontSize="12" VerticalAlignment="Center" Margin="0,0,22,0" Visibility="Collapsed" Click="ComponentsUpdate_Click" />
                         <Button x:Name="ComponentsLanguages" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{b:Tr setup.tools.languages}"
                                 FontSize="12" VerticalAlignment="Center" Margin="0,0,22,0" Visibility="Collapsed" Click="ComponentsLanguages_Click" />
                     </DockPanel>
@@ -630,6 +632,53 @@
                     <DockPanel Grid.Row="3" LastChildFill="False">
                         <Button x:Name="DownloadsButton" DockPanel.Dock="Right" Style="{StaticResource Glass.Button}" Content="{b:Tr setup.cancel}"
                                 MinWidth="120" MinHeight="34" Click="DownloadsButton_Click" />
+                    </DockPanel>
+                </Grid>
+
+                <!-- ==== update available ==== -->
+                <Grid x:Name="UpdatePage" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource PageTitle}" Text="{b:Tr setup.upd.available.title}" />
+                        <TextBlock x:Name="UpdSubtitle" Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
+                    <Grid Grid.Row="1" Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{b:Tr setup.upd.installed}" FontSize="11" Foreground="{StaticResource Glass.TextMuted}" />
+                            <TextBlock x:Name="UpdOld" FontSize="20" FontWeight="Light" Foreground="#FF5B6B7E" />
+                        </StackPanel>
+                        <Path Grid.Column="1" Data="M0,6 H22 M16,0 L22,6 L16,12" Stroke="#FF8A96A5" StrokeThickness="1.4" VerticalAlignment="Bottom" Margin="20,0,20,9" />
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{b:Tr setup.upd.new}" FontSize="11" Foreground="{StaticResource Glass.TextMuted}" />
+                            <TextBlock x:Name="UpdNew" FontSize="20" FontWeight="SemiBold" Foreground="#FF1C6FB5" />
+                        </StackPanel>
+                        <TextBlock x:Name="UpdMeta" Grid.Column="3" FontSize="11.5" Foreground="{StaticResource Glass.TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,4" TextAlignment="Right" />
+                    </Grid>
+                    <Border Grid.Row="2" Margin="0,16,0,14" BorderBrush="#FFD5E0EC" BorderThickness="1" CornerRadius="4" Background="#F2FFFFFF">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{b:Tr setup.upd.whatsNew}" FontSize="12" FontWeight="SemiBold" Foreground="#FF16324F" Margin="14,10,14,4" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <TextBlock x:Name="UpdNotes" FontSize="12.5" Foreground="{StaticResource Glass.Text}" TextWrapping="Wrap" LineHeight="19" Margin="14,0,14,12" />
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                    <DockPanel Grid.Row="3" LastChildFill="False">
+                        <TextBlock x:Name="UpdSource" DockPanel.Dock="Left" FontSize="11" Foreground="{StaticResource Glass.TextMuted}" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Glass.AccentButton}" Content="{b:Tr setup.upd.now}"
+                                MinWidth="150" MinHeight="34" FontSize="14" IsDefault="True" Click="UpdateNow_Click" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Glass.Button}" Content="{b:Tr setup.upd.later}"
+                                MinWidth="100" MinHeight="34" Margin="0,0,10,0" Click="Secondary_Click" />
                     </DockPanel>
                 </Grid>
 

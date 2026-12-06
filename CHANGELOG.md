@@ -1,0 +1,26 @@
+# Changelog
+
+Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
+
+## 18.1.0
+
+The first release of the 18.1 generation.
+
+- New update experience in Setup: it searches the latest release on GitHub, shows the installed and the new version, the release date, the download size and what is new, then downloads, verifies and installs the update.
+- Help > Check for updates in the IDE opens the updater directly. The Languages and tools page in Setup has a Check for updates link as well.
+- Updates keep the installation folder, the display language and the desktop shortcut choice.
+- If .code 18 is already up to date, Setup says so and names the release it compared against.
+
+## 18.0.4
+
+- Rust installs again: the downloaded rustup-init keeps its original file name.
+- The IDE uses the new .code 18 logo everywhere.
+- Removed the administrator note from the tool list; Setup always runs with administrator rights.
+
+## 18.0.3
+
+- New .code 18 logo for the IDE and Setup.
+
+## 18.0.2
+
+- First public release on GitHub.

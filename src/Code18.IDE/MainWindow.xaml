@@ -178,6 +178,7 @@
                         <MenuItem Header="{b:Tr ide.menu.license}" Tag="LICENSE.txt" Click="OpenLegal_Click" />
                         <MenuItem Header="{b:Tr ide.menu.notices}" Tag="THIRD-PARTY-NOTICES.txt" Click="OpenLegal_Click" />
                         <Separator />
+                        <MenuItem Header="{b:Tr ide.menu.checkUpdates}" Click="CheckUpdates_Click" />
                         <MenuItem Header="{b:Tr ide.menu.about}" Click="About_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Logo}" /></MenuItem.Icon></MenuItem>
                     </MenuItem>
                 </Menu>

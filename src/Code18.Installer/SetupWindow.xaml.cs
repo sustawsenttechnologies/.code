@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -23,7 +23,7 @@ namespace Code18.Installer;
 /// </summary>
 public partial class SetupWindow : Window
 {
-    private enum Page { Choose, Language, Progress, Components, Downloads, Result, Legal }
+    private enum Page { Choose, Language, Progress, Components, Downloads, Update, Result, Legal }
     private enum ResultKind { Installed, Modified, Uninstalled, Failed, ConfirmUninstall, MissingPayload, NotInstalled, UpToDate }
     private enum Step { Product, Language, Install, Tools, Finish }
 
@@ -100,6 +100,13 @@ public partial class SetupWindow : Window
             return;
         }
 
+        if (_options.Update)
+        {
+            if (InstallerEngine.FindInstalled() is { } current) StartUpdate(current);
+            else ShowResult(ResultKind.NotInstalled);
+            return;
+        }
+
         if (_options.Modify)
         {
             _installed = InstallerEngine.FindInstalled();
@@ -113,6 +120,7 @@ public partial class SetupWindow : Window
             _steps = [Step.Tools, Step.Finish];
             SetStep(Step.Tools, compact: true, animate: false);
             ComponentsLanguages.Visibility = Visibility.Visible;
+            ComponentsUpdate.Visibility = Visibility.Visible;
             if (_options.LanguagePage)
             {
                 // Opened from the IDE's Display language menu: only the language page, then finish.
@@ -311,33 +319,58 @@ public partial class SetupWindow : Window
         ShowLanguagePage();
     }
 
-    /// <summary>Searching, then downloading the newer Setup, which installs it (passive) in place of this window.</summary>
+    private InstalledProduct? _updateTarget;
+    private UpdateRelease? _release;
+
+    /// <summary>Asks GitHub for the latest release; shows what is new, or that .code 18 is up to date.</summary>
     private void StartUpdate(InstalledProduct existing)
     {
         Loc.ApplySavedOrSystem();
+        _updateTarget = existing;
+        _release = null;
         HeroSubtitle.Text = Loc.T("setup.upd.hero");
         SubStatusText.Text = Loc.T("setup.upd.subtitle", existing.Version);
+        var progress = Reporter();
+        RunWork(() =>
+        {
+            using var http = UpdateFeed.CreateClient();
+            progress.Report(new(0.3, Loc.T("setup.upd.searching"), Loc.T("setup.upd.source", UpdateFeed.Repository)));
+            _release = UpdateFeed.FindNewerAsync(http, existing.Version, CancellationToken.None).GetAwaiter().GetResult();
+        }, () =>
+        {
+            if (_release is not { } r) { ShowResult(ResultKind.UpToDate); return; }
+            UpdSubtitle.Text = Loc.T("setup.upd.available.subtitle", r.Version.ToString(3));
+            UpdOld.Text = existing.Version;
+            UpdNew.Text = r.Version.ToString(3);
+            UpdMeta.Text = (r.Published is { } p ? Loc.T("setup.upd.published", p.LocalDateTime.ToString("d MMMM yyyy", Loc.Culture)) + Environment.NewLine : "")
+                           + Loc.T("setup.upd.size", Loc.Size(r.Size));
+            UpdNotes.Text = r.Notes.Length > 0 ? r.Notes : Loc.T("setup.upd.noNotes");
+            UpdSource.Text = Loc.T("setup.upd.source", UpdateFeed.Repository);
+            ShowPage(Page.Update);
+        });
+    }
+
+    /// <summary>Downloads the newer Setup (size and SHA-256 checked); it replaces this window and installs in place.</summary>
+    private void UpdateNow_Click(object sender, RoutedEventArgs e)
+    {
+        if (_release is not { } release || _updateTarget is not { } existing) return;
+        string v = release.Version.ToString(3);
         string? setup = null;
         var progress = Reporter();
         RunWork(() =>
         {
             using var http = UpdateFeed.CreateClient();
-            progress.Report(new(0.04, Loc.T("setup.upd.searching"), "github.com/" + UpdateFeed.Repository));
-            var release = UpdateFeed.FindNewerAsync(http, existing.Version, CancellationToken.None).GetAwaiter().GetResult();
-            if (release is null) return;
-            string v = release.Version.ToString(3);
-            progress.Report(new(0.10, Loc.T("setup.upd.downloading", v), Loc.Size(release.Size)));
+            progress.Report(new(0.02, Loc.T("setup.upd.downloading", v), Loc.Size(release.Size)));
             setup = UpdateFeed.DownloadAsync(http, release,
-                (done, total) => progress.Report(new(0.10 + 0.86 * done / total, Loc.T("setup.upd.downloading", v), $"{Loc.Size(done)} / {Loc.Size(total)}")),
+                (done, total) => progress.Report(new(0.02 + 0.94 * done / total, Loc.T("setup.upd.downloading", v), $"{Loc.Size(done)} / {Loc.Size(total)}")),
                 CancellationToken.None).GetAwaiter().GetResult();
             progress.Report(new(1.0, Loc.T("setup.upd.starting", v), Path.GetFileName(setup)));
         }, () =>
         {
-            if (setup is null) { ShowResult(ResultKind.UpToDate); return; }
-            var psi = new ProcessStartInfo(setup) { UseShellExecute = true, WorkingDirectory = Path.GetTempPath() };
+            var psi = new ProcessStartInfo(setup!) { UseShellExecute = true, WorkingDirectory = Path.GetTempPath() };
             foreach (string a in new[] { "/ide", "/passive", "/lang=" + Loc.Language, "/dir", existing.Directory }) psi.ArgumentList.Add(a);
             if (existing.AllUsers) psi.ArgumentList.Add("/allusers");
-            if (DesktopBox.IsChecked != true) psi.ArgumentList.Add("/nodesktop");
+            if (!InstallerEngine.HasDesktopShortcut()) psi.ArgumentList.Add("/nodesktop");
             try
             {
                 Process.Start(psi)?.Dispose();
@@ -351,6 +384,10 @@ public partial class SetupWindow : Window
         });
     }
 
+    private void ComponentsUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_installed is not null) StartUpdate(_installed);
+    }
     private void License_Click(object sender, RoutedEventArgs e) => ShowLegal("LICENSE.txt");
 
     private void Notices_Click(object sender, RoutedEventArgs e) => ShowLegal("THIRD-PARTY-NOTICES.txt");
@@ -928,6 +965,9 @@ public partial class SetupWindow : Window
                 SetBadge(blue, check);
                 ResultTitle.Text = Loc.T("setup.upd.latest.title");
                 ResultText.Text = Loc.T("setup.upd.latest.text", InstallerEngine.FindInstalled()?.Version ?? InstallerEngine.Version);
+                ResultExtra.Text = Loc.T("setup.upd.checked", UpdateFeed.Repository);
+                ResultExtra.Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C));
+                ResultExtra.Visibility = Visibility.Visible;
                 PrimaryButton.Content = Loc.T("setup.closeButton");
                 SecondaryButton.Visibility = Visibility.Collapsed;
                 break;
@@ -972,6 +1012,7 @@ public partial class SetupWindow : Window
                 break;
             case ResultKind.Failed:
                 if (_options.Uninstall) StartUninstall();
+                else if (_updateTarget is not null) StartUpdate(_updateTarget);
                 else if (_installed is not null) ShowComponents();
                 else if (_chooseShown) ShowPage(Page.Choose);
                 else StartInstall();
@@ -1011,7 +1052,7 @@ public partial class SetupWindow : Window
     private void ShowPage(Page page)
     {
         _page = page;
-        var all = new FrameworkElement[] { ChoosePage, LanguagePage, ProgressPage, ComponentsPage, DownloadsPage, ResultPage, LegalPage };
+        var all = new FrameworkElement[] { ChoosePage, LanguagePage, ProgressPage, ComponentsPage, DownloadsPage, UpdatePage, ResultPage, LegalPage };
         var target = page switch
         {
             Page.Choose => ChoosePage,
@@ -1019,6 +1060,7 @@ public partial class SetupWindow : Window
             Page.Progress => ProgressPage,
             Page.Components => ComponentsPage,
             Page.Downloads => DownloadsPage,
+            Page.Update => UpdatePage,
             Page.Result => ResultPage,
             _ => (FrameworkElement)LegalPage,
         };

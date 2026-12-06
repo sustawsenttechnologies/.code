@@ -461,6 +461,11 @@ public sealed class InstallerEngine(InstallOptions options)
 
     private static readonly string[] ShortcutNames = [ProductName + ".lnk", RedistName + ".lnk"];
 
+    /// <summary>True when the user still has the .code 18 desktop shortcut (an update keeps that choice).</summary>
+    public static bool HasDesktopShortcut() =>
+        new[] { Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.CommonDesktopDirectory }
+            .Any(f => File.Exists(Path.Combine(Environment.GetFolderPath(f), ShortcutNames[0])));
+
     private void CreateShortcuts(string dir, bool ide)
     {
         string ideExe = Path.Combine(dir, IdeExe);

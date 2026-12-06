@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Security.Principal;
 
 namespace Code18.Installer.Engine;
@@ -27,6 +27,7 @@ public enum InstallMode
 ///   /components=a,b   toolchains to download and install after the program (e.g. rust,python)
 ///   /lang=pl-PL       display language
 ///   /langpacks=a,b    additional language packs ("all" for every language)
+///   /update           search GitHub for a newer release and install it
 ///   /relaunch         start the IDE when the installation has finished (used after a licence change)
 /// </code>
 /// </summary>
@@ -48,6 +49,8 @@ public sealed class InstallOptions
     /// <summary>/langpage: modify only the display language and language packs.</summary>
     public bool LanguagePage { get; set; }
     public bool Relaunch { get; set; }
+    /// <summary>/update: look for a newer release of .code 18 and install it.</summary>
+    public bool Update { get; set; }
 
     /// <summary>The install starts right away without asking for the mode (command-line installs).</summary>
     public bool Immediate => Mode is not null || Quiet || Passive;
@@ -80,6 +83,7 @@ public sealed class InstallOptions
                 case "nodesktop": o.DesktopShortcut = false; break;
                 case "elevated": o.Elevated = true; break;
                 case "relaunch": o.Relaunch = true; break;
+                case "update" or "checkupdates": o.Update = true; break;
                 case "modify" or "change": o.Modify = true; break;
                 case "langpage": o.Modify = true; o.LanguagePage = true; break;
                 case "dir" or "d" or "installdir" or "targetdir":
@@ -119,6 +123,7 @@ public sealed class InstallOptions
         if (Modify) parts.Add(LanguagePage ? "/langpage" : "/modify");
         if (!DesktopShortcut) parts.Add("/nodesktop");
         if (Relaunch) parts.Add("/relaunch");
+        if (Update) parts.Add("/update");
         if (Directory is not null) parts.Add($"/dir \"{Directory}\"");
         if (Components.Count > 0) parts.Add("/components=" + string.Join(',', Components));
         if (Select.Count > 0) parts.Add("/select=" + string.Join(',', Select));
