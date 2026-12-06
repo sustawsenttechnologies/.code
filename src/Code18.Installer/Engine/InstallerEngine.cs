@@ -208,6 +208,7 @@ public sealed class InstallerEngine(InstallOptions options)
         progress.Report(new(0.95, Loc.T("setup.status.shortcuts"), StartMenuFolder));
         CreateShortcuts(dir, ide);
         RemoveRetiredApps(dir);
+        RefreshIconCache();
 
         progress.Report(new(1.0, "", ""));
         return new InstalledProduct(dir, mode, Version, options.AllUsers);
@@ -634,6 +635,23 @@ public sealed class InstallerEngine(InstallOptions options)
                    || (info.OriginalFilename ?? "").StartsWith("Code18Setup", StringComparison.OrdinalIgnoreCase);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>
+    /// The icon files keep their paths between versions, so Windows (Start, search, taskbar) would keep showing the
+    /// cached old picture: rebuild the shell icon cache.
+    /// </summary>
+    private static void RefreshIconCache()
+    {
+        try
+        {
+            string tool = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "ie4uinit.exe");
+            if (File.Exists(tool))
+                using (var p = Process.Start(new ProcessStartInfo(tool, "-show") { CreateNoWindow = true, UseShellExecute = false }))
+                    p?.WaitForExit(15000);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
     }
 
     private static void ScheduleDeleteFile(string file)

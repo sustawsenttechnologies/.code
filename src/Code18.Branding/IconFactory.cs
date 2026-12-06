@@ -162,21 +162,17 @@ public static class IconFactory
         double dy = detailed ? -1.6 : 0;
         if (code18)
         {
-            double r = detailed ? 4.3 : 5;
-            var center = new Point(detailed ? 10.4 : 10, 9.3 + dy);
-            dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(0x38, 0, 0, 0)), null, new Point(center.X + 0.3, center.Y + 0.5), r, r);
-            dc.DrawEllipse(Vertical("#FFD3B2F7", "#FF8E55DA", "#FF5A27A6"), new Pen(Hex("#FF451C82"), 0.3), center, r, r);
+            // The .code 18 mark on the page: .code18 files belong to .code 18.
+            double s = detailed ? 0.55 : 0.65;
             dc.PushTransform(new TransformGroup
             {
                 Children =
                 {
-                    new TranslateTransform(-10, -9.3),
-                    new ScaleTransform(r / 5, r / 5),
-                    new TranslateTransform(center.X, center.Y),
+                    new ScaleTransform(s, s),
+                    new TranslateTransform(detailed ? 4.3 : 3.2, 4.6 + dy),
                 },
             });
-            Fill(dc, "M10.9,5.6 L8.1,9.9 H10 L9.2,13 L12.2,8.6 H10.3 L11.3,5.6 Z", Brushes.White);
-            Fill(dc, "M6.2,8.3 C6.6,6.1 8.2,4.9 10,4.9 C11.8,4.9 13.4,6.1 13.8,8.3 C11.3,7.5 8.7,7.5 6.2,8.3 Z", GlossBrush());
+            DrawMark(dc);
             dc.Pop();
         }
         else

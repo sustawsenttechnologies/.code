@@ -2,6 +2,11 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.2
+
+- Windows Search, the Start menu and the taskbar show the new .code 18 logo right after installing or updating: Setup refreshes the Windows icon cache.
+- .code18 files use the new .code 18 mark in their file icon.
+
 ## 18.1.1
 
 - Uninstall now asks what to remove: .code 18 itself, and optionally all .code 18 Setup files on the computer, including copies and older versions in Downloads, Desktop and Documents.
