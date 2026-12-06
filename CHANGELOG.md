@@ -2,6 +2,13 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.6
+
+- Release Notes and Help Translate use the same window frame as the editor: the caption buttons sit at the top edge, and opening, closing, minimizing and maximizing are animated the same way.
+- Help Translate can be minimized and maximized, and stays open next to the editor.
+- Release Notes: the selected version is marked in the list and follows the scrolling, the change texts are black, and the window closes with its X button.
+- Help Translate: the language list shows how much of each language is translated, the language names and codes are aligned, and finished languages (interface and Instructions translated) can no longer be edited.
+
 ## 18.1.5
 
 - The new .code 18 icon now appears in Windows search as well: Setup removes the old pictures that Windows search keeps in its own icon cache.

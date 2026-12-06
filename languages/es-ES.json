@@ -603,6 +603,7 @@
     "tr.send.step2": "2. Seleccione todo el texto del archivo y pegue la traducción (Ctrl+V).",
     "tr.send.step3": "3. Seleccione Propose changes y después Create pull request.",
     "tr.send.back": "Atrás",
-    "tr.send.open": "Abrir GitHub"
+    "tr.send.open": "Abrir GitHub",
+    "tr.locked": "Este idioma está terminado: la interfaz y las Instrucciones están traducidas, por lo que sus textos ya no se pueden cambiar aquí."
   }
 }

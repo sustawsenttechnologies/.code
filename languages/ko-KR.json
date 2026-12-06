@@ -601,6 +601,7 @@
     "tr.send.step2": "2. 파일의 텍스트를 모두 선택하고 번역을 붙여 넣습니다(Ctrl+V).",
     "tr.send.step3": "3. Propose changes를 선택한 다음 Create pull request를 선택합니다.",
     "tr.send.back": "뒤로",
-    "tr.send.open": "GitHub 열기"
+    "tr.send.open": "GitHub 열기",
+    "tr.locked": "이 언어는 완료되었습니다. 인터페이스와 설명이 번역되어 여기서 더 이상 텍스트를 변경할 수 없습니다."
   }
 }

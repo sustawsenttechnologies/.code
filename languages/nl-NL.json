@@ -603,6 +603,7 @@
     "tr.send.step2": "2. Selecteer alle tekst in het bestand en plak de vertaling (Ctrl+V).",
     "tr.send.step3": "3. Kies Propose changes en daarna Create pull request.",
     "tr.send.back": "Terug",
-    "tr.send.open": "GitHub openen"
+    "tr.send.open": "GitHub openen",
+    "tr.locked": "Deze taal is klaar: de interface en de Instructies zijn vertaald, dus de teksten kunnen hier niet meer worden gewijzigd."
   }
 }

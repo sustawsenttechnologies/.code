@@ -601,6 +601,7 @@
     "tr.send.step2": "2. 全选文件中的文本,然后粘贴翻译 (Ctrl+V)。",
     "tr.send.step3": "3. 选择 Propose changes,然后选择 Create pull request。",
     "tr.send.back": "返回",
-    "tr.send.open": "打开 GitHub"
+    "tr.send.open": "打开 GitHub",
+    "tr.locked": "此语言已完成: 界面和说明均已翻译,因此无法再在此处更改其文本。"
   }
 }

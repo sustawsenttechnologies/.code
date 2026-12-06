@@ -14,9 +14,8 @@ public partial class ChangelogWindow : Window
 {
     public sealed record Entry(string Version, string Note, FrameworkElement Target);
 
-    private static readonly Brush Ink = new SolidColorBrush(Color.FromRgb(0x2B, 0x33, 0x40));
+    private static readonly Brush Ink = Brushes.Black;
     private static readonly Brush Heading = new SolidColorBrush(Color.FromRgb(0x1B, 0x3A, 0x60));
-    private static readonly Brush Accent = new SolidColorBrush(Color.FromRgb(0x1C, 0x6F, 0xB5));
     private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(0x5A, 0x7F, 0xA8));
     private static readonly Brush Rule = new SolidColorBrush(Color.FromRgb(0xDC, 0xE4, 0xEE));
     private static readonly Brush CodeBack = new SolidColorBrush(Color.FromRgb(0xEA, 0xF0, 0xF7));
@@ -57,6 +56,7 @@ public partial class ChangelogWindow : Window
         }
 
         VersionList.ItemsSource = entries;
+        VersionList.SelectedIndex = 0;
         Header.Subtitle = Loc.T("chg.subtitle", entries.Count, bullets);
         Footer.Text = Loc.T("chg.footer", current);
     }
@@ -66,7 +66,7 @@ public partial class ChangelogWindow : Window
         var grid = new Grid { Margin = new Thickness(0, 6, 0, 0) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(20) });
         grid.ColumnDefinitions.Add(new ColumnDefinition());
-        grid.Children.Add(new Ellipse { Width = 6, Height = 6, Fill = Accent, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(2, 7, 0, 0), HorizontalAlignment = HorizontalAlignment.Left });
+        grid.Children.Add(new Ellipse { Width = 6, Height = 6, Fill = Ink, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(2, 7, 0, 0), HorizontalAlignment = HorizontalAlignment.Left });
         var tb = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Ink, LineHeight = 20 };
         // `code` spans keep their monospace look.
         foreach (var (part, i) in Regex.Split(text, "`").Select((p, i) => (p, i)))
@@ -89,14 +89,33 @@ public partial class ChangelogWindow : Window
         return r.ReadToEnd();
     }
 
-    private void Version_Click(object sender, RoutedEventArgs e)
+    private bool _syncing;
+    private List<Entry> Entries => (List<Entry>)VersionList.ItemsSource;
+
+    private void VersionList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: Entry entry })
-        {
-            var p = entry.Target.TransformToAncestor(Sections).Transform(new Point(0, 0));
-            Scroller.ScrollToVerticalOffset(p.Y);
-        }
+        if (_syncing || VersionList.SelectedItem is not Entry entry) return;
+        var p = entry.Target.TransformToAncestor(Sections).Transform(new Point(0, 0));
+        _syncing = true;
+        Scroller.ScrollToVerticalOffset(p.Y);
+        Dispatcher.BeginInvoke(() => _syncing = false, System.Windows.Threading.DispatcherPriority.Background);
     }
 
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    /// <summary>The marker follows the version at the top of the visible text.</summary>
+    private void Scroller_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (_syncing || VersionList.ItemsSource is null || !IsLoaded) return;
+        Entry? current = null;
+        foreach (var entry in Entries)
+        {
+            double y = entry.Target.TransformToAncestor(Sections).Transform(new Point(0, 0)).Y;
+            if (y <= Scroller.VerticalOffset + 40) current = entry; else break;
+        }
+        current ??= Entries.FirstOrDefault();
+        if (Scroller.VerticalOffset >= Scroller.ScrollableHeight - 1 && Scroller.ScrollableHeight > 0 && VersionList.SelectedItem is Entry sel
+            && Entries.IndexOf(sel) > Entries.IndexOf(current!)) return;   // a short last section cannot reach the top
+        _syncing = true;
+        VersionList.SelectedItem = current;
+        _syncing = false;
+    }
 }

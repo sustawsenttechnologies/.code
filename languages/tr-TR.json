@@ -603,6 +603,7 @@
     "tr.send.step2": "2. Dosyadaki tüm metni seçin ve çeviriyi yapıştırın (Ctrl+V).",
     "tr.send.step3": "3. Propose changes'i, ardından Create pull request'i seçin.",
     "tr.send.back": "Geri",
-    "tr.send.open": "GitHub'ı Aç"
+    "tr.send.open": "GitHub'ı Aç",
+    "tr.locked": "Bu dil tamamlandı: arayüz ve Yönergeler çevrildiği için metinleri artık burada değiştirilemez."
   }
 }

@@ -580,6 +580,7 @@
     "tr.send.step2": "2. Zaznacz cały tekst w pliku i wklej tłumaczenie (Ctrl+V).",
     "tr.send.step3": "3. Wybierz Propose changes, a potem Create pull request.",
     "tr.send.back": "Wstecz",
-    "tr.send.open": "Otwórz GitHub"
+    "tr.send.open": "Otwórz GitHub",
+    "tr.locked": "Ten język jest ukończony: interfejs i Instrukcje są przetłumaczone, więc jego tekstów nie można już tu zmieniać."
   }
 }

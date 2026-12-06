@@ -4,11 +4,14 @@
         xmlns:b="clr-namespace:Code18.Branding;assembly=Code18.Branding"
         xmlns:v="clr-namespace:Code18.IDE.Views"
         Title="{b:Tr tr.title}" Width="1060" Height="760" MinWidth="760" MinHeight="500"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="CanResizeWithGrip"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="#FF17375C" ResizeMode="CanResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="True"
         FontFamily="{StaticResource Glass.UiFont}" FontSize="13"
         UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
-    <Window.Resources>
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="132" ResizeBorderThickness="6" GlassFrameThickness="-1"
+                      CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>    <Window.Resources>
         <Style x:Key="Filter" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Foreground" Value="#FF4A5A6E" />
@@ -41,14 +44,16 @@
                 <Trigger Property="IsKeyboardFocused" Value="True">
                     <Setter Property="BorderBrush" Value="#FF1C6FB5" />
                 </Trigger>
+                <Trigger Property="IsReadOnly" Value="True">
+                    <Setter Property="Background" Value="#FFF3F6FA" />
+                    <Setter Property="BorderBrush" Value="#FFE0E6EE" />
+                    <Setter Property="Foreground" Value="#FF3B4656" />
+                </Trigger>
             </Style.Triggers>
         </Style>
     </Window.Resources>
 
-    <Border Margin="16" CornerRadius="10" Background="#FFF7FAFD" BorderBrush="#FF0E2747" BorderThickness="1">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Direction="270" Opacity="0.45" Color="#FF061528" />
-        </Border.Effect>
+    <Border Background="#FFF7FAFD" BorderBrush="{StaticResource Glass.TitleEdge}" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -57,7 +62,7 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <v:AuroraHeader Glyph="&#xE8C1;" Title="{b:Tr tr.title}" Subtitle="{b:Tr tr.subtitle}" />
+            <v:AuroraHeader CanMaximize="True" Glyph="&#xE8C1;" Title="{b:Tr tr.title}" Subtitle="{b:Tr tr.subtitle}" />
 
             <!-- ======================================================== language, search, filters, progress -->
             <Border Grid.Row="1" Background="White" BorderBrush="#FFDCE4EE" BorderThickness="0,0,0,1" Padding="28,16,28,0">
@@ -70,17 +75,61 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="{b:Tr tr.language}" Foreground="#FF6A7C92" FontSize="11.5" Margin="0,0,0,4" />
-                            <ComboBox x:Name="LangBox" Height="32" SelectionChanged="LangBox_SelectionChanged">
+                            <ComboBox x:Name="LangBox" Height="32" Padding="9,0,6,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch"
+                                      SelectionChanged="LangBox_SelectionChanged">
+                                <ComboBox.Resources>
+                                    <Style x:Key="LangName" TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    </Style>
+                                    <Style x:Key="LangCode" TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="FontFamily" Value="Consolas" />
+                                        <Setter Property="FontSize" Value="12" />
+                                        <Setter Property="Foreground" Value="#FF8A97A8" />
+                                    </Style>
+                                </ComboBox.Resources>
+                                <!-- Selected language: names and code, centred on the same line -->
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
-                                        <DockPanel Width="270">
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Code}" FontFamily="Consolas" Foreground="#FF8A97A8" />
-                                            <TextBlock TextTrimming="CharacterEllipsis">
+                                        <Grid VerticalAlignment="Center">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource LangName}">
                                                 <Run Text="{Binding NativeName, Mode=OneWay}" Foreground="#FF1F2A37" /><Run Text="   " /><Run Text="{Binding EnglishName, Mode=OneWay}" Foreground="#FF8A97A8" />
                                             </TextBlock>
-                                        </DockPanel>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource LangCode}" Text="{Binding Code}" Margin="12,0,4,0" />
+                                        </Grid>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
+                                <!-- List: the same columns plus how much of each language is translated -->
+                                <ComboBox.ItemContainerStyle>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="Padding" Value="9,6,8,6" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                                        <Setter Property="ContentTemplate">
+                                            <Setter.Value>
+                                                <DataTemplate>
+                                                    <Grid VerticalAlignment="Center">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="58" />
+                                                            <ColumnDefinition Width="46" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Style="{StaticResource LangName}">
+                                                            <Run Text="{Binding NativeName, Mode=OneWay}" Foreground="#FF1F2A37" /><Run Text="   " /><Run Text="{Binding EnglishName, Mode=OneWay}" Foreground="#FF8A97A8" />
+                                                        </TextBlock>
+                                                        <TextBlock Grid.Column="1" Style="{StaticResource LangCode}" Text="{Binding Code}" HorizontalAlignment="Left" Margin="10,0,0,0" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding Percent}" Foreground="#FF1B3A60" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ComboBox.ItemContainerStyle>
                             </ComboBox>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="18,0">
@@ -148,7 +197,7 @@
                                         <TextBlock Text="{Binding English}" Foreground="#FF2B3340" TextWrapping="Wrap" Margin="0,3,0,0" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Margin="14,0,0,0">
-                                        <TextBox Style="{StaticResource Field}" TextWrapping="Wrap" AcceptsReturn="False"
+                                        <TextBox Style="{StaticResource Field}" TextWrapping="Wrap" AcceptsReturn="False" IsReadOnly="{Binding Locked}"
                                                  Text="{Binding Translation, UpdateSourceTrigger=PropertyChanged}" />
                                         <TextBlock Text="{Binding Warning}" Foreground="#FFB3541E" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0">
                                             <TextBlock.Style>
@@ -198,11 +247,11 @@
                 </Border>
             </Grid>
 
-            <Border Grid.Row="3" Background="#FFF0F3F7" BorderBrush="#FFDCE4EE" BorderThickness="0,1,0,0" CornerRadius="0,0,9,9" Padding="28,12">
+            <Border Grid.Row="3" Background="#FFF0F3F7" BorderBrush="#FFDCE4EE" BorderThickness="0,1,0,0" Padding="28,12">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Style="{StaticResource Glass.Button}" Content="{b:Tr tr.saveFile}" MinWidth="120" Click="SaveFile_Click" />
-                        <Button Style="{StaticResource Glass.AccentButton}" Content="{b:Tr tr.send}" MinWidth="150" Margin="8,0,0,0" Click="Send_Click" />
+                        <Button x:Name="SaveFileButton" Style="{StaticResource Glass.Button}" Content="{b:Tr tr.saveFile}" MinWidth="120" Click="SaveFile_Click" />
+                        <Button x:Name="SendButton" Style="{StaticResource Glass.AccentButton}" Content="{b:Tr tr.send}" MinWidth="150" Margin="8,0,0,0" Click="Send_Click" />
                     </StackPanel>
                     <TextBlock x:Name="DraftText" Foreground="#FF6A7C92" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
                 </DockPanel>

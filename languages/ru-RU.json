@@ -579,6 +579,7 @@
     "tr.send.step2": "2. Выделите весь текст файла и вставьте перевод (Ctrl+V).",
     "tr.send.step3": "3. Выберите Propose changes, затем Create pull request.",
     "tr.send.back": "Назад",
-    "tr.send.open": "Открыть GitHub"
+    "tr.send.open": "Открыть GitHub",
+    "tr.locked": "Этот язык завершён: интерфейс и инструкции переведены, поэтому его тексты здесь больше нельзя изменить."
   }
 }

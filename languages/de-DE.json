@@ -575,6 +575,7 @@
     "tr.send.step2": "2. Markieren Sie den gesamten Text der Datei und fügen Sie die Übersetzung ein (Strg+V).",
     "tr.send.step3": "3. Wählen Sie Propose changes und dann Create pull request.",
     "tr.send.back": "Zurück",
-    "tr.send.open": "GitHub öffnen"
+    "tr.send.open": "GitHub öffnen",
+    "tr.locked": "Diese Sprache ist fertig: Oberfläche und Anleitungen sind übersetzt, daher können ihre Texte hier nicht mehr geändert werden."
   }
 }

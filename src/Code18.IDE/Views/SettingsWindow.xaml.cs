@@ -102,7 +102,7 @@ public partial class SettingsWindow : Window
 
     private void LanguagePage_Click(object sender, RoutedEventArgs e) => OpenSetup(languages: true);
 
-    private void Translate_Click(object sender, RoutedEventArgs e) => new TranslateWindow(Repository) { Owner = this }.ShowDialog();
+    private void Translate_Click(object sender, RoutedEventArgs e) => TranslateWindow.Open(Repository);
 
     // ---------------------------------------------------------------- updates
 

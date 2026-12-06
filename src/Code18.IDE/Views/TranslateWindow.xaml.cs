@@ -25,6 +25,8 @@ public partial class TranslateWindow : Window
         public required string Key { get; init; }
         public required string English { get; init; }
         public required string Original { get; init; }
+        /// <summary>The language is finished: its texts can no longer be changed here.</summary>
+        public bool Locked { get; init; }
         public string Translation
         {
             get => _translation;
@@ -45,43 +47,77 @@ public partial class TranslateWindow : Window
         public event Action? Changed;
     }
 
+    /// <summary>A language of the list: its names, how much of it is translated, and whether it is finished.</summary>
+    public sealed record LanguageEntry(LanguageInfo Info, string Percent, bool Locked)
+    {
+        public string Code => Info.Code;
+        public string NativeName => Info.NativeName;
+        public string EnglishName => Info.EnglishName;
+    }
+
     private static readonly Regex Placeholder = new(@"\{\d+[^{}]*\}", RegexOptions.Compiled);
     private static readonly string DraftFolder =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "code18", "Translations");
 
+    private static TranslateWindow? _open;
+
     private readonly string _repository;
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromSeconds(1.2) };
     private List<Row> _rows = [];
-    private LanguageInfo? _language;
+    private LanguageEntry? _language;
     private (IReadOnlyDictionary<string, string> Strings, string? Base, IReadOnlyList<(string From, string To)> Replace) _pack;
     private bool _packExists;
+
+    /// <summary>Opens the editor next to the IDE (one at a time); it can be minimized and maximized like the editor.</summary>
+    public static void Open(string repository)
+    {
+        if (_open is not null)
+        {
+            if (_open.WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(_open);
+            _open.Activate();
+            return;
+        }
+        _open = new TranslateWindow(repository) { Owner = Application.Current.MainWindow };
+        _open.Closed += (_, _) => _open = null;
+        _open.Show();
+    }
 
     public TranslateWindow(string repository)
     {
         _repository = repository;
         InitializeComponent();
         _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveDraft(); };
-        var languages = LanguageCatalog.All.Where(l => l.Code != LanguageCatalog.Default).ToList();
+        var languages = LanguageCatalog.All.Where(l => l.Code != LanguageCatalog.Default)
+            .Select(l =>
+            {
+                var rows = BuildRows(l, withDraft: false, locked: false);
+                int done = rows.Count(r => r.Translation.Length > 0);
+                return new LanguageEntry(l, (rows.Count == 0 ? 0 : done * 100 / rows.Count) + " %", IsFinished(l.Code));
+            }).ToList();
         LangBox.ItemsSource = languages;
         LangBox.SelectedItem = languages.FirstOrDefault(l => l.Code == Loc.Language) ?? languages.First();
         Closing += (_, _) => { if (_saveTimer.IsEnabled) SaveDraft(); };
     }
 
+    /// <summary>
+    /// A language is finished when its interface and all its Instructions pages are translated: then it is closed for
+    /// editing. Languages whose Instructions are still in English stay open.
+    /// </summary>
+    private static bool IsFinished(string code)
+    {
+        string root = Path.Combine(AppContext.BaseDirectory, "Instructions");
+        int Count(string folder) => Directory.Exists(Path.Combine(root, folder)) ? Directory.GetFiles(Path.Combine(root, folder), "*.md").Length : 0;
+        int english = Count("en");
+        return english > 0 && Count(code.Split('-')[0]) >= english;
+    }
+
     // ---------------------------------------------------------------- loading
 
-    private void LangBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private static List<Row> BuildRows(LanguageInfo info, bool withDraft, bool locked)
     {
-        if (_saveTimer.IsEnabled) { _saveTimer.Stop(); SaveDraft(); }
-        if (LangBox.SelectedItem is not LanguageInfo info) return;
-        _language = info;
-        string? json = ReadShipped(info.Code);
-        _packExists = json is not null;
-        _pack = json is null ? (new Dictionary<string, string>(), info.Base, []) : Loc.ReadPack(json);
         var resolved = Resolve(info.Code, 0) ?? new Dictionary<string, string>();
-
         // A draft continues earlier work on top of the shipped pack.
-        var draft = File.Exists(DraftPath(info.Code)) ? Loc.ReadPack(File.ReadAllText(DraftPath(info.Code))).Strings : null;
-
+        var draft = withDraft && !locked && File.Exists(DraftPath(info.Code)) ? Loc.ReadPack(File.ReadAllText(DraftPath(info.Code))).Strings : null;
         var categories = Enumerable.Range(0, 200).Select(n => Loc.PluralCategory(info.Code, n)).ToHashSet();
         var english = Loc.English;
         var rows = new List<Row>();
@@ -93,23 +129,36 @@ public partial class TranslateWindow : Window
                 foreach (string c in new[] { "few", "many" })
                     if (categories.Contains(c)) rows.Add(MakeRow(key[..^6] + "." + c, value));
         }
+        return rows;
 
         Row MakeRow(string key, string englishText)
         {
             string original = resolved.TryGetValue(key, out var r) ? r : "";
-            var row = new Row { Key = key, English = englishText, Original = original };
-            row.Translation = draft is not null && draft.TryGetValue(key, out var d) ? d : original;
-            row.Changed += OnRowChanged;
-            return row;
+            return new Row { Key = key, English = englishText, Original = original, Locked = locked,
+                             Translation = draft is not null && draft.TryGetValue(key, out var d) ? d : original };
         }
+    }
 
-        _rows = rows;
+    private void LangBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_saveTimer.IsEnabled) { _saveTimer.Stop(); SaveDraft(); }
+        if (LangBox.SelectedItem is not LanguageEntry language) return;
+        _language = language;
+        var info = language.Info;
+        string? json = ReadShipped(info.Code);
+        _packExists = json is not null;
+        _pack = json is null ? (new Dictionary<string, string>(), info.Base, []) : Loc.ReadPack(json);
+
+        _rows = BuildRows(info, withDraft: true, locked: language.Locked);
+        foreach (var row in _rows) row.Changed += OnRowChanged;
         var view = CollectionViewSource.GetDefaultView(_rows);
         view.Filter = Matches;
         Rows.ItemsSource = view;
         TargetHeader.Text = $"{info.NativeName}  ·  {info.Code}";
         UpdateProgress();
-        DraftText.Text = draft is null ? Loc.T("tr.draft.none") : Loc.T("tr.draft.restored");
+        SaveFileButton.IsEnabled = SendButton.IsEnabled = !language.Locked;
+        DraftText.Text = language.Locked ? Loc.T("tr.locked")
+            : _rows.Any(r => r.Edited) ? Loc.T("tr.draft.restored") : Loc.T("tr.draft.none");
     }
 
     private static string? ReadShipped(string code)
@@ -185,7 +234,7 @@ public partial class TranslateWindow : Window
     /// <summary>The pack in the format of languages/&lt;code&gt;.json.</summary>
     private string BuildJson()
     {
-        var info = _language!;
+        var info = _language!.Info;
         bool overlay = _pack.Base is not null || info.Base is not null;
         using var ms = new MemoryStream();
         using (var w = new Utf8JsonWriter(ms, new JsonWriterOptions { Indented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
@@ -221,7 +270,7 @@ public partial class TranslateWindow : Window
 
     private void SaveDraft()
     {
-        if (_language is null) return;
+        if (_language is null || _language.Locked) return;
         try
         {
             if (!_rows.Any(r => r.Edited)) { if (File.Exists(DraftPath(_language.Code))) File.Delete(DraftPath(_language.Code)); return; }
@@ -234,7 +283,7 @@ public partial class TranslateWindow : Window
 
     private void SaveFile_Click(object sender, RoutedEventArgs e)
     {
-        if (_language is null) return;
+        if (_language is null || _language.Locked) return;
         var dlg = new SaveFileDialog { FileName = _language.Code + ".json", Filter = "JSON (*.json)|*.json" };
         if (dlg.ShowDialog(this) != true) return;
         try { File.WriteAllText(dlg.FileName, BuildJson()); }
@@ -243,7 +292,7 @@ public partial class TranslateWindow : Window
 
     private void Send_Click(object sender, RoutedEventArgs e)
     {
-        if (_language is null) return;
+        if (_language is null || _language.Locked) return;
         SaveDraft();
         Clipboard.SetText(BuildJson());
         int warnings = _rows.Count(r => r.Warning.Length > 0);
@@ -256,7 +305,7 @@ public partial class TranslateWindow : Window
 
     private void SendOpen_Click(object sender, RoutedEventArgs e)
     {
-        if (_language is null) return;
+        if (_language is null || _language.Locked) return;
         // GitHub forks the repository for the translator and opens a pull request; it is reviewed before release.
         string url = _packExists
             ? $"https://github.com/{_repository}/edit/main/languages/{_language.Code}.json"

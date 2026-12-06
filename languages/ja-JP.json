@@ -601,6 +601,7 @@
     "tr.send.step2": "2. ファイルのテキストをすべて選択し、翻訳を貼り付けます (Ctrl+V)。",
     "tr.send.step3": "3. Propose changes を選び、続けて Create pull request を選びます。",
     "tr.send.back": "戻る",
-    "tr.send.open": "GitHub を開く"
+    "tr.send.open": "GitHub を開く",
+    "tr.locked": "この言語は完成しています。インターフェイスと説明が翻訳済みのため、ここではテキストを変更できません。"
   }
 }
