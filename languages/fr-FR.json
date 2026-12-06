@@ -177,7 +177,42 @@
     "ide.menu.editorTheme": "Thème de l'éditeur",
     "ide.menu.theme.dark": "Sombre",
     "ide.menu.theme.light": "Clair",
-    "ide.menu.theme.aeroDark": "Aero sombre (Liquid Glass)",
+    "ide.menu.theme.aeroDark": "Aero sombre (Liquid Glass)",
+    "set.change.repair.desc": "Vérifie chaque fichier du programme par rapport à votre version et corrige les fichiers manquants ou endommagés. Vos projets et paramètres restent inchangés.",
+    "set.change.repair": "Réparer .code 18 (2018)",
+    "set.change.tools.desc": "Installez des compilateurs, des environnements d'exécution et des modules linguistiques, ou supprimez ceux dont vous n'avez plus besoin.",
+    "set.change.tools": "Ajouter ou supprimer des langages de programmation et des outils",
+    "set.change.subtitle": "Choisissez ce que vous voulez modifier dans cette installation.",
+    "set.change.title": "Modifier .code 18",
+    "setup.fix.more": "et {0} de plus",
+    "setup.fix.done.text": "{0} fichiers vérifiés : {1} restaurés, {2} remplacés.",
+    "setup.fix.ok.title": ".code 18 est en bon état",
+    "setup.fix.done.title": ".code 18 a été réparé",
+    "setup.fix.noRelease": "Aucune publication de la version {0} n'a été trouvée sur GitHub : les fichiers ne peuvent pas être comparés.",
+    "setup.fix.checking": "Comparaison des fichiers",
+    "setup.fix.downloading": "Téléchargement de la version {0} publiée",
+    "setup.fix.finding": "Recherche de la version {0} publiée",
+    "setup.fix.scanning": "Analyse des fichiers installés",
+    "setup.fix.upd.how": "Pour mettre à jour : dans .code 18, ouvrez Outils > Paramètres > Mises à jour > Rechercher des mises à jour, ou cliquez sur Rechercher des mises à jour dans l'installation. La réparation conserve votre version actuelle.",
+    "setup.fix.upd.latest": "Vous avez la dernière version",
+    "setup.fix.upd.available": "La version {0} est disponible",
+    "setup.fix.upd.failed": "La recherche de mises à jour n'a pas abouti",
+    "setup.fix.upd.checking": "Recherche d'une version plus récente...",
+    "setup.fix.part.other": "Autres fichiers",
+    "setup.fix.part.icons": "Icônes",
+    "setup.fix.part.languages": "Modules linguistiques",
+    "setup.fix.part.setup": "Installation",
+    "setup.fix.part.toolchains": "Langages et outils",
+    "setup.fix.part.ide": "Environnement de développement",
+    "setup.fix.run": "Réparer",
+    "setup.fix.note": "Chaque fichier du programme est comparé à la publication de votre version sur GitHub. Vos projets, paramètres et outils installés ne sont pas modifiés.",
+    "setup.fix.size": "Taille sur le disque",
+    "setup.fix.folder": "Dossier",
+    "setup.fix.version": "Version installée",
+    "setup.fix.product": "Produit",
+    "setup.fix.hero": "Réparer .code 18 (2018)",
+    "setup.fix.button": "Réparer",
+    "setup.fix.tip": "Vérifier chaque fichier de .code 18 et réparer ceux qui manquent ou ont changé",
     "ide.ql.recent": "Projet récent",
     "ide.ql.gotoLine": "Aller à la ligne {0}",
     "ide.container.project": "{0} a été généré à partir du projet {1}, qui est maintenant ouvert",

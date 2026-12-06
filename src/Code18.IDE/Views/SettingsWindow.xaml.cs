@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -148,13 +148,62 @@ public partial class SettingsWindow : Window
 
     private void CheckUpdates_Click(object sender, RoutedEventArgs e) => OpenSetup(update: true);
 
-    private void Modify_Click(object sender, RoutedEventArgs e) => OpenSetup();
+    /// <summary>"Change installation": a small chooser like the one of Windows, with two ways to change .code 18.</summary>
+    private void Modify_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new Window
+        {
+            Title = Loc.T("set.upd.modify"),
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ShowInTaskbar = false,
+            ResizeMode = ResizeMode.NoResize,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            Background = System.Windows.Media.Brushes.White,
+            FontFamily = (System.Windows.Media.FontFamily)FindResource("Glass.UiFont"),
+            FontSize = 13,
+            UseLayoutRounding = true,
+            SnapsToDevicePixels = true,
+        };
+        System.Windows.Media.TextOptions.SetTextFormattingMode(window, System.Windows.Media.TextFormattingMode.Display);
+        int choice = 0;
+        var tiles = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 18, 0, 0) };
+        void Add(int value, string glyph, string title, string desc)
+        {
+            var tile = new Button { Style = (Style)FindResource("Tile"), Tag = glyph, Width = 190, Height = 130,
+                                    Content = new TextBlock { Text = Loc.T(title), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center } };
+            tile.Click += (_, _) => { choice = value; window.Close(); };
+            var column = new StackPanel { Width = 190, Margin = new Thickness(0, 0, value == 1 ? 20 : 0, 0) };
+            column.Children.Add(tile);
+            column.Children.Add(new TextBlock { Style = (Style)FindResource("TileDesc"), Text = Loc.T(desc) });
+            tiles.Children.Add(column);
+        }
+        Add(1, "", "set.change.tools", "set.change.tools.desc");
+        Add(2, "", "set.change.repair", "set.change.repair.desc");
+
+        var body = new StackPanel { Margin = new Thickness(28, 22, 28, 24) };
+        body.Children.Add(new TextBlock { Text = Loc.T("set.change.title"), FontSize = 20, FontWeight = FontWeights.Light, Foreground = (System.Windows.Media.Brush)FindResource("Ink") });
+        body.Children.Add(new TextBlock { Text = Loc.T("set.change.subtitle"), Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x76, 0x76, 0x76)), Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap, MaxWidth = 400, HorizontalAlignment = HorizontalAlignment.Left });
+        body.Children.Add(tiles);
+        var cancel = new Button { Content = Loc.T("ide.cancel"), MinWidth = 96, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Style = (Style)FindResource("Glass.Button") };
+        cancel.Click += (_, _) => window.Close();
+        var footer = new Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xF0, 0xF3, 0xF7)), BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xDC, 0xE4, 0xEE)), BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(24, 12, 24, 12), Child = cancel };
+        var layout = new DockPanel();
+        DockPanel.SetDock(footer, Dock.Bottom);
+        layout.Children.Add(footer);
+        layout.Children.Add(body);
+        window.Content = layout;
+        GlassChrome.Apply(window);
+        window.ShowDialog();
+        if (choice == 1) OpenSetup();
+        else if (choice == 2) OpenSetup(repair: true);
+    }
 
     private void ReleaseNotes_Click(object sender, RoutedEventArgs e) => new ChangelogWindow { Owner = this }.ShowDialog();
 
-    private void OpenSetup(bool languages = false, bool update = false)
+    private void OpenSetup(bool languages = false, bool update = false, bool repair = false)
     {
-        if (!SetupLauncher.Open(languages: languages, update: update))
+        if (!SetupLauncher.Open(languages: languages, update: update, repair: repair))
             GlassMessageBox.Show(this, Loc.T("ide.setup.missing"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 

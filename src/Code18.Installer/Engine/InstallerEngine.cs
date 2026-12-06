@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -26,7 +26,7 @@ public sealed class InstallerEngine(InstallOptions options)
     private const string StateKey = @"Software\code18\Setup";
     private const string IdeExe = @"IDE\Code18.IDE.exe";
     private const string RuntimeExe = @"Runtime\Code18.Runtime.exe";
-    private const string SetupExe = @"Setup\Code18Setup.exe";
+    public const string SetupExe = @"Setup\Code18Setup.exe";
 
     private static readonly (string Ext, string ProgId, string Description, Code18Icon Icon)[] FileTypes =
     [

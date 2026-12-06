@@ -26,13 +26,14 @@ public static class SetupLauncher
     /// <param name="select">Toolchains to preselect (Setup /select=a,b).</param>
     /// <param name="languages">Open the display language page instead of the toolchain list.</param>
     /// <returns>False when Setup was not found or could not start.</returns>
+    /// <param name="repair">Check and repair the installed files (Setup /repair).</param>
     /// <param name="update">Look for a newer release of .code 18 (Setup /update).</param>
-    public static bool Open(IEnumerable<string>? select = null, bool languages = false, bool update = false)
+    public static bool Open(IEnumerable<string>? select = null, bool languages = false, bool update = false, bool repair = false)
     {
         string? setup = FindSetup();
         if (setup is null) return false;
         var psi = new ProcessStartInfo(setup) { UseShellExecute = true };
-        psi.ArgumentList.Add(update ? "/update" : languages ? "/langpage" : "/modify");
+        psi.ArgumentList.Add(repair ? "/repair" : update ? "/update" : languages ? "/langpage" : "/modify");
         var ids = select?.ToList() ?? [];
         if (ids.Count > 0) psi.ArgumentList.Add("/select=" + string.Join(',', ids));
         try

@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -23,8 +23,8 @@ namespace Code18.Installer;
 /// </summary>
 public partial class SetupWindow : Window
 {
-    private enum Page { Choose, Language, Progress, Components, Downloads, Update, Result, Legal }
-    private enum ResultKind { Installed, Modified, Uninstalled, Failed, ConfirmUninstall, MissingPayload, NotInstalled, UpToDate }
+    private enum Page { Choose, Language, Progress, Components, Downloads, Update, Fix, Result, Legal }
+    private enum ResultKind { Installed, Modified, Uninstalled, Failed, ConfirmUninstall, MissingPayload, NotInstalled, UpToDate, Repaired }
     private enum Step { Product, Language, Install, Tools, Finish }
 
     private readonly InstallOptions _options;
@@ -100,6 +100,13 @@ public partial class SetupWindow : Window
             return;
         }
 
+        if (_options.Repair)
+        {
+            if (InstallerEngine.FindInstalled() is { } broken) ShowFixPage(broken);
+            else ShowResult(ResultKind.NotInstalled);
+            return;
+        }
+
         if (_options.Update)
         {
             if (InstallerEngine.FindInstalled() is { } current) StartUpdate(current);
@@ -121,6 +128,7 @@ public partial class SetupWindow : Window
             SetStep(Step.Tools, compact: true, animate: false);
             ComponentsLanguages.Visibility = Visibility.Visible;
             ComponentsUpdate.Visibility = Visibility.Visible;
+            ComponentsFix.Visibility = Visibility.Visible;
             if (_options.LanguagePage)
             {
                 // Opened from the IDE's Display language menu: only the language page, then finish.
@@ -382,6 +390,94 @@ public partial class SetupWindow : Window
                 ShowResult(ResultKind.Failed);
             }
         });
+    }
+
+    // ================================================================== repair
+
+    private RepairReport? _repairReport;
+
+    private void ComponentsFix_Click(object sender, RoutedEventArgs e)
+    {
+        if (_installed is not null) ShowFixPage(_installed);
+    }
+
+    /// <summary>Product, installed version, update state and size; the Repair button checks every file.</summary>
+    private void ShowFixPage(InstalledProduct product)
+    {
+        Loc.ApplySavedOrSystem();
+        _options.Repair = true;
+        _installed = product;
+        HeroSubtitle.Text = Loc.T("setup.fix.hero");
+        FixVersion.Text = $"{product.Version}  ·  {Loc.T(product.Mode == InstallMode.Full ? "setup.mode.full" : "setup.mode.redist")}";
+        FixFolder.Text = product.Directory;
+        FixFolder.ToolTip = product.Directory;
+
+        var parts = Repair.Breakdown(product.Directory);
+        long total = Math.Max(1, parts.Sum(p => p.Bytes));
+        FixTotal.Text = Loc.Size(parts.Sum(p => p.Bytes));
+        FixBar.Children.Clear();
+        FixBar.ColumnDefinitions.Clear();
+        FixLegend.Children.Clear();
+        foreach (var (part, bytes) in parts)
+        {
+            var color = part switch
+            {
+                "IDE" => Color.FromRgb(0x1C, 0x6F, 0xB5),
+                "Toolchains" => Color.FromRgb(0x2B, 0xA3, 0x9A),
+                "Setup" => Color.FromRgb(0x7A, 0x5C, 0xC0),
+                "Languages" => Color.FromRgb(0xE0, 0x9A, 0x2B),
+                "Icons" => Color.FromRgb(0x5B, 0xB8, 0xF0),
+                _ => Color.FromRgb(0x9A, 0xA6, 0xB4),
+            };
+            var fill = new LinearGradientBrush(Color.Multiply(color, 1.18f), color, 90);
+            FixBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(bytes, total / 200.0), GridUnitType.Star) });
+            var segment = new Border { Background = fill, BorderBrush = new SolidColorBrush(Color.FromArgb(0x60, 0xFF, 0xFF, 0xFF)), BorderThickness = new Thickness(0, 0, 1, 0) };
+            Grid.SetColumn(segment, FixBar.ColumnDefinitions.Count - 1);
+            FixBar.Children.Add(segment);
+
+            string name = Loc.T("setup.fix.part." + (part.Length == 0 ? "other" : part.ToLowerInvariant()));
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 5) };
+            var swatch = new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(2), Background = fill, Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(swatch, Dock.Left);
+            var size = new TextBlock { Text = $"{Loc.Size(bytes)}  ({100.0 * bytes / total:0.#}%)", FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C)) };
+            DockPanel.SetDock(size, Dock.Right);
+            row.Children.Add(swatch);
+            row.Children.Add(size);
+            row.Children.Add(new TextBlock { Text = name, FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x16, 0x32, 0x4F)) });
+            FixLegend.Children.Add(row);
+        }
+
+        SetUpdateState(Color.FromRgb(0x9A, 0xA6, 0xB4), null, Loc.T("setup.fix.upd.checking"), Loc.T("setup.upd.source", UpdateFeed.Repository));
+        _ = Task.Run(async () =>
+        {
+            using var http = UpdateFeed.CreateClient();
+            return await UpdateFeed.FindNewerAsync(http, product.Version, CancellationToken.None);
+        }).ContinueWith(t => Dispatcher.BeginInvoke(() =>
+        {
+            if (t.IsFaulted)
+                SetUpdateState(Color.FromRgb(0xC2, 0x7C, 0x0E), "M11,6 L11,12 M11,15.5 L11,16", Loc.T("setup.fix.upd.failed"), Loc.T("setup.fix.upd.how"));
+            else if (t.Result is { } newer)
+                SetUpdateState(Color.FromRgb(0x0A, 0x72, 0xC2), "M11,16 L11,6 M7,10 L11,6 L15,10", Loc.T("setup.fix.upd.available", newer.Version.ToString(3)), Loc.T("setup.fix.upd.how"));
+            else
+                SetUpdateState(Color.FromRgb(0x1E, 0x8A, 0x3A), "M6.5,11.5 L9.5,14.5 L15.5,8", Loc.T("setup.fix.upd.latest"), Loc.T("setup.upd.checked", UpdateFeed.Repository));
+        }));
+        ShowPage(Page.Fix);
+    }
+
+    private void SetUpdateState(Color color, string? glyph, string title, string text)
+    {
+        FixUpdateDot.Fill = new LinearGradientBrush(Color.Multiply(color, 1.2f), color, 90);
+        FixUpdateGlyph.Data = glyph is null ? null : Geometry.Parse(glyph);
+        FixUpdateTitle.Text = title;
+        FixUpdateText.Text = text;
+    }
+
+    private void FixRun_Click(object sender, RoutedEventArgs e)
+    {
+        if (_installed is not { } product) return;
+        _repairReport = null;
+        var progress = Reporter();
+        RunWork(() => _repairReport = Repair.Run(product, progress, CancellationToken.None), () => ShowResult(ResultKind.Repaired));
     }
 
     private void ComponentsUpdate_Click(object sender, RoutedEventArgs e)
@@ -938,6 +1034,25 @@ public partial class SetupWindow : Window
                 if (_options.Passive) DelayClose();
                 break;
             }
+            case ResultKind.Repaired when _repairReport is { } report:
+            {
+                int fixedCount = report.Restored.Count + report.Replaced.Count;
+                SetBadge(green, check);
+                ResultTitle.Text = Loc.T(fixedCount > 0 ? "setup.fix.done.title" : "setup.fix.ok.title");
+                ResultText.Text = Loc.T("setup.fix.done.text", report.Checked, report.Restored.Count, report.Replaced.Count);
+                if (fixedCount > 0)
+                {
+                    var names = report.Restored.Concat(report.Replaced).ToList();
+                    ResultExtra.Text = string.Join(Environment.NewLine, names.Take(6)) + (names.Count > 6 ? Environment.NewLine + Loc.T("setup.fix.more", names.Count - 6) : "");
+                    ResultExtra.Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C));
+                    ResultExtra.Visibility = Visibility.Visible;
+                }
+                bool ideMode = _installed?.Mode != InstallMode.Redistributable;
+                PrimaryButton.Content = Loc.T(ideMode ? "setup.result.launchIde" : "setup.result.launchRedist");
+                SecondaryButton.Content = Loc.T("setup.closeButton");
+                DelayClose();
+                break;
+            }
             case ResultKind.Uninstalled:
                 SetBadge(green, check);
                 ResultTitle.Text = Loc.T("setup.result.uninstalled.title");
@@ -1016,7 +1131,7 @@ public partial class SetupWindow : Window
     {
         switch (_result)
         {
-            case ResultKind.Installed:
+            case ResultKind.Installed or ResultKind.Repaired:
                 LaunchInstalled();
                 Close();
                 break;
@@ -1025,6 +1140,7 @@ public partial class SetupWindow : Window
                 break;
             case ResultKind.Failed:
                 if (_options.Uninstall) StartUninstall();
+                else if (_options.Repair && _installed is not null) ShowFixPage(_installed);
                 else if (_updateTarget is not null) StartUpdate(_updateTarget);
                 else if (_installed is not null) ShowComponents();
                 else if (_chooseShown) ShowPage(Page.Choose);
@@ -1065,7 +1181,7 @@ public partial class SetupWindow : Window
     private void ShowPage(Page page)
     {
         _page = page;
-        var all = new FrameworkElement[] { ChoosePage, LanguagePage, ProgressPage, ComponentsPage, DownloadsPage, UpdatePage, ResultPage, LegalPage };
+        var all = new FrameworkElement[] { ChoosePage, LanguagePage, ProgressPage, ComponentsPage, DownloadsPage, UpdatePage, FixPage, ResultPage, LegalPage };
         var target = page switch
         {
             Page.Choose => ChoosePage,
@@ -1074,6 +1190,7 @@ public partial class SetupWindow : Window
             Page.Components => ComponentsPage,
             Page.Downloads => DownloadsPage,
             Page.Update => UpdatePage,
+            Page.Fix => FixPage,
             Page.Result => ResultPage,
             _ => (FrameworkElement)LegalPage,
         };

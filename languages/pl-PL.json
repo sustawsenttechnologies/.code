@@ -167,7 +167,42 @@
     "ide.menu.editorTheme": "Motyw edytora",
     "ide.menu.theme.dark": "Ciemny",
     "ide.menu.theme.light": "Jasny",
-    "ide.menu.theme.aeroDark": "Aero ciemny (Liquid Glass)",
+    "ide.menu.theme.aeroDark": "Aero ciemny (Liquid Glass)",
+    "set.change.repair.desc": "Sprawdź każdy plik programu względem Twojej wersji i napraw brakujące lub uszkodzone pliki. Projekty i ustawienia pozostaną bez zmian.",
+    "set.change.repair": "Napraw .code 18 (2018)",
+    "set.change.tools.desc": "Zainstaluj kompilatory, środowiska uruchomieniowe i pakiety językowe albo usuń te, których już nie potrzebujesz.",
+    "set.change.tools": "Dodaj lub usuń języki programowania i narzędzia",
+    "set.change.subtitle": "Wybierz, co chcesz zmienić w tej instalacji.",
+    "set.change.title": "Zmień .code 18",
+    "setup.fix.more": "i {0} więcej",
+    "setup.fix.done.text": "Sprawdzono plików: {0}, przywrócono: {1}, zastąpiono: {2}.",
+    "setup.fix.ok.title": ".code 18 jest w dobrym stanie",
+    "setup.fix.done.title": ".code 18 został naprawiony",
+    "setup.fix.noRelease": "W serwisie GitHub nie znaleziono wydania wersji {0}, więc nie można porównać plików.",
+    "setup.fix.checking": "Porównywanie plików",
+    "setup.fix.downloading": "Pobieranie wydania wersji {0}",
+    "setup.fix.finding": "Szukanie wydania wersji {0}",
+    "setup.fix.scanning": "Skanowanie zainstalowanych plików",
+    "setup.fix.upd.how": "Aby zaktualizować: w .code 18 otwórz Narzędzia > Ustawienia > Aktualizacje > Sprawdź aktualizacje albo kliknij Sprawdź aktualizacje w Instalatorze. Naprawa zachowuje obecną wersję.",
+    "setup.fix.upd.latest": "Masz najnowszą wersję",
+    "setup.fix.upd.available": "Dostępna jest wersja {0}",
+    "setup.fix.upd.failed": "Nie udało się sprawdzić aktualizacji",
+    "setup.fix.upd.checking": "Szukanie nowszej wersji...",
+    "setup.fix.part.other": "Inne pliki",
+    "setup.fix.part.icons": "Ikony",
+    "setup.fix.part.languages": "Pakiety językowe",
+    "setup.fix.part.setup": "Instalator",
+    "setup.fix.part.toolchains": "Języki i narzędzia",
+    "setup.fix.part.ide": "Środowisko programistyczne",
+    "setup.fix.run": "Napraw",
+    "setup.fix.note": "Każdy plik programu zostanie porównany z wydaniem Twojej wersji w serwisie GitHub. Twoje projekty, ustawienia i zainstalowane narzędzia nie zostaną zmienione.",
+    "setup.fix.size": "Rozmiar na dysku",
+    "setup.fix.folder": "Folder",
+    "setup.fix.version": "Zainstalowana wersja",
+    "setup.fix.product": "Produkt",
+    "setup.fix.hero": "Naprawa .code 18 (2018)",
+    "setup.fix.button": "Napraw",
+    "setup.fix.tip": "Sprawdź każdy plik .code 18 i napraw brakujące lub zmienione",
     "ide.ql.recent": "Ostatni projekt",
     "ide.ql.gotoLine": "Przejdź do wiersza {0}",
     "ide.container.project": "{0} został zbudowany z projektu {1}, który jest teraz otwarty",

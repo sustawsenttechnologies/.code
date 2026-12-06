@@ -26,10 +26,17 @@ public static class UpdateFeed
         Version.TryParse((text ?? "").Trim().TrimStart('v', 'V').Split('-', '+')[0], out var v) ? v : new Version(0, 0);
 
     /// <summary>The latest release when it is newer than <paramref name="installed"/>, else null.</summary>
-    public static async Task<UpdateRelease?> FindNewerAsync(HttpClient http, string installed, CancellationToken ct)
+    public static async Task<UpdateRelease?> FindNewerAsync(HttpClient http, string installed, CancellationToken ct) =>
+        await GetAsync(http, "latest", Parse(installed), ct);
+
+    /// <summary>The release of exactly this version (used to repair an installation), or null when there is none.</summary>
+    public static Task<UpdateRelease?> FindVersionAsync(HttpClient http, string version, CancellationToken ct) =>
+        GetAsync(http, "tags/v" + Parse(version).ToString(3), null, ct);
+
+    private static async Task<UpdateRelease?> GetAsync(HttpClient http, string which, Version? newerThan, CancellationToken ct)
     {
         if (Repository.Length == 0) throw new InstallerException(Loc.T("setup.upd.notConfigured"));
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repository}/releases/latest");
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repository}/releases/{which}");
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
         using var response = await http.SendAsync(request, ct);
         if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;   // nothing published yet
@@ -37,7 +44,7 @@ public static class UpdateFeed
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
         var root = doc.RootElement;
         var version = Parse(root.GetProperty("tag_name").GetString());
-        if (version <= Parse(installed)) return null;
+        if (newerThan is not null && version <= newerThan) return null;
         foreach (var asset in root.GetProperty("assets").EnumerateArray())
         {
             if (!string.Equals(asset.GetProperty("name").GetString(), AssetName, StringComparison.OrdinalIgnoreCase)) continue;

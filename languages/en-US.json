@@ -177,7 +177,42 @@
     "ide.menu.editorTheme": "Editor Theme",
     "ide.menu.theme.dark": "Dark",
     "ide.menu.theme.light": "Light",
-    "ide.menu.theme.aeroDark": "Aero Dark (Liquid Glass)",
+    "ide.menu.theme.aeroDark": "Aero Dark (Liquid Glass)",
+    "set.change.repair.desc": "Check every program file against your version and fix missing or damaged files. Your projects and settings stay as they are.",
+    "set.change.repair": "Repair .code 18 (2018)",
+    "set.change.tools.desc": "Install compilers, runtimes and language packs, or remove the ones you no longer need.",
+    "set.change.tools": "Add or remove programming languages and tools",
+    "set.change.subtitle": "Choose what you want to change in this installation.",
+    "set.change.title": "Change .code 18",
+    "setup.fix.more": "and {0} more",
+    "setup.fix.done.text": "{0} files checked: {1} restored, {2} replaced.",
+    "setup.fix.ok.title": ".code 18 is in good condition",
+    "setup.fix.done.title": ".code 18 has been repaired",
+    "setup.fix.noRelease": "No release of version {0} was found on GitHub, so the files cannot be compared.",
+    "setup.fix.checking": "Comparing files",
+    "setup.fix.downloading": "Downloading the release of version {0}",
+    "setup.fix.finding": "Looking for the release of version {0}",
+    "setup.fix.scanning": "Scanning the installed files",
+    "setup.fix.upd.how": "To update: in .code 18 open Tools > Settings > Updates > Check for updates, or click Check for updates in Setup. Repair keeps your current version.",
+    "setup.fix.upd.latest": "You have the latest version",
+    "setup.fix.upd.available": "Version {0} is available",
+    "setup.fix.upd.failed": "The update check did not finish",
+    "setup.fix.upd.checking": "Looking for a newer version...",
+    "setup.fix.part.other": "Other files",
+    "setup.fix.part.icons": "Icons",
+    "setup.fix.part.languages": "Language packs",
+    "setup.fix.part.setup": "Setup",
+    "setup.fix.part.toolchains": "Languages and tools",
+    "setup.fix.part.ide": "Development environment",
+    "setup.fix.run": "Repair",
+    "setup.fix.note": "Every program file is compared with the release of your version on GitHub. Your projects, settings and installed tools are not changed.",
+    "setup.fix.size": "Size on disk",
+    "setup.fix.folder": "Folder",
+    "setup.fix.version": "Installed version",
+    "setup.fix.product": "Product",
+    "setup.fix.hero": "Repair .code 18 (2018)",
+    "setup.fix.button": "Repair",
+    "setup.fix.tip": "Check every file of .code 18 and repair what is missing or changed",
     "ide.ql.recent": "Recent project",
     "ide.ql.gotoLine": "Go to line {0}",
     "ide.container.project": "{0} was built from the project {1}, which is now open",

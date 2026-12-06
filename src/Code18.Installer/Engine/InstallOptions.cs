@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Security.Principal;
 
 namespace Code18.Installer.Engine;
@@ -28,6 +28,7 @@ public enum InstallMode
 ///   /lang=pl-PL       display language
 ///   /langpacks=a,b    additional language packs ("all" for every language)
 ///   /update           search GitHub for a newer release and install it
+///   /repair           check the installed files against the release of the installed version and fix them
 ///   /relaunch         start the IDE when the installation has finished (used after a licence change)
 /// </code>
 /// </summary>
@@ -53,6 +54,8 @@ public sealed class InstallOptions
     public bool Update { get; set; }
     /// <summary>/removesetups: with /uninstall, also delete .code 18 Setup copies and older versions.</summary>
     public bool RemoveSetups { get; set; }
+    /// <summary>/repair: check every file of the installation against its release and put back what is missing or changed.</summary>
+    public bool Repair { get; set; }
 
     /// <summary>The install starts right away without asking for the mode (command-line installs).</summary>
     public bool Immediate => Mode is not null || Quiet || Passive;
@@ -87,6 +90,7 @@ public sealed class InstallOptions
                 case "relaunch": o.Relaunch = true; break;
                 case "update" or "checkupdates": o.Update = true; break;
                 case "removesetups": o.RemoveSetups = true; break;
+                case "repair" or "fix": o.Repair = true; break;
                 case "modify" or "change": o.Modify = true; break;
                 case "langpage": o.Modify = true; o.LanguagePage = true; break;
                 case "dir" or "d" or "installdir" or "targetdir":
@@ -128,6 +132,7 @@ public sealed class InstallOptions
         if (Relaunch) parts.Add("/relaunch");
         if (Update) parts.Add("/update");
         if (RemoveSetups) parts.Add("/removesetups");
+        if (Repair) parts.Add("/repair");
         if (Directory is not null) parts.Add($"/dir \"{Directory}\"");
         if (Components.Count > 0) parts.Add("/components=" + string.Join(',', Components));
         if (Select.Count > 0) parts.Add("/select=" + string.Join(',', Select));

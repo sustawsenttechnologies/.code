@@ -50,7 +50,13 @@ public static class GlassChrome
         Path? maxGlyph = null;
         if (window.ResizeMode != ResizeMode.NoResize)
         {
-            buttons.Children.Add(Caption(window, "Glass.CaptionButton", "Glass.Glyph.Minimize", "ide.window.minimize", () => SystemCommands.MinimizeWindow(window), out _));
+            buttons.Children.Add(Caption(window, "Glass.CaptionButton", "Glass.Glyph.Minimize", "ide.window.minimize", () =>
+            {
+                // A dialog minimizes the whole program: its owner (and with it every owned window).
+                Window top = window;
+                while (top.Owner is not null) top = top.Owner;
+                SystemCommands.MinimizeWindow(top);
+            }, out _));
             if (resizable)
                 buttons.Children.Add(Caption(window, "Glass.CaptionButton", "Glass.Glyph.Maximize", "ide.window.maximize", () =>
                 {

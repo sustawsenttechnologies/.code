@@ -55,6 +55,31 @@ public sealed class Payload : IDisposable
         return null;
     }
 
+    /// <summary>
+    /// The payload embedded in another Code18Setup.exe (a single-file bundle that stores its resources uncompressed):
+    /// the zip is found by its end-of-central-directory record and must contain payload.json.
+    /// </summary>
+    public static Payload? FromSetup(string setupExe)
+    {
+        byte[] data = File.ReadAllBytes(setupExe);
+        for (int i = data.Length - 22; i >= 0; i--)
+        {
+            if (data[i] != 0x50 || data[i + 1] != 0x4B || data[i + 2] != 0x05 || data[i + 3] != 0x06) continue;
+            long cdSize = BitConverter.ToUInt32(data, i + 12), cdOffset = BitConverter.ToUInt32(data, i + 16);
+            int comment = BitConverter.ToUInt16(data, i + 20);
+            long start = i - cdSize - cdOffset;
+            if (start < 0 || i + 22 + comment > data.Length) continue;
+            try
+            {
+                var zip = new ZipArchive(new MemoryStream(data, (int)start, i + 22 + comment - (int)start, writable: false), ZipArchiveMode.Read);
+                if (zip.GetEntry("payload.json") is not null) return new Payload(zip, setupExe);
+                zip.Dispose();
+            }
+            catch (InvalidDataException) { }
+        }
+        return null;
+    }
+
     public IEnumerable<Entry> Select(bool ide) =>
         Entries.Where(e => e.RelativePath.StartsWith(@"Runtime\", StringComparison.OrdinalIgnoreCase) ||
                            (ide && e.RelativePath.StartsWith(@"IDE\", StringComparison.OrdinalIgnoreCase)));

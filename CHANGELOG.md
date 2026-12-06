@@ -2,6 +2,12 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.15
+
+- Setup can repair .code 18: Settings > Updates > Modify Installation opens a chooser with "Add or remove programming languages and tools" and "Repair .code 18 (2018)". The Repair button is also next to Check for updates in Setup.
+- Repair shows the product, the installed version, whether a newer version exists (and how to update), and the size on disk by part. It downloads the release of the installed version from GitHub, compares every program file and writes back only the missing or changed ones. Projects, settings and installed tools are not touched.
+- Minimizing a dialog (Settings, About ...) now minimizes the whole program instead of leaving a frozen window behind.
+
 ## 18.1.14
 
 - Opening a .code / .code18 file always leads to code: a file built into a project's bin folder opens that project; a file without stored source (built before 18.1.12) is recovered into a project: Python modules with their functions put back in place, and the script files of other programs. Only compiled programs without source show a message and the Container Inspector.
