@@ -2,9 +2,16 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.16
+
+- Repair is opened only from Settings > Updates > Modify Installation; the Repair button is no longer on the Languages and tools page of Setup.
+- The update state on the Repair page uses the line icons of the Settings tiles.
+- Settings > Updates no longer has the "How updates work" box.
+- README: the Help Translate screenshot was removed.
+
 ## 18.1.15
 
-- Setup can repair .code 18: Settings > Updates > Modify Installation opens a chooser with "Add or remove programming languages and tools" and "Repair .code 18 (2018)". The Repair button is also next to Check for updates in Setup.
+- Setup can repair .code 18: Settings > Updates > Modify Installation opens a chooser with "Add or remove programming languages and tools" and "Repair .code 18 (2018)".
 - Repair shows the product, the installed version, whether a newer version exists (and how to update), and the size on disk by part. It downloads the release of the installed version from GitHub, compares every program file and writes back only the missing or changed ones. Projects, settings and installed tools are not touched.
 - Minimizing a dialog (Settings, About ...) now minimizes the whole program instead of leaving a frozen window behind.
 

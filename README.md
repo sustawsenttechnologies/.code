@@ -82,12 +82,6 @@ language normally runs. When a single file is more convenient, the same project 
     <td align="center"><sub>Aero Dark window theme with the dark editor</sub></td>
     <td align="center"><sub>Settings > Themes: window and editor themes with live previews</sub></td>
   </tr>
-  <tr>
-    <td colspan="2" align="center"><img src="assets/screenshots/translate.png" width="600" alt="Help translate editor" /></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><sub>Help Translate: completion of every language, interface and Instructions together</sub></td>
-  </tr>
 </table>
 
 ## Getting started

@@ -128,7 +128,6 @@ public partial class SetupWindow : Window
             SetStep(Step.Tools, compact: true, animate: false);
             ComponentsLanguages.Visibility = Visibility.Visible;
             ComponentsUpdate.Visibility = Visibility.Visible;
-            ComponentsFix.Visibility = Visibility.Visible;
             if (_options.LanguagePage)
             {
                 // Opened from the IDE's Display language menu: only the language page, then finish.
@@ -396,11 +395,6 @@ public partial class SetupWindow : Window
 
     private RepairReport? _repairReport;
 
-    private void ComponentsFix_Click(object sender, RoutedEventArgs e)
-    {
-        if (_installed is not null) ShowFixPage(_installed);
-    }
-
     /// <summary>Product, installed version, update state and size; the Repair button checks every file.</summary>
     private void ShowFixPage(InstalledProduct product)
     {
@@ -447,7 +441,7 @@ public partial class SetupWindow : Window
             FixLegend.Children.Add(row);
         }
 
-        SetUpdateState(Color.FromRgb(0x9A, 0xA6, 0xB4), null, Loc.T("setup.fix.upd.checking"), Loc.T("setup.upd.source", UpdateFeed.Repository));
+        SetUpdateState("\uE895", Loc.T("setup.fix.upd.checking"), Loc.T("setup.upd.source", UpdateFeed.Repository));
         _ = Task.Run(async () =>
         {
             using var http = UpdateFeed.CreateClient();
@@ -455,19 +449,19 @@ public partial class SetupWindow : Window
         }).ContinueWith(t => Dispatcher.BeginInvoke(() =>
         {
             if (t.IsFaulted)
-                SetUpdateState(Color.FromRgb(0xC2, 0x7C, 0x0E), "M11,6 L11,12 M11,15.5 L11,16", Loc.T("setup.fix.upd.failed"), Loc.T("setup.fix.upd.how"));
+                SetUpdateState("\uE783", Loc.T("setup.fix.upd.failed"), Loc.T("setup.fix.upd.how"));
             else if (t.Result is { } newer)
-                SetUpdateState(Color.FromRgb(0x0A, 0x72, 0xC2), "M11,16 L11,6 M7,10 L11,6 L15,10", Loc.T("setup.fix.upd.available", newer.Version.ToString(3)), Loc.T("setup.fix.upd.how"));
+                SetUpdateState("\uE896", Loc.T("setup.fix.upd.available", newer.Version.ToString(3)), Loc.T("setup.fix.upd.how"));
             else
-                SetUpdateState(Color.FromRgb(0x1E, 0x8A, 0x3A), "M6.5,11.5 L9.5,14.5 L15.5,8", Loc.T("setup.fix.upd.latest"), Loc.T("setup.upd.checked", UpdateFeed.Repository));
+                SetUpdateState("\uE930", Loc.T("setup.fix.upd.latest"), Loc.T("setup.upd.checked", UpdateFeed.Repository));
         }));
         ShowPage(Page.Fix);
     }
 
-    private void SetUpdateState(Color color, string? glyph, string title, string text)
+    /// <summary>Update state with a line icon from Segoe MDL2 Assets, like the tiles of the editor's Settings.</summary>
+    private void SetUpdateState(string glyph, string title, string text)
     {
-        FixUpdateDot.Fill = new LinearGradientBrush(Color.Multiply(color, 1.2f), color, 90);
-        FixUpdateGlyph.Data = glyph is null ? null : Geometry.Parse(glyph);
+        FixUpdateIcon.Text = glyph;
         FixUpdateTitle.Text = title;
         FixUpdateText.Text = text;
     }

@@ -494,24 +494,6 @@
                             <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.upd.modify.desc}" />
                         </StackPanel>
                     </UniformGrid>
-
-                    <TextBlock Style="{StaticResource PageTitle}" Text="{b:Tr set.upd.how}" Margin="0,32,0,10" />
-                    <Border Style="{StaticResource Card}" Margin="0" Padding="20,14">
-                        <StackPanel>
-                            <DockPanel Margin="0,2">
-                                <TextBlock DockPanel.Dock="Left" Text="1" Width="22" FontWeight="SemiBold" Foreground="{StaticResource Brand}" />
-                                <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.upd.how1}" />
-                            </DockPanel>
-                            <DockPanel Margin="0,6,0,2">
-                                <TextBlock DockPanel.Dock="Left" Text="2" Width="22" FontWeight="SemiBold" Foreground="{StaticResource Brand}" />
-                                <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.upd.how2}" />
-                            </DockPanel>
-                            <DockPanel Margin="0,6,0,2">
-                                <TextBlock DockPanel.Dock="Left" Text="3" Width="22" FontWeight="SemiBold" Foreground="{StaticResource Brand}" />
-                                <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.upd.how3}" />
-                            </DockPanel>
-                        </StackPanel>
-                    </Border>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
