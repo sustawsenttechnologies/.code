@@ -103,7 +103,6 @@ Les outils déjà installés sur cet ordinateur sont détectés et utilisés là
 |---|---|
 | <kbd>F5</kbd> | Compiler et exécuter |
 | <kbd>F6</kbd> ou <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>B</kbd> | Compiler |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | Exécuter dans le Redistributable |
 | <kbd>Maj</kbd>+<kbd>F5</kbd> | Arrêter |
 | <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>N</kbd> | Nouveau projet |
 | <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>O</kbd> | Ouvrir un dossier |

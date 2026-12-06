@@ -93,7 +93,6 @@ Zaten yüklü araçlar algılanır ve bulundukları yerden kullanılır. .code 1
 |---|---|
 | <kbd>F5</kbd> | Derle ve çalıştır |
 | <kbd>F6</kbd> veya <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | Derle |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | Redistributable'da çalıştır |
 | <kbd>Shift</kbd>+<kbd>F5</kbd> | Durdur |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | Yeni proje |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> | Klasör aç |

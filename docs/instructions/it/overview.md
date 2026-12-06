@@ -93,7 +93,6 @@ Gli strumenti già installati vengono rilevati e usati dove si trovano. Dopo ave
 |---|---|
 | <kbd>F5</kbd> | Compila ed esegui |
 | <kbd>F6</kbd> o <kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>B</kbd> | Compila |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | Esegui nel Redistributable |
 | <kbd>Maiusc</kbd>+<kbd>F5</kbd> | Arresta |
 | <kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>N</kbd> | Nuovo progetto |
 | <kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>O</kbd> | Apri cartella |

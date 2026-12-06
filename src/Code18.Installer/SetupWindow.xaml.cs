@@ -281,7 +281,7 @@ public partial class SetupWindow : Window
         string folder = dlg.FolderName;
         // Installing straight into an existing non-empty folder would mix files: use a "code18" subfolder.
         if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any() &&
-            !File.Exists(Path.Combine(folder, @"Runtime\Code18.Runtime.exe")))
+            !File.Exists(Path.Combine(folder, @"IDE\Code18.IDE.exe")))
             folder = Path.Combine(folder, "code18");
         _options.Directory = folder;
         _folderCustomized = true;
@@ -553,13 +553,6 @@ public partial class SetupWindow : Window
 
     private void AfterInstall()
     {
-        // The Redistributable (Runtime libraries) is installed in its own window, like a separate package.
-        if (!RedistWindow.Run(this, _payload!, _installed!.Directory, _options.Passive))
-        {
-            _workError = new InstallerException(Loc.T("redist.required"));
-            ShowResult(ResultKind.Failed);
-            return;
-        }
         ToolchainPaths.SetRoot(Path.Combine(_installed!.Directory, "Toolchains"));
         if (_options.Passive)
         {

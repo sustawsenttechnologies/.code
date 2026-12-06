@@ -1,4 +1,4 @@
-using System.Windows.Input;
+﻿using System.Windows.Input;
 using Code18.Branding;
 
 namespace Code18.IDE;
@@ -39,7 +39,6 @@ public static class IdeCommands
 
     public static readonly RoutedUICommand BuildRun = Cmd("ide.cmd.buildRun", nameof(BuildRun), new KeyGesture(Key.F5));
     public static readonly RoutedUICommand Build = Cmd("ide.cmd.build", nameof(Build), new KeyGesture(Key.F6), new KeyGesture(Key.B, ModifierKeys.Control | ModifierKeys.Shift));
-    public static readonly RoutedUICommand RunInRedist = Cmd("ide.cmd.runRedist", nameof(RunInRedist), new KeyGesture(Key.F5, ModifierKeys.Control));
     public static readonly RoutedUICommand Stop = Cmd("ide.cmd.stop", nameof(Stop), new KeyGesture(Key.F5, ModifierKeys.Shift));
 
     public static readonly RoutedUICommand Instructions = Cmd("ide.cmd.instructions", nameof(Instructions), new KeyGesture(Key.F1, ModifierKeys.Control));

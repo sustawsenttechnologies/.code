@@ -93,7 +93,6 @@ Al geïnstalleerde hulpprogramma's worden gedetecteerd en gebruikt waar ze staan
 |---|---|
 | <kbd>F5</kbd> | Bouwen en uitvoeren |
 | <kbd>F6</kbd> of <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | Bouwen |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | Uitvoeren in de Redistributable |
 | <kbd>Shift</kbd>+<kbd>F5</kbd> | Stoppen |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | Nieuw project |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> | Map openen |

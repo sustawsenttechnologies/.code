@@ -103,7 +103,6 @@ Las herramientas que ya estaban instaladas en este equipo se detectan y se usan 
 |---|---|
 | <kbd>F5</kbd> | Compilar y ejecutar |
 | <kbd>F6</kbd> o <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>B</kbd> | Compilar |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | Ejecutar en el Redistributable |
 | <kbd>Mayús</kbd>+<kbd>F5</kbd> | Detener |
 | <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>N</kbd> | Nuevo proyecto |
 | <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>O</kbd> | Abrir carpeta |

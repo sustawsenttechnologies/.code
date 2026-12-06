@@ -93,7 +93,6 @@
 |---|---|
 | <kbd>F5</kbd> | 生成并运行 |
 | <kbd>F6</kbd> 或 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | 生成 |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | 在 Redistributable 中运行 |
 | <kbd>Shift</kbd>+<kbd>F5</kbd> | 停止 |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | 新建项目 |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> | 打开文件夹 |

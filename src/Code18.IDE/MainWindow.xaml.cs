@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -78,7 +78,6 @@ public partial class MainWindow : Window
         Bind(IdeCommands.CommandPalette, (_, _) => EditorAction("editor.action.quickCommand"), HasDocument);
         Bind(IdeCommands.BuildRun, async (_, _) => await BuildAndRunAsync(), (_, e) => e.CanExecute = _buildCts is null);
         Bind(IdeCommands.Build, async (_, _) => await BuildAsync(), (_, e) => e.CanExecute = _buildCts is null);
-        Bind(IdeCommands.RunInRedist, async (_, _) => await RunInRedistributableAsync(), (_, e) => e.CanExecute = _buildCts is null);
         Bind(IdeCommands.Stop, (_, _) => StopAll(), (_, e) => e.CanExecute = _session?.IsRunning == true || _buildCts is not null);
         Bind(IdeCommands.Instructions, (_, _) => ShowInstructions(_projectToolchain));
         Bind(IdeCommands.QuickLaunch, (_, _) => { QuickLaunchBox.Focus(); QuickLaunchBox.SelectAll(); });
@@ -240,7 +239,6 @@ public partial class MainWindow : Window
             "run" => IdeCommands.BuildRun,
             "build" => IdeCommands.Build,
             "stop" => IdeCommands.Stop,
-            "runRedist" => IdeCommands.RunInRedist,
             "save" => IdeCommands.Save,
             "saveAll" => IdeCommands.SaveAll,
             "new" => IdeCommands.NewFile,
@@ -955,37 +953,6 @@ public partial class MainWindow : Window
         else if (code == 0) SetStatus(Loc.T("ide.status.ready"), StatusKind.Ready, "ide.status.ready");
         else SetStatus(Loc.T("ide.status.exitCode", code), StatusKind.Error);
         CommandManager.InvalidateRequerySuggested();
-    }
-
-    /// <summary>Ctrl+F5: build, then open the container in the standalone .code 18 Redistributable.</summary>
-    private async Task RunInRedistributableAsync()
-    {
-        string? container = await BuildAsync();
-        if (container is null) return;
-        string? runtime = FindRuntimeExe();
-        if (runtime is null || _lastNative is not null)   // the Redistributable opens containers only
-        {
-            if (_lastNative is null) AppendOutput(Loc.T("ide.run.noRedist") + "\n");
-            StartRun(container);
-            return;
-        }
-        Process.Start(new ProcessStartInfo(runtime) { ArgumentList = { container }, UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(container)! });
-        SetStatus(Loc.T("ide.status.runningRedist", Path.GetFileName(container)), StatusKind.Ready);
-    }
-
-    private static string? FindRuntimeExe()
-    {
-        string baseDir = AppContext.BaseDirectory;
-        var candidates = new List<string>
-        {
-            Path.Combine(baseDir, "Code18.Runtime.exe"),
-            Path.GetFullPath(Path.Combine(baseDir, "..", "Runtime", "Code18.Runtime.exe")),
-        };
-        // Development layout: src\Code18.IDE\bin\<cfg>\net8.0-windows -> src\Code18.Runtime\bin\<cfg>\net8.0-windows
-        var dir = new DirectoryInfo(baseDir.TrimEnd('\\'));
-        if (dir.Parent?.Parent?.Parent?.Parent is { } src)
-            candidates.Add(Path.Combine(src.FullName, "Code18.Runtime", "bin", dir.Parent!.Name, dir.Name, "Code18.Runtime.exe"));
-        return candidates.FirstOrDefault(File.Exists);
     }
 
     // ================================================================== output window

@@ -1,0 +1,87 @@
+<UserControl x:Class="Code18.IDE.Views.AuroraHeader"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root" Height="132" MouseLeftButtonDown="Root_MouseLeftButtonDown">
+    <UserControl.Resources>
+        <Storyboard x:Key="Aurora" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetName="Blob1" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="-80" To="520" Duration="0:0:10">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="Blob2" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="560" To="-20" Duration="0:0:12">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="Blob2" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="10" To="-30" Duration="0:0:7" />
+            <DoubleAnimation Storyboard.TargetName="WhiteLight" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="-200" To="760" Duration="0:0:8">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+    </UserControl.Resources>
+
+    <Border CornerRadius="9,9,0,0" ClipToBounds="True">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Offset="0" Color="#FF1D4E86" />
+                <GradientStop Offset="0.55" Color="#FF123A69" />
+                <GradientStop Offset="1" Color="#FF0A2547" />
+            </LinearGradientBrush>
+        </Border.Background>
+        <Grid>
+            <Canvas IsHitTestVisible="False">
+                <Ellipse x:Name="Blob1" Width="460" Height="260" Canvas.Top="-100" Opacity="0.55">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#FF3FA9F5" />
+                            <GradientStop Offset="1" Color="#003FA9F5" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                    <Ellipse.RenderTransform><TranslateTransform /></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse x:Name="Blob2" Width="380" Height="220" Canvas.Top="30" Opacity="0.42">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#FF52E0C4" />
+                            <GradientStop Offset="1" Color="#0052E0C4" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                    <Ellipse.RenderTransform><TranslateTransform /></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse x:Name="WhiteLight" Width="300" Height="200" Canvas.Top="-70" Opacity="0.5">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Offset="0" Color="#B0FFFFFF" />
+                            <GradientStop Offset="1" Color="#00FFFFFF" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                    <Ellipse.RenderTransform><TranslateTransform /></Ellipse.RenderTransform>
+                </Ellipse>
+            </Canvas>
+            <Border VerticalAlignment="Top" Height="64" IsHitTestVisible="False">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Offset="0" Color="#38FFFFFF" />
+                        <GradientStop Offset="1" Color="#05FFFFFF" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Border BorderBrush="#40FFFFFF" BorderThickness="0,1,0,0" CornerRadius="9,9,0,0" IsHitTestVisible="False" />
+
+            <Button Style="{StaticResource Glass.CaptionCloseButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,10,0"
+                    Click="Close_Click">
+                <Path Data="{StaticResource Glass.Glyph.Close}" Fill="White" />
+            </Button>
+
+            <DockPanel Margin="30,0,30,22" VerticalAlignment="Bottom">
+                <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="26" Margin="0,0,18,0"
+                        Background="#26FFFFFF" BorderBrush="#66FFFFFF" BorderThickness="1">
+                    <TextBlock Text="{Binding Glyph, ElementName=Root}" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title, ElementName=Root}" Foreground="White" FontSize="24" FontWeight="Light"
+                               Effect="{StaticResource Glass.TextGlow}" />
+                    <TextBlock Text="{Binding Subtitle, ElementName=Root}" Foreground="#D9FFFFFF" Margin="0,3,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Border>
+</UserControl>

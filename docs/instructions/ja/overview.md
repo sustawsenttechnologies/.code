@@ -93,7 +93,6 @@
 |---|---|
 | <kbd>F5</kbd> | ビルドして実行 |
 | <kbd>F6</kbd> または <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | ビルド |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | Redistributable で実行 |
 | <kbd>Shift</kbd>+<kbd>F5</kbd> | 停止 |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | 新しいプロジェクト |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> | フォルダーを開く |

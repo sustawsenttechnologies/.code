@@ -112,7 +112,6 @@ public partial class App : Application
                     using var payload = Payload.TryOpen() ?? throw new InstallerException(Loc.T("setup.result.missing.title"));
                     InstallerEngine.CloseRunning(options.InstallDirectory);
                     result = engine.Install(payload, progress, CancellationToken.None);
-                    InstallerEngine.InstallRuntime(payload, result.Directory, new Progress<(double, string)>(_ => { }), CancellationToken.None);
                     lines.Add($"Installed {result.Mode} {result.Version} to {result.Directory}");
                 }
                 if (options.Components.Count > 0)

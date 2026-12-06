@@ -1,0 +1,212 @@
+﻿<Window x:Class="Code18.IDE.Views.TranslateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:b="clr-namespace:Code18.Branding;assembly=Code18.Branding"
+        xmlns:v="clr-namespace:Code18.IDE.Views"
+        Title="{b:Tr tr.title}" Width="1060" Height="760" MinWidth="760" MinHeight="500"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="{StaticResource Glass.UiFont}" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <Style x:Key="Filter" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#FF4A5A6E" />
+            <Setter Property="Margin" Value="0,0,18,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="2,6">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#FF1B3A60" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1C6FB5" />
+                                <Setter Property="Foreground" Value="#FF1B3A60" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Field" TargetType="TextBox">
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="BorderBrush" Value="#FFCAD4E0" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="#FF1F2A37" />
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#FF1C6FB5" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Border Margin="16" CornerRadius="10" Background="#FFF7FAFD" BorderBrush="#FF0E2747" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Direction="270" Opacity="0.45" Color="#FF061528" />
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <v:AuroraHeader Glyph="&#xE8C1;" Title="{b:Tr tr.title}" Subtitle="{b:Tr tr.subtitle}" />
+
+            <!-- ======================================================== language, search, filters, progress -->
+            <Border Grid.Row="1" Background="White" BorderBrush="#FFDCE4EE" BorderThickness="0,0,0,1" Padding="28,16,28,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="230" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{b:Tr tr.language}" Foreground="#FF6A7C92" FontSize="11.5" Margin="0,0,0,4" />
+                            <ComboBox x:Name="LangBox" Height="32" SelectionChanged="LangBox_SelectionChanged">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Width="270">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Code}" FontFamily="Consolas" Foreground="#FF8A97A8" />
+                                            <TextBlock TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding NativeName, Mode=OneWay}" Foreground="#FF1F2A37" /><Run Text="   " /><Run Text="{Binding EnglishName, Mode=OneWay}" Foreground="#FF8A97A8" />
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="18,0">
+                            <TextBlock Text="{b:Tr tr.search}" Foreground="#FF6A7C92" FontSize="11.5" Margin="0,0,0,4" />
+                            <TextBox x:Name="SearchBox" Style="{StaticResource Field}" Height="32" Padding="8,5" TextChanged="Search_TextChanged" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
+                            <TextBlock x:Name="ProgressText" Foreground="#FF1B3A60" HorizontalAlignment="Right" />
+                            <Grid x:Name="ProgressTrack" Height="4" Margin="0,8,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0*" />
+                                    <ColumnDefinition Width="1*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.ColumnSpan="2" Background="#FFE3EAF2" CornerRadius="2" />
+                                <Border Background="#FF1C6FB5" CornerRadius="2" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <RadioButton x:Name="FilterAll" Style="{StaticResource Filter}" Content="{b:Tr tr.filter.all}" IsChecked="True" Checked="Filter_Checked" />
+                        <RadioButton x:Name="FilterMissing" Style="{StaticResource Filter}" Content="{b:Tr tr.filter.missing}" Checked="Filter_Checked" />
+                        <RadioButton x:Name="FilterEdited" Style="{StaticResource Filter}" Content="{b:Tr tr.filter.edited}" Checked="Filter_Checked" />
+                        <RadioButton x:Name="FilterWarnings" Style="{StaticResource Filter}" Content="{b:Tr tr.filter.warnings}" Checked="Filter_Checked" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ======================================================== strings -->
+            <Grid Grid.Row="2">
+                <Grid Margin="28,10,28,0" VerticalAlignment="Top">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="English (United States)" Foreground="#FF6A7C92" FontSize="11.5" />
+                    <TextBlock x:Name="TargetHeader" Grid.Column="1" Foreground="#FF6A7C92" FontSize="11.5" Margin="14,0,0,0" />
+                </Grid>
+                <ListBox x:Name="Rows" Margin="0,30,0,0" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <ContentPresenter />
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="Row" BorderBrush="#FFE6ECF3" BorderThickness="0,0,0,1" Padding="0,10,28,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="25" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="Mark" Width="3" HorizontalAlignment="Left" Background="Transparent" />
+                                    <StackPanel Grid.Column="1" Margin="3,0,0,0">
+                                        <TextBlock Text="{Binding Key}" FontFamily="Consolas" FontSize="11" Foreground="#FF8A97A8" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding English}" Foreground="#FF2B3340" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="14,0,0,0">
+                                        <TextBox Style="{StaticResource Field}" TextWrapping="Wrap" AcceptsReturn="False"
+                                                 Text="{Binding Translation, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBlock Text="{Binding Warning}" Foreground="#FFB3541E" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <Trigger Property="Text" Value="">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Edited}" Value="True">
+                                    <Setter TargetName="Mark" Property="Background" Value="#FF1C6FB5" />
+                                    <Setter TargetName="Row" Property="Background" Value="#FFF1F6FC" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- ==================================================== send for review -->
+                <Border x:Name="SendPanel" Visibility="Collapsed" Background="#F2F7FAFD">
+                    <Border Background="White" BorderBrush="#FFDCE4EE" BorderThickness="1" CornerRadius="8" Padding="30,26" MaxWidth="560"
+                            VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="16" ShadowDepth="2" Direction="270" Opacity="0.18" />
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="{b:Tr tr.send.title}" FontSize="20" FontWeight="Light" Foreground="#FF1B3A60" />
+                            <TextBlock x:Name="SendText" Foreground="#FF3B4656" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="20" />
+                            <StackPanel Margin="0,16,0,0">
+                                <TextBlock Text="{b:Tr tr.send.step1}" Foreground="#FF2B3340" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <TextBlock Text="{b:Tr tr.send.step2}" Foreground="#FF2B3340" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <TextBlock Text="{b:Tr tr.send.step3}" Foreground="#FF2B3340" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                                <Button Style="{StaticResource Glass.Button}" Content="{b:Tr tr.send.back}" MinWidth="90" Click="SendBack_Click" />
+                                <Button Style="{StaticResource Glass.AccentButton}" Content="{b:Tr tr.send.open}" MinWidth="140" Margin="8,0,0,0" Click="SendOpen_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="3" Background="#FFF0F3F7" BorderBrush="#FFDCE4EE" BorderThickness="0,1,0,0" CornerRadius="0,0,9,9" Padding="28,12">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource Glass.Button}" Content="{b:Tr tr.saveFile}" MinWidth="120" Click="SaveFile_Click" />
+                        <Button Style="{StaticResource Glass.AccentButton}" Content="{b:Tr tr.send}" MinWidth="150" Margin="8,0,0,0" Click="Send_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="DraftText" Foreground="#FF6A7C92" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

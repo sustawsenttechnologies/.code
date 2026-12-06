@@ -2,6 +2,15 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.5
+
+- The new .code 18 icon now appears in Windows search as well: Setup removes the old pictures that Windows search keeps in its own icon cache.
+- On first start the window theme is Aero (Liquid Glass) and the editor theme is Light.
+- Settings > Updates > Release Notes opens every release of .code 18 in its own window, without a browser.
+- Settings > Language > Help Translate opens a built-in translation editor: pick a language, translate each text next to the English original, keep a draft on this computer and send it for review as a pull request on GitHub.
+- The .code 18 Redistributable is removed. Setup no longer installs it, removes the copy from earlier versions and no longer registers .code and .code18 files.
+- Run in Redistributable (Ctrl+F5) is removed from the IDE, and the Redistributable no longer appears in Settings.
+
 ## 18.1.4
 
 - The new .code 18 icon now also appears in Windows 10 search: the shortcuts take their icon from the program and Setup restarts the search host so that it drops the cached old picture.

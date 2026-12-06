@@ -116,7 +116,6 @@
         editor.addCommand(K.F6, command('build'));
         editor.addCommand(M.CtrlCmd | M.Shift | K.KeyB, command('build'));
         editor.addCommand(M.Shift | K.F5, command('stop'));
-        editor.addCommand(M.CtrlCmd | K.F5, command('runRedist'));
         editor.addCommand(M.CtrlCmd | K.KeyS, command('save'));
         editor.addCommand(M.CtrlCmd | M.Shift | K.KeyS, command('saveAll'));
         editor.addCommand(M.CtrlCmd | K.KeyN, command('new'));

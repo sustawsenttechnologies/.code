@@ -93,7 +93,6 @@
 |---|---|
 | <kbd>F5</kbd> | 빌드 및 실행 |
 | <kbd>F6</kbd> 또는 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | 빌드 |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | Redistributable에서 실행 |
 | <kbd>Shift</kbd>+<kbd>F5</kbd> | 중지 |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | 새 프로젝트 |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> | 폴더 열기 |

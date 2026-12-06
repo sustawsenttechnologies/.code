@@ -93,7 +93,6 @@ Ferramentas já instaladas são detectadas e usadas onde estão. Depois de insta
 |---|---|
 | <kbd>F5</kbd> | Compilar e executar |
 | <kbd>F6</kbd> ou <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | Compilar |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | Executar no Redistributable |
 | <kbd>Shift</kbd>+<kbd>F5</kbd> | Parar |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | Novo projeto |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> | Abrir pasta |

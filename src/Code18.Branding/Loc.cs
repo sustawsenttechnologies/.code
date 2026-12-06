@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -134,6 +134,16 @@ public sealed class Loc : INotifyPropertyChanged
         < 1024L * 1024 * 1024 => string.Format(Culture, "{0:0} MB", bytes / 1048576.0),
         _ => string.Format(Culture, "{0:0.0} GB", bytes / 1073741824.0),
     };
+
+    /// <summary>The English (United States) master table.</summary>
+    public static IReadOnlyDictionary<string, string> English => Master;
+
+    /// <summary>Strings, base pack and replace list of a pack's JSON (for the translation editor).</summary>
+    public static (IReadOnlyDictionary<string, string> Strings, string? Base, IReadOnlyList<(string From, string To)> Replace) ReadPack(string json)
+    {
+        var p = ParsePack(json);
+        return (p.Strings, p.Base, p.Replace);
+    }
 
     public static bool Has(string key) => Instance._strings.ContainsKey(key) || Master.ContainsKey(key);
 

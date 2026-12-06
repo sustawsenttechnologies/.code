@@ -99,7 +99,7 @@ public sealed class InstallerEngine(InstallOptions options)
 
         progress.Report(new(0.01, Loc.T("setup.status.files"), dir));
         var files = payload.Select(ide).ToList();
-        if (files.Count == 0 || !files.Any(f => f.RelativePath.Equals(RuntimeExe, StringComparison.OrdinalIgnoreCase)))
+        if (files.Count == 0)
             throw new InstallerException(Loc.T("setup.err.incomplete"));
         if (ide && !files.Any(f => f.RelativePath.Equals(IdeExe, StringComparison.OrdinalIgnoreCase)))
             throw new InstallerException(Loc.T("setup.err.noIde"));
@@ -118,7 +118,8 @@ public sealed class InstallerEngine(InstallOptions options)
         var aside = new List<(string Live, string Old)>();
         try
         {
-            foreach (var part in ide ? new[] { "IDE", "Runtime" } : ["Runtime"])
+            // "Runtime" holds the retired Redistributable of earlier versions: it is moved aside and removed.
+            foreach (var part in new[] { "IDE", "Runtime" })
             {
                 string live = Path.Combine(dir, part), old = live + ".old";
                 TryDeleteDirectory(old);
@@ -208,7 +209,7 @@ public sealed class InstallerEngine(InstallOptions options)
         progress.Report(new(0.95, Loc.T("setup.status.shortcuts"), StartMenuFolder));
         CreateShortcuts(dir, ide);
         RemoveRetiredApps(dir);
-        RefreshIconCache();
+        RefreshIconCache(dir);
 
         progress.Report(new(1.0, "", ""));
         return new InstalledProduct(dir, mode, Version, options.AllUsers);
@@ -310,43 +311,9 @@ public sealed class InstallerEngine(InstallOptions options)
     private void RegisterFileTypes(string dir, bool ide)
     {
         using var classes = Root.CreateSubKey(@"Software\Classes");
-        string runtime = Path.Combine(dir, RuntimeExe);
         string ideExe = Path.Combine(dir, IdeExe);
-        foreach (var (ext, progId, description, icon) in FileTypes)
-        {
-            string iconPath = Path.Combine(dir, "Icons", IconFactory.FileNames[icon]);
-            using (var e = classes.CreateSubKey(ext))
-            {
-                e.SetValue("", progId);
-                e.SetValue("Content Type", "application/x-code18");
-                using var owp = e.CreateSubKey("OpenWithProgids");
-                owp.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.None);
-            }
-            classes.DeleteSubKeyTree(progId, throwOnMissingSubKey: false);
-            using var p = classes.CreateSubKey(progId);
-            p.SetValue("", Loc.T(description));
-            p.SetValue("FriendlyTypeName", Loc.T(description));
-            using (var di = p.CreateSubKey("DefaultIcon")) di.SetValue("", $"\"{iconPath}\",0");
-            using (var shell = p.CreateSubKey("shell"))
-            {
-                shell.SetValue("", "open");
-                using (var open = shell.CreateSubKey("open"))
-                {
-                    open.SetValue("", Loc.T("setup.reg.run"));
-                    open.SetValue("Icon", $"\"{runtime}\",0");
-                    using var cmd = open.CreateSubKey("command");
-                    cmd.SetValue("", $"\"{runtime}\" \"%1\" %*");
-                }
-                if (ide)
-                {
-                    using var edit = shell.CreateSubKey("inspect");
-                    edit.SetValue("", Loc.T("setup.reg.inspect"));
-                    edit.SetValue("Icon", $"\"{ideExe}\",0");
-                    using var cmd = edit.CreateSubKey("command");
-                    cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
-                }
-            }
-        }
+        // The .code 18 Redistributable is retired: .code / .code18 files are no longer registered (earlier ones are removed).
+        RemoveContainerTypes(classes);
 
         // Earlier versions registered a Python-only entry; it is replaced by the generic one below.
         RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]);
@@ -363,6 +330,20 @@ public sealed class InstallerEngine(InstallOptions options)
             using (var di = src.CreateSubKey("DefaultIcon")) di.SetValue("", $"\"{ideExe}\",0");
             using var cmd = src.CreateSubKey(@"shell\open\command");
             cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
+        }
+    }
+
+    /// <summary>Removes the .code / .code18 registrations of earlier versions (the Redistributable opened them).</summary>
+    private static void RemoveContainerTypes(RegistryKey classes)
+    {
+        foreach (var (ext, progId, _, _) in FileTypes)
+        {
+            classes.DeleteSubKeyTree(progId, false);
+            using var e = classes.OpenSubKey(ext, writable: true);
+            if (e is null) continue;
+            bool ours = string.Equals(e.GetValue("") as string, progId, StringComparison.Ordinal);
+            using (var owp = e.OpenSubKey("OpenWithProgids", writable: true)) owp?.DeleteValue(progId, false);
+            if (ours) { e.Close(); classes.DeleteSubKeyTree(ext, false); }
         }
     }
 
@@ -399,23 +380,15 @@ public sealed class InstallerEngine(InstallOptions options)
     private void RegisterApplication(string dir, bool ide)
     {
         using var classes = Root.CreateSubKey(@"Software\Classes\Applications");
-        using (var rt = classes.CreateSubKey("Code18.Runtime.exe"))
-        {
-            rt.SetValue("FriendlyAppName", RedistName);
-            using var st = rt.CreateSubKey("SupportedTypes");
-            st.SetValue(".code", ""); st.SetValue(".code18", "");
-        }
-        using (var paths = Root.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.Runtime.exe"))
-        {
-            paths.SetValue("", Path.Combine(dir, RuntimeExe));
-            paths.SetValue("Path", Path.Combine(dir, "Runtime"));
-        }
+        classes.DeleteSubKeyTree("Code18.Runtime.exe", false);
+        Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.Runtime.exe", false);
         if (!ide) return;
+        classes.DeleteSubKeyTree("Code18.IDE.exe", false);
         using (var app = classes.CreateSubKey("Code18.IDE.exe"))
         {
             app.SetValue("FriendlyAppName", ProductName);
             using var st = app.CreateSubKey("SupportedTypes");
-            foreach (var t in SourceExtensions.Append(".code").Append(".code18")) st.SetValue(t, "");
+            foreach (var t in SourceExtensions) st.SetValue(t, "");
         }
         using (var paths = Root.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe"))
         {
@@ -490,25 +463,6 @@ public sealed class InstallerEngine(InstallOptions options)
 
     private static bool IsRuntime(Payload.Entry e) => e.RelativePath.StartsWith(@"Runtime\", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>.code 18 Redistributable: the Runtime libraries, installed as a separate step after the product files.</summary>
-    public static void InstallRuntime(Payload payload, string dir, IProgress<(double Value, string File)> progress, CancellationToken ct)
-    {
-        var files = payload.Entries.Where(IsRuntime).ToList();
-        if (files.Count == 0) throw new InstallerException(Loc.T("setup.err.incomplete"));
-        TryDeleteDirectory(Path.Combine(dir, "Runtime"));
-        long total = Math.Max(1, files.Sum(f => f.Length)), done = 0;
-        foreach (var f in files)
-        {
-            ct.ThrowIfCancellationRequested();
-            string target = SafeCombine(dir, f.RelativePath);
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            using (var src = f.Open())
-            using (var dst = File.Create(target)) src.CopyTo(dst);
-            done += f.Length;
-            progress.Report(((double)done / total, f.RelativePath));
-        }
-    }
-
     // ================================================================== uninstall
 
     // ================================================================== retired applications
@@ -552,15 +506,7 @@ public sealed class InstallerEngine(InstallOptions options)
         {
             if (classes is not null)
             {
-                foreach (var (ext, progId, _, _) in FileTypes)
-                {
-                    classes.DeleteSubKeyTree(progId, false);
-                    using var e = classes.OpenSubKey(ext, writable: true);
-                    if (e is null) continue;
-                    bool ours = string.Equals(e.GetValue("") as string, progId, StringComparison.Ordinal);
-                    using (var owp = e.OpenSubKey("OpenWithProgids", writable: true)) owp?.DeleteValue(progId, false);
-                    if (ours) { e.Close(); classes.DeleteSubKeyTree(ext, false); }
-                }
+                RemoveContainerTypes(classes);
                 RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]);
                 RemoveSourceAssociation(classes, SourceProgId, SourceExtensions);
                 classes.DeleteSubKeyTree(@"Applications\Code18.Runtime.exe", false);
@@ -646,8 +592,24 @@ public sealed class InstallerEngine(InstallOptions options)
     /// The icon files keep their paths between versions, so Windows (Start, search, taskbar) would keep showing the
     /// cached old picture: rebuild the shell icon cache.
     /// </summary>
-    private static void RefreshIconCache()
+    private static void RefreshIconCache(string dir)
     {
+        // Windows 10/11 search keeps its own PNG copy of every app icon, named after the program path
+        // (C:\Users\...\Code18.IDE.exe -> C__Users_..._Code18_IDE_exe). It is never refreshed, so remove ours.
+        try
+        {
+            string prefix = dir.TrimEnd('\\').Replace(':', '_').Replace('\\', '_').Replace('.', '_').Replace(' ', '_');
+            foreach (string package in new[] { "Microsoft.Windows.Search_cw5n1h2txyewy", "Microsoft.Windows.Cortana_cw5n1h2txyewy" })
+            {
+                string cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Packages", package, "LocalState", "AppIconCache");
+                if (!Directory.Exists(cache)) continue;
+                foreach (string file in Directory.EnumerateFiles(cache, "*", SearchOption.AllDirectories))
+                    if (Path.GetFileName(file).StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        TryDeleteFile(file);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         try
         {
             string tool = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "ie4uinit.exe");

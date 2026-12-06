@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -24,7 +24,6 @@ public partial class SettingsWindow : Window
         var parts = new List<Part>
         {
             new Part(TryFindResource("Icon.Logo") as System.Windows.Media.ImageSource, ".code 18", Loc.T("set.part.ide")),
-            new Part(TryFindResource("Icon.Runtime") as System.Windows.Media.ImageSource, ".code 18 Redistributable", Loc.T("set.part.runtime")),
             new Part(IconFactory.CreateImage(Code18Icon.Setup, 32), ".code 18 Setup", Loc.T("set.part.setup")),
         };
         ProgramsList.ItemsSource = parts;
@@ -103,7 +102,7 @@ public partial class SettingsWindow : Window
 
     private void LanguagePage_Click(object sender, RoutedEventArgs e) => OpenSetup(languages: true);
 
-    private void Translate_Click(object sender, RoutedEventArgs e) => OpenUrl($"https://github.com/{Repository}/tree/main/languages");
+    private void Translate_Click(object sender, RoutedEventArgs e) => new TranslateWindow(Repository) { Owner = this }.ShowDialog();
 
     // ---------------------------------------------------------------- updates
 
@@ -126,7 +125,7 @@ public partial class SettingsWindow : Window
 
     private void Modify_Click(object sender, RoutedEventArgs e) => OpenSetup();
 
-    private void ReleaseNotes_Click(object sender, RoutedEventArgs e) => OpenUrl($"https://github.com/{Repository}/releases");
+    private void ReleaseNotes_Click(object sender, RoutedEventArgs e) => new ChangelogWindow { Owner = this }.ShowDialog();
 
     private void OpenSetup(bool languages = false, bool update = false)
     {

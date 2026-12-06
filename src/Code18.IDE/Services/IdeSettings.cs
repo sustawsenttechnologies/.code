@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.Json;
 
 namespace Code18.IDE.Services;
@@ -11,8 +11,8 @@ public sealed class IdeSettings
 
     public List<string> RecentFolders { get; set; } = [];
     public List<string> RecentFiles { get; set; } = [];
-    public string DockTheme { get; set; } = "VS2013 Blue";
-    public string EditorTheme { get; set; } = "dark";
+    public string DockTheme { get; set; } = "Aero";
+    public string EditorTheme { get; set; } = "light";
     public string Configuration { get; set; } = "Release";
     /// <summary>Build output: "native" (normal program files) or a container on top of it (".code18", ".code").</summary>
     public string Output { get; set; } = "native";

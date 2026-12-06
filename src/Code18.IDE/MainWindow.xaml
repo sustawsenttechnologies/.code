@@ -1,4 +1,4 @@
-<Window x:Class="Code18.IDE.MainWindow"
+﻿<Window x:Class="Code18.IDE.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ad="https://github.com/Dirkster99/AvalonDock"
@@ -155,7 +155,6 @@
                     <MenuItem Header="{b:Tr ide.menu.build}">
                         <MenuItem Header="{b:Tr ide.cmd.buildRun}" Command="{x:Static local:IdeCommands.BuildRun}"><MenuItem.Icon><Image Source="{StaticResource Icon.Run}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.cmd.build}" Command="{x:Static local:IdeCommands.Build}"><MenuItem.Icon><Image Source="{StaticResource Icon.Build}" /></MenuItem.Icon></MenuItem>
-                        <MenuItem Header="{b:Tr ide.cmd.runRedist}" Command="{x:Static local:IdeCommands.RunInRedist}"><MenuItem.Icon><Image Source="{StaticResource Icon.Runtime}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.cmd.stop}" Command="{x:Static local:IdeCommands.Stop}"><MenuItem.Icon><Image Source="{StaticResource Icon.Stop}" /></MenuItem.Icon></MenuItem>
                         <Separator />
                         <MenuItem Header="{b:Tr ide.menu.openOutput}" Click="OpenOutputFolder_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.OpenFolder}" /></MenuItem.Icon></MenuItem>
@@ -216,7 +215,6 @@
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.Build}" ToolTip="{b:Tr ide.tip.build}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Build}" /></Button>
-                        <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.RunInRedist}" ToolTip="{b:Tr ide.tip.runRedist}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Runtime}" /></Button>
                         <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.Stop}" ToolTip="{b:Tr ide.tip.stop}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Stop}" /></Button>
                         <Rectangle Style="{StaticResource Glass.ToolSeparator}" />
                         <Button Style="{StaticResource Glass.ToolButton}" Command="{x:Static local:IdeCommands.Find}" ToolTip="{b:Tr ide.tip.find}"><Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Find}" /></Button>

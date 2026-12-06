@@ -66,10 +66,8 @@
     <RemoveDir Directories="$(Code18Stage)" />
     <Exec Command="dotnet publish &quot;$(Code18Root)src\Code18.IDE\Code18.IDE.csproj&quot; $(_Code18Publish) -o &quot;$(Code18Stage)IDE&quot;" />
     <Exec Command="dotnet publish &quot;$(Code18Root)src\Code18.Cli\Code18.Cli.csproj&quot; $(_Code18Publish) -o &quot;$(Code18Stage)IDE&quot;" />
-    <Exec Command="dotnet publish &quot;$(Code18Root)src\Code18.Runtime\Code18.Runtime.csproj&quot; $(_Code18Publish) -o &quot;$(Code18Stage)Runtime&quot;" />
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(Code18Root)tools\gen-notices.ps1&quot; -Output &quot;$(Code18Root)THIRD-PARTY-NOTICES.txt&quot;" />
     <Copy SourceFiles="$(Code18Root)THIRD-PARTY-NOTICES.txt" DestinationFolder="$(Code18Stage)IDE" />
-    <Copy SourceFiles="$(Code18Root)THIRD-PARTY-NOTICES.txt" DestinationFolder="$(Code18Stage)Runtime" />
     <ItemGroup>
       <_Code18Pdb Include="$(Code18Stage)**\*.pdb" />
     </ItemGroup>

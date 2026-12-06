@@ -103,7 +103,6 @@ Narzędzia zainstalowane wcześniej na tym komputerze są wykrywane i używane z
 |---|---|
 | <kbd>F5</kbd> | Kompiluj i uruchom |
 | <kbd>F6</kbd> lub <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | Kompiluj |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | Uruchom w Redistributable |
 | <kbd>Shift</kbd>+<kbd>F5</kbd> | Zatrzymaj |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | Nowy projekt |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> | Otwórz folder |

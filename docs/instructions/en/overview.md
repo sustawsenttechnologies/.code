@@ -103,7 +103,6 @@ Tools that were already installed on this computer are detected and used where t
 |---|---|
 | <kbd>F5</kbd> | Build and Run |
 | <kbd>F6</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | Build |
-| <kbd>Ctrl</kbd>+<kbd>F5</kbd> | Run in Redistributable |
 | <kbd>Shift</kbd>+<kbd>F5</kbd> | Stop |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | New Project |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> | Open Folder |
