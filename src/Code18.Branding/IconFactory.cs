@@ -107,9 +107,9 @@ public static class IconFactory
             bool detailed = size >= 48;
             switch (kind)
             {
-                case Code18Icon.Ide: DrawTile(dc, LogoBrush(), "#FF1B2F6E", detailed); DrawLogoGlyph(dc, detailed); Gloss(dc); break;
+                case Code18Icon.Ide: DrawMark(dc); break;
                 case Code18Icon.Runtime: DrawTile(dc, RuntimeBrush(), "#FF0D4A5A", detailed); Fill(dc, "M5.2,3.6 L12.6,8 L5.2,12.4 Z", Brushes.White); Gloss(dc); break;
-                case Code18Icon.Setup: DrawTile(dc, LogoBrush(), "#FF1B2F6E", detailed); DrawSetupGlyph(dc); Gloss(dc); break;
+                case Code18Icon.Setup: DrawMark(dc); DrawSetupBadge(dc); break;
                 case Code18Icon.CodeFile: DrawDocument(dc, detailed, ".code", code18: false); break;
                 case Code18Icon.Code18File: DrawDocument(dc, detailed, ".code18", code18: true); break;
             }
@@ -127,18 +127,23 @@ public static class IconFactory
         dc.DrawRoundedRectangle(null, new Pen(new SolidColorBrush(Color.FromArgb(0x90, 255, 255, 255)), 0.5), Rect.Inflate(r, -0.7, -0.7), 2.8, 2.8);
     }
 
-    private static void DrawLogoGlyph(DrawingContext dc, bool detailed)
+    /// <summary>The .code 18 mark: one ribbon folded into "&lt;/". The slash runs under the lower arm.</summary>
+    private static void DrawMark(DrawingContext dc)
     {
-        var pen = new Pen(Brushes.White, 1.5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
-        dc.DrawGeometry(null, pen, Geometry.Parse("M6.2,4.6 L3.2,8 L6.2,11.4"));
-        Fill(dc, "M11,2.8 L7.6,8.7 H9.9 L8.9,13.2 L13.1,7.2 H10.7 L11.9,2.8 Z", Brushes.White);
+        Fill(dc, "M9.25,14 H12 L15,2 H12.25 Z", Span(14, 2, ("#FF0D3A94", 0), ("#FF1F68D6", 0.55), ("#FF3A93F5", 1)));
+        Fill(dc, "M1,8 H4.5 L10.5,14 H7 Z", Span(8, 14, ("#FF1A5CC8", 0), ("#FF2676E2", 1)));
+        Fill(dc, "M7,2 H10.5 L4.5,8 H1 Z", Span(2, 8, ("#FF4FA8FF", 0), ("#FF3189F0", 1)));
     }
 
-    private static void DrawSetupGlyph(DrawingContext dc)
+    private static void DrawSetupBadge(DrawingContext dc)
     {
-        Fill(dc, "M6.6,2.6 H9.4 V7.2 H11.8 L8,11 L4.2,7.2 H6.6 Z", Brushes.White);
-        Fill(dc, "M3,10.6 H4.4 V12.2 H11.6 V10.6 H13 V13.6 H3 Z", Brushes.White);
+        dc.DrawEllipse(Hex("#FFFFFFFF"), null, new Point(12.2, 12.2), 3.8, 3.8);
+        dc.DrawEllipse(Hex("#FF1F68D6"), null, new Point(12.2, 12.2), 3.1, 3.1);
+        Fill(dc, "M11.6,10 H12.8 V12.2 H14 L12.2,14.2 L10.4,12.2 H11.6 Z", Brushes.White);
     }
+
+    private static Brush Span(double y1, double y2, params (string Color, double Offset)[] stops) => Freeze(new LinearGradientBrush(
+        new GradientStopCollection(stops.Select(s => new GradientStop(C(s.Color), s.Offset))), new Point(0, y1), new Point(0, y2)) { MappingMode = BrushMappingMode.Absolute });
 
     private static void DrawDocument(DrawingContext dc, bool detailed, string label, bool code18)
     {
@@ -197,7 +202,6 @@ public static class IconFactory
         dc.DrawText(ft, new Point(origin.X, origin.Y - ft.Baseline));
     }
 
-    private static Brush LogoBrush() => Diagonal("#FF4DB2F7", "#FF2363C9", "#FF6A2FC4");
     private static Brush RuntimeBrush() => Diagonal("#FF5FE0C8", "#FF16968C", "#FF1A5FB0");
 
     private static Brush GlossBrush() => Freeze(new LinearGradientBrush(Color.FromArgb(0xE6, 255, 255, 255), Color.FromArgb(0x0F, 255, 255, 255), 90));
