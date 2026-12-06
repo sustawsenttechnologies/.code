@@ -44,8 +44,9 @@
   <Target Name="Code18DocsIndex" BeforeTargets="BeforeBuild">
     <ItemGroup>
       <_Code18Doc Include="..\..\docs\instructions\**\*.md" />
+      <_Code18Doc Update="@(_Code18Doc)" Size="$([System.IO.File]::ReadAllText('%(FullPath)').Length)" />
     </ItemGroup>
-    <WriteLinesToFile File="$(IntermediateOutputPath)docs-index.txt" Lines="@(_Code18Doc->'%(RecursiveDir)%(Filename)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)docs-index.txt" Lines="@(_Code18Doc->'%(RecursiveDir)%(Filename)|%(Size)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)docs-index.txt" LogicalName="Code18.DocsIndex.txt" />
     </ItemGroup>

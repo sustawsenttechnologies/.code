@@ -2,6 +2,10 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.8
+
+- Help Translate: the percentage of a language now counts everything in that language, the interface and the Instructions pages, weighted by the length of the English text. Only languages at 100 % are marked as finished.
+
 ## 18.1.7
 
 - Settings, message boxes and all dialogs use the window frame of the editor, with the same caption buttons and animations.

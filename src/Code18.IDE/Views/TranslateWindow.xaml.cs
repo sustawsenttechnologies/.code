@@ -91,10 +91,8 @@ public partial class TranslateWindow : Window
         var languages = LanguageCatalog.All.Where(l => l.Code != LanguageCatalog.Default)
             .Select(l =>
             {
-                var rows = BuildRows(l, withDraft: false, locked: false);
-                int done = rows.Count(r => r.Translation.Length > 0);
-                int percent = rows.Count == 0 ? 0 : done * 100 / rows.Count;
-                return new LanguageEntry(l, percent + " %", IsFinished(l.Code, percent));
+                var (done, total) = Progress(l.Code, BuildRows(l, withDraft: false, locked: false));
+                return new LanguageEntry(l, (total == 0 ? 0 : done * 100 / total) + " %", total > 0 && done >= total);
             }).ToList();
         LangBox.ItemsSource = languages;
         LangBox.SelectedItem = languages.FirstOrDefault(l => l.Code == Loc.Language) ?? languages.First();
@@ -102,33 +100,46 @@ public partial class TranslateWindow : Window
     }
 
     /// <summary>
-    /// A language is finished when its interface and all its Instructions pages are translated: then it is closed for
-    /// editing. Languages whose Instructions are still in English stay open.
+    /// How much of a language is translated, counted over everything of that language: the interface texts and the
+    /// Instructions pages, each weighted by the length of its English text. A language at 100 % is finished and closed
+    /// for editing.
     /// </summary>
-    private static bool IsFinished(string code, int percent)
+    private static (long Done, long Total) Progress(string code, List<Row> rows)
     {
-        if (percent < 100) return false;
-        int english = DocsCount("en");
-        return english > 0 && DocsCount(code.Split('-')[0]) >= english;
+        long done = rows.Where(r => r.Translation.Length > 0).Sum(r => (long)Math.Max(1, r.English.Length));
+        long total = rows.Sum(r => (long)Math.Max(1, r.English.Length));
+        var pages = Docs();
+        if (pages.TryGetValue("en", out var english))
+        {
+            pages.TryGetValue(code.Split('-')[0], out var translated);
+            foreach (var (page, size) in english)
+            {
+                total += size;
+                if (translated?.ContainsKey(page) == true) done += size;
+            }
+        }
+        return (done, total);
     }
 
-    private static Dictionary<string, int>? _docs;
+    private static Dictionary<string, Dictionary<string, long>>? _docs;
 
-    /// <summary>Instructions pages per language folder, from the index built with the IDE (all languages of the repository).</summary>
-    private static int DocsCount(string folder)
+    /// <summary>Instructions pages (name and length) per language folder, from the index built with the IDE, so it covers
+    /// all languages of the repository and not only the installed ones.</summary>
+    private static Dictionary<string, Dictionary<string, long>> Docs()
     {
-        if (_docs is null)
+        if (_docs is not null) return _docs;
+        _docs = new(StringComparer.OrdinalIgnoreCase);
+        using var stream = typeof(TranslateWindow).Assembly.GetManifestResourceStream("Code18.DocsIndex.txt");
+        if (stream is null) return _docs;
+        foreach (string line in new StreamReader(stream).ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            _docs = new(StringComparer.OrdinalIgnoreCase);
-            using var stream = typeof(TranslateWindow).Assembly.GetManifestResourceStream("Code18.DocsIndex.txt");
-            if (stream is not null)
-                foreach (string line in new StreamReader(stream).ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                {
-                    int slash = line.IndexOfAny(['\\', '/']);
-                    if (slash > 0) _docs[line[..slash]] = _docs.GetValueOrDefault(line[..slash]) + 1;
-                }
+            int slash = line.IndexOfAny(['\\', '/']), bar = line.LastIndexOf('|');
+            if (slash <= 0 || bar <= slash) continue;
+            string folder = line[..slash], page = line[(slash + 1)..bar];
+            if (!_docs.TryGetValue(folder, out var list)) _docs[folder] = list = new(StringComparer.OrdinalIgnoreCase);
+            list[page] = long.TryParse(line[(bar + 1)..], out long size) ? size : 1;
         }
-        return _docs.GetValueOrDefault(folder);
+        return _docs;
     }
 
     // ---------------------------------------------------------------- loading
