@@ -83,7 +83,6 @@
     "setup.tools.installed": "Установлена: {0}",
     "setup.tools.onSystem": "На этом компьютере: {0}",
     "setup.tools.requires": "Требуется: {0}.",
-    "setup.tools.admin": "Нужны права администратора. Visual Studio Installer устанавливает его для всех пользователей.",
     "setup.tools.summary.none": "Ничего не выбрано",
     "setup.tools.summary": "Выбрано: {0} · Загрузка {1} · Диск {2}",
     "setup.tools.free": "Свободно {1} на диске {0}",

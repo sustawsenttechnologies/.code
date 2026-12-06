@@ -83,7 +83,6 @@
     "setup.tools.installed": "Zainstalowana: {0}",
     "setup.tools.onSystem": "Na tym komputerze: {0}",
     "setup.tools.requires": "Wymaga: {0}.",
-    "setup.tools.admin": "Wymaga uprawnień administratora. Instalator programu Visual Studio instaluje go dla wszystkich użytkowników.",
     "setup.tools.summary.none": "Nic nie zaznaczono",
     "setup.tools.summary": "Zaznaczone: {0} · Pobieranie {1} · Dysk {2}",
     "setup.tools.free": "{1} wolnego miejsca na dysku {0}",

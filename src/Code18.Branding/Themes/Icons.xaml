@@ -618,26 +618,32 @@
     <DrawingImage x:Key="Icon.Logo">
         <DrawingImage.Drawing>
             <DrawingGroup ClipGeometry="{StaticResource Ico.Clip}">
-                <GeometryDrawing Brush="{StaticResource Ico.Logo}">
-                    <GeometryDrawing.Pen>
-                        <Pen Brush="#FF1B2F6E" Thickness="0.6" />
-                    </GeometryDrawing.Pen>
-                    <GeometryDrawing.Geometry>
-                        <RectangleGeometry Rect="0.5,0.5,15,15" RadiusX="3.4" RadiusY="3.4" />
-                    </GeometryDrawing.Geometry>
+                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H16 V16 H0 Z" />
+                <GeometryDrawing Geometry="M9.25,14 H12 L15,2 H12.25 Z">
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush MappingMode="Absolute" StartPoint="0,14" EndPoint="0,2">
+                            <GradientStop Color="#FF0D3A94" Offset="0" />
+                            <GradientStop Color="#FF1F68D6" Offset="0.55" />
+                            <GradientStop Color="#FF3A93F5" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
                 </GeometryDrawing>
-                <GeometryDrawing Pen="{StaticResource Ico.WhiteRim}">
-                    <GeometryDrawing.Geometry>
-                        <RectangleGeometry Rect="1.2,1.2,13.6,13.6" RadiusX="2.8" RadiusY="2.8" />
-                    </GeometryDrawing.Geometry>
+                <GeometryDrawing Geometry="M1,8 H4.5 L10.5,14 H7 Z">
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush MappingMode="Absolute" StartPoint="0,8" EndPoint="0,14">
+                            <GradientStop Color="#FF1A5CC8" Offset="0" />
+                            <GradientStop Color="#FF2676E2" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
                 </GeometryDrawing>
-                <GeometryDrawing Geometry="M6.2,4.6 L3.2,8 L6.2,11.4">
-                    <GeometryDrawing.Pen>
-                        <Pen Brush="White" Thickness="1.5" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
-                    </GeometryDrawing.Pen>
+                <GeometryDrawing Geometry="M7,2 H10.5 L4.5,8 H1 Z">
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush MappingMode="Absolute" StartPoint="0,2" EndPoint="0,8">
+                            <GradientStop Color="#FF4FA8FF" Offset="0" />
+                            <GradientStop Color="#FF3189F0" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="White" Geometry="M11,2.8 L7.6,8.7 H9.9 L8.9,13.2 L13.1,7.2 H10.7 L11.9,2.8 Z" />
-                <GeometryDrawing Brush="{StaticResource Ico.Gloss}" Geometry="M1,4 C1,2.1 2.1,1 4,1 H12 C13.9,1 15,2.1 15,4 V6.2 C10.4,8 5.6,8 1,7.2 Z" />
             </DrawingGroup>
         </DrawingImage.Drawing>
     </DrawingImage>

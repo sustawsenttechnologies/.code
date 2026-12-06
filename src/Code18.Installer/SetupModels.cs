@@ -38,7 +38,6 @@ public sealed class ComponentItem : Observable
     public string Languages => string.Join(" · ", Definition.Languages);
     public string Description => Loc.T(Definition.DescriptionKey);
     public bool IsInstalled => Installed is not null;
-    public bool NeedsAdmin => Definition.NeedsElevation;
 
     /// <summary>Toolchains installed by .code 18 cannot be selected again; ones found elsewhere on the system can.</summary>
     public bool CanSelect => Installed is not { Managed: true };
@@ -85,8 +84,7 @@ public sealed class ComponentItem : Observable
             : Latest is { } l && l.Version is not ("stable" or "") ? Loc.T("setup.tools.latest", l.Version) : "";
 
     public string? Note =>
-        NeedsAdmin ? Loc.T("setup.tools.admin")
-        : Definition.Requires.Length > 0 ? Loc.T("setup.tools.requires", string.Join(", ", Definition.Requires.Select(r => ToolchainCatalog.Get(r)?.Name ?? r)))
+        Definition.Requires.Length > 0 ? Loc.T("setup.tools.requires", string.Join(", ", Definition.Requires.Select(r => ToolchainCatalog.Get(r)?.Name ?? r)))
         : null;
 
     public void Refresh()

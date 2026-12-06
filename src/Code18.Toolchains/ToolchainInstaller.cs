@@ -72,8 +72,10 @@ public sealed class ToolchainInstaller(HttpClient http)
     {
         Report(new(def.Id, ToolchainPhase.Resolving, 0));
         var package = await def.Resolve(new ResolveContext(http, ct)).ConfigureAwait(false);
-        Directory.CreateDirectory(ToolchainPaths.DownloadsDirectory);
-        string file = Path.Combine(ToolchainPaths.DownloadsDirectory, def.Id + "-" + package.FileName);
+        // Keep the publisher's file name: some installers (rustup-init) choose what to do from their own name.
+        string downloads = Path.Combine(ToolchainPaths.DownloadsDirectory, def.Id);
+        Directory.CreateDirectory(downloads);
+        string file = Path.Combine(downloads, package.FileName);
 
         using var response = await http.GetAsync(package.Url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();

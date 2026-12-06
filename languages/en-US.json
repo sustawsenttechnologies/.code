@@ -87,7 +87,6 @@
     "setup.tools.installed": "Installed: {0}",
     "setup.tools.onSystem": "On this computer: {0}",
     "setup.tools.requires": "Requires {0}.",
-    "setup.tools.admin": "Requires administrator rights. The Visual Studio Installer installs it for all users.",
     "setup.tools.summary.none": "Nothing selected",
     "setup.tools.summary": "Selected: {0} · Download {1} · Disk {2}",
     "setup.tools.free": "{1} free on drive {0}",
