@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "code": "es-MX",
+    "name": "Español (México)",
+    "englishName": "Spanish (Mexico)",
+    "base": "es-ES",
+    "replace": { "Pulse ": "Presione ", "pulse ": "presione ", "Mayús+": "Shift+", "Previsto": "Planeado", "previsto": "planeado" }
+  },
+  "strings": {
+    "ide.menu.settings": "C_onfiguración",
+    "ide.status.caret": "Lín. {0}   Col. {1}",
+    "runtime.stdin.tip": "Entrada del programa. Presione Entrar para enviar la línea.",
+    "setup.desktop": "Crear un acceso directo en el escritorio",
+    "set.lang.state.planned": "Planeado",
+    "set.lang.summary": "Instalados en este equipo: {0}. Traducidos: {1} de {2} idiomas; los demás están planeados.",
+    "set.lang.all.desc": "Los idiomas traducidos se pueden instalar desde la instalación. Los idiomas planeados llegarán en próximas actualizaciones."
+  }
+}

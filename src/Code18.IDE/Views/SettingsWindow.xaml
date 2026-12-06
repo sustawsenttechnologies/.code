@@ -66,6 +66,49 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Left navigation entry: glyph (Tag) and label; the checked entry is marked with a white bar. -->
+        <Style x:Key="Nav" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#FFD6E2F0" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="GroupName" Value="SettingsNav" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="3,0,0,0" Padding="19,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="15" VerticalAlignment="Center" Margin="0,1,12,0" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF244A74" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF2C5888" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="White" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Header card of the Language and Updates pages. -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#FFDDDDDD" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="24,20" />
+            <Setter Property="Margin" Value="0,16,0,0" />
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF6A6A6A" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="19" />
+        </Style>
         <!-- Left list of licences: a selectable switch per entry. -->
         <Style x:Key="SwitchItem" TargetType="ListBoxItem">
             <Setter Property="Template">
@@ -103,9 +146,9 @@
         <Border DockPanel.Dock="Left" Width="220" Background="#FF1B3A60">
             <StackPanel>
                 <TextBlock Text="{b:Tr set.title}" Foreground="White" FontSize="22" FontWeight="Light" Margin="22,26,16,22" />
-                <Border Background="#FF2C5888" BorderBrush="White" BorderThickness="3,0,0,0" Padding="19,10">
-                    <TextBlock Text="{b:Tr set.nav.product}" Foreground="White" FontSize="14" />
-                </Border>
+                <RadioButton x:Name="NavProduct" Style="{StaticResource Nav}" Tag="&#xE946;" IsChecked="True" Checked="Nav_Checked" Content="{b:Tr set.nav.product}" />
+                <RadioButton x:Name="NavLanguage" Style="{StaticResource Nav}" Tag="&#xE774;" Checked="Nav_Checked" Content="{b:Tr set.nav.language}" />
+                <RadioButton x:Name="NavUpdates" Style="{StaticResource Nav}" Tag="&#xE895;" Checked="Nav_Checked" Content="{b:Tr set.nav.updates}" />
             </StackPanel>
         </Border>
 
@@ -240,6 +283,132 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <TextBlock x:Name="CopyrightText" FontSize="12" Foreground="#FF6A6A6A" Margin="0,18,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= Language ================= -->
+            <ScrollViewer x:Name="LanguagePage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="40,28,40,32" MaxWidth="820" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{b:Tr set.nav.language}" />
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="72" Height="72" CornerRadius="36" Background="#FFEAF2FB" VerticalAlignment="Top" Margin="0,0,22,0">
+                                <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="34" Foreground="{StaticResource Brand}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="{b:Tr set.lang.current}" Foreground="#FF767676" />
+                                <TextBlock x:Name="LangName" FontSize="30" FontWeight="Light" Foreground="#FF1B3A60" />
+                                <TextBlock x:Name="LangEnglish" FontSize="14" Foreground="{StaticResource Ink}" />
+                                <Rectangle Height="1" Fill="#FFE6E6E6" Margin="0,14,0,10" />
+                                <TextBlock x:Name="LangSummary" Style="{StaticResource Note}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <UniformGrid Columns="3" Margin="0,28,0,0">
+                        <StackPanel Margin="0,0,20,0">
+                            <Button Style="{StaticResource Tile}" Tag="&#xE8C1;" Click="LanguagePage_Click">
+                                <TextBlock Text="{b:Tr set.lang.change}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.lang.change.desc}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,20,0">
+                            <Button Style="{StaticResource Tile}" Tag="&#xE896;" Click="LanguagePage_Click">
+                                <TextBlock Text="{b:Tr set.lang.packs}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.lang.packs.desc}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <Button Style="{StaticResource Tile}" Tag="&#xE70F;" Click="Translate_Click">
+                                <TextBlock Text="{b:Tr set.lang.translate}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.lang.translate.desc}" />
+                        </StackPanel>
+                    </UniformGrid>
+
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{b:Tr set.lang.all}" Margin="0,32,0,4" />
+                    <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.lang.all.desc}" Margin="0,0,0,12" />
+                    <ItemsControl x:Name="LangList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="186" Background="White" BorderBrush="{Binding Border}" BorderThickness="1" CornerRadius="3" Padding="10,7" Margin="0,0,8,8" ToolTip="{Binding English}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontSize="13.5" Foreground="#FF222222" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding State}" FontSize="11.5" Foreground="{Binding StateColor}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= Updates ================= -->
+            <ScrollViewer x:Name="UpdatesPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="40,28,40,32" MaxWidth="820" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{b:Tr set.nav.updates}" />
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Image DockPanel.Dock="Left" Source="{StaticResource Icon.Logo}" Width="72" Height="72" VerticalAlignment="Top" Margin="0,0,22,0" />
+                            <StackPanel>
+                                <TextBlock Text=".code 18 (2018)" FontSize="30" FontWeight="Light" Foreground="#FF1B3A60" />
+                                <TextBlock x:Name="UpdVersion" FontSize="14" Foreground="{StaticResource Ink}" Margin="0,2,0,0" />
+                                <Rectangle Height="1" Fill="#FFE6E6E6" Margin="0,14,0,10" />
+                                <ItemsControl x:Name="UpdFacts">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,3">
+                                                <TextBlock Text="{Binding Key}" Width="150" Foreground="#FF767676" />
+                                                <TextBlock Text="{Binding Value}" Foreground="#FF222222" TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <UniformGrid Columns="3" Margin="0,28,0,0">
+                        <StackPanel Margin="0,0,20,0">
+                            <Button Style="{StaticResource Tile}" Tag="&#xE895;" Click="CheckUpdates_Click">
+                                <TextBlock Text="{b:Tr set.upd.check}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.upd.check.desc}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,20,0">
+                            <Button Style="{StaticResource Tile}" Tag="&#xE81C;" Click="ReleaseNotes_Click">
+                                <TextBlock Text="{b:Tr set.upd.notes}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.upd.notes.desc}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <Button Style="{StaticResource Tile}" Tag="&#xE90F;" Click="Modify_Click">
+                                <TextBlock Text="{b:Tr set.upd.modify}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.upd.modify.desc}" />
+                        </StackPanel>
+                    </UniformGrid>
+
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{b:Tr set.upd.how}" Margin="0,32,0,10" />
+                    <Border Style="{StaticResource Card}" Margin="0" Padding="20,14">
+                        <StackPanel>
+                            <DockPanel Margin="0,2">
+                                <TextBlock DockPanel.Dock="Left" Text="1" Width="22" FontWeight="SemiBold" Foreground="{StaticResource Brand}" />
+                                <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.upd.how1}" />
+                            </DockPanel>
+                            <DockPanel Margin="0,6,0,2">
+                                <TextBlock DockPanel.Dock="Left" Text="2" Width="22" FontWeight="SemiBold" Foreground="{StaticResource Brand}" />
+                                <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.upd.how2}" />
+                            </DockPanel>
+                            <DockPanel Margin="0,6,0,2">
+                                <TextBlock DockPanel.Dock="Left" Text="3" Width="22" FontWeight="SemiBold" Foreground="{StaticResource Brand}" />
+                                <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.upd.how3}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

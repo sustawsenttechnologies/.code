@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "code": "fr-CH",
+    "name": "Français (Suisse)",
+    "englishName": "French (Switzerland)",
+    "base": "fr-FR",
+    "replace": { "courriel": "e-mail" }
+  },
+  "strings": {}
+}

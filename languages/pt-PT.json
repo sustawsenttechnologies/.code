@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "code": "pt-PT",
+    "name": "Português (Portugal)",
+    "englishName": "Portuguese (Portugal)",
+    "base": "pt-BR",
+    "replace": {
+      "arquivos": "ficheiros", "Arquivos": "Ficheiros", "arquivo": "ficheiro", "Arquivo": "Ficheiro",
+      "usuários": "utilizadores", "usuário": "utilizador",
+      "Baixe": "Transfira", "baixe": "transfira", "Baixando": "A transferir", "baixado": "transferido", "baixá-lo": "transferi-lo", "baixa ": "transfere ",
+      "tela": "ecrã", "Tela": "Ecrã",
+      "Salvar": "Guardar", "salvar": "guardar", "salvo": "guardado", "salvas": "guardadas",
+      "aplicativo": "aplicação", "Aplicativo": "Aplicação", "aplicativos": "aplicações", "Aplicativos": "Aplicações",
+      "contêiner": "contentor", "Contêiner": "Contentor", "contêineres": "contentores",
+      "Gerenciador": "Gestor", "gerenciador": "gestor", "gerenciados": "geridos",
+      "Pressione": "Prima",
+      "Excluir": "Eliminar", "excluir": "eliminar"
+    }
+  },
+  "strings": {
+    "setup.lang.title": "Escolha o seu idioma",
+    "ide.start.noRecent": "As pastas que abrir aparecem aqui.",
+    "set.lic.yours": "A sua licença",
+    "act.title": "Introduza a sua chave de produto",
+    "act.owned": "Ou escolha uma licença que já tem",
+    "ide.menu.settings": "_Definições",
+    "set.title": "Definições",
+    "setup.upd.available.subtitle": "O .code 18 {0} está pronto para ser instalado. As suas definições, projetos e ferramentas mantêm-se.",
+    "setup.result.uninstalled.text": "O .code 18 foi removido. Os seus projetos e ficheiros .code / .code18 não foram alterados. As MSVC Build Tools, se as instalou, permanecem no computador e podem ser removidas em Aplicações e funcionalidades.",
+    "set.upd.how3": "O .code 18 é fechado e atualizado no local. Os seus projetos, definições, idiomas e ferramentas são mantidos."
+  }
+}

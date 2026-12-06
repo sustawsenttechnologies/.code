@@ -34,6 +34,7 @@
     <!-- Instruction documents (Instructions\<language>\<toolchain>.md). -->
     <Content Include="..\..\docs\instructions\**\*.md" LinkBase="Instructions" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Development builds see every language pack; Setup installs only the chosen ones next to the IDE (build.ps1 leaves these out). -->
+    <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
     <None Include="..\..\languages\*.json" LinkBase="Languages" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
   </ItemGroup>
 </Project>

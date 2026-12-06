@@ -54,6 +54,15 @@ public static class LanguageCatalog
         new("ko-KR", "한국어", "Korean"),
     ];
 
+    /// <summary>Languages that ship with a pack in this version (the rest of <see cref="All"/> is planned).</summary>
+    public static IReadOnlySet<string> Translated { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "en-US", "en-GB", "pl-PL", "de-DE", "de-CH", "fr-FR", "fr-CH", "it-IT", "es-ES", "es-MX",
+        "pt-BR", "pt-PT", "nl-NL", "ru-RU", "tr-TR", "ja-JP", "zh-CN", "ko-KR",
+    };
+
+    public static bool IsTranslated(string code) => Translated.Contains(code);
+
     public static LanguageInfo? Get(string? code) =>
         code is null ? null : All.FirstOrDefault(l => l.Code.Equals(code, StringComparison.OrdinalIgnoreCase));
 

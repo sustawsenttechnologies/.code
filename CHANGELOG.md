@@ -2,6 +2,13 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.3
+
+- Settings has new Language and Updates pages with tiles; Updates opens Setup like Help > Check for updates.
+- 12 new interface languages: Spanish (Spain, Mexico), French (France, Switzerland), Italian, Portuguese (Brazil, Portugal), Dutch, Turkish, Japanese, Chinese (Simplified) and Korean.
+- Instructions are translated into Spanish and French, and the overview page into seven more languages.
+- The README lists available and planned languages and explains how to add one.
+
 ## 18.1.2
 
 - Windows Search, the Start menu and the taskbar show the new .code 18 logo right after installing or updating: Setup refreshes the Windows icon cache.

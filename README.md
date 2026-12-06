@@ -145,6 +145,56 @@ changes. Every release is tagged `v<version>` and contains `Code18Setup.exe`.
 Each interface language is a single file, `languages/<code>.json`. Texts that are not translated yet are shown in
 English, so a pack can be added and completed step by step.
 
+### Interface languages
+
+Available now (18):
+
+| Language | Code | Language | Code |
+|---|---|---|---|
+| English (United States) | `en-US` | Italiano | `it-IT` |
+| English (United Kingdom) | `en-GB` | Español (España) | `es-ES` |
+| Polski | `pl-PL` | Español (México) | `es-MX` |
+| Deutsch (Deutschland) | `de-DE` | Português (Brasil) | `pt-BR` |
+| Deutsch (Schweiz) | `de-CH` | Português (Portugal) | `pt-PT` |
+| Français (France) | `fr-FR` | Nederlands | `nl-NL` |
+| Français (Suisse) | `fr-CH` | Русский | `ru-RU` |
+| Türkçe | `tr-TR` | 日本語 | `ja-JP` |
+| 简体中文 | `zh-CN` | 한국어 | `ko-KR` |
+
+Planned (11): Italiano (Svizzera) `it-CH`, Svenska `sv-SE`, Norsk bokmål `nb-NO`, Dansk `da-DK`, Suomi `fi-FI`,
+Čeština `cs-CZ`, Slovenčina `sk-SK`, Magyar `hu-HU`, Română `ro-RO`, Lietuvių `lt-LT`, Українська `uk-UA`.
+
+Regional variants (`en-GB`, `de-CH`, `fr-CH`, `es-MX`, `pt-PT`) are small overlay packs: they name a `base` pack and a
+`replace` list of word substitutions, and only override the strings that differ.
+
+### Instructions in other languages
+
+The built-in Instructions pages are in `docs/instructions/<language>`. The complete set is available in English,
+Spanish and French. For Italian, Portuguese, Dutch, Turkish, Japanese, Chinese and Korean the overview page is
+translated; the other pages are shown in English until they are translated. Regional variants use the folder of their
+base language.
+
+### Adding or translating a language
+
+1. Copy `languages/en-US.json` to `languages/<code>.json` and set `meta.code`, `meta.name` and `meta.englishName`.
+2. Translate the values in `strings`. Keep placeholders such as `{0}` and the plural forms (`.one`, `.other`) intact.
+3. For a regional variant, set `meta.base` to the parent pack and list only the differences.
+4. Optionally translate `docs/instructions/en/*.md` into `docs/instructions/<two-letter code>`. Keep `{{placeholders}}`,
+   `code18:` links and code blocks unchanged.
+5. Add the code to the list in `src/Code18.Branding/Loc.cs` and open a pull request.
+
+### Settings: Language and Updates
+
+Settings has two pages next to the product page. **Language** shows the current language, every available and planned
+language, and tiles that open Setup on the language page or the translation folder on GitHub. **Updates** shows the
+installed version and tiles that check for updates, open the release notes or modify the installation. Updating always
+runs through Setup, the same as Help > Check for updates.
+
+### System requirements
+
+Windows 10 or later, 64-bit. The program itself needs no network access; the internet is used only by Setup when you
+install languages and tools or check for updates.
+
 ---
 
 <sub>Language names and logos are trademarks of their respective owners.</sub>

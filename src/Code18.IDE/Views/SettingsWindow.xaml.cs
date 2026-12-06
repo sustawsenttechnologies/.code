@@ -7,7 +7,7 @@ using Code18.Toolchains;
 
 namespace Code18.IDE.Views;
 
-/// <summary>Settings. One page for now: product information, licence, updates, licences and about.</summary>
+/// <summary>Settings: product information (with licences and about), display language and updates.</summary>
 public partial class SettingsWindow : Window
 {
     private sealed record LicenseEntry(string Name, string Kind, string Text);
@@ -61,7 +61,83 @@ public partial class SettingsWindow : Window
 
     private void ShowPage(FrameworkElement page)
     {
-        foreach (var p in new FrameworkElement[] { ProductPage, LicensesPage, AboutPage }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var p in new FrameworkElement[] { ProductPage, LicensesPage, AboutPage, LanguagePage, UpdatesPage }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void Nav_Checked(object sender, RoutedEventArgs e)
+    {
+        if (ProductPage is null) return;   // raised while the window is still being built
+        if (sender == NavLanguage) { FillLanguage(); ShowPage(LanguagePage); }
+        else if (sender == NavUpdates) { FillUpdates(); ShowPage(UpdatesPage); }
+        else ShowPage(ProductPage);
+    }
+
+    // ---------------------------------------------------------------- language
+
+    private sealed record LangChip(string Name, string English, string State, System.Windows.Media.Brush StateColor, System.Windows.Media.Brush Border);
+
+    private void FillLanguage()
+    {
+        var current = LanguageCatalog.Get(Loc.Language) ?? LanguageCatalog.Get(LanguageCatalog.Default)!;
+        LangName.Text = current.NativeName;
+        LangEnglish.Text = current.EnglishName;
+        var installed = Loc.Available().Select(l => l.Code).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        int ready = LanguageCatalog.All.Count(l => LanguageCatalog.IsTranslated(l.Code));
+        LangSummary.Text = Loc.T("set.lang.summary", installed.Count, ready, LanguageCatalog.All.Count);
+
+        System.Windows.Media.Brush Brush(string hex) => (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(hex)!;
+        var brand = Brush("#FF1C6FB5");
+        var line = Brush("#FFD6D6D6");
+        LangList.ItemsSource = LanguageCatalog.All
+            .OrderBy(l => installed.Contains(l.Code) ? 0 : LanguageCatalog.IsTranslated(l.Code) ? 1 : 2)
+            .Select(l =>
+            {
+                bool isCurrent = l.Code == current.Code;
+                var (state, color) = isCurrent ? (Loc.T("set.lang.state.current"), brand)
+                    : installed.Contains(l.Code) ? (Loc.T("set.lang.state.installed"), Brush("#FF2E7D32"))
+                    : LanguageCatalog.IsTranslated(l.Code) ? (Loc.T("set.lang.state.setup"), Brush("#FF5A5A5A"))
+                    : (Loc.T("set.lang.state.planned"), Brush("#FF9A9A9A"));
+                return new LangChip(l.NativeName, l.EnglishName + "  ·  " + l.Code, state, color, isCurrent ? brand : line);
+            }).ToList();
+    }
+
+    private void LanguagePage_Click(object sender, RoutedEventArgs e) => OpenSetup(languages: true);
+
+    private void Translate_Click(object sender, RoutedEventArgs e) => OpenUrl($"https://github.com/{Repository}/tree/main/languages");
+
+    // ---------------------------------------------------------------- updates
+
+    private static string Repository =>
+        typeof(SettingsWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+            .OfType<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "UpdateRepository")?.Value is { Length: > 0 } r ? r : "sustawsenttechnologies/.code";
+
+    private void FillUpdates()
+    {
+        UpdVersion.Text = Loc.T("set.version", AppVersion.ToString(3), BuildDate.ToString("d", Loc.Culture));
+        UpdFacts.ItemsSource = new List<Fact>
+        {
+            new(Loc.T("set.upd.fact.installed"), AppVersion.ToString(3)),
+            new(Loc.T("set.upd.fact.source"), "github.com/" + Repository),
+            new(Loc.T("set.upd.fact.setup"), SetupLauncher.FindSetup() is { } s ? s : Loc.T("set.upd.setupMissing")),
+        };
+    }
+
+    private void CheckUpdates_Click(object sender, RoutedEventArgs e) => OpenSetup(update: true);
+
+    private void Modify_Click(object sender, RoutedEventArgs e) => OpenSetup();
+
+    private void ReleaseNotes_Click(object sender, RoutedEventArgs e) => OpenUrl($"https://github.com/{Repository}/releases");
+
+    private void OpenSetup(bool languages = false, bool update = false)
+    {
+        if (!SetupLauncher.Open(languages: languages, update: update))
+            MessageBox.Show(this, Loc.T("ide.setup.missing"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private static void OpenUrl(string url)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { }
     }
 
     private void Back_Click(object sender, RoutedEventArgs e) => ShowPage(ProductPage);
