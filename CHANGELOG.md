@@ -2,6 +2,16 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.12
+
+- .code and .code18 files open in .code 18 again, without the Redistributable. Packing now stores the project's source code in the file, and opening it unpacks the source as a project that can be edited and built again. The Inspector still shows the container. Build > Include Source Code in .code Files (or c18c build --no-source) turns this off.
+- New file icons: .code (teal) and .code18 (blue) with the .code 18 mark, and a source-file icon for every language with its logo in the corner. Setup registers them; source types become the default only where no other program is set, otherwise .code 18 is offered in Open with.
+- Find in Files (Ctrl+Shift+F) with a results pane, and a Task List for TODO, FIXME, HACK, BUG and NOTE comments.
+- Edit: Lines (duplicate, move, delete, sort, remove trailing spaces), Outlining (collapse and expand all) and Select All Occurrences.
+- View: word wrap (Alt+Z), minimap and zoom (Ctrl++, Ctrl+-, Ctrl+0), remembered between sessions. The editor keeps the current function header visible while scrolling.
+- File: Auto Save, and Reopen Files at Start.
+- Project Explorer: right-click menu with Open, Set as Startup File, Show in File Explorer, Open Terminal Here and Copy Path.
+
 ## 18.1.11
 
 - Aero Dark: the drop-down menus (File, Edit, View and the others) are dark blue, with light text, dark separators and a blue glass highlight.

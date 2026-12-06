@@ -36,6 +36,8 @@ public partial class MainWindow : Window
     private readonly List<EditorDocument> _docs = [];
     private readonly ConcurrentQueue<string> _pendingOutput = new();
     private readonly DispatcherTimer _outputTimer;
+    private readonly DispatcherTimer _autoSaveTimer;
+    private bool _autoSaving;
     private readonly StringBuilder _stderr = new();
 
     private EditorDocument? _activeDoc;
@@ -81,6 +83,11 @@ public partial class MainWindow : Window
         Bind(IdeCommands.Stop, (_, _) => StopAll(), (_, e) => e.CanExecute = _session?.IsRunning == true || _buildCts is not null);
         Bind(IdeCommands.Instructions, (_, _) => ShowInstructions(_projectToolchain));
         Bind(IdeCommands.QuickLaunch, (_, _) => { QuickLaunchBox.Focus(); QuickLaunchBox.SelectAll(); });
+        Bind(IdeCommands.FindInFiles, async (_, _) => await ShowFindInFilesAsync());
+        Bind(IdeCommands.WordWrap, (_, _) => { _settings.WordWrap = !_settings.WordWrap; ApplyEditorOptions(); });
+        Bind(IdeCommands.ZoomIn, (_, _) => Zoom(+1));
+        Bind(IdeCommands.ZoomOut, (_, _) => Zoom(-1));
+        Bind(IdeCommands.ZoomReset, (_, _) => Zoom(0));
 
         ConfigCombo.SelectedIndex = _settings.Configuration == "Debug" ? 0 : 1;
         ProfileCombo.SelectedIndex = _settings.Output switch { ".code18" => 1, ".code" => 2, _ => 0 };
@@ -88,6 +95,9 @@ public partial class MainWindow : Window
 
         _outputTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Background, (_, _) => FlushOutput(), Dispatcher);
         _outputTimer.Start();
+        _autoSaveTimer = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, async (_, _) => await AutoSaveAsync(), Dispatcher);
+        _autoSaveTimer.Start();
+        UpdateViewMenu();
 
         Loc.LanguageChanged += RefreshTexts;
         SetupLauncher.SetupClosed += OnSetupClosed;
@@ -136,6 +146,7 @@ public partial class MainWindow : Window
     {
         ShowStartPage();
         RefreshRecentMenu();
+        RestoreSession();
         _ = UpdateProjectStatusAsync();
     }
 
@@ -164,6 +175,7 @@ public partial class MainWindow : Window
         _buildCts?.Cancel();
         _session?.Dispose();
         _instructions?.Detach();
+        RememberSession();
         Loc.LanguageChanged -= RefreshTexts;
         SetupLauncher.SetupClosed -= OnSetupClosed;
         _settings.Save();
@@ -179,6 +191,7 @@ public partial class MainWindow : Window
         InspectorPane.Title = Loc.T("ide.pane.inspector");
         OutputPane.Title = Loc.T("ide.pane.output");
         ErrorPane.Title = Loc.T("ide.pane.errors");
+        FindPane.Title = Loc.T("ide.pane.find");
         if (_startPage is not null) _startPage.Title = Loc.T("ide.start.tab");
         if (_instructionsDoc is not null) _instructionsDoc.Title = Loc.T("ide.instr.tab");
         foreach (var doc in _docs) doc.UpdateTitle();
@@ -248,6 +261,11 @@ public partial class MainWindow : Window
             "close" => IdeCommands.CloseDocument,
             "quickLaunch" => IdeCommands.QuickLaunch,
             "instructions" => IdeCommands.Instructions,
+            "findInFiles" => IdeCommands.FindInFiles,
+            "wordWrap" => IdeCommands.WordWrap,
+            "zoomIn" => IdeCommands.ZoomIn,
+            "zoomOut" => IdeCommands.ZoomOut,
+            "zoomReset" => IdeCommands.ZoomReset,
             _ => null,
         };
         if (cmd is RoutedCommand routed && routed.CanExecute(null, this)) routed.Execute(null, this);
@@ -295,6 +313,7 @@ public partial class MainWindow : Window
         layout.IsActive = true;
         _activeDoc = doc;
         _ = view.SetThemeAsync(_settings.EditorTheme);
+        _ = view.SetOptionsAsync(_settings.WordWrap, _settings.Minimap, _settings.FontSize);
         _ = view.SetTextAsync(text, LanguageFor(path));
         return doc;
     }
@@ -338,7 +357,7 @@ public partial class MainWindow : Window
         path = Path.GetFullPath(path);
         if (path.EndsWith(".code", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".code18", StringComparison.OrdinalIgnoreCase))
         {
-            ShowInspector(path, activate: true);
+            OpenContainer(path);
             return;
         }
         var existing = _docs.FirstOrDefault(d => string.Equals(d.FilePath, path, StringComparison.OrdinalIgnoreCase));
@@ -367,6 +386,85 @@ public partial class MainWindow : Window
         NewDocument(path, text);
         _settings.Remember(_settings.RecentFiles, path);
         if (_projectRoot is null) _ = UpdateProjectStatusAsync();
+    }
+
+    /// <summary>
+    /// Opens a .code / .code18 file: its stored source becomes a project folder (in the projects location) that can be
+    /// edited and built again; the Inspector shows the container itself. Opening the same file again reuses the folder.
+    /// </summary>
+    public void OpenContainer(string path)
+    {
+        ShowInspector(path, activate: false);
+        string target;
+        int count;
+        string? entry;
+        try
+        {
+            using var reader = ContainerReader.Open(path);
+            if (!SourceBundle.Has(reader))
+            {
+                InspectorPane.IsActive = true;
+                SetStatus(Loc.T("ide.container.noSource", Path.GetFileName(path)), StatusKind.Ready);
+                return;
+            }
+            var manifest = reader.Manifest;
+            string origin = path + "|" + reader.Header.BuildUnixMs;
+            string name = string.Concat(Path.GetFileNameWithoutExtension(path)
+                .Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+            string location = _settings.ProjectLocation is { Length: > 0 } loc ? loc : NewProjectDialog.DefaultLocation;
+            target = Path.Combine(location, name);
+            for (int i = 2; Directory.Exists(target) && !IsOrigin(target, origin); i++) target = Path.Combine(location, $"{name} ({i})");
+            if (Directory.Exists(target))
+            {
+                // Opened before: keep the changes made since then.
+                count = reader.Sections.Count(SourceBundle.IsSource);
+            }
+            else
+            {
+                count = SourceBundle.Extract(reader, target);
+                File.WriteAllText(Path.Combine(target, OriginFile), origin);
+                File.SetAttributes(Path.Combine(target, OriginFile), FileAttributes.Hidden);
+            }
+            entry = EntryFile(target, manifest);
+        }
+        catch (Exception ex) when (ex is ContainerFormatException or IOException or UnauthorizedAccessException)
+        {
+            GlassMessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        _settings.Remember(_settings.RecentFiles, path);
+        OpenFolder(target);
+        if (entry is not null) OpenFile(entry);
+        SetStatus(Loc.T("ide.container.opened", Path.GetFileName(path), count, target), StatusKind.Ready);
+    }
+
+    /// <summary>Hidden file in a project unpacked from a container: which container (and build) it came from.</summary>
+    private const string OriginFile = ".code18origin";
+
+    private static bool IsOrigin(string folder, string origin)
+    {
+        try { return File.ReadAllText(Path.Combine(folder, OriginFile)) == origin; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>The file to show first in an unpacked project: the Python entry module or the usual main file.</summary>
+    private static string? EntryFile(string root, ContainerManifest manifest)
+    {
+        if (manifest.IsPython && manifest.Entry is { Length: > 0 } module)
+        {
+            string py = Path.Combine(root, module.Replace('.', '\\') + ".py");
+            if (File.Exists(py)) return py;
+        }
+        string[] usual =
+        [
+            "main.py", "__main__.py", "app.py", "Program.cs", "Program.fs", "Program.vb", @"src\main.rs", "main.go", @"src\main.zig",
+            "main.c", "main.cpp", @"src\main.c", @"src\main.cpp", "index.js", "main.js", "index.ts", "main.ts", @"src\index.ts",
+            @"src\main\java\Main.java", "Main.java", @"src\main\kotlin\Main.kt", "Main.kt", @"bin\main.dart", @"lib\main.dart",
+            "index.php", "main.php", "main.rb",
+        ];
+        foreach (string rel in usual)
+            if (File.Exists(Path.Combine(root, rel))) return Path.Combine(root, rel);
+        return Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).FirstOrDefault(f => Logos.KeyForFile(f) is not null && !f.EndsWith("proj", StringComparison.OrdinalIgnoreCase));
     }
 
     private static string SourceFilter =>
@@ -562,6 +660,7 @@ public partial class MainWindow : Window
             "inspector" => InspectorPane,
             "output" => OutputPane,
             "errors" => ErrorPane,
+            "find" => FindPane,
             _ => null,
         };
         if (pane is null) return;
@@ -815,6 +914,7 @@ public partial class MainWindow : Window
             Profile = profile ?? ContainerProfile.Code18,
             Pack = profile is not null,
             Debug = debug,
+            IncludeSource = _settings.IncludeSource,
             OutputDirectory = Path.Combine(projectRoot, "bin", config),
             Python = new CompileOptions { KeepLineNumbers = debug },
         };

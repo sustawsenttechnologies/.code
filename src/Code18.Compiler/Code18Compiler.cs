@@ -174,6 +174,8 @@ public static partial class Code18Compiler
         builder.AddSection(ContainerSpec.ManifestSectionName, SectionKind.Manifest, manifest.ToUtf8());
         if (options.KeepLineNumbers)
             builder.AddText(ContainerSpec.SourceRootSectionName, SectionKind.Resource, root);
+        if (options.IncludeSource)
+            SourceBundle.Add(builder, root, files.Values.Select(f => f.Path).Concat(SourceBundle.TopLevel(root)));
 
         try
         {

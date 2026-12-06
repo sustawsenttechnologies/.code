@@ -35,6 +35,11 @@ public static class IdeCommands
     public static readonly RoutedUICommand Redo = Cmd("ide.cmd.redo", nameof(Redo), new KeyGesture(Key.Y, ModifierKeys.Control));
     public static readonly RoutedUICommand Find = Cmd("ide.cmd.find", nameof(Find), new KeyGesture(Key.F, ModifierKeys.Control));
     public static readonly RoutedUICommand Replace = Cmd("ide.cmd.replace", nameof(Replace), new KeyGesture(Key.H, ModifierKeys.Control));
+    public static readonly RoutedUICommand FindInFiles = Cmd("ide.menu.findInFiles", nameof(FindInFiles), new KeyGesture(Key.F, ModifierKeys.Control | ModifierKeys.Shift));
+    public static readonly RoutedUICommand WordWrap = Cmd("ide.menu.wordWrap", nameof(WordWrap), new KeyGesture(Key.Z, ModifierKeys.Alt));
+    public static readonly RoutedUICommand ZoomIn = Cmd("ide.menu.zoomIn", nameof(ZoomIn), new KeyGesture(Key.OemPlus, ModifierKeys.Control), new KeyGesture(Key.Add, ModifierKeys.Control));
+    public static readonly RoutedUICommand ZoomOut = Cmd("ide.menu.zoomOut", nameof(ZoomOut), new KeyGesture(Key.OemMinus, ModifierKeys.Control), new KeyGesture(Key.Subtract, ModifierKeys.Control));
+    public static readonly RoutedUICommand ZoomReset = Cmd("ide.menu.zoomReset", nameof(ZoomReset), new KeyGesture(Key.D0, ModifierKeys.Control));
     public static readonly RoutedUICommand CommandPalette = Cmd("ide.cmd.palette", nameof(CommandPalette), new KeyGesture(Key.F1));
 
     public static readonly RoutedUICommand BuildRun = Cmd("ide.cmd.buildRun", nameof(BuildRun), new KeyGesture(Key.F5));

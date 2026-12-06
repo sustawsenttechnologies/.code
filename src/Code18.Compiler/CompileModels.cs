@@ -15,6 +15,9 @@ public sealed class CompileOptions
     /// <summary>Debug build: keep original line numbers (tracebacks point at real source lines). Disables function splitting.</summary>
     public bool KeepLineNumbers { get; set; }
 
+    /// <summary>Store the project's source files in the container, so .code 18 can open it as a project again.</summary>
+    public bool IncludeSource { get; set; } = true;
+
     /// <summary>Only .code18: top-level functions whose minified body is at least this large get their own lazily loaded section.</summary>
     public int MinSplitBytes { get; set; } = 64;
 

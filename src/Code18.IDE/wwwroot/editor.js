@@ -28,6 +28,7 @@
             editor.setScrollTop(0);
         },
         getText() { return editor ? editor.getModel().getValue() : ''; },
+        getSelection() { return editor ? editor.getModel().getValueInRange(editor.getSelection()) : ''; },
         markSaved() { if (editor) { savedVersion = editor.getModel().getAlternativeVersionId(); reportDirty(); } },
         setLanguage(language) { if (editor) monaco.editor.setModelLanguage(editor.getModel(), language); },
         setTheme(theme) {
@@ -51,6 +52,15 @@
         },
         focus() { if (editor) editor.focus(); },
         setFontSize(size) { if (editor) editor.updateOptions({ fontSize: size }); },
+        // View options from the IDE: word wrap, minimap and font size (zoom).
+        setOptions(o) {
+            if (!editor) { pending.push(() => window.code18.setOptions(o)); return; }
+            editor.updateOptions({
+                wordWrap: o.wordWrap ? 'on' : 'off',
+                minimap: { enabled: !!o.minimap, renderCharacters: false },
+                fontSize: o.fontSize || 14,
+            });
+        },
     };
 
     function reportDirty() {
@@ -108,6 +118,10 @@
             scrollBeyondLastLine: false,
             mouseWheelZoom: true,
             fixedOverflowWidgets: true,
+            stickyScroll: { enabled: true },
+            linkedEditing: true,
+            folding: true,
+            showFoldingControls: 'mouseover',
         });
 
         const K = monaco.KeyCode, M = monaco.KeyMod;
@@ -126,7 +140,13 @@
         editor.addCommand(M.CtrlCmd | K.KeyW, command('close'));
         editor.addCommand(M.CtrlCmd | K.F4, command('close'));
         editor.addCommand(M.CtrlCmd | K.KeyQ, command('quickLaunch'));
-
+        editor.addCommand(M.CtrlCmd | M.Shift | K.KeyF, command('findInFiles'));
+        editor.addCommand(M.Alt | K.KeyZ, command('wordWrap'));
+        editor.addCommand(M.CtrlCmd | K.Equal, command('zoomIn'));
+        editor.addCommand(M.CtrlCmd | K.NumpadAdd, command('zoomIn'));
+        editor.addCommand(M.CtrlCmd | K.Minus, command('zoomOut'));
+        editor.addCommand(M.CtrlCmd | K.NumpadSubtract, command('zoomOut'));
+        editor.addCommand(M.CtrlCmd | K.Digit0, command('zoomReset'));
         editor.onDidChangeModelContent(reportDirty);
         editor.onDidChangeCursorPosition((e) => post({ type: 'cursor', line: e.position.lineNumber, column: e.position.column }));
         editor.onDidFocusEditorText(() => post({ type: 'focus' }));

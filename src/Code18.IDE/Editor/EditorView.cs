@@ -136,6 +136,13 @@ public sealed class EditorView : Border
         return JsonSerializer.Deserialize<string>(json) ?? "";
     }
 
+    public async Task<string> GetSelectionAsync()
+    {
+        if (!Ready.IsCompletedSuccessfully) return "";
+        string json = await Exec("window.code18.getSelection()");
+        return JsonSerializer.Deserialize<string>(json) ?? "";
+    }
+
     public async Task MarkSavedAsync()
     {
         await Ready;
@@ -159,6 +166,12 @@ public sealed class EditorView : Border
         _theme = theme;
         Background = theme == "light" ? Brushes.White : new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E));
         if (Ready.IsCompletedSuccessfully) await Exec($"window.code18.setTheme({Json(theme)})");
+    }
+
+    public async Task SetOptionsAsync(bool wordWrap, bool minimap, int fontSize)
+    {
+        await Ready;
+        await Exec($"window.code18.setOptions({JsonSerializer.Serialize(new { wordWrap, minimap, fontSize })})");
     }
 
     public void FocusEditor()

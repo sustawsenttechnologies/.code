@@ -18,6 +18,16 @@ public sealed class IdeSettings
     public string Output { get; set; } = "native";
     /// <summary>Folder last used in File > New > Project.</summary>
     public string? ProjectLocation { get; set; }
+    /// <summary>Store the project's source in .code / .code18 files, so they open as an editable project.</summary>
+    public bool IncludeSource { get; set; } = true;
+    public bool WordWrap { get; set; }
+    public bool Minimap { get; set; } = true;
+    public bool AutoSave { get; set; }
+    public bool RestoreSession { get; set; } = true;
+    public int FontSize { get; set; } = 14;
+    /// <summary>Files open when the IDE was closed (with <see cref="RestoreSession"/>).</summary>
+    public List<string> OpenFiles { get; set; } = [];
+    public string? OpenFolder { get; set; }
 
     public static IdeSettings Load()
     {

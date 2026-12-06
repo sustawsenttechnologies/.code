@@ -151,6 +151,9 @@
                         <MenuItem Header="{b:Tr ide.cmd.saveAll}" Command="{x:Static local:IdeCommands.SaveAll}"><MenuItem.Icon><Image Source="{StaticResource Icon.SaveAll}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.cmd.close}" Command="{x:Static local:IdeCommands.CloseDocument}"><MenuItem.Icon><Image Source="{StaticResource Icon.Close}" /></MenuItem.Icon></MenuItem>
                         <Separator />
+                        <MenuItem x:Name="AutoSaveMenu" Header="{b:Tr ide.menu.autoSave}" IsCheckable="True" Tag="autoSave" Click="Option_Click" />
+                        <MenuItem x:Name="RestoreSessionMenu" Header="{b:Tr ide.menu.restoreSession}" IsCheckable="True" Tag="restoreSession" Click="Option_Click" />
+                        <Separator />
                         <MenuItem x:Name="RecentMenu" Header="{b:Tr ide.menu.recent}" />
                         <Separator />
                         <MenuItem Header="{b:Tr ide.cmd.exit}" Command="{x:Static local:IdeCommands.Exit}" />
@@ -165,8 +168,22 @@
                         <Separator />
                         <MenuItem Header="{b:Tr ide.cmd.find}" Command="{x:Static local:IdeCommands.Find}"><MenuItem.Icon><Image Source="{StaticResource Icon.Find}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.cmd.replace}" Command="{x:Static local:IdeCommands.Replace}" />
+                        <MenuItem Header="{b:Tr ide.menu.findInFiles}" Command="{x:Static local:IdeCommands.FindInFiles}"><MenuItem.Icon><Image Source="{StaticResource Icon.SolutionExplorer}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.menu.gotoLine}" InputGestureText="Ctrl+G" Tag="editor.action.gotoLine" Click="EditorAction_Click" />
                         <MenuItem Header="{b:Tr ide.menu.toggleComment}" InputGestureText="Ctrl+/" Tag="editor.action.commentLine" Click="EditorAction_Click" />
+                        <MenuItem Header="{b:Tr ide.menu.lines}">
+                            <MenuItem Header="{b:Tr ide.menu.duplicateLine}" InputGestureText="Shift+Alt+Down" Tag="editor.action.copyLinesDownAction" Click="EditorAction_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Copy}" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{b:Tr ide.menu.moveLineUp}" InputGestureText="Alt+Up" Tag="editor.action.moveLinesUpAction" Click="EditorAction_Click" />
+                            <MenuItem Header="{b:Tr ide.menu.moveLineDown}" InputGestureText="Alt+Down" Tag="editor.action.moveLinesDownAction" Click="EditorAction_Click" />
+                            <MenuItem Header="{b:Tr ide.menu.deleteLine}" InputGestureText="Ctrl+Shift+K" Tag="editor.action.deleteLines" Click="EditorAction_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Cut}" /></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{b:Tr ide.menu.sortLines}" Tag="editor.action.sortLinesAscending" Click="EditorAction_Click" />
+                            <MenuItem Header="{b:Tr ide.menu.trimWhitespace}" InputGestureText="Ctrl+K Ctrl+X" Tag="editor.action.trimTrailingWhitespace" Click="EditorAction_Click" />
+                        </MenuItem>
+                        <MenuItem Header="{b:Tr ide.menu.outlining}">
+                            <MenuItem Header="{b:Tr ide.menu.foldAll}" InputGestureText="Ctrl+K Ctrl+0" Tag="editor.foldAll" Click="EditorAction_Click" />
+                            <MenuItem Header="{b:Tr ide.menu.unfoldAll}" InputGestureText="Ctrl+K Ctrl+J" Tag="editor.unfoldAll" Click="EditorAction_Click" />
+                        </MenuItem>
+                        <MenuItem Header="{b:Tr ide.menu.multiCursor}" InputGestureText="Ctrl+Shift+L" Tag="editor.action.selectHighlights" Click="EditorAction_Click" />
                         <MenuItem Header="{b:Tr ide.cmd.palette}" Command="{x:Static local:IdeCommands.CommandPalette}" />
                     </MenuItem>
                     <MenuItem Header="{b:Tr ide.menu.view}">
@@ -177,6 +194,14 @@
                         <MenuItem Header="{b:Tr ide.pane.inspector}" Tag="inspector" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Inspector}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.pane.output}" Tag="output" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Output}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.pane.errors}" Tag="errors" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.ErrorList}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.pane.find}" Tag="find" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Find}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.menu.taskList}" Click="TaskList_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Info}" /></MenuItem.Icon></MenuItem>
+                        <Separator />
+                        <MenuItem x:Name="WordWrapMenu" Header="{b:Tr ide.menu.wordWrap}" IsCheckable="True" Command="{x:Static local:IdeCommands.WordWrap}" />
+                        <MenuItem x:Name="MinimapMenu" Header="{b:Tr ide.menu.minimap}" IsCheckable="True" Tag="minimap" Click="Option_Click" />
+                        <MenuItem Header="{b:Tr ide.menu.zoomIn}" Command="{x:Static local:IdeCommands.ZoomIn}" InputGestureText="Ctrl++" />
+                        <MenuItem Header="{b:Tr ide.menu.zoomOut}" Command="{x:Static local:IdeCommands.ZoomOut}" InputGestureText="Ctrl+-" />
+                        <MenuItem Header="{b:Tr ide.menu.zoomReset}" Command="{x:Static local:IdeCommands.ZoomReset}" InputGestureText="Ctrl+0" />
                         <Separator />
                         <MenuItem x:Name="DockThemeMenu" Header="{b:Tr ide.menu.windowTheme}">
                             <MenuItem Header="Aero (Liquid Glass)" Tag="Aero" Click="DockTheme_Click" />
@@ -194,6 +219,7 @@
                         <Separator />
                         <MenuItem Header="{b:Tr ide.menu.openOutput}" Click="OpenOutputFolder_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.OpenFolder}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.menu.inspectContainer}" Click="InspectContainer_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Inspector}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem x:Name="IncludeSourceMenu" Header="{b:Tr ide.menu.includeSource}" IsCheckable="True" Tag="includeSource" Click="Option_Click" />
                     </MenuItem>
                     <MenuItem Header="{b:Tr ide.menu.tools}">
                         <MenuItem Header="{b:Tr ide.menu.languagesTools}" Click="LanguagesAndTools_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Build}" /></MenuItem.Icon></MenuItem>
@@ -282,7 +308,21 @@
                                                 </StackPanel>
                                             </Border>
                                             <TextBlock x:Name="EntryText" DockPanel.Dock="Bottom" Style="{StaticResource PaneHeader}" />
-                                            <TreeView x:Name="ProjectTree" BorderThickness="0" Background="{DynamicResource Ide.Panel}" Foreground="{DynamicResource Ide.PanelText}" MouseDoubleClick="ProjectTree_MouseDoubleClick" KeyDown="ProjectTree_KeyDown">
+                                            <TreeView x:Name="ProjectTree" BorderThickness="0" Background="{DynamicResource Ide.Panel}" Foreground="{DynamicResource Ide.PanelText}" MouseDoubleClick="ProjectTree_MouseDoubleClick" KeyDown="ProjectTree_KeyDown"
+                                                      PreviewMouseRightButtonDown="ProjectTree_PreviewMouseRightButtonDown" ContextMenuOpening="ProjectTree_ContextMenuOpening">
+                                                <TreeView.ContextMenu>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="{b:Tr ide.tree.open}" Click="TreeOpen_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.OpenFolder}" /></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{b:Tr ide.tree.setEntry}" Click="SetEntry_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Run}" /></MenuItem.Icon></MenuItem>
+                                                        <Separator />
+                                                        <MenuItem Header="{b:Tr ide.tree.reveal}" Click="TreeReveal_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Folder}" /></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{b:Tr ide.tree.terminal}" Click="TreeTerminal_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Output}" /></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{b:Tr ide.tree.copyPath}" Click="TreeCopyPath_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Copy}" /></MenuItem.Icon></MenuItem>
+                                                        <Separator />
+                                                        <MenuItem Header="{b:Tr ide.menu.findInFiles}" Command="{x:Static local:IdeCommands.FindInFiles}"><MenuItem.Icon><Image Source="{StaticResource Icon.Find}" /></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{b:Tr ide.tip.refresh}" Click="RefreshTree_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Refresh}" /></MenuItem.Icon></MenuItem>
+                                                    </ContextMenu>
+                                                </TreeView.ContextMenu>
                                                 <TreeView.ItemContainerStyle>
                                                     <Style TargetType="TreeViewItem">
                                                         <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
@@ -381,6 +421,38 @@
                                             </GridView>
                                         </ListView.View>
                                     </ListView>
+                                </ad:LayoutAnchorable>
+                                <ad:LayoutAnchorable x:Name="FindPane" ContentId="find" CanClose="False" CanHide="True"
+                                                     IconSource="{StaticResource Icon.Find}">
+                                    <DockPanel Background="{DynamicResource Ide.Panel}">
+                                        <Border DockPanel.Dock="Top" Background="{DynamicResource Ide.Bar}" BorderBrush="{DynamicResource Ide.BarBorder}" BorderThickness="0,0,0,1">
+                                            <DockPanel Margin="2">
+                                                <Button Style="{StaticResource Glass.ToolButton}" Click="FindSearch_Click" ToolTip="{b:Tr ide.find.search}">
+                                                    <Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Find}" />
+                                                </Button>
+                                                <TextBox x:Name="FindBox" Width="260" Margin="2,1,6,1" VerticalContentAlignment="Center" KeyDown="FindBox_KeyDown" ToolTip="{b:Tr ide.find.search}" />
+                                                <CheckBox x:Name="FindCase" Content="{b:Tr ide.find.matchCase}" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Ide.MenuText}" />
+                                                <Button Style="{StaticResource Glass.ToolButton}" Click="TaskList_Click" ToolTip="{b:Tr ide.menu.taskList}">
+                                                    <Image Style="{StaticResource ToolImage}" Source="{StaticResource Icon.Info}" />
+                                                </Button>
+                                                <TextBlock x:Name="FindSummary" Margin="8,0" VerticalAlignment="Center" Foreground="{DynamicResource Ide.TextMuted}" TextTrimming="CharacterEllipsis" />
+                                            </DockPanel>
+                                        </Border>
+                                        <ListView x:Name="FindList" BorderThickness="0" Background="{DynamicResource Ide.Panel}" Foreground="{DynamicResource Ide.PanelText}" MouseDoubleClick="FindList_MouseDoubleClick">
+                                            <ListView.View>
+                                                <GridView>
+                                                    <GridViewColumn Width="26">
+                                                        <GridViewColumn.CellTemplate>
+                                                            <DataTemplate><Image Source="{Binding Icon}" Width="14" Height="14" RenderOptions.BitmapScalingMode="HighQuality" /></DataTemplate>
+                                                        </GridViewColumn.CellTemplate>
+                                                    </GridViewColumn>
+                                                    <GridViewColumn Header="{b:Tr ide.col.file}" Width="220" DisplayMemberBinding="{Binding RelativePath}" />
+                                                    <GridViewColumn Header="{b:Tr ide.col.line}" Width="60" DisplayMemberBinding="{Binding LineText}" />
+                                                    <GridViewColumn Header="{b:Tr ide.col.text}" Width="700" DisplayMemberBinding="{Binding Text}" />
+                                                </GridView>
+                                            </ListView.View>
+                                        </ListView>
+                                    </DockPanel>
                                 </ad:LayoutAnchorable>
                             </ad:LayoutAnchorablePane>
                         </ad:LayoutAnchorablePaneGroup>

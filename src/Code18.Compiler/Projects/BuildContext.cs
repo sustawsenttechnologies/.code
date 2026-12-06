@@ -16,6 +16,9 @@ public sealed class BuildOptions
     /// <summary>Debug build: debug configuration / symbols where the language has them.</summary>
     public bool Debug { get; set; }
 
+    /// <summary>Store the project's source files in the container (opened again as a project by .code 18).</summary>
+    public bool IncludeSource { get; set; } = true;
+
     /// <summary>Output container; defaults to &lt;project folder&gt;\&lt;name&gt;.code18 (or next to the entry file for single files).</summary>
     public string? OutputPath { get; set; }
 

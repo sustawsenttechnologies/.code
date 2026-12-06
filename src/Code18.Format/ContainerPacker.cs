@@ -14,7 +14,8 @@ public static class ContainerPacker
 
     public sealed record PackStats(int Files, long RawBytes, long ContainerBytes);
 
-    public static PackStats Pack(string appDirectory, string outputPath, ContainerProfile profile, ContainerManifest manifest, bool keepDebugSymbols = false)
+    public static PackStats Pack(string appDirectory, string outputPath, ContainerProfile profile, ContainerManifest manifest, bool keepDebugSymbols = false,
+        string? sourceRoot = null)
     {
         string root = Path.GetFullPath(appDirectory);
         if (!Directory.Exists(root)) throw new DirectoryNotFoundException($"Build output folder not found: {root}");
@@ -56,6 +57,8 @@ public static class ContainerPacker
         int manifestIndex = builder.AddSection(ContainerSpec.ManifestSectionName, SectionKind.Manifest, manifest.ToUtf8());
         // An entry that is a folder (Electron app root) is described by the manifest alone.
         if (builder.EntrySection < 0) builder.EntrySection = manifestIndex;
+        // The project's source, so .code 18 can open the container as a project again.
+        if (sourceRoot is not null) SourceBundle.Add(builder, sourceRoot);
 
         var stats = builder.WriteToFile(outputPath);
         return new PackStats(files.Count, raw, stats.FileBytes);

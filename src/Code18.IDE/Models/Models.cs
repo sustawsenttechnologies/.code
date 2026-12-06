@@ -92,7 +92,7 @@ public sealed class FileNode : Observable
             var dirs = Directory.EnumerateDirectories(Path)
                 .Where(d => !Hidden.Contains(System.IO.Path.GetFileName(d)))
                 .OrderBy(d => d, StringComparer.OrdinalIgnoreCase);
-            var files = Directory.EnumerateFiles(Path).OrderBy(f => f, StringComparer.OrdinalIgnoreCase);
+            var files = Directory.EnumerateFiles(Path).Where(f => !f.EndsWith(".code18origin", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.OrdinalIgnoreCase);
             foreach (var d in dirs) Children.Add(new FileNode(d, true));
             foreach (var f in files) Children.Add(new FileNode(f, false));
         }

@@ -10,7 +10,7 @@ if (args.Length == 0 || args[0] is "-h" or "--help" or "help")
     Console.WriteLine("""
         c18c - .code 18 compiler
 
-          c18c build <project folder | source file> [-o <out>] [--code] [--debug] [-v]
+          c18c build <project folder | source file> [-o <out>] [--code] [--debug] [--no-source] [-v]
                      Python only: [--no-shake] [--keep-docs] [--include <module>]
           c18c run   <program.code18> [args...]
           c18c info  <program.code18> [--dump <section>] [--verify]
@@ -146,6 +146,7 @@ static int Build(string[] a)
             case "--no-shake": options.TreeShake = false; break;
             case "--keep-docs": options.StripDocstrings = false; break;
             case "--include": options.ForceInclude.Add(a[++i]); break;
+            case "--no-source": options.IncludeSource = false; break;
             case "-v" or "--verbose": break;
             default: return Fail($"build: unknown option '{a[i]}'.");
         }
@@ -154,6 +155,7 @@ static int Build(string[] a)
     {
         Profile = options.Profile,
         Debug = options.KeepLineNumbers,
+        IncludeSource = options.IncludeSource,
         OutputPath = output,
         Python = options,
     };

@@ -189,6 +189,7 @@ public static class ProjectCompiler
             var py = options.Python;
             py.Profile = options.Profile;
             py.KeepLineNumbers = options.Debug || py.KeepLineNumbers;
+            py.IncludeSource = options.IncludeSource;
             log($"Python: {Path.GetFileName(entry)}");
             var result = await Task.Run(() => Code18Compiler.Compile(entry, output, py), ct).ConfigureAwait(false);
             result.Builder = "python";
@@ -241,7 +242,8 @@ public static class ProjectCompiler
             string outputPath = options.OutputPath ?? Path.Combine(options.OutputDirectory ?? root, ctx.Name + ContainerSpec.ExtensionFor(options.Profile));
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
             ctx.Manifest.Debug = options.Debug;
-            var stats = await Task.Run(() => ContainerPacker.Pack(staging, outputPath, options.Profile, ctx.Manifest), ct).ConfigureAwait(false);
+            var stats = await Task.Run(() => ContainerPacker.Pack(staging, outputPath, options.Profile, ctx.Manifest,
+                sourceRoot: options.IncludeSource ? root : null), ct).ConfigureAwait(false);
             var final = new CompileResult
             {
                 OutputPath = Path.GetFullPath(outputPath),

@@ -37,19 +37,42 @@ public static class IconFactory
         [Code18Icon.Setup] = "setup.ico",
     };
 
-    /// <summary>Writes all icons into a directory (ide.ico, runtime.ico, code.ico, code18.ico, setup.ico).</summary>
+    /// <summary>Language logos that get a source-file icon (file name: source-&lt;key&gt;.ico).</summary>
+    public static readonly string[] SourceLogos =
+        ["python", "csharp", "fsharp", "vb", "c", "cplusplus", "rust", "go", "zig", "javascript", "typescript", "java", "kotlin", "php", "ruby", "dart", "visualstudio"];
+
+    public static string SourceIconName(string logoKey) => $"source-{logoKey}.ico";
+
+    /// <summary>Writes all icons into a directory (ide.ico, code.ico, code18.ico, setup.ico, source-&lt;language&gt;.ico ...).</summary>
     public static void WriteAll(string directory)
     {
         Directory.CreateDirectory(directory);
         foreach (var (kind, file) in FileNames)
             WriteIco(kind, Path.Combine(directory, file));
+        foreach (string key in SourceLogos)
+            File.WriteAllBytes(Path.Combine(directory, SourceIconName(key)), CreateSourceIco(key));
     }
 
     public static void WriteIco(Code18Icon kind, string path) => File.WriteAllBytes(path, CreateIco(kind));
 
-    public static byte[] CreateIco(Code18Icon kind) => OnSta(() =>
+    public static byte[] CreateIco(Code18Icon kind) => OnSta(() => Pack(Sizes.Select(s => RenderPng(BuildDrawing(kind, s), s)).ToList()));
+
+    /// <summary>Source-file icon: a page with the .code 18 mark and the language logo in the lower right corner.</summary>
+    public static byte[] CreateSourceIco(string logoKey) => OnSta(() =>
     {
-        var frames = Sizes.Select(s => RenderPng(kind, s)).ToList();
+        var logo = Logos.Get(logoKey);
+        return Pack(Sizes.Select(s => RenderPng(BuildSourceDrawing(logo, s), s)).ToList());
+    });
+
+    public static ImageSource CreateSourceImage(string logoKey, int size)
+    {
+        var img = new DrawingImage(BuildSourceDrawing(Logos.Get(logoKey), size));
+        img.Freeze();
+        return img;
+    }
+
+    private static byte[] Pack(List<byte[]> frames)
+    {
         using var ms = new MemoryStream();
         using var w = new BinaryWriter(ms);
         w.Write((ushort)0);            // reserved
@@ -72,7 +95,7 @@ public static class IconFactory
         foreach (var f in frames) w.Write(f);
         w.Flush();
         return ms.ToArray();
-    });
+    }
 
     /// <summary>A frozen ImageSource of the icon for use inside WPF windows.</summary>
     public static ImageSource CreateImage(Code18Icon kind, int size)
@@ -82,11 +105,13 @@ public static class IconFactory
         return img;
     }
 
-    public static byte[] RenderPng(Code18Icon kind, int size)
+    public static byte[] RenderPng(Code18Icon kind, int size) => OnSta(() => RenderPng(BuildDrawing(kind, size), size));
+
+    private static byte[] RenderPng(Drawing drawing, int size)
     {
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
-            dc.DrawDrawing(BuildDrawing(kind, size));
+            dc.DrawDrawing(drawing);
         var bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
         bmp.Render(visual);
         var encoder = new PngBitmapEncoder();
@@ -128,11 +153,55 @@ public static class IconFactory
     }
 
     /// <summary>The .code 18 mark: one ribbon folded into "&lt;/". The slash runs under the lower arm.</summary>
-    private static void DrawMark(DrawingContext dc)
+    private static void DrawMark(DrawingContext dc, bool teal = false)
     {
+        if (teal)
+        {
+            // The same mark in the teal of .code files (compact programs).
+            Fill(dc, "M9.25,14 H12 L15,2 H12.25 Z", Span(14, 2, ("#FF0B5E57", 0), ("#FF15968A", 0.55), ("#FF3CCBB8", 1)));
+            Fill(dc, "M1,8 H4.5 L10.5,14 H7 Z", Span(8, 14, ("#FF12857A", 0), ("#FF1EA898", 1)));
+            Fill(dc, "M7,2 H10.5 L4.5,8 H1 Z", Span(2, 8, ("#FF6FE3D2", 0), ("#FF2DBBA9", 1)));
+            return;
+        }
         Fill(dc, "M9.25,14 H12 L15,2 H12.25 Z", Span(14, 2, ("#FF0D3A94", 0), ("#FF1F68D6", 0.55), ("#FF3A93F5", 1)));
         Fill(dc, "M1,8 H4.5 L10.5,14 H7 Z", Span(8, 14, ("#FF1A5CC8", 0), ("#FF2676E2", 1)));
         Fill(dc, "M7,2 H10.5 L4.5,8 H1 Z", Span(2, 8, ("#FF4FA8FF", 0), ("#FF3189F0", 1)));
+    }
+
+    /// <summary>Page with the .code 18 mark; the language logo sits on a white glass plate in the lower right corner.</summary>
+    private static Drawing BuildSourceDrawing(ImageSource? logo, int size)
+    {
+        var g = new DrawingGroup();
+        using (var dc = g.Open())
+        {
+            dc.PushTransform(new ScaleTransform(size / 16.0, size / 16.0));
+            bool detailed = size >= 48;
+            DrawPage(dc, detailed);
+            double s = detailed ? 0.5 : 0.52;
+            dc.PushTransform(new TransformGroup { Children = { new ScaleTransform(s, s), new TranslateTransform(detailed ? 3.1 : 2.4, detailed ? 2.6 : 1.6) } });
+            DrawMark(dc);
+            dc.Pop();
+            if (logo is not null)
+            {
+                var plate = detailed ? new Rect(7.6, 7.6, 8.0, 8.0) : new Rect(6.6, 6.6, 9.2, 9.2);
+                dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(0x40, 0, 0, 0)), null, new Rect(plate.X + 0.3, plate.Y + 0.4, plate.Width, plate.Height), 1.8, 1.8);
+                dc.DrawRoundedRectangle(Vertical("#FFFFFFFF", "#FFF3F7FB", "#FFE1E9F2"), new Pen(Hex("#FF8FA3BC"), detailed ? 0.25 : 0.4), plate, 1.8, 1.8);
+                var inner = Rect.Inflate(plate, detailed ? -1.0 : -0.9, detailed ? -1.0 : -0.9);
+                RenderOptions.SetBitmapScalingMode(g, BitmapScalingMode.HighQuality);
+                dc.DrawImage(logo, inner);
+            }
+            dc.Pop();
+        }
+        g.Freeze();
+        return g;
+    }
+
+    private static void DrawPage(DrawingContext dc, bool detailed)
+    {
+        var paperPen = new Pen(Hex("#FF7F93AC"), detailed ? 0.28 : 0.5);
+        Fill(dc, "M3.3,1.3 H10.3 L13.8,4.8 V15.3 H3.3 Z", new SolidColorBrush(Color.FromArgb(0x38, 0, 0, 0)));
+        dc.DrawGeometry(Gradient(45, "#FFFFFFFF", "#FFDCE5F0"), paperPen, Geometry.Parse("M2.5,0.5 H9.5 L13,4 V14.5 H2.5 Z"));
+        dc.DrawGeometry(Gradient(45, "#FFE9EFF6", "#FFAFC0D4"), paperPen, Geometry.Parse("M9.5,0.5 V4 H13 Z"));
     }
 
     private static void DrawSetupBadge(DrawingContext dc)
@@ -147,10 +216,7 @@ public static class IconFactory
 
     private static void DrawDocument(DrawingContext dc, bool detailed, string label, bool code18)
     {
-        var paperPen = new Pen(Hex("#FF7F93AC"), detailed ? 0.28 : 0.5);
-        Fill(dc, "M3.3,1.3 H10.3 L13.8,4.8 V15.3 H3.3 Z", new SolidColorBrush(Color.FromArgb(0x38, 0, 0, 0)));
-        dc.DrawGeometry(Gradient(45, "#FFFFFFFF", "#FFDCE5F0"), paperPen, Geometry.Parse("M2.5,0.5 H9.5 L13,4 V14.5 H2.5 Z"));
-        dc.DrawGeometry(Gradient(45, "#FFE9EFF6", "#FFAFC0D4"), paperPen, Geometry.Parse("M9.5,0.5 V4 H13 Z"));
+        DrawPage(dc, detailed);
         if (detailed)
         {
             var line = new Pen(Hex("#FF9DB0C8"), 0.4);
@@ -160,30 +226,18 @@ public static class IconFactory
 
         // Badge sits higher on large sizes so the extension label stays readable.
         double dy = detailed ? -1.6 : 0;
-        if (code18)
+        // The .code 18 mark on the page: blue for .code18 (fast start), teal for .code (smallest size).
+        double s = detailed ? 0.55 : 0.65;
+        dc.PushTransform(new TransformGroup
         {
-            // The .code 18 mark on the page: .code18 files belong to .code 18.
-            double s = detailed ? 0.55 : 0.65;
-            dc.PushTransform(new TransformGroup
+            Children =
             {
-                Children =
-                {
-                    new ScaleTransform(s, s),
-                    new TranslateTransform(detailed ? 4.3 : 3.2, 4.6 + dy),
-                },
-            });
-            DrawMark(dc);
-            dc.Pop();
-        }
-        else
-        {
-            dc.PushTransform(new TranslateTransform(detailed ? 0.4 : 0, dy));
-            dc.DrawRoundedRectangle(Vertical("#FF9CF0E6", "#FF27B3A4", "#FF127A70"), new Pen(Hex("#FF0D5F57"), 0.3), new Rect(4.6, 5.4, 10, 7.4), 1.8, 1.8);
-            var pen = new Pen(Brushes.White, 1.1) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
-            dc.DrawGeometry(null, pen, Geometry.Parse("M7.8,7.1 L6.3,9.1 L7.8,11.1 M11.4,7.1 L12.9,9.1 L11.4,11.1"));
-            Fill(dc, "M5.2,6 H14 V7.8 C11,8.3 8,8.7 5.2,9.4 Z", GlossBrush());
-            dc.Pop();
-        }
+                new ScaleTransform(s, s),
+                new TranslateTransform(detailed ? 4.3 : 3.2, 4.6 + dy),
+            },
+        });
+        DrawMark(dc, teal: !code18);
+        dc.Pop();
     }
 
     private static void Gloss(DrawingContext dc) =>

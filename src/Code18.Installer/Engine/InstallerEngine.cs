@@ -312,24 +312,60 @@ public sealed class InstallerEngine(InstallOptions options)
     {
         using var classes = Root.CreateSubKey(@"Software\Classes");
         string ideExe = Path.Combine(dir, IdeExe);
-        // The .code 18 Redistributable is retired: .code / .code18 files are no longer registered (earlier ones are removed).
+        string icons = Path.Combine(dir, "Icons");
+        // Earlier registrations: the Redistributable opened .code / .code18, and one generic entry covered all sources.
         RemoveContainerTypes(classes);
-
-        // Earlier versions registered a Python-only entry; it is replaced by the generic one below.
         RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]);
-        if (ide)
+        RemoveSourceAssociation(classes, SourceProgId, SourceExtensions);
+        if (!ide) return;
+
+        // .code / .code18 belong to .code 18: the IDE opens them as a project (their stored source) with the Inspector.
+        foreach (var (ext, progId, description, icon) in FileTypes)
         {
-            // "Open with > .code 18" for source files of every supported language. The default program is not changed.
-            foreach (string ext in SourceExtensions)
-            {
-                using var owp = classes.CreateSubKey(ext + @"\OpenWithProgids");
-                owp.SetValue(SourceProgId, Array.Empty<byte>(), RegistryValueKind.None);
-            }
-            using var src = classes.CreateSubKey(SourceProgId);
-            src.SetValue("", Loc.T("setup.reg.source"));
-            using (var di = src.CreateSubKey("DefaultIcon")) di.SetValue("", $"\"{ideExe}\",0");
-            using var cmd = src.CreateSubKey(@"shell\open\command");
-            cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
+            Register(classes, progId, Loc.T(description), Path.Combine(icons, IconFactory.FileNames[icon]), ideExe);
+            using var e = classes.CreateSubKey(ext);
+            e.SetValue("", progId);
+            using var owp = e.CreateSubKey("OpenWithProgids");
+            owp.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.None);
+        }
+
+        // Source files of every supported language: one type per language with its own icon (the .code 18 page with the
+        // language logo). The type is always offered in "Open with"; it becomes the default only where no program is set.
+        foreach (string ext in SourceExtensions)
+        {
+            if (Logos.KeyForFile("x" + ext) is not { } key) continue;
+            string progId = SourceProgIdFor(key);
+            Register(classes, progId, Loc.T("setup.reg.source"), Path.Combine(icons, IconFactory.SourceIconName(key)), ideExe);
+            using var e = classes.CreateSubKey(ext);
+            using (var owp = e.CreateSubKey("OpenWithProgids")) owp.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.None);
+            bool hasDefault;
+            using (var merged = Registry.ClassesRoot.OpenSubKey(ext)) hasDefault = merged?.GetValue("") is string { Length: > 0 } current && current != progId;
+            if (!hasDefault) e.SetValue("", progId);
+        }
+    }
+
+    private static void Register(RegistryKey classes, string progId, string description, string icon, string ideExe)
+    {
+        classes.DeleteSubKeyTree(progId, false);
+        using var key = classes.CreateSubKey(progId);
+        key.SetValue("", description);
+        using (var di = key.CreateSubKey("DefaultIcon")) di.SetValue("", $"\"{icon}\",0");
+        using var cmd = key.CreateSubKey(@"shell\open\command");
+        cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
+    }
+
+    private static string SourceProgIdFor(string logoKey) => "Code18.Source." + logoKey;
+
+    /// <summary>Removes the per-language source types (and makes Windows forget them as the default).</summary>
+    private static void RemoveLanguageTypes(RegistryKey classes)
+    {
+        foreach (string ext in SourceExtensions)
+        {
+            if (Logos.KeyForFile("x" + ext) is not { } key) continue;
+            string progId = SourceProgIdFor(key);
+            using (var e = classes.OpenSubKey(ext, writable: true))
+                if (e?.GetValue("") is string current && current == progId) e.DeleteValue("", false);
+            RemoveSourceAssociation(classes, progId, [ext]);
         }
     }
 
@@ -354,7 +390,8 @@ public sealed class InstallerEngine(InstallOptions options)
     public static readonly string[] SourceExtensions =
     [
         ".py", ".pyw", ".cs", ".fs", ".vb", ".csproj", ".fsproj", ".vbproj", ".c", ".h", ".cpp", ".hpp", ".cc", ".rs", ".go", ".zig",
-        ".js", ".mjs", ".ts", ".java", ".kt", ".php", ".rb", ".dart",
+        ".js", ".mjs", ".ts", ".java", ".kt", ".php", ".rb", ".dart", ".fsx", ".cxx", ".hh", ".hxx", ".cjs", ".mts", ".cts", ".tsx",
+        ".kts", ".sln",
     ];
 
     private static void RemoveSourceAssociation(RegistryKey classes, string progId, IEnumerable<string> extensions)
@@ -509,6 +546,7 @@ public sealed class InstallerEngine(InstallOptions options)
                 RemoveContainerTypes(classes);
                 RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]);
                 RemoveSourceAssociation(classes, SourceProgId, SourceExtensions);
+                RemoveLanguageTypes(classes);
                 classes.DeleteSubKeyTree(@"Applications\Code18.Runtime.exe", false);
                 classes.DeleteSubKeyTree(@"Applications\Code18.IDE.exe", false);
             }
