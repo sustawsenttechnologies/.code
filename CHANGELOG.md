@@ -2,6 +2,11 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.11
+
+- Aero Dark: the drop-down menus (File, Edit, View and the others) are dark blue, with light text, dark separators and a blue glass highlight.
+- README: themes, the Themes page in Settings, Help Translate and new screenshots.
+
 ## 18.1.10
 
 - Aero Dark: the Settings menu title and the Build and Run label are light on the dark bars, selected files and list rows use a dark-blue highlight, and the scroll bars are dark.

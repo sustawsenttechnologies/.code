@@ -40,6 +40,34 @@
     <SolidColorBrush x:Key="Ide.TileSub" Color="#FF9DB1C8" />
     <SolidColorBrush x:Key="Ide.Good" Color="#FF7DD08A" />
 
+    <!-- Drop-down menus: deep-blue glass -->
+    <SolidColorBrush x:Key="Menu.Text" Color="#FFE6EEF8" />
+    <SolidColorBrush x:Key="Menu.TextMuted" Color="#FF93A8C1" />
+    <SolidColorBrush x:Key="Menu.PopupBackground" Color="#FF15304F" />
+    <SolidColorBrush x:Key="Menu.PopupBorder" Color="#FF35598A" />
+    <SolidColorBrush x:Key="Menu.IconColumn" Color="#FF1B3859" />
+    <SolidColorBrush x:Key="Menu.IconRule" Color="#FF2A4D78" />
+    <SolidColorBrush x:Key="Menu.SeparatorDark" Color="#FF0D1F36" />
+    <SolidColorBrush x:Key="Menu.SeparatorLight" Color="#FF2C4F7A" />
+    <SolidColorBrush x:Key="Menu.Arrow" Color="#FFB8C8DA" />
+    <SolidColorBrush x:Key="Menu.CheckBorder" Color="#FF5B95D3" />
+    <SolidColorBrush x:Key="Menu.CheckFill" Color="#FF1E4A7A" />
+    <SolidColorBrush x:Key="Menu.CheckMark" Color="#FFFFFFFF" />
+    <LinearGradientBrush x:Key="Menu.HoverFill" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF4A8ACB" />
+        <GradientStop Offset="0.48" Color="#FF2B6CAE" />
+        <GradientStop Offset="0.52" Color="#FF1F5E9F" />
+        <GradientStop Offset="1" Color="#FF2768AA" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Menu.HoverBorder" Color="#FF6AA3DE" />
+    <LinearGradientBrush x:Key="Menu.PressedFill" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF2A5A8F" />
+        <GradientStop Offset="0.5" Color="#FF1E4B7D" />
+        <GradientStop Offset="0.5" Color="#FF183F6B" />
+        <GradientStop Offset="1" Color="#FF1D4676" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Menu.PressedBorder" Color="#FF4A82BF" />
+
     <!-- Selection in the explorer and the lists -->
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FF2167AE" />
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFFFF" />

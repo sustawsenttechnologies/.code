@@ -41,10 +41,19 @@ language normally runs. When a single file is more convenient, the same project 
   place and detects toolchains that are already installed.
 - **Project templates.** Ready-to-run templates for console, desktop (Windows Forms, WPF) and web projects.
 - **Built-in documentation.** Step-by-step instructions for each language and tool, available inside the IDE.
-- **Single-file programs.** Optional `.code` (smallest size) and `.code18` (fastest start-up) packages, run by the
-  .code 18 Redistributable.
-- **Always up to date.** Setup checks for new releases and installs them in place.
-- **Localized.** English, Polish, German and Russian, with regional variants; more languages are on the way.
+- **Single-file programs.** Optional `.code` (smallest size) and `.code18` (fastest start-up) packages, built and
+  started with `c18c build` and `c18c run`.
+- **Window and editor themes.** Aero (Liquid Glass) and Aero Dark for the whole window, including menus, panels,
+  tabs and scroll bars, plus light and dark editor themes. Everything switches live under Settings > Themes, with a
+  preview of each theme.
+- **Consistent dialogs.** Settings, New Project, message boxes and every other window share the editor's frame and
+  follow the selected theme.
+- **Always up to date.** Setup checks for new releases and installs them in place, and the IDE shows what changed
+  after an update.
+- **Localized.** 18 interface languages with regional variants. English, Polish, Spanish and French are complete,
+  including the Instructions pages; more languages are on the way.
+- **Help translate.** A built-in translation editor (Settings > Language > Help Translate) shows how complete each language is,
+  counting the interface and the Instructions pages, and marks finished languages.
 
 ## Screenshots
 
@@ -64,6 +73,20 @@ language normally runs. When a single file is more convenient, the same project 
   <tr>
     <td align="center"><sub>Compilers and SDKs, installed from their publishers</sub></td>
     <td align="center"><sub>Updates with release notes, straight from GitHub</sub></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/aero-dark.png" width="400" alt="Aero Dark window theme with the dark editor" /></td>
+    <td><img src="assets/screenshots/themes.png" width="400" alt="Themes page in Settings" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Aero Dark window theme with the dark editor</sub></td>
+    <td align="center"><sub>Settings > Themes: window and editor themes with live previews</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="assets/screenshots/translate.png" width="600" alt="Help translate editor" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><sub>Help Translate: completion of every language, interface and Instructions together</sub></td>
   </tr>
 </table>
 
@@ -112,7 +135,7 @@ cd .code
 dotnet build Code18.sln
 ```
 
-To create your own installer, publish the Setup project. It builds the IDE, the compiler CLI and the Redistributable,
+To create your own installer, publish the Setup project. It builds the IDE and the compiler CLI,
 embeds them and writes `dist\Code18Setup.exe`:
 
 ```powershell
@@ -127,11 +150,12 @@ In Visual Studio, open `Code18.sln`, right-click **Code18.Installer** and choose
 | `src/Code18.IDE` | The development environment: editor, docking, projects, templates, documentation |
 | `src/Code18.Compiler` | Project builders for every supported language |
 | `src/Code18.Toolchains` | Toolchain catalog, detection and installation |
-| `src/Code18.Runtime`, `src/Code18.Runtime.Core` | The Redistributable and program execution |
+| `src/Code18.Runtime`, `src/Code18.Runtime.Core` | Program execution for `.code` / `.code18` packages |
 | `src/Code18.Format` | The `.code` / `.code18` container format |
-| `src/Code18.Installer` | Setup, updates and the Redistributable installer |
+| `src/Code18.Installer` | Setup and updates |
 | `src/Code18.Cli` | `c18c`, the command-line compiler (`build`, `run`, `info`, `toolchains`) |
-| `src/Code18.Branding` | Theme, icons, logos and localization |
+| `src/Code18.Branding` | Liquid Glass theme, icons, logos and localization |
+| `src/Code18.IDE/Themes` | Aero and Aero Dark window themes |
 | `languages` | Interface language packs |
 | `docs` | Language and tool instructions shown in the IDE |
 
@@ -183,9 +207,14 @@ base language.
    `code18:` links and code blocks unchanged.
 5. Add the code to the list in `src/Code18.Branding/Loc.cs` and open a pull request.
 
-### Settings: Language and Updates
+The easiest way is **Settings > Language > Help Translate** in the IDE. It lists every language with its completion percentage,
+which counts the interface strings and the Instructions pages together, weighted by the length of the English text.
+Languages at 100 % are marked as finished.
 
-Settings has two pages next to the product page. **Language** shows the current language, every available and planned
+### Settings: Language, Themes and Updates
+
+Settings has three pages next to the product page. **Themes** chooses the window theme (Aero or Aero Dark) and the
+editor theme; each option shows a small preview, and the change applies at once without a restart. **Language** shows the current language, every available and planned
 language, and tiles that open Setup on the language page or the translation folder on GitHub. **Updates** shows the
 installed version and tiles that check for updates, open the release notes or modify the installation. Updating always
 runs through Setup, the same as Help > Check for updates.
