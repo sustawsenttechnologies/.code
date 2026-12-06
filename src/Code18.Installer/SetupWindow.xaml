@@ -707,6 +707,21 @@
                             <TextBlock x:Name="ResultText" FontSize="13" Foreground="{StaticResource Glass.Text}" TextWrapping="Wrap" Margin="0,8,0,0" />
                             <TextBlock x:Name="ResultExtra" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed" />
                             <TextBlock x:Name="ResultFailed" FontSize="12.5" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#FFB3261E" Visibility="Collapsed" />
+                            <StackPanel x:Name="UninstallChoices" Margin="0,18,0,0" Visibility="Collapsed">
+                                <TextBlock Text="{b:Tr setup.unin.choose}" FontSize="12.5" FontWeight="SemiBold" Foreground="#FF16324F" Margin="0,0,0,8" />
+                                <CheckBox IsChecked="True" IsEnabled="False" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="{b:Tr setup.unin.product}" FontSize="12.5" Foreground="#FF16324F" />
+                                        <TextBlock Text="{b:Tr setup.unin.product.desc}" FontSize="11.5" Foreground="{StaticResource Glass.TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </CheckBox>
+                                <CheckBox x:Name="RemoveSetupsBox">
+                                    <StackPanel>
+                                        <TextBlock Text="{b:Tr setup.unin.setups}" FontSize="12.5" Foreground="#FF16324F" />
+                                        <TextBlock x:Name="RemoveSetupsText" FontSize="11.5" Foreground="{StaticResource Glass.TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </CheckBox>
+                            </StackPanel>
                         </StackPanel>
                     </DockPanel>
                     <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">

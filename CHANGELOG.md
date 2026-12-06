@@ -2,6 +2,11 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.1
+
+- Uninstall now asks what to remove: .code 18 itself, and optionally all .code 18 Setup files on the computer, including copies and older versions in Downloads, Desktop and Documents.
+- The list of Setup files found is shown when you point at the option. Only files that really are .code 18 Setup are removed.
+
 ## 18.1.0
 
 The first release of the 18.1 generation.

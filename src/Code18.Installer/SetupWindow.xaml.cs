@@ -572,8 +572,26 @@ public partial class SetupWindow : Window
         ShowComponents();
     }
 
+    /// <summary>What to remove: .code 18 always; Setup copies and older versions when ticked.</summary>
+    private void ShowUninstallChoices()
+    {
+        UninstallChoices.Visibility = Visibility.Visible;
+        RemoveSetupsBox.IsChecked = _options.RemoveSetups;
+        RemoveSetupsBox.IsEnabled = false;
+        RemoveSetupsText.Text = Loc.T("setup.unin.searching");
+        Task.Run(InstallerEngine.FindSetupCopies).ContinueWith(t => Dispatcher.BeginInvoke(() =>
+        {
+            var copies = t.Exception is null ? t.Result : [];
+            RemoveSetupsBox.IsEnabled = copies.Count > 0;
+            if (copies.Count == 0) RemoveSetupsBox.IsChecked = false;
+            RemoveSetupsText.Text = copies.Count == 0 ? Loc.T("setup.unin.setups.none") : Loc.T("setup.unin.setups.found", copies.Count);
+            RemoveSetupsBox.ToolTip = copies.Count == 0 ? null : string.Join(Environment.NewLine, copies);
+        }));
+    }
+
     private void StartUninstall()
     {
+        if (UninstallChoices.Visibility == Visibility.Visible) _options.RemoveSetups = RemoveSetupsBox.IsChecked == true;
         SubStatusText.Text = Loc.T("setup.uninstall.subtitle");
         var engine = new InstallerEngine(_options);
         RunWork(() => engine.Uninstall(Reporter()), () => ShowResult(ResultKind.Uninstalled));
@@ -875,6 +893,7 @@ public partial class SetupWindow : Window
         if (kind is ResultKind.Installed or ResultKind.Modified) SetStep(Step.Finish, compact: _heroCompact || _options.Modify);
         ResultExtra.Visibility = Visibility.Collapsed;
         ResultFailed.Visibility = Visibility.Collapsed;
+        UninstallChoices.Visibility = Visibility.Collapsed;
         TertiaryButton.Visibility = Visibility.Collapsed;
         SecondaryButton.Visibility = Visibility.Visible;
         PrimaryButton.IsEnabled = true;
@@ -944,6 +963,7 @@ public partial class SetupWindow : Window
                     : Loc.T("setup.result.confirm.text", inst.Directory);
                 PrimaryButton.Content = Loc.T("setup.result.uninstall");
                 PrimaryButton.IsEnabled = inst is not null;
+                if (inst is not null) ShowUninstallChoices();
                 SecondaryButton.Content = Loc.T("setup.cancel");
                 break;
             }

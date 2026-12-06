@@ -581,7 +581,70 @@ public sealed class InstallerEngine(InstallOptions options)
         }
         if (runningFromInside) ScheduleDelete(dir);
         else TryDeleteDirectory(dir);
+
+        if (options.RemoveSetups)
+        {
+            var copies = FindSetupCopies();
+            for (int i = 0; i < copies.Count; i++)
+            {
+                progress.Report(new(0.96 + 0.04 * (i + 1) / copies.Count, Loc.T("setup.status.removeSetups"), copies[i]));
+                if (string.Equals(copies[i], self, StringComparison.OrdinalIgnoreCase)) ScheduleDeleteFile(copies[i]);
+                else TryDeleteFile(copies[i]);
+            }
+        }
         progress.Report(new(1.0, "", null));
+    }
+
+    /// <summary>
+    /// .code 18 Setup files outside the installation: downloads, copies and older versions in the usual places
+    /// (Downloads, Desktop, Documents and the update cache). Only files that really are .code 18 Setup are listed.
+    /// </summary>
+    public static List<string> FindSetupCopies()
+    {
+        string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var places = new[]
+        {
+            (Path.Combine(profile, "Downloads"), 3),
+            (Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), 3),
+            (Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), 3),
+            (Path.Combine(Path.GetTempPath(), "code18-update"), 1),
+            (Path.GetTempPath(), 1),
+        };
+        var found = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (folder, depth) in places)
+        {
+            if (!Directory.Exists(folder)) continue;
+            var options = new EnumerationOptions { RecurseSubdirectories = depth > 1, MaxRecursionDepth = depth - 1, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.System };
+            try
+            {
+                foreach (string file in Directory.EnumerateFiles(folder, "Code18Setup*.exe", options))
+                    if (IsCode18Setup(file)) found.Add(Path.GetFullPath(file));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+        return [.. found];
+    }
+
+    private static bool IsCode18Setup(string file)
+    {
+        try
+        {
+            var info = FileVersionInfo.GetVersionInfo(file);
+            return (info.ProductName ?? "").Contains(".code 18", StringComparison.OrdinalIgnoreCase)
+                   || (info.OriginalFilename ?? "").StartsWith("Code18Setup", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    private static void ScheduleDeleteFile(string file)
+    {
+        var psi = new ProcessStartInfo("cmd.exe", $"/d /c ping 127.0.0.1 -n 4 >nul & del /f /q \"{file}\"")
+        {
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetTempPath(),
+        };
+        Process.Start(psi)?.Dispose();
     }
 
     /// <summary>The uninstaller lives inside the folder it deletes: a detached cmd removes it after we exit.</summary>
