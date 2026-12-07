@@ -97,6 +97,7 @@
     "setup.fix.item.registry": "Bestandstypen, snelkoppelingen en Apps en onderdelen",
     "setup.fix.item.types": "Bestandstypen (.code, .code18 en bronbestanden)",
     "setup.fix.item.appPath": "Programmapad (App Paths)",
+    "setup.fix.item.shell": "Openen met en Openen in .code 18 in Verkenner",
     "setup.fix.item.startMenu": "Snelkoppeling in het menu Start",
     "setup.fix.item.uninstall": "Vermelding in Apps en onderdelen",
     "setup.fix.item.backup": "Reservekopie van Setup",

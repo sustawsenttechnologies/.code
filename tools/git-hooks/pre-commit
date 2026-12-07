@@ -1,5 +1,5 @@
 #!/bin/sh
-# Refuses commits that contain confidential or built files (installed by Build.ps1 as core.hooksPath).
+# Refuses commits that contain confidential or built files (Build.cmd sets it as core.hooksPath).
 blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -iE '^(secrets|licenses|builds|dist|artifacts)/|\.(key|pfx|p12|pem|snk)$|(^|/)\.env$|(^|/)settings\.local\.json$')
 if [ -n "$blocked" ]; then
   echo "Commit stopped: these files must not be committed:"

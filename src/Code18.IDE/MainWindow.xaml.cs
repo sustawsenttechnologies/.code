@@ -333,7 +333,8 @@ public partial class MainWindow : Window
         ".bat" or ".cmd" => "bat",
         ".sh" => "shell",
         ".sql" => "sql",
-        _ => "plaintext",
+        // Every other developer file type .code 18 knows (GitHub Linguist list): its editor language, else plain text.
+        _ => DevFileTypes.EditorFor(path ?? "") ?? "plaintext",
     };
 
     public void OpenFile(string path)

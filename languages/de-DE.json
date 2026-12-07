@@ -96,6 +96,7 @@
     "setup.fix.item.registry": "Dateitypen, Verknüpfungen und Apps & Features",
     "setup.fix.item.types": "Dateitypen (.code, .code18 und Quelldateien)",
     "setup.fix.item.appPath": "Programmpfad (App Paths)",
+    "setup.fix.item.shell": "Öffnen mit und In .code 18 öffnen im Explorer",
     "setup.fix.item.startMenu": "Verknüpfung im Startmenü",
     "setup.fix.item.uninstall": "Eintrag in Apps & Features",
     "setup.fix.item.backup": "Sicherungskopie von Setup",

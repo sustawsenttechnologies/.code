@@ -22,6 +22,7 @@
     "setup.fix.item.registry": "Types de fichiers, raccourcis et Applications et fonctionnalités",
     "setup.fix.item.types": "Types de fichiers (.code, .code18 et fichiers source)",
     "setup.fix.item.appPath": "Chemin du programme (App Paths)",
+    "setup.fix.item.shell": "Ouvrir avec et Ouvrir dans .code 18 dans l'Explorateur",
     "setup.fix.item.startMenu": "Raccourci du menu Démarrer",
     "setup.fix.item.uninstall": "Entrée Applications et fonctionnalités",
     "setup.fix.item.backup": "Copie de secours de l'installation",

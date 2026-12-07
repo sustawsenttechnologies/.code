@@ -97,6 +97,7 @@
     "setup.fix.item.registry": "ファイルの種類、ショートカット、アプリと機能",
     "setup.fix.item.types": "ファイルの種類 (.code、.code18、ソース ファイル)",
     "setup.fix.item.appPath": "プログラムのパス (App Paths)",
+    "setup.fix.item.shell": "エクスプローラーの [プログラムから開く] と [.code 18 で開く]",
     "setup.fix.item.startMenu": "スタート メニューのショートカット",
     "setup.fix.item.uninstall": "アプリと機能のエントリ",
     "setup.fix.item.backup": "セットアップのバックアップ",

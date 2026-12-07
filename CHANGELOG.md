@@ -4,10 +4,14 @@ Each release of .code 18 is listed here. The section of a version is published w
 
 ## 18.1.20
 
+- .code 18 now knows 1,456 developer file types, from C, Python, Rust and Markdown to niche languages such as Gleam, Odin, Mojo and Zig (the list GitHub uses, from GitHub Linguist). After installation it is offered in "Open with" for all of them and colours them in the editor where a grammar exists; it never takes over a file type that already has a default program.
+- Explorer has "Open in .code 18" with the .code 18 icon on those files, on folders and on the empty area of a folder. The command is translated into all 29 languages of .code 18, including the ones not translated yet, and follows the display language the next time .code 18 starts.
+- Files opened from Explorer go to the .code 18 window that is already open instead of starting a new one; a folder opens in a window of its own.
+- Repair checks and restores "Open with" and the Explorer commands; uninstalling removes them.
 - The built-in translation editor was removed. Settings > Language > Help Translate now opens TRANSLATING.md on GitHub: every language with its progress, an edit link for each file (GitHub makes the pull request) and a form to ask for a new language.
 - Setup shows Fix installation next to Update when .code 18 is installed; it opens the Repair page.
 - Aero Dark is marked as a beta: a ribbon on its tile in Settings > Themes and "Beta" next to it in View > Window theme.
-- Build.cmd builds a development Setup into the builds folder without publishing it; a Git hook refuses secrets, licences and build output in commits.
+- Build.cmd builds a development Setup into the builds folder without publishing it, with a menu and a step-by-step progress view; a Git hook refuses secrets, licences and build output in commits.
 
 ## 18.1.19
 

@@ -21,6 +21,7 @@
     "setup.fix.item.registry": "Typy plików, skróty i Aplikacje i funkcje",
     "setup.fix.item.types": "Typy plików (.code, .code18 i pliki źródłowe)",
     "setup.fix.item.appPath": "Ścieżka programu (App Paths)",
+    "setup.fix.item.shell": "Otwórz za pomocą i Otwórz w .code 18 w Eksploratorze",
     "setup.fix.item.startMenu": "Skrót w menu Start",
     "setup.fix.item.uninstall": "Wpis w Aplikacje i funkcje",
     "setup.fix.item.backup": "Kopia zapasowa Instalatora",

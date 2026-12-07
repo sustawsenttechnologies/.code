@@ -22,6 +22,7 @@
     "setup.fix.item.registry": "File types, shortcuts and Apps & features",
     "setup.fix.item.types": "File types (.code, .code18 and source files)",
     "setup.fix.item.appPath": "Program path (App Paths)",
+    "setup.fix.item.shell": "Open with and Open in .code 18 in Explorer",
     "setup.fix.item.startMenu": "Start menu shortcut",
     "setup.fix.item.uninstall": "Apps & features entry",
     "setup.fix.item.backup": "Backup copy of Setup",

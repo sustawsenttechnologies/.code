@@ -97,6 +97,7 @@
     "setup.fix.item.registry": "파일 형식, 바로 가기, 앱 및 기능",
     "setup.fix.item.types": "파일 형식(.code, .code18 및 소스 파일)",
     "setup.fix.item.appPath": "프로그램 경로(App Paths)",
+    "setup.fix.item.shell": "탐색기의 연결 프로그램 및 .code 18에서 열기",
     "setup.fix.item.startMenu": "시작 메뉴 바로 가기",
     "setup.fix.item.uninstall": "앱 및 기능 항목",
     "setup.fix.item.backup": "설치 프로그램 백업 사본",

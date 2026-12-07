@@ -15,7 +15,8 @@ public sealed record RepairReport(int Checked, IReadOnlyList<string> Restored, I
 /// <summary>
 /// Repairs an installation without reinstalling it: every product file is compared with the release of the
 /// installed version (downloaded from GitHub) and only missing or changed files are written again.
-/// Everything else .code 18 puts on the computer is checked as well: the Setup copy, file types, App Paths, Start menu
+/// Everything else .code 18 puts on the computer is checked as well: the Setup copy, file types, "Open with" and the
+/// "Open in .code 18" commands in Explorer, App Paths, Start menu
 /// shortcut, Apps &amp; features entry, the sample project in Documents, the settings file and installed toolchains.
 /// Projects and settings are never overwritten. Any new place .code 18 writes to must be added here too.
 /// </summary>
@@ -123,9 +124,9 @@ public static class Repair
             fixedItems.Add(Loc.T("setup.fix.item.backup"));
         }
 
-        // File types, App Paths, Start menu shortcut, Apps & features entry.
+        // File types, Explorer commands, App Paths, Start menu shortcut, Apps & features entry.
         progress.Report(new(0.97, Loc.T("setup.fix.system"), Loc.T("setup.fix.item.registry")));
-        checkedCount += 4;
+        checkedCount += 5;
         fixedItems.AddRange(new InstallerEngine(new InstallOptions { AllUsers = product.AllUsers, DesktopShortcut = false })
             .RepairSystem(product, Breakdown(dir).Sum(p => p.Bytes)));
 

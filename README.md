@@ -138,14 +138,15 @@ dotnet publish src/Code18.Installer -c Release
 
 In Visual Studio, open `Code18.sln`, right-click **Code18.Installer** and choose **Publish**.
 
-`Build.cmd` (or `Build.ps1` in PowerShell 7) does the same and keeps the five newest development builds in `builds`:
+`Build.cmd` does the same with a menu (double-click it) and keeps the five newest development builds in `builds`:
 
 ```powershell
-.\Build.ps1          # Setup of the current version
-.\Build.ps1 -Run     # build and start Setup
-.\Build.ps1 -Repair  # build and open Repair
-.\Build.ps1 -Ide     # build the editor only and start it
+.\Build.cmd setup    # Setup of the current version
+.\Build.cmd run      # build and start Setup
+.\Build.cmd repair   # build and open Repair
+.\Build.cmd ide      # build the editor only and start it
 ```
+
 ## Repository layout
 
 | Path | Contents |

@@ -97,6 +97,7 @@
     "setup.fix.item.registry": "Tipi di file, collegamenti e App e funzionalità",
     "setup.fix.item.types": "Tipi di file (.code, .code18 e file sorgente)",
     "setup.fix.item.appPath": "Percorso del programma (App Paths)",
+    "setup.fix.item.shell": "Apri con e Apri in .code 18 in Esplora file",
     "setup.fix.item.startMenu": "Collegamento nel menu Start",
     "setup.fix.item.uninstall": "Voce in App e funzionalità",
     "setup.fix.item.backup": "Copia di backup dell'installazione",

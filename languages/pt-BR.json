@@ -97,6 +97,7 @@
     "setup.fix.item.registry": "Tipos de arquivo, atalhos e Aplicativos e recursos",
     "setup.fix.item.types": "Tipos de arquivo (.code, .code18 e arquivos de código)",
     "setup.fix.item.appPath": "Caminho do programa (App Paths)",
+    "setup.fix.item.shell": "Abrir com e Abrir no .code 18 no Explorador",
     "setup.fix.item.startMenu": "Atalho no menu Iniciar",
     "setup.fix.item.uninstall": "Entrada em Aplicativos e recursos",
     "setup.fix.item.backup": "Cópia de segurança do instalador",

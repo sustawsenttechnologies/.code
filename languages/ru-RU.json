@@ -96,6 +96,7 @@
     "setup.fix.item.registry": "Типы файлов, ярлыки и «Приложения и возможности»",
     "setup.fix.item.types": "Типы файлов (.code, .code18 и исходные файлы)",
     "setup.fix.item.appPath": "Путь к программе (App Paths)",
+    "setup.fix.item.shell": "«Открыть с помощью» и «Открыть в .code 18» в Проводнике",
     "setup.fix.item.startMenu": "Ярлык в меню «Пуск»",
     "setup.fix.item.uninstall": "Запись в «Приложения и возможности»",
     "setup.fix.item.backup": "Резервная копия установщика",

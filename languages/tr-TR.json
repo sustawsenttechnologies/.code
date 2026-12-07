@@ -97,6 +97,7 @@
     "setup.fix.item.registry": "Dosya türleri, kısayollar ve Uygulamalar ve özellikler",
     "setup.fix.item.types": "Dosya türleri (.code, .code18 ve kaynak dosyalar)",
     "setup.fix.item.appPath": "Program yolu (App Paths)",
+    "setup.fix.item.shell": "Gezgin'de Birlikte aç ve .code 18 ile aç",
     "setup.fix.item.startMenu": "Başlat menüsü kısayolu",
     "setup.fix.item.uninstall": "Uygulamalar ve özellikler girdisi",
     "setup.fix.item.backup": "Kurulum yedek kopyası",

@@ -202,6 +202,7 @@ public sealed class InstallerEngine(InstallOptions options)
         progress.Report(new(0.88, Loc.T("setup.status.register"), ".code, .code18"));
         RegisterFileTypes(dir, ide);
         RegisterApplication(dir, ide);
+        RegisterShell(dir, ide);
         WriteUninstallEntry(dir, ide, total);
         WriteState(dir, mode);
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
@@ -341,7 +342,13 @@ public sealed class InstallerEngine(InstallOptions options)
             if (!Has(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe", "", PointsToIde))
             {
                 RegisterApplication(dir, ide);
+                RegisterShell(dir, ide);
                 done.Add(Loc.T("setup.fix.item.appPath"));
+            }
+            if (!ShellIntegration.IsRegistered(Root, ideExe))
+            {
+                RegisterShell(dir, ide);
+                done.Add(Loc.T("setup.fix.item.shell"));
             }
             string link = Path.Combine(StartMenuFolder, ShortcutNames[0]);
             if (!File.Exists(link))
@@ -504,6 +511,13 @@ public sealed class InstallerEngine(InstallOptions options)
         }
     }
 
+    /// <summary>"Open with" for every developer file type and "Open in .code 18" on those files and on folders.</summary>
+    private void RegisterShell(string dir, bool ide)
+    {
+        ShellIntegration.Unregister(Root);
+        if (ide) ShellIntegration.Register(Root, Path.Combine(dir, IdeExe), Loc.Language, Loc.T("setup.reg.source"));
+    }
+
     private void WriteUninstallEntry(string dir, bool ide, long bytes, string? version = null)
     {
         using var key = Root.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName);
@@ -621,6 +635,9 @@ public sealed class InstallerEngine(InstallOptions options)
                 classes.DeleteSubKeyTree(@"Applications\Code18.IDE.exe", false);
             }
         }
+        ShellIntegration.Unregister(Root);
+        // The IDE keeps the command text in the display language for this user, also for an installation for all users.
+        if (Root != Registry.CurrentUser) ShellIntegration.Unregister(Registry.CurrentUser);
         Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.Runtime.exe", false);
         Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe", false);
         Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName, false);

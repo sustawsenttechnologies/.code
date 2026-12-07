@@ -97,6 +97,7 @@
     "setup.fix.item.registry": "文件类型、快捷方式和应用和功能",
     "setup.fix.item.types": "文件类型（.code、.code18 和源文件）",
     "setup.fix.item.appPath": "程序路径 (App Paths)",
+    "setup.fix.item.shell": "资源管理器中的“打开方式”和“在 .code 18 中打开”",
     "setup.fix.item.startMenu": "开始菜单快捷方式",
     "setup.fix.item.uninstall": "应用和功能条目",
     "setup.fix.item.backup": "安装程序备份",
