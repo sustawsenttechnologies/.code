@@ -2,6 +2,15 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.19
+
+- Repair now checks every place .code 18 keeps files: the program folder, the Setup backup copy, file types, App Paths, the Start menu shortcut, the Apps & features entry, the HelloGlass sample in Documents, the settings file and the installed languages and tools. Missing items are put back; your own projects and settings are never overwritten.
+- Setup keeps a backup copy of itself in %LOCALAPPDATA%\code18\Setup. If both copies are gone, .code 18 downloads Setup of its own version from GitHub, so Repair can always be opened.
+- Updates and Repair no longer fail with error 403 when the GitHub API limit is reached; the release is then read from the release page instead.
+- The result of Repair stays open and lists what was restored.
+- The Installed version row shows the .code 18 Setup logo.
+- All new Setup and editor texts are translated into every finished language.
+
 ## 18.1.18
 
 - Repair page: the row "Check for updates" is now "Updates" with the information icon of the editor.

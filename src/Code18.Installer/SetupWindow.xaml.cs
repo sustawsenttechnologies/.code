@@ -404,6 +404,7 @@ public partial class SetupWindow : Window
         _installed = product;
         _steps = [Step.Repair, Step.Finish];
         SetStep(Step.Repair, compact: true, animate: false);
+        FixVersionIcon.Source = IconFactory.CreateImage(Code18Icon.Setup, 16);
         FixProductIcon.Source = IconFactory.CreateImage(product.Mode == InstallMode.Full ? Code18Icon.Ide : Code18Icon.Runtime, 16);
         FixSource.Text = Loc.T("setup.upd.source", UpdateFeed.Repository);
         FixVersion.Text = $"{product.Version}  ·  {Loc.T(product.Mode == InstallMode.Full ? "setup.mode.full" : "setup.mode.redist")}";
@@ -1046,21 +1047,26 @@ public partial class SetupWindow : Window
             }
             case ResultKind.Repaired when _repairReport is { } report:
             {
-                int fixedCount = report.Restored.Count + report.Replaced.Count;
-                SetBadge(green, check);
+                int fixedCount = report.Restored.Count + report.Replaced.Count + report.Fixed.Count;
+                SetBadge(report.Problems.Count > 0 ? amber : green, report.Problems.Count > 0 ? bang : check);
                 ResultTitle.Text = Loc.T(fixedCount > 0 ? "setup.fix.done.title" : "setup.fix.ok.title");
-                ResultText.Text = Loc.T("setup.fix.done.text", report.Checked, report.Restored.Count, report.Replaced.Count);
-                if (fixedCount > 0)
+                ResultText.Text = Loc.T("setup.fix.done.text2", report.Checked, report.Restored.Count, report.Replaced.Count, report.Fixed.Count);
+                var names = report.Restored.Concat(report.Replaced).Concat(report.Fixed).ToList();
+                if (names.Count > 0)
                 {
-                    var names = report.Restored.Concat(report.Replaced).ToList();
-                    ResultExtra.Text = string.Join(Environment.NewLine, names.Take(6)) + (names.Count > 6 ? Environment.NewLine + Loc.T("setup.fix.more", names.Count - 6) : "");
+                    ResultExtra.Text = string.Join(Environment.NewLine, names.Take(7)) + (names.Count > 7 ? Environment.NewLine + Loc.T("setup.fix.more", names.Count - 7) : "");
                     ResultExtra.Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C));
                     ResultExtra.Visibility = Visibility.Visible;
+                }
+                if (report.Problems.Count > 0)
+                {
+                    ResultFailed.Text = string.Join(Environment.NewLine, report.Problems) + Environment.NewLine + Loc.T("setup.fix.tools.hint");
+                    ResultFailed.Visibility = Visibility.Visible;
                 }
                 bool ideMode = _installed?.Mode != InstallMode.Redistributable;
                 PrimaryButton.Content = Loc.T(ideMode ? "setup.result.launchIde" : "setup.result.launchRedist");
                 SecondaryButton.Content = Loc.T("setup.closeButton");
-                DelayClose();
+                if (_options.Passive) DelayClose();
                 break;
             }
             case ResultKind.Uninstalled:

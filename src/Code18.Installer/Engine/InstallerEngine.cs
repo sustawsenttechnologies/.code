@@ -193,6 +193,7 @@ public sealed class InstallerEngine(InstallOptions options)
         Directory.CreateDirectory(icons);
         IconFactory.WriteAll(icons);
         CopySetup(dir);
+        BackupSetup(Path.Combine(dir, SetupExe), options.AllUsers);
         progress.Report(new(0.86, Loc.T("setup.status.languages"), "Languages\\*.json"));
         InstallLanguagePacks(dir, options.Language, options.LanguagePacks);
 
@@ -288,6 +289,75 @@ public sealed class InstallerEngine(InstallOptions options)
         return Directory.Exists(folder)
             ? Directory.EnumerateFiles(folder, "*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>().ToList()
             : [];
+    }
+
+    /// <summary>
+    /// A second copy of Setup outside the installation folder: Setup is what repairs .code 18, so it must survive
+    /// when the installation folder is damaged. The IDE falls back to it, and downloads Setup when both are gone.
+    /// </summary>
+    public static string SetupBackupPath(bool allUsers) => Path.Combine(
+        Environment.GetFolderPath(allUsers ? Environment.SpecialFolder.CommonApplicationData : Environment.SpecialFolder.LocalApplicationData),
+        "code18", "Setup", "Code18Setup.exe");
+
+    public static void BackupSetup(string setup, bool allUsers)
+    {
+        try
+        {
+            string backup = SetupBackupPath(allUsers);
+            if (!File.Exists(setup) || string.Equals(Path.GetFullPath(setup), backup, StringComparison.OrdinalIgnoreCase)) return;
+            Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+            File.Copy(setup, backup, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>
+    /// Repair outside the installation folder: file types, App Paths, the Start menu shortcut and the Apps &amp; features
+    /// entry. Only what is missing or points elsewhere is written again; returns what was put back.
+    /// </summary>
+    public List<string> RepairSystem(InstalledProduct product, long bytes)
+    {
+        var done = new List<string>();
+        string dir = product.Directory;
+        bool ide = product.Mode == InstallMode.Full;
+        string ideExe = Path.Combine(dir, IdeExe);
+        string setup = Path.Combine(dir, SetupExe);
+        bool Has(string key, string name, Func<string, bool> ok)
+        {
+            using var k = Root.OpenSubKey(key);
+            return k?.GetValue(name) is string v && ok(v);
+        }
+        bool PointsToIde(string v) => v.Contains(ideExe, StringComparison.OrdinalIgnoreCase);
+
+        if (ide)
+        {
+            bool types = FileTypes.All(t => Has(@"Software\Classes\" + t.Ext, "", v => v == t.ProgId)
+                                         && Has($@"Software\Classes\{t.ProgId}\shell\open\command", "", PointsToIde));
+            if (!types)
+            {
+                RegisterFileTypes(dir, ide);
+                done.Add(Loc.T("setup.fix.item.types"));
+            }
+            if (!Has(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe", "", PointsToIde))
+            {
+                RegisterApplication(dir, ide);
+                done.Add(Loc.T("setup.fix.item.appPath"));
+            }
+            string link = Path.Combine(StartMenuFolder, ShortcutNames[0]);
+            if (!File.Exists(link))
+            {
+                Directory.CreateDirectory(StartMenuFolder);
+                ShellLink.Create(link, ideExe, iconPath: ideExe, description: Loc.T("setup.lnk.ide"));
+                done.Add(Loc.T("setup.fix.item.startMenu"));
+            }
+        }
+        if (!Has(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName, "UninstallString", v => v.Contains(setup, StringComparison.OrdinalIgnoreCase)))
+        {
+            WriteUninstallEntry(dir, ide, bytes, product.Version);
+            done.Add(Loc.T("setup.fix.item.uninstall"));
+        }
+        if (done.Count > 0) SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
+        return done;
     }
 
     private static void CopySetup(string dir)
@@ -434,13 +504,13 @@ public sealed class InstallerEngine(InstallOptions options)
         }
     }
 
-    private void WriteUninstallEntry(string dir, bool ide, long bytes)
+    private void WriteUninstallEntry(string dir, bool ide, long bytes, string? version = null)
     {
         using var key = Root.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName);
         string setup = Path.Combine(dir, SetupExe);
         string scope = options.AllUsers ? " /allusers" : "";
         key.SetValue("DisplayName", ide ? ProductName : RedistName);
-        key.SetValue("DisplayVersion", Version);
+        key.SetValue("DisplayVersion", version ?? Version);
         key.SetValue("Publisher", ".code 18");
         key.SetValue("DisplayIcon", $"\"{Path.Combine(dir, "Icons", IconFactory.FileNames[ide ? Code18Icon.Ide : Code18Icon.Runtime])}\"");
         key.SetValue("InstallLocation", dir);
@@ -555,6 +625,7 @@ public sealed class InstallerEngine(InstallOptions options)
         Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe", false);
         Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName, false);
         Root.DeleteSubKeyTree(@"Software\code18", false);
+        TryDeleteDirectory(Path.GetDirectoryName(SetupBackupPath(options.AllUsers))!);
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
 
         progress.Report(new(0.50, Loc.T("setup.status.removeFiles"), dir));

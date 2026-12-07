@@ -16,6 +16,9 @@ public static class SetupLauncher
         if (ToolchainPaths.InstallDirectory is { } install) candidates.Add(Path.Combine(install, "Setup", "Code18Setup.exe"));
         string baseDir = AppContext.BaseDirectory;
         candidates.Add(Path.GetFullPath(Path.Combine(baseDir, "..", "Setup", "Code18Setup.exe")));
+        // The second copy Setup keeps outside the installation (Setup repairs .code 18, so it must not get lost).
+        candidates.Add(BackupPath(false));
+        candidates.Add(BackupPath(true));
         // Development layout: src\<app>\bin\<cfg>\<tfm> -> src\Code18.Installer\bin\<cfg>\<tfm>
         var dir = new DirectoryInfo(baseDir.TrimEnd('\\'));
         if (dir.Parent?.Parent?.Parent?.Parent is { } src)
@@ -30,17 +33,72 @@ public static class SetupLauncher
     /// <param name="update">Look for a newer release of .code 18 (Setup /update).</param>
     public static bool Open(IEnumerable<string>? select = null, bool languages = false, bool update = false, bool repair = false)
     {
-        string? setup = FindSetup();
-        if (setup is null) return false;
-        var psi = new ProcessStartInfo(setup) { UseShellExecute = true };
-        psi.ArgumentList.Add(repair ? "/repair" : update ? "/update" : languages ? "/langpage" : "/modify");
+        var args = new List<string> { repair ? "/repair" : update ? "/update" : languages ? "/langpage" : "/modify" };
         var ids = select?.ToList() ?? [];
-        if (ids.Count > 0) psi.ArgumentList.Add("/select=" + string.Join(',', ids));
+        if (ids.Count > 0) args.Add("/select=" + string.Join(',', ids));
+        var context = SynchronizationContext.Current;
+        if (FindSetup() is { } setup) return Start(setup, args, context);
+
+        // Setup is gone from the installation and from its backup: get the Setup of this version from GitHub again.
+        _ = Task.Run(async () =>
+        {
+            string? restored = await DownloadAsync();
+            void Run()
+            {
+                if (restored is null || !Start(restored, args, context)) OpenReleases();
+            }
+            if (context is not null) context.Post(_ => Run(), null);
+            else Run();
+        });
+        return true;
+    }
+
+    private static string BackupPath(bool allUsers) => Path.Combine(
+        Environment.GetFolderPath(allUsers ? Environment.SpecialFolder.CommonApplicationData : Environment.SpecialFolder.LocalApplicationData),
+        "code18", "Setup", "Code18Setup.exe");
+
+    private static string Repository =>
+        System.Reflection.Assembly.GetEntryAssembly()?.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+            .OfType<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "UpdateRepository")?.Value is { Length: > 0 } r
+            ? r : "sustawsenttechnologies/.code";
+
+    /// <summary>Downloads Code18Setup.exe of the running version into the backup place; null when it is not available.</summary>
+    private static async Task<string?> DownloadAsync()
+    {
+        try
+        {
+            var version = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(18, 0, 0);
+            string url = $"https://github.com/{Repository}/releases/download/v{version.ToString(3)}/Code18Setup.exe";
+            string target = BackupPath(false);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            using var http = ResolveContext.CreateClient();
+            using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+            string part = target + ".part";
+            await using (var file = File.Create(part)) await response.Content.CopyToAsync(file);
+            File.Move(part, target, overwrite: true);
+            return target;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or TaskCanceledException)
+        {
+            return null;
+        }
+    }
+
+    private static void OpenReleases()
+    {
+        try { Process.Start(new ProcessStartInfo($"https://github.com/{Repository}/releases") { UseShellExecute = true })?.Dispose(); }
+        catch (Win32Exception) { }
+    }
+
+    private static bool Start(string setup, List<string> args, SynchronizationContext? context)
+    {
+        var psi = new ProcessStartInfo(setup) { UseShellExecute = true };
+        foreach (string a in args) psi.ArgumentList.Add(a);
         try
         {
             var process = Process.Start(psi);
             if (process is null) return false;
-            var context = SynchronizationContext.Current;
             _ = Task.Run(async () =>
             {
                 await process.WaitForExitAsync();

@@ -5,13 +5,19 @@ using Code18.Branding;
 
 namespace Code18.Installer.Engine;
 
-/// <summary>What a repair found: files checked, and the ones put back (missing) or replaced (changed).</summary>
-public sealed record RepairReport(int Checked, IReadOnlyList<string> Restored, IReadOnlyList<string> Replaced);
+/// <summary>
+/// What a repair found: files checked, the ones put back (missing) or replaced (changed), system entries written again
+/// (registry, shortcuts, Setup copy, settings) and problems Repair cannot solve itself (a removed toolchain).
+/// </summary>
+public sealed record RepairReport(int Checked, IReadOnlyList<string> Restored, IReadOnlyList<string> Replaced,
+                                  IReadOnlyList<string> Fixed, IReadOnlyList<string> Problems);
 
 /// <summary>
 /// Repairs an installation without reinstalling it: every product file is compared with the release of the
 /// installed version (downloaded from GitHub) and only missing or changed files are written again.
-/// User data (%APPDATA%\code18, projects, settings) and installed toolchains are never touched.
+/// Everything else .code 18 puts on the computer is checked as well: the Setup copy, file types, App Paths, Start menu
+/// shortcut, Apps &amp; features entry, the sample project in Documents, the settings file and installed toolchains.
+/// Projects and settings are never overwritten. Any new place .code 18 writes to must be added here too.
 /// </summary>
 public static class Repair
 {
@@ -103,8 +109,71 @@ public static class Repair
             Check(Path.Combine("Icons", Path.GetFileName(ico)), () => File.OpenRead(ico), new FileInfo(ico).Length);
         try { Directory.Delete(fresh, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
+        // ---- 4. everything outside the installation folder (0.96 .. 1)
+        var fixedItems = new List<string>();
+        var problems = new List<string>();
+
+        // Setup repairs .code 18, so it is kept twice: in the installation and in the user's application data.
+        progress.Report(new(0.96, Loc.T("setup.fix.system"), InstallerEngine.SetupBackupPath(product.AllUsers)));
+        string backup = InstallerEngine.SetupBackupPath(product.AllUsers);
+        checkedCount++;
+        if (!File.Exists(backup) || new FileInfo(backup).Length != new FileInfo(setup).Length || !SameHash(backup, () => File.OpenRead(setup)))
+        {
+            Write(backup, () => File.OpenRead(setup));
+            fixedItems.Add(Loc.T("setup.fix.item.backup"));
+        }
+
+        // File types, App Paths, Start menu shortcut, Apps & features entry.
+        progress.Report(new(0.97, Loc.T("setup.fix.system"), Loc.T("setup.fix.item.registry")));
+        checkedCount += 4;
+        fixedItems.AddRange(new InstallerEngine(new InstallOptions { AllUsers = product.AllUsers, DesktopShortcut = false })
+            .RepairSystem(product, Breakdown(dir).Sum(p => p.Bytes)));
+
+        // The sample project in Documents: missing files come back, files the user changed stay as they are.
+        string sample = Path.Combine(dir, "IDE", "Samples", "HelloGlass");
+        string copy = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), ".code 18", "HelloGlass");
+        if (Directory.Exists(sample) && Directory.Exists(copy))
+        {
+            progress.Report(new(0.98, Loc.T("setup.fix.system"), copy));
+            foreach (string f in Directory.EnumerateFiles(sample, "*", SearchOption.AllDirectories))
+            {
+                string rel = Path.GetRelativePath(sample, f);
+                string target = Path.Combine(copy, rel);
+                checkedCount++;
+                if (File.Exists(target)) continue;
+                Write(target, () => File.OpenRead(f));
+                restored.Add(Path.Combine(@"Documents\.code 18\HelloGlass", rel));
+            }
+        }
+
+        // Settings: a file that is no longer valid JSON is kept as ide.json.broken; the IDE then starts with defaults.
+        string settings = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "code18", "ide.json");
+        if (File.Exists(settings))
+        {
+            checkedCount++;
+            try
+            {
+                using var s = File.OpenRead(settings);
+                System.Text.Json.JsonDocument.Parse(s).Dispose();
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                File.Move(settings, settings + ".broken", overwrite: true);
+                fixedItems.Add(Loc.T("setup.fix.item.settings"));
+            }
+        }
+
+        // Languages and tools installed by .code 18: their folders must still exist (reinstalling is done in Setup).
+        Code18.Toolchains.ToolchainPaths.SetRoot(Path.Combine(dir, "Toolchains"));
+        foreach (var t in Code18.Toolchains.ToolchainState.Load())
+        {
+            checkedCount++;
+            if (!File.Exists(t.Executable) && !Directory.Exists(t.Home))
+                problems.Add(Loc.T("setup.fix.item.tool", Code18.Toolchains.ToolchainCatalog.Get(t.Id)?.Name ?? t.Id));
+        }
+
         progress.Report(new(1.0, "", ""));
-        return new RepairReport(checkedCount, restored, replaced);
+        return new RepairReport(checkedCount, restored, replaced, fixedItems, problems);
     }
 
     private static byte[]? Resource(Assembly asm, string name)

@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -33,7 +33,55 @@ public static class UpdateFeed
     public static Task<UpdateRelease?> FindVersionAsync(HttpClient http, string version, CancellationToken ct) =>
         GetAsync(http, "tags/v" + Parse(version).ToString(3), null, ct);
 
+    /// <summary>
+    /// The GitHub API answers 403 when too many requests came from one address (60 an hour without signing in).
+    /// The release pages and downloads have no such limit, so the release is then read from them instead.
+    /// </summary>
     private static async Task<UpdateRelease?> GetAsync(HttpClient http, string which, Version? newerThan, CancellationToken ct)
+    {
+        try
+        {
+            return await GetFromApiAsync(http, which, newerThan, ct);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests)
+        {
+            return await GetFromWebAsync(http, which, newerThan, ct);
+        }
+    }
+
+    private static async Task<UpdateRelease?> GetFromWebAsync(HttpClient http, string which, Version? newerThan, CancellationToken ct)
+    {
+        Version version;
+        if (which == "latest")
+        {
+            // github.com/<repo>/releases/latest redirects to .../releases/tag/v<version>.
+            using var page = await http.GetAsync($"https://github.com/{Repository}/releases/latest", HttpCompletionOption.ResponseHeadersRead, ct);
+            if (page.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            page.EnsureSuccessStatusCode();
+            version = Parse(page.RequestMessage?.RequestUri?.Segments.LastOrDefault());
+            if (version.Major == 0) return null;
+        }
+        else version = Parse(which["tags/".Length..]);
+        if (newerThan is not null && version <= newerThan) return null;
+
+        string tag = "v" + version.ToString(3);
+        string url = $"https://github.com/{Repository}/releases/download/{tag}/{AssetName}";
+        using var head = new HttpRequestMessage(HttpMethod.Head, url);
+        using var asset = await http.SendAsync(head, ct);
+        if (asset.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+        asset.EnsureSuccessStatusCode();
+        string notes = "";
+        try
+        {
+            string changelog = await http.GetStringAsync($"https://raw.githubusercontent.com/{Repository}/{tag}/CHANGELOG.md", ct);
+            notes = System.Text.RegularExpressions.Regex.Match(changelog.Replace("\r", ""),
+                $@"(?ms)^## {System.Text.RegularExpressions.Regex.Escape(version.ToString(3))}\b[^\n]*\n(.*?)(?=^## |\z)").Groups[1].Value.Trim();
+        }
+        catch (HttpRequestException) { }
+        return new UpdateRelease(version, url, asset.Content.Headers.ContentLength ?? 0, null, CleanNotes(notes), null);
+    }
+
+    private static async Task<UpdateRelease?> GetFromApiAsync(HttpClient http, string which, Version? newerThan, CancellationToken ct)
     {
         if (Repository.Length == 0) throw new InstallerException(Loc.T("setup.upd.notConfigured"));
         using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repository}/releases/{which}");
@@ -78,7 +126,7 @@ public static class UpdateFeed
                 progress(done, Math.Max(total, 1));
             }
         }
-        bool ok = new FileInfo(path).Length == release.Size;
+        bool ok = release.Size <= 0 || new FileInfo(path).Length == release.Size;
         if (ok && release.Sha256 is { } expected)
         {
             using var f = File.OpenRead(path);

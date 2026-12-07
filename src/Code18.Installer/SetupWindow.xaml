@@ -726,7 +726,7 @@
                             </Border>
                             <Border Style="{StaticResource Row}">
                                 <DockPanel>
-                                    <Image Style="{StaticResource Ico}" Source="{StaticResource Icon.Code18File}" />
+                                    <Image x:Name="FixVersionIcon" Style="{StaticResource Ico}" />
                                     <TextBlock Style="{StaticResource Label}" Text="{b:Tr setup.fix.version}" />
                                     <TextBlock x:Name="FixVersion" Foreground="#FF16324F" />
                                 </DockPanel>
