@@ -415,17 +415,42 @@
                             </DockPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource ThemeOption}" GroupName="WindowTheme" Tag="{b:Tr ide.menu.theme.aeroDark}" Uid="Aero Dark" Checked="WindowTheme_Checked">
-                            <DockPanel Background="#FF102540">
-                                <Border Style="{StaticResource MiniTitle}" Background="{StaticResource Glass.TitleBackground}" />
-                                <Border DockPanel.Dock="Top" Height="7" Background="#FF1C3A5F" />
-                                <Border DockPanel.Dock="Top" Height="9" Background="#FF173356" BorderBrush="#FF0B1E36" BorderThickness="0,0,0,1" />
-                                <Border DockPanel.Dock="Bottom" Height="6" Background="{StaticResource Glass.Accent}" />
-                                <Border DockPanel.Dock="Right" Width="58" Background="#FF13263D" BorderBrush="#FF2A4D78" BorderThickness="1,0,0,0" />
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Top" Height="9" Width="44" HorizontalAlignment="Left" Background="{StaticResource Glass.AccentFill}" Margin="3,2,0,0" />
-                                    <Border Background="#FF1E1E1E" BorderBrush="#FF2A4D78" BorderThickness="0,1,0,0" />
+                            <Grid>
+                                <DockPanel Background="#FF102540">
+                                    <Border Style="{StaticResource MiniTitle}" Background="{StaticResource Glass.TitleBackground}" />
+                                    <Border DockPanel.Dock="Top" Height="7" Background="#FF1C3A5F" />
+                                    <Border DockPanel.Dock="Top" Height="9" Background="#FF173356" BorderBrush="#FF0B1E36" BorderThickness="0,0,0,1" />
+                                    <Border DockPanel.Dock="Bottom" Height="6" Background="{StaticResource Glass.Accent}" />
+                                    <Border DockPanel.Dock="Right" Width="58" Background="#FF13263D" BorderBrush="#FF2A4D78" BorderThickness="1,0,0,0" />
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Top" Height="9" Width="44" HorizontalAlignment="Left" Background="{StaticResource Glass.AccentFill}" Margin="3,2,0,0" />
+                                        <Border Background="#FF1E1E1E" BorderBrush="#FF2A4D78" BorderThickness="0,1,0,0" />
+                                    </DockPanel>
                                 </DockPanel>
-                            </DockPanel>
+                                <!-- Beta sash across the top-right corner of the preview (clipped by the preview frame). -->
+                                <Border Width="96" Height="18" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,13,-26,0"
+                                        RenderTransformOrigin="0.5,0.5" BorderThickness="0,1,0,1" IsHitTestVisible="False">
+                                    <Border.RenderTransform><RotateTransform Angle="45" /></Border.RenderTransform>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#FFFAC864" Offset="0" />
+                                            <GradientStop Color="#FFF2A633" Offset="0.5" />
+                                            <GradientStop Color="#FFE58D1A" Offset="0.51" />
+                                            <GradientStop Color="#FFD27812" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.BorderBrush>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#CCFFEBC4" Offset="0" />
+                                            <GradientStop Color="#FF9A5208" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.BorderBrush>
+                                    <Border.Effect><DropShadowEffect Direction="270" ShadowDepth="1" BlurRadius="4" Opacity="0.35" /></Border.Effect>
+                                    <TextBlock Text="{b:Tr ide.beta}" Foreground="White" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Effect><DropShadowEffect Direction="270" ShadowDepth="1" BlurRadius="1" Opacity="0.45" Color="#FF6B3500" /></TextBlock.Effect>
+                                    </TextBlock>
+                                </Border>
+                            </Grid>
                         </RadioButton>
                     </WrapPanel>
                     <TextBlock Style="{StaticResource PageTitle}" FontSize="15" Text="{b:Tr ide.menu.editorTheme}" Margin="0,18,0,4" />

@@ -270,9 +270,32 @@ public partial class SetupWindow : Window
                 _folderCustomized = true;
             }
             InstallButton.Content = Loc.T("setup.update");
+            FixInstallButton.Visibility = Visibility.Visible;
         }
         FolderText.Text = _options.InstallDirectory;
         RefreshTexts();
+    }
+
+    /// <summary>.code 18 is installed: opens the Repair page (in an elevated copy when it is installed for all users).</summary>
+    private void FixInstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (InstallerEngine.FindInstalled() is not { } existing) return;
+        if (existing.AllUsers && !InstallOptions.IsAdministrator())
+        {
+            _options.Repair = true;
+            _options.AllUsers = true;
+            Hide();
+            int? code = App.RelaunchElevated(_options);
+            if (code is null)
+            {
+                _options.Repair = false;
+                Show();
+                return; // UAC declined: stay on this page
+            }
+            Application.Current.Shutdown(code.Value);
+            return;
+        }
+        ShowFixPage(existing);
     }
 
     private void AllUsers_Changed(object sender, RoutedEventArgs e)

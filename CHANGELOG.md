@@ -2,6 +2,13 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.20
+
+- The built-in translation editor was removed. Settings > Language > Help Translate now opens TRANSLATING.md on GitHub: every language with its progress, an edit link for each file (GitHub makes the pull request) and a form to ask for a new language.
+- Setup shows Fix installation next to Update when .code 18 is installed; it opens the Repair page.
+- Aero Dark is marked as a beta: a ribbon on its tile in Settings > Themes and "Beta" next to it in View > Window theme.
+- Build.cmd builds a development Setup into the builds folder without publishing it; a Git hook refuses secrets, licences and build output in commits.
+
 ## 18.1.19
 
 - Repair now checks every place .code 18 keeps files: the program folder, the Setup backup copy, file types, App Paths, the Start menu shortcut, the Apps & features entry, the HelloGlass sample in Documents, the settings file and the installed languages and tools. Missing items are put back; your own projects and settings are never overwritten.

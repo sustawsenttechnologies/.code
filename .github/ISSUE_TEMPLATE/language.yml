@@ -1,0 +1,36 @@
+name: New language
+description: Ask for a new interface language of .code 18.
+title: "Language: "
+labels: [translation]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: Its name in English and in the language itself.
+      placeholder: Czech (Čeština)
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Code
+      description: Language and region, as Windows names them.
+      placeholder: cs-CZ
+    validations:
+      required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: Will you translate it?
+      options:
+        - Yes, I will translate it
+        - I can help with a part of it
+        - No, I am asking for it
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything the translators should know (regional words, plural forms).

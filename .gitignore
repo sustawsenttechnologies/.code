@@ -2,8 +2,14 @@ bin/
 obj/
 artifacts/
 dist/
+builds/
 .vs/
 *.user
 samples/**/bin/
 licenses/
 secrets/
+*.pfx
+*.p12
+*.pem
+*.snk
+.env

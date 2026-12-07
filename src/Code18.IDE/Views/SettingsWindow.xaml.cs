@@ -127,7 +127,8 @@ public partial class SettingsWindow : Window
 
     private void LanguagePage_Click(object sender, RoutedEventArgs e) => OpenSetup(languages: true);
 
-    private void Translate_Click(object sender, RoutedEventArgs e) => TranslateWindow.Open(Repository);
+    /// <summary>Translations are made on GitHub: the guide lists every language with its progress and edit links.</summary>
+    private void Translate_Click(object sender, RoutedEventArgs e) => OpenUrl($"https://github.com/{Repository}/blob/main/TRANSLATING.md");
 
     // ---------------------------------------------------------------- updates
 

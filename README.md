@@ -52,8 +52,8 @@ language normally runs. When a single file is more convenient, the same project 
   after an update.
 - **Localized.** 18 interface languages with regional variants. English, Polish, Spanish and French are complete,
   including the Instructions pages; more languages are on the way.
-- **Help translate.** A built-in translation editor (Settings > Language > Help Translate) shows how complete each language is,
-  counting the interface and the Instructions pages, and marks finished languages.
+- **Help translate.** Translations are made on GitHub: [TRANSLATING.md](TRANSLATING.md) lists every language with its
+  progress and an edit link for each file. Settings > Language > Help Translate opens it.
 
 ## Screenshots
 
@@ -137,6 +137,15 @@ dotnet publish src/Code18.Installer -c Release
 ```
 
 In Visual Studio, open `Code18.sln`, right-click **Code18.Installer** and choose **Publish**.
+
+`Build.cmd` (or `Build.ps1` in PowerShell 7) does the same and keeps the five newest development builds in `builds`:
+
+```powershell
+.\Build.ps1          # Setup of the current version
+.\Build.ps1 -Run     # build and start Setup
+.\Build.ps1 -Repair  # build and open Repair
+.\Build.ps1 -Ide     # build the editor only and start it
+```
 ## Repository layout
 
 | Path | Contents |
@@ -201,15 +210,14 @@ base language.
    `code18:` links and code blocks unchanged.
 5. Add the code to the list in `src/Code18.Branding/Loc.cs` and open a pull request.
 
-The easiest way is **Settings > Language > Help Translate** in the IDE. It lists every language with its completion percentage,
-which counts the interface strings and the Instructions pages together, weighted by the length of the English text.
-Languages at 100 % are marked as finished.
+To translate in the browser, see [TRANSLATING.md](TRANSLATING.md): it lists every language with its progress and opens
+each file in the GitHub editor, which makes the pull request for you.
 
 ### Settings: Language, Themes and Updates
 
 Settings has three pages next to the product page. **Themes** chooses the window theme (Aero or Aero Dark) and the
-editor theme; each option shows a small preview, and the change applies at once without a restart. **Language** shows the current language, every available and planned
-language, and tiles that open Setup on the language page or the translation folder on GitHub. **Updates** shows the
+editor theme (Aero Dark is a beta); each option shows a small preview, and the change applies at once without a restart. **Language** shows the current language, every available and planned
+language, and tiles that open Setup on the language page or the translation guide on GitHub. **Updates** shows the
 installed version and tiles that check for updates, open the release notes or modify the installation. Updating always
 runs through Setup, the same as Help > Check for updates.
 

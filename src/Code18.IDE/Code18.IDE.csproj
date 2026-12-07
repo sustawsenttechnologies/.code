@@ -35,22 +35,9 @@
     <Content Include="..\..\docs\instructions\**\*.md" LinkBase="Instructions" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Development builds see every language pack; Setup installs only the chosen ones next to the IDE (build.ps1 leaves these out). -->
     <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
-    <!-- Translation editor and release notes: every pack and the changelog are built in. -->
-    <EmbeddedResource Include="..\..\languages\*.json" LogicalName="Code18.Translate.%(Filename).json" />
+    <!-- Release notes window: the changelog is built in. -->
     <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="Code18.Changelog.md" />
   </ItemGroup>
-  <!-- List of all Instructions pages in the repository (the translation editor tells finished languages by it, also
-       when only some languages are installed). -->
-  <Target Name="Code18DocsIndex" BeforeTargets="BeforeBuild">
-    <ItemGroup>
-      <_Code18Doc Include="..\..\docs\instructions\**\*.md" />
-      <_Code18Doc Update="@(_Code18Doc)" Size="$([System.IO.File]::ReadAllText('%(FullPath)').Length)" />
-    </ItemGroup>
-    <WriteLinesToFile File="$(IntermediateOutputPath)docs-index.txt" Lines="@(_Code18Doc->'%(RecursiveDir)%(Filename)|%(Size)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
-    <ItemGroup>
-      <EmbeddedResource Include="$(IntermediateOutputPath)docs-index.txt" LogicalName="Code18.DocsIndex.txt" />
-    </ItemGroup>
-  </Target>
   <ItemGroup>
     <None Include="..\..\languages\*.json" LinkBase="Languages" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
   </ItemGroup>

@@ -52,6 +52,7 @@
 
     "setup.install": "_Installer",
     "setup.update": "_Mettre à jour",
+    "setup.fixInstall": "_Réparer l'installation",
     "setup.back": "_Précédent",
     "setup.apply": "_Appliquer",
     "setup.skip": "_Ignorer",
@@ -190,7 +191,49 @@
     "ide.menu.editorTheme": "Thème de l'éditeur",
     "ide.menu.theme.dark": "Sombre",
     "ide.menu.theme.light": "Clair",
-    "ide.menu.theme.aeroDark": "Aero sombre (Liquid Glass)",
+    "ide.menu.theme.aeroDark": "Aero sombre (Liquid Glass)",
+    "ide.beta": "Bêta",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     "set.change.repair.desc": "Vérifie chaque fichier du programme par rapport à votre version et corrige les fichiers manquants ou endommagés. Vos projets et paramètres restent inchangés.",
     "set.change.repair": "Réparer .code 18 (2018)",
     "set.change.tools.desc": "Installez des compilateurs, des environnements d'exécution et des modules linguistiques, ou supprimez ceux dont vous n'avez plus besoin.",
@@ -641,7 +684,7 @@
     "set.lang.packs": "Modules linguistiques",
     "set.lang.packs.desc": "Téléchargez ou supprimez des modules linguistiques. Chaque module est un petit fichier.",
     "set.lang.translate": "Aider à traduire",
-    "set.lang.translate.desc": "Traduisez .code 18 dans l'éditeur intégré et envoyez-le pour relecture.",
+    "set.lang.translate.desc": "Traduisez .code 18 sur GitHub : chaque langue avec sa progression et un lien de modification pour chaque fichier.",
     "set.lang.all": "Toutes les langues",
     "set.lang.all.desc": "Les langues traduites peuvent être installées depuis l'installation. Les langues prévues arriveront avec les prochaines mises à jour.",
     "set.lang.state.current": "En cours d'utilisation",
@@ -671,35 +714,9 @@
     "set.theme.window.desc": "Couleurs du cadre de la fenêtre, des panneaux et des onglets.",
     "set.theme.editor.desc": "Couleurs du code dans l'éditeur.",
     "set.theme.menu": "Les deux thèmes peuvent aussi être modifiés dans le menu Affichage.",
-    "tr.finished": "Terminé",
     "chg.versions": "Versions",
     "chg.installed": "Installée",
     "chg.subtitle": "{0} versions, {1} modifications. La plus récente est en haut.",
-    "chg.footer": "Version installée : {0}",
-    "tr.title": "Aidez à traduire .code 18",
-    "tr.subtitle": "Choisissez une langue, traduisez les textes à côté des originaux anglais et envoyez-les pour relecture.",
-    "tr.language": "Langue",
-    "tr.search": "Rechercher des clés et des textes",
-    "tr.filter.all": "Tous",
-    "tr.filter.missing": "Non traduits",
-    "tr.filter.edited": "Modifiés par vous",
-    "tr.filter.warnings": "À vérifier",
-    "tr.progress": "{0} sur {1} traduits",
-    "tr.progress.edited": "{0} sur {1} traduits, {2} modifiés",
-    "tr.warn.placeholders": "Conservez ces espaces réservés : {0}",
-    "tr.draft.none": "Vos modifications sont enregistrées sur cet ordinateur au fil de la saisie.",
-    "tr.draft.restored": "Votre brouillon précédent pour cette langue a été restauré.",
-    "tr.draft.saved": "Brouillon enregistré à {0}.",
-    "tr.saveFile": "Enregistrer dans un fichier...",
-    "tr.send": "Envoyer pour relecture",
-    "tr.send.title": "Envoyer votre traduction pour relecture",
-    "tr.send.text": "Votre traduction a été copiée dans le Presse-papiers. Elle est envoyée au dépôt .code 18 sur GitHub sous forme de pull request pour le fichier {0}. Chaque traduction est relue avant de paraître dans une mise à jour.",
-    "tr.send.warnings": "Textes à vérifier : {0}. Vous pouvez quand même les envoyer ; les relecteurs les verront.",
-    "tr.send.step1": "1. Sélectionnez Ouvrir GitHub et connectez-vous. GitHub crée votre propre copie du dépôt.",
-    "tr.send.step2": "2. Sélectionnez tout le texte du fichier et collez la traduction (Ctrl+V).",
-    "tr.send.step3": "3. Sélectionnez Propose changes, puis Create pull request.",
-    "tr.send.back": "Retour",
-    "tr.send.open": "Ouvrir GitHub",
-    "tr.locked": "Cette langue est terminée : l'interface et les Instructions sont traduites, ses textes ne peuvent donc plus être modifiés ici."
+    "chg.footer": "Version installée : {0}"
   }
 }

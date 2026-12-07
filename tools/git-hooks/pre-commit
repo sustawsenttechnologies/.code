@@ -1,0 +1,18 @@
+#!/bin/sh
+# Refuses commits that contain confidential or built files (installed by Build.ps1 as core.hooksPath).
+blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -iE '^(secrets|licenses|builds|dist|artifacts)/|\.(key|pfx|p12|pem|snk)$|(^|/)\.env$|(^|/)settings\.local\.json$')
+if [ -n "$blocked" ]; then
+  echo "Commit stopped: these files must not be committed:"
+  echo "$blocked" | sed 's/^/  /'
+  echo "Remove them with: git restore --staged <file>"
+  exit 1
+fi
+big=$(git diff --cached --name-only --diff-filter=ACMR | while read -r f; do
+  [ -f "$f" ] && [ "$(wc -c < "$f")" -gt 52428800 ] && echo "$f"
+done)
+if [ -n "$big" ]; then
+  echo "Commit stopped: files over 50 MB:"
+  echo "$big" | sed 's/^/  /'
+  exit 1
+fi
+exit 0

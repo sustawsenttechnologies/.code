@@ -52,6 +52,7 @@
 
     "setup.install": "_Install",
     "setup.update": "_Update",
+    "setup.fixInstall": "_Fix installation",
     "setup.back": "_Back",
     "setup.apply": "_Apply",
     "setup.skip": "_Skip",
@@ -190,7 +191,49 @@
     "ide.menu.editorTheme": "Editor Theme",
     "ide.menu.theme.dark": "Dark",
     "ide.menu.theme.light": "Light",
-    "ide.menu.theme.aeroDark": "Aero Dark (Liquid Glass)",
+    "ide.menu.theme.aeroDark": "Aero Dark (Liquid Glass)",
+    "ide.beta": "Beta",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     "set.change.repair.desc": "Check every program file against your version and fix missing or damaged files. Your projects and settings stay as they are.",
     "set.change.repair": "Repair .code 18 (2018)",
     "set.change.tools.desc": "Install compilers, runtimes and language packs, or remove the ones you no longer need.",
@@ -642,7 +685,7 @@
     "set.lang.packs": "Language Packs",
     "set.lang.packs.desc": "Download or remove language packs. Each pack is a small file.",
     "set.lang.translate": "Help Translate",
-    "set.lang.translate.desc": "Translate .code 18 in the built-in editor and send it for review.",
+    "set.lang.translate.desc": "Translate .code 18 on GitHub: every language with its progress, and an edit link for each file.",
     "set.lang.all": "All languages",
     "set.lang.all.desc": "Languages that are translated can be installed in Setup. Planned languages follow in later updates.",
     "set.lang.state.current": "In use",
@@ -672,35 +715,9 @@
     "set.theme.window.desc": "Colors of the window frame, panels and tabs.",
     "set.theme.editor.desc": "Colors of the code in the editor.",
     "set.theme.menu": "Both themes can also be changed in the View menu.",
-    "tr.finished": "Finished",
     "chg.versions": "Versions",
     "chg.installed": "Installed",
     "chg.subtitle": "{0} releases, {1} changes. The newest is at the top.",
-    "chg.footer": "Installed version: {0}",
-    "tr.title": "Help translate .code 18",
-    "tr.subtitle": "Pick a language, translate the texts next to the English originals and send them for review.",
-    "tr.language": "Language",
-    "tr.search": "Search keys and texts",
-    "tr.filter.all": "All",
-    "tr.filter.missing": "Not translated",
-    "tr.filter.edited": "Changed by you",
-    "tr.filter.warnings": "Needs attention",
-    "tr.progress": "{0} of {1} translated",
-    "tr.progress.edited": "{0} of {1} translated, {2} changed",
-    "tr.warn.placeholders": "Keep these placeholders: {0}",
-    "tr.draft.none": "Your changes are saved on this computer as you type.",
-    "tr.draft.restored": "Your earlier draft for this language was restored.",
-    "tr.draft.saved": "Draft saved at {0}.",
-    "tr.saveFile": "Save as File...",
-    "tr.send": "Send for Review",
-    "tr.send.title": "Send your translation for review",
-    "tr.send.text": "Your translation has been copied to the clipboard. It goes to the .code 18 repository on GitHub as a pull request for the file {0}. The maintainers check every translation before it is released in an update.",
-    "tr.send.warnings": "Texts that still need attention: {0}. You can send them anyway; the reviewers will see them.",
-    "tr.send.step1": "1. Select Open GitHub and sign in. GitHub makes your own copy of the repository.",
-    "tr.send.step2": "2. Select all text in the file and paste the translation (Ctrl+V).",
-    "tr.send.step3": "3. Select Propose changes, then Create pull request.",
-    "tr.send.back": "Back",
-    "tr.send.open": "Open GitHub",
-    "tr.locked": "This language is finished: the interface and the Instructions are translated, so its texts can no longer be changed here."
+    "chg.footer": "Installed version: {0}"
   }
 }

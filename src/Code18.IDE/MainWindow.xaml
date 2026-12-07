@@ -251,7 +251,7 @@
                         <Separator />
                         <MenuItem x:Name="DockThemeMenu" Header="{b:Tr ide.menu.windowTheme}">
                             <MenuItem Header="Aero (Liquid Glass)" Tag="Aero" Click="DockTheme_Click" />
-                            <MenuItem Header="{b:Tr ide.menu.theme.aeroDark}" Tag="Aero Dark" Click="DockTheme_Click" />
+                            <MenuItem Header="{b:Tr ide.menu.theme.aeroDark}" InputGestureText="{b:Tr ide.beta}" Tag="Aero Dark" Click="DockTheme_Click" />
                         </MenuItem>
                         <MenuItem x:Name="EditorThemeMenu" Header="{b:Tr ide.menu.editorTheme}">
                             <MenuItem Header="{b:Tr ide.menu.theme.dark}" Tag="dark" Click="EditorTheme_Click" />

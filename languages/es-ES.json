@@ -52,6 +52,7 @@
 
     "setup.install": "_Instalar",
     "setup.update": "_Actualizar",
+    "setup.fixInstall": "_Reparar instalación",
     "setup.back": "_Atrás",
     "setup.apply": "_Aplicar",
     "setup.skip": "_Omitir",
@@ -190,7 +191,49 @@
     "ide.menu.editorTheme": "Tema del editor",
     "ide.menu.theme.dark": "Oscuro",
     "ide.menu.theme.light": "Claro",
-    "ide.menu.theme.aeroDark": "Aero oscuro (Liquid Glass)",
+    "ide.menu.theme.aeroDark": "Aero oscuro (Liquid Glass)",
+    "ide.beta": "Beta",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     "set.change.repair.desc": "Comprueba cada archivo del programa con tu versión y corrige los que falten o estén dañados. Tus proyectos y la configuración no cambian.",
     "set.change.repair": "Reparar .code 18 (2018)",
     "set.change.tools.desc": "Instala compiladores, entornos de ejecución y paquetes de idioma, o quita los que ya no necesites.",
@@ -641,7 +684,7 @@
     "set.lang.packs": "Paquetes de idioma",
     "set.lang.packs.desc": "Descargue o quite paquetes de idioma. Cada paquete es un archivo pequeño.",
     "set.lang.translate": "Ayudar a traducir",
-    "set.lang.translate.desc": "Traduzca .code 18 en el editor integrado y envíelo para su revisión.",
+    "set.lang.translate.desc": "Traduce .code 18 en GitHub: cada idioma con su progreso y un enlace de edición para cada archivo.",
     "set.lang.all": "Todos los idiomas",
     "set.lang.all.desc": "Los idiomas traducidos se pueden instalar en la instalación. Los idiomas previstos llegarán en próximas actualizaciones.",
     "set.lang.state.current": "En uso",
@@ -671,35 +714,9 @@
     "set.theme.window.desc": "Colores del marco de la ventana, los paneles y las pestañas.",
     "set.theme.editor.desc": "Colores del código en el editor.",
     "set.theme.menu": "Ambos temas también se pueden cambiar en el menú Ver.",
-    "tr.finished": "Completado",
     "chg.versions": "Versiones",
     "chg.installed": "Instalada",
     "chg.subtitle": "{0} versiones, {1} cambios. La más reciente está arriba.",
-    "chg.footer": "Versión instalada: {0}",
-    "tr.title": "Ayude a traducir .code 18",
-    "tr.subtitle": "Elija un idioma, traduzca los textos junto a los originales en inglés y envíelos para su revisión.",
-    "tr.language": "Idioma",
-    "tr.search": "Buscar claves y textos",
-    "tr.filter.all": "Todos",
-    "tr.filter.missing": "Sin traducir",
-    "tr.filter.edited": "Cambiados por usted",
-    "tr.filter.warnings": "Requieren atención",
-    "tr.progress": "{0} de {1} traducidos",
-    "tr.progress.edited": "{0} de {1} traducidos, {2} cambiados",
-    "tr.warn.placeholders": "Mantenga estos marcadores: {0}",
-    "tr.draft.none": "Los cambios se guardan en este equipo mientras escribe.",
-    "tr.draft.restored": "Se ha restaurado su borrador anterior para este idioma.",
-    "tr.draft.saved": "Borrador guardado a las {0}.",
-    "tr.saveFile": "Guardar como archivo...",
-    "tr.send": "Enviar para revisión",
-    "tr.send.title": "Enviar la traducción para su revisión",
-    "tr.send.text": "La traducción se ha copiado al portapapeles. Llega al repositorio de .code 18 en GitHub como pull request del archivo {0}. Cada traducción se revisa antes de publicarse en una actualización.",
-    "tr.send.warnings": "Textos que requieren atención: {0}. Puede enviarlos igualmente; los revisores los verán.",
-    "tr.send.step1": "1. Seleccione Abrir GitHub e inicie sesión. GitHub crea su propia copia del repositorio.",
-    "tr.send.step2": "2. Seleccione todo el texto del archivo y pegue la traducción (Ctrl+V).",
-    "tr.send.step3": "3. Seleccione Propose changes y después Create pull request.",
-    "tr.send.back": "Atrás",
-    "tr.send.open": "Abrir GitHub",
-    "tr.locked": "Este idioma está terminado: la interfaz y las Instrucciones están traducidas, por lo que sus textos ya no se pueden cambiar aquí."
+    "chg.footer": "Versión instalada: {0}"
   }
 }
