@@ -14,3 +14,6 @@ secrets/
 *.snk
 .env
 INSTRUKCJA-LOKALNA.md
+
+# Local test files
+testing.*
