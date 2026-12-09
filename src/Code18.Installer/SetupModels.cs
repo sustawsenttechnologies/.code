@@ -121,7 +121,9 @@ public sealed class LanguageItem : Observable
 
     /// <summary>English name, shown only where it differs from the native one.</summary>
     public string SecondaryName => Info.EnglishName == Info.NativeName ? "" : Info.EnglishName;
-    public string SizeText => Info.Code == LanguageCatalog.Default ? Loc.T("setup.lang.builtin") : Loc.Size(Bytes);
+    public string SizeText => Info.Code == LanguageCatalog.Default ? Loc.T("setup.lang.builtin")
+        : LanguageCatalog.IsPartial(Info.Code) ? Loc.T("setup.lang.partial") + "  ·  " + Loc.Size(Bytes)
+        : Loc.Size(Bytes);
 
     private bool _isChecked;
     public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }

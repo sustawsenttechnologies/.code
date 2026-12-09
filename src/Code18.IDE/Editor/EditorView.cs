@@ -22,6 +22,7 @@ public sealed class EditorView : Border
     public event Action<int, int>? CaretMoved;
     public event Action<string>? CommandRequested;
     public event Action? EditorFocused;
+    public event Action? ContextMenuRequested;
 
     public Task Ready => _ready.Task;
 
@@ -30,8 +31,30 @@ public sealed class EditorView : Border
         Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E));
         _web.DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 0x1E, 0x1E, 0x1E);
         Child = _web;
-        Loaded += async (_, _) => await InitializeAsync();
+        Loaded += async (_, _) =>
+        {
+            ClipSiblings(_web);
+            await InitializeAsync();
+        };
     }
+
+    /// <summary>
+    /// The browser window of WebView2 painted over other child windows of .code 18 that lie above it, such as a panel
+    /// sliding out with Auto Hide; with WS_CLIPSIBLINGS it leaves them visible.
+    /// </summary>
+    internal static void ClipSiblings(WebView2 web)
+    {
+        const int Style = -16, WsClipSiblings = 0x04000000;
+        if (web.Handle == IntPtr.Zero) return;
+        int style = GetWindowLong(web.Handle, Style);
+        if ((style & WsClipSiblings) == 0) SetWindowLong(web.Handle, Style, style | WsClipSiblings);
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr hwnd, int index);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
 
     internal static Task<CoreWebView2Environment> Environment()
     {
@@ -60,6 +83,7 @@ public sealed class EditorView : Border
             return;
         }
 
+        ClipSiblings(_web);
         var core = _web.CoreWebView2;
         core.Settings.AreDefaultContextMenusEnabled = true;
         core.Settings.IsStatusBarEnabled = false;
@@ -110,6 +134,9 @@ public sealed class EditorView : Border
             case "focus":
                 EditorFocused?.Invoke();
                 break;
+            case "contextmenu":
+                ContextMenuRequested?.Invoke();
+                break;
         }
     }
 
@@ -158,6 +185,23 @@ public sealed class EditorView : Border
     public async Task ActionAsync(string id)
     {
         if (!Ready.IsCompletedSuccessfully) return;
+        // The page may not use the clipboard for a command it did not get from the keyboard, so cut, copy and
+        // paste from the menus go through the Windows clipboard.
+        switch (id)
+        {
+            case "editor.action.clipboardCopyAction":
+            case "editor.action.clipboardCutAction":
+                string json = await Exec($"window.code18.takeSelection({(id.Contains("Cut") ? "true" : "false")})");
+                string text = JsonSerializer.Deserialize<string>(json) ?? "";
+                if (text.Length > 0) try { Clipboard.SetText(text); } catch (System.Runtime.InteropServices.ExternalException) { }
+                return;
+            case "editor.action.clipboardPasteAction":
+                string paste;
+                try { paste = Clipboard.ContainsText() ? Clipboard.GetText() : ""; }
+                catch (System.Runtime.InteropServices.ExternalException) { paste = ""; }
+                if (paste.Length > 0) await Exec($"window.code18.paste({Json(paste)})");
+                return;
+        }
         await Exec($"window.code18.action({Json(id)})");
     }
 
@@ -178,6 +222,12 @@ public sealed class EditorView : Border
     {
         _web.Focus();
         if (Ready.IsCompletedSuccessfully) _ = Exec("window.code18.focus()");
+    }
+
+    /// <summary>Closes the context menu and hovers of the editor, e.g. after a click elsewhere in the window.</summary>
+    public void Dismiss()
+    {
+        if (Ready.IsCompletedSuccessfully) _ = Exec("window.code18.dismiss()");
     }
 
     public void DisposeWebView() => _web.Dispose();

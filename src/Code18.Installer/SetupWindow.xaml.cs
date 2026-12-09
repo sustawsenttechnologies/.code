@@ -522,6 +522,8 @@ public partial class SetupWindow : Window
 
     private void Notices_Click(object sender, RoutedEventArgs e) => ShowLegal("THIRD-PARTY-NOTICES.txt");
 
+    private void Privacy_Click(object sender, RoutedEventArgs e) => ShowLegal("PRIVACY.txt");
+
     private void ShowLegal(string name)
     {
         using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Code18." + name);
@@ -1065,7 +1067,6 @@ public partial class SetupWindow : Window
                     TertiaryButton.Content = Loc.T("setup.result.retry");
                     TertiaryButton.Visibility = Visibility.Visible;
                 }
-                if (_options.Passive) DelayClose();
                 break;
             }
             case ResultKind.Repaired when _repairReport is { } report:
@@ -1089,7 +1090,6 @@ public partial class SetupWindow : Window
                 bool ideMode = _installed?.Mode != InstallMode.Redistributable;
                 PrimaryButton.Content = Loc.T(ideMode ? "setup.result.launchIde" : "setup.result.launchRedist");
                 SecondaryButton.Content = Loc.T("setup.closeButton");
-                if (_options.Passive) DelayClose();
                 break;
             }
             case ResultKind.Uninstalled:
@@ -1098,7 +1098,6 @@ public partial class SetupWindow : Window
                 ResultText.Text = Loc.T("setup.result.uninstalled.text");
                 PrimaryButton.Content = Loc.T("setup.closeButton");
                 SecondaryButton.Visibility = Visibility.Collapsed;
-                if (_options.Passive) DelayClose();
                 break;
             case ResultKind.ConfirmUninstall:
             {
@@ -1157,13 +1156,6 @@ public partial class SetupWindow : Window
     {
         BadgeFill.Fill = fill;
         BadgeGlyph.Data = glyph;
-    }
-
-    private void DelayClose()
-    {
-        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-        t.Tick += (_, _) => { t.Stop(); Close(); };
-        t.Start();
     }
 
     private void Primary_Click(object sender, RoutedEventArgs e)

@@ -414,7 +414,8 @@
                             <Run Text="{b:Tr setup.accept.1}" />
                             <Hyperlink Click="License_Click" Foreground="#FF0F6CBD"><Run Text="{b:Tr setup.accept.license}" /></Hyperlink>
                             <Run Text="{b:Tr setup.accept.and}" />
-                            <Hyperlink Click="Notices_Click" Foreground="#FF0F6CBD"><Run Text="{b:Tr setup.accept.notices}" /></Hyperlink><Run Text="." />
+                            <Hyperlink Click="Notices_Click" Foreground="#FF0F6CBD"><Run Text="{b:Tr setup.accept.notices}" /></Hyperlink><Run Text=".  " />
+                            <Hyperlink Click="Privacy_Click" Foreground="#FF0F6CBD"><Run Text="{b:Tr setup.accept.privacy}" /></Hyperlink>
                         </TextBlock>
                         <Button x:Name="InstallButton" DockPanel.Dock="Right" Style="{StaticResource Glass.AccentButton}" Content="{b:Tr setup.install}"
                                 MinWidth="140" MinHeight="34" FontSize="14" IsDefault="True" Click="Install_Click" />
@@ -773,6 +774,7 @@
                                 MinWidth="100" MinHeight="34" Margin="0,0,10,0" Click="Secondary_Click" />
                     </DockPanel>
                 </Grid>
+
                 <!-- ==== 6. result / confirmation ==== -->
                 <Grid x:Name="ResultPage" Visibility="Collapsed">
                     <Grid.RowDefinitions>

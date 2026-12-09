@@ -35,6 +35,12 @@ public static class Logos
         });
     }
 
+    /// <summary>
+    /// Logo of a file's icon (Explorer, project tree): the language of a source file .code 18 builds, otherwise the
+    /// logo of its file type (Markdown, JSON, YAML, Docker ...), or null.
+    /// </summary>
+    public static string? IconKeyFor(string path) => KeyForFile(path) ?? DevFileTypes.LogoFor(path);
+
     /// <summary>Logo key for a source file, by extension (null when there is no specific logo).</summary>
     public static string? KeyForFile(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {

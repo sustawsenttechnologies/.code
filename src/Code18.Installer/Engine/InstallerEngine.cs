@@ -186,7 +186,7 @@ public sealed class InstallerEngine(InstallOptions options)
 
         // ---- legal files, icons, setup copy (0.80 .. 0.88)
         ct.ThrowIfCancellationRequested();
-        progress.Report(new(0.81, Loc.T("setup.status.legal"), "LICENSE.txt, THIRD-PARTY-NOTICES.txt"));
+        progress.Report(new(0.81, Loc.T("setup.status.legal"), "LICENSE.txt, THIRD-PARTY-NOTICES.txt, PRIVACY.txt"));
         WriteLegalFiles(dir);
         progress.Report(new(0.84, Loc.T("setup.status.icons"), "Icons\\*.ico"));
         string icons = Path.Combine(dir, "Icons");
@@ -199,7 +199,7 @@ public sealed class InstallerEngine(InstallOptions options)
 
         // ---- registry (0.88 .. 0.95)
         ct.ThrowIfCancellationRequested();
-        progress.Report(new(0.88, Loc.T("setup.status.register"), ".code, .code18"));
+        progress.Report(new(0.88, Loc.T("setup.status.register"), ".code, .code18, .txt18"));
         RegisterFileTypes(dir, ide);
         RegisterApplication(dir, ide);
         RegisterShell(dir, ide);
@@ -239,11 +239,13 @@ public sealed class InstallerEngine(InstallOptions options)
         return full;
     }
 
-    /// <summary>LICENSE.txt and THIRD-PARTY-NOTICES.txt are embedded in Setup.exe and always land in the install root.</summary>
+    /// <summary>LICENSE.txt, THIRD-PARTY-NOTICES.txt and PRIVACY.txt are embedded in Setup.exe and always land in the install root.</summary>
+    public static readonly string[] LegalFiles = ["LICENSE.txt", "THIRD-PARTY-NOTICES.txt", "PRIVACY.txt"];
+
     public static void WriteLegalFiles(string dir)
     {
         var asm = Assembly.GetExecutingAssembly();
-        foreach (var name in new[] { "LICENSE.txt", "THIRD-PARTY-NOTICES.txt" })
+        foreach (var name in LegalFiles)
         {
             using var s = asm.GetManifestResourceStream("Code18." + name)
                           ?? throw new InstallerException(Loc.T("setup.err.embedded", name));
@@ -333,7 +335,18 @@ public sealed class InstallerEngine(InstallOptions options)
         if (ide)
         {
             bool types = FileTypes.All(t => Has(@"Software\Classes\" + t.Ext, "", v => v == t.ProgId)
-                                         && Has($@"Software\Classes\{t.ProgId}\shell\open\command", "", PointsToIde));
+                                         && Has($@"Software\Classes\{t.ProgId}\shell\open\command", "", PointsToIde)
+                                         && Has($@"Software\Classes\{t.ProgId}\DefaultIcon", "", v => v.Contains(IconFactory.FileNames[t.Icon], StringComparison.OrdinalIgnoreCase))
+                                         && File.Exists(Path.Combine(dir, "Icons", IconFactory.FileNames[t.Icon])))
+                         && ShellIntegration.IsTextTypeRegistered(Root, ideExe)
+                         && IconExtensions.All(ext => Logos.IconKeyFor("x" + ext) is not { } key || HasIconType(ext, key));
+            bool HasIconType(string ext, string key)
+            {
+                using var owp = Root.OpenSubKey($@"Software\Classes\{ext}\OpenWithProgids");
+                return owp?.GetValueNames().Contains(SourceProgIdFor(key)) == true
+                       && Has($@"Software\Classes\{SourceProgIdFor(key)}\shell\open\command", "", PointsToIde)
+                       && File.Exists(Path.Combine(dir, "Icons", IconFactory.SourceIconName(key)));
+            }
             if (!types)
             {
                 RegisterFileTypes(dir, ide);
@@ -362,6 +375,11 @@ public sealed class InstallerEngine(InstallOptions options)
         {
             WriteUninstallEntry(dir, ide, bytes, product.Version);
             done.Add(Loc.T("setup.fix.item.uninstall"));
+        }
+        if (File.Exists(setup) && !File.Exists(Path.Combine(StartMenuFolder, SetupShortcutName)))
+        {
+            CreateSetupShortcut(dir);
+            done.Add(Loc.T("setup.fix.item.setupShortcut"));
         }
         if (done.Count > 0) SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
         return done;
@@ -397,22 +415,28 @@ public sealed class InstallerEngine(InstallOptions options)
         if (!ide) return;
 
         // .code / .code18 belong to .code 18: the IDE opens them as a project (their stored source) with the Inspector.
+        // .txt18 is the .code 18 text format: the IDE opens it as a document.
         foreach (var (ext, progId, description, icon) in FileTypes)
         {
             Register(classes, progId, Loc.T(description), Path.Combine(icons, IconFactory.FileNames[icon]), ideExe);
             using var e = classes.CreateSubKey(ext);
             e.SetValue("", progId);
-            using var owp = e.CreateSubKey("OpenWithProgids");
-            owp.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.None);
+            using (var owp = e.CreateSubKey("OpenWithProgids"))
+                owp.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.None);
         }
+        // .txt18: the same type the IDE puts back by itself, with the New menu, search and preview handlers.
+        ShellIntegration.RegisterTextType(classes, ideExe, Loc.T("setup.reg.txt18"));
 
-        // Source files of every supported language: one type per language with its own icon (the .code 18 page with the
-        // language logo). The type is always offered in "Open with"; it becomes the default only where no program is set.
-        foreach (string ext in SourceExtensions)
+        // Source files of every supported language and developer files with a logo (Markdown, JSON, YAML, Docker ...):
+        // one type per logo with its own icon (the .code 18 page with the logo). The type is always offered in
+        // "Open with"; it becomes the default only where no program is set, so only then Explorer shows the icon.
+        var registered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string ext in IconExtensions)
         {
-            if (Logos.KeyForFile("x" + ext) is not { } key) continue;
+            if (Logos.IconKeyFor("x" + ext) is not { } key) continue;
             string progId = SourceProgIdFor(key);
-            Register(classes, progId, Loc.T("setup.reg.source"), Path.Combine(icons, IconFactory.SourceIconName(key)), ideExe);
+            if (registered.Add(progId))
+                Register(classes, progId, Loc.T("setup.reg.source"), Path.Combine(icons, IconFactory.SourceIconName(key)), ideExe);
             using var e = classes.CreateSubKey(ext);
             using (var owp = e.CreateSubKey("OpenWithProgids")) owp.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.None);
             bool hasDefault;
@@ -433,12 +457,16 @@ public sealed class InstallerEngine(InstallOptions options)
 
     private static string SourceProgIdFor(string logoKey) => "Code18.Source." + logoKey;
 
+    /// <summary>Extensions with a logo icon: the languages .code 18 builds and the developer file types with a logo.</summary>
+    private static IEnumerable<string> IconExtensions =>
+        SourceExtensions.Concat(DevFileTypes.Logos.Select(l => l.Ext)).Distinct(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Removes the per-language source types (and makes Windows forget them as the default).</summary>
     private static void RemoveLanguageTypes(RegistryKey classes)
     {
-        foreach (string ext in SourceExtensions)
+        foreach (string ext in IconExtensions)
         {
-            if (Logos.KeyForFile("x" + ext) is not { } key) continue;
+            if (Logos.IconKeyFor("x" + ext) is not { } key) continue;
             string progId = SourceProgIdFor(key);
             using (var e = classes.OpenSubKey(ext, writable: true))
                 if (e?.GetValue("") is string current && current == progId) e.DeleteValue("", false);
@@ -446,7 +474,10 @@ public sealed class InstallerEngine(InstallOptions options)
         }
     }
 
-    /// <summary>Removes the .code / .code18 registrations of earlier versions (the Redistributable opened them).</summary>
+    /// <summary>
+    /// Removes the .code / .code18 / .txt18 registrations (earlier versions let the Redistributable open the programs);
+    /// an extension key that belongs to .code 18 goes with its New menu entry and text handlers.
+    /// </summary>
     private static void RemoveContainerTypes(RegistryKey classes)
     {
         foreach (var (ext, progId, _, _) in FileTypes)
@@ -458,6 +489,7 @@ public sealed class InstallerEngine(InstallOptions options)
             using (var owp = e.OpenSubKey("OpenWithProgids", writable: true)) owp?.DeleteValue(progId, false);
             if (ours) { e.Close(); classes.DeleteSubKeyTree(ext, false); }
         }
+        ShellIntegration.UnregisterTextType(classes);
     }
 
     private const string SourceProgId = "Code18.Source.1";
@@ -556,6 +588,19 @@ public sealed class InstallerEngine(InstallOptions options)
 
     private static readonly string[] ShortcutNames = [ProductName + ".lnk", RedistName + ".lnk"];
 
+    /// <summary>Start menu shortcut of the installed Setup copy, so that Windows Search finds Setup.</summary>
+    private const string SetupShortcutName = ProductName + " Setup.lnk";
+
+    private void CreateSetupShortcut(string dir)
+    {
+        string setup = Path.Combine(dir, SetupExe);
+        if (!File.Exists(setup)) return;
+        Directory.CreateDirectory(StartMenuFolder);
+        string link = Path.Combine(StartMenuFolder, SetupShortcutName);
+        TryDeleteFile(link);
+        ShellLink.Create(link, setup, iconPath: setup, description: Loc.T("setup.lnk.setup"));
+    }
+
     /// <summary>True when the user still has the .code 18 desktop shortcut (an update keeps that choice).</summary>
     public static bool HasDesktopShortcut() =>
         new[] { Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.CommonDesktopDirectory }
@@ -571,6 +616,7 @@ public sealed class InstallerEngine(InstallOptions options)
         if (ide)
             ShellLink.Create(Path.Combine(StartMenuFolder, ShortcutNames[0]), ideExe,
                 iconPath: ideExe, description: Loc.T("setup.lnk.ide"));
+        CreateSetupShortcut(dir);
         // The Redistributable is a set of libraries: it has no shortcuts (earlier versions had them).
         TryDeleteFile(Path.Combine(StartMenuFolder, ShortcutNames[1]));
         TryDeleteFile(Path.Combine(DesktopFolder, ShortcutNames[1]));

@@ -4,14 +4,40 @@ Each release of .code 18 is listed here. The section of a version is published w
 
 ## 18.1.20
 
+- .code 18 is completely free and open source: there are no more editions or product keys. Every feature is available to everyone without activation, Settings no longer has Activate or "Your license", and the product page says "License: MIT". Product keys entered in earlier versions are no longer needed.
 - .code 18 now knows 1,456 developer file types, from C, Python, Rust and Markdown to niche languages such as Gleam, Odin, Mojo and Zig (the list GitHub uses, from GitHub Linguist). After installation it is offered in "Open with" for all of them and colours them in the editor where a grammar exists; it never takes over a file type that already has a default program.
+- 338 more file types get a .code 18 file icon with their real logo, the same as .py: Markdown, JSON, YAML, XML, HTML, CSS, Sass, Shell, PowerShell, Lua, Swift, Scala, Haskell, Elixir, Julia, R, Docker, Terraform, Vue, Svelte, Astro, LaTeX, Jupyter, Arduino, Godot, Git and more (Devicon logos). Explorer shows the icon where no other program is the default; the project tree shows it always.
 - Explorer has "Open in .code 18" with the .code 18 icon on those files, on folders and on the empty area of a folder. The command is translated into all 29 languages of .code 18, including the ones not translated yet, and follows the display language the next time .code 18 starts.
 - Files opened from Explorer go to the .code 18 window that is already open instead of starting a new one; a folder opens in a window of its own.
-- Repair checks and restores "Open with" and the Explorer commands; uninstalling removes them.
+- Repair checks and restores "Open with" and the Explorer commands, and .code 18 puts them back by itself when it starts and finds them missing; uninstalling removes them.
 - The built-in translation editor was removed. Settings > Language > Help Translate now opens TRANSLATING.md on GitHub: every language with its progress, an edit link for each file (GitHub makes the pull request) and a form to ask for a new language.
+- Setup never closes by itself: after installing, updating, repairing or uninstalling it stays on the result page until you close it.
 - Setup shows Fix installation next to Update when .code 18 is installed; it opens the Repair page.
 - Aero Dark is marked as a beta: a ribbon on its tile in Settings > Themes and "Beta" next to it in View > Window theme.
+- The logos of these file types also appear in the editor: in Project Explorer, on the document tabs, in the list of open documents and in the Container Inspector.
+- Aero Dark: file icons in the list of open documents (the arrow next to the tabs) are small again instead of full-size pictures, and black logos such as Markdown, Rust, JSON and Bash are drawn light so they stay visible on the dark panels. Switching the window theme updates the icons at once.
+- Aero Dark: right-click menus (Project Explorer, document tabs, the panel menus with Float, Dock, Auto Hide and Hide, text boxes) are dark glass menus like the main menu instead of white menus with light text. Lists, drop-down lists, text boxes, check boxes and tool tips in the panels are dark too, with blue hover and selection.
+- The menus of document tabs and panels (Close, Close All But This, Float, Dock as Tabbed Document, Auto Hide, New Horizontal Tab Group ...) and the tool tips of the panel buttons are in the display language.
+- The right-click menu of the code editor is a .code 18 menu in the display language (Cut, Copy, Paste, Select All Occurrences, Toggle Line Comment, Go to Line, Command Palette), and it closes when you click anywhere else in the window.
+- Cut, Copy and Paste in the Edit menu and in the editor's right-click menu work again: they use the Windows clipboard.
+- A panel shown from the auto-hide bar (for example Output or Project Explorer) is no longer hidden behind the code editor.
+- Aero Dark: the Instructions page and its instructions are dark, and dark logos (Rust, Electron and others) are drawn light on the start page and in Instructions.
+- Aero Dark: document tabs have the curved shape of the Aero tabs, in dark-blue glass, with the open document in bright blue glass and bold. The panel tabs (Output, Error List, Find Results, Project Explorer, Container Inspector) show their icons as in Aero.
+- The editor colours more file types by their language, for example Dockerfile, TOML, INI, GraphQL and Terraform files.
+- README explains how to build .code 18 with Build.cmd and how to help translate it; THIRD-PARTY-NOTICES credits GitHub Linguist (MIT) and the new Devicon logos.
+- Languages and tools: every toolchain is checked after installation and is recorded only when it starts; otherwise Setup names the problem (for example a missing Microsoft Visual C++ Redistributable) instead of showing it as installed.
+- Rust no longer shows "error: rustup could not choose a version of cargo to run" instead of its version: the version is read with the toolchain's own settings, an error is never shown as a version, and a version recorded wrongly by an earlier build is corrected by itself.
+- The start page describes .code 18 as writing, building and running projects in C#, C++, Rust, Go, Python, JavaScript and many other languages.
+- Right-clicking the free part of the tab bar opens a menu with New File, Open File, Open Folder, Save All, Close All and Start Page, in Aero and Aero Dark; the tabs keep their own menu.
+- New .txt18 file type, the .code 18 text format: UTF-8 text documents with their own icon (the .code 18 page with ".txt18" in the corner). After installation they open in .code 18 with a double-click, Explorer can create them from New > .code 18 text document, Windows Search finds them by their content and the preview pane shows them. In the editor long lines wrap, Open and Save As have a filter for them, and Project Explorer and the tabs show their icon. Explorer shows "Open in .code 18" on them as on the other developer files. Repair checks every part (type, icon file, New menu, search and preview handlers, "Open with") and restores what is missing, .code 18 puts it back by itself when it starts, and uninstalling removes it.
+- New interface languages: Svenska, Norsk bokmål and Dansk. Menus, Setup and Settings are translated; other texts are shown in English for now, and Setup marks these languages as an incomplete translation.
+- Setup has its own Start menu shortcut, .code 18 Setup, so Windows Search finds it; Repair restores it when it is missing.
 - Build.cmd builds a development Setup into the builds folder without publishing it, with a menu and a step-by-step progress view; a Git hook refuses secrets, licences and build output in commits.
+- New privacy policy (PRIVACY.txt): .code 18 sends nothing anywhere unless you ask for it, and the file lists every connection it can make (installing tools, checking for updates, links you click). It is installed next to the license, opens from a link in Setup next to the license terms and from Settings > Product information > Licenses, and Repair puts it back when it is missing.
+- README has a code signing policy (prepared for free code signing by SignPath Foundation), the privacy policy and a License section. LICENSE.txt explains that "Sustaw's Ent. Technologies" is the project name, not a company, and that .code 18 is maintained by a private individual.
+- THIRD-PARTY-NOTICES.txt shows dashes correctly again instead of "â€”", also in Settings > Licenses.
+- Security: only the signed-in Windows user can send files to an open .code 18 window, so another account on the same computer can no longer make it open files.
+- README lists everything Setup changes on the computer (folders, shortcuts, file types, uninstall entry), and the new SECURITY.md explains how to report a vulnerability privately. Every release lists the SHA-256 checksum of Code18Setup.exe and includes it as Code18Setup.exe.sha256.
 
 ## 18.1.19
 

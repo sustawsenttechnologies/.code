@@ -70,8 +70,16 @@ public sealed class FileNode : Observable
     public string Path { get; }
     public string Name { get; }
     public bool IsDirectory { get; }
-    public ImageSource? Icon { get; }
+    private ImageSource? _icon;
+    public ImageSource? Icon { get => _icon; private set => Set(ref _icon, value); }
     public ObservableCollection<FileNode> Children { get; } = [];
+
+    /// <summary>Icons again for this node and the loaded ones below it (after the window theme changed).</summary>
+    public void RefreshIcons()
+    {
+        Icon = IconFor(Path, IsDirectory);
+        foreach (var child in Children) if (!ReferenceEquals(child, Placeholder)) child.RefreshIcons();
+    }
 
     public bool IsExpanded
     {
@@ -101,15 +109,20 @@ public sealed class FileNode : Observable
 
     public static ImageSource? IconFor(string path, bool isDirectory)
     {
-        if (!isDirectory && Code18.Branding.Logos.KeyForFile(path) is { } logo && Code18.Branding.Logos.Get(logo) is { } image) return image;
+        if (!isDirectory && Code18.Branding.Logos.IconKeyFor(path) is { } logo && FileIcons.Logo(logo) is { } image) return image;
         string key = isDirectory ? "Icon.Folder" : System.IO.Path.GetExtension(path).ToLowerInvariant() switch
         {
             ".code" => "Icon.CodeFile",
             ".code18" => "Icon.Code18File",
+            ".txt18" => "",
             _ => "Icon.TextFile",
         };
+        if (key.Length == 0) return Txt18Icon.Value;
         return Application.Current.TryFindResource(key) as ImageSource;
     }
+
+    /// <summary>The .txt18 icon of Explorer, drawn for the small sizes of the tree and the tabs.</summary>
+    private static readonly Lazy<ImageSource> Txt18Icon = new(() => Code18.Branding.IconFactory.CreateImage(Code18.Branding.Code18Icon.Txt18File, 16));
 }
 
 public enum ErrorSeverity { Error, Warning, Message }
@@ -148,8 +161,8 @@ public sealed class SectionRow(SectionInfo s, bool isEntry)
 
     public ImageSource? Icon => Info.Kind switch
     {
-        SectionKind.Module or SectionKind.Function => Code18.Branding.Logos.Get("python"),
-        SectionKind.File when Code18.Branding.Logos.KeyForFile(Info.Name) is { } key => Code18.Branding.Logos.Get(key),
+        SectionKind.Module or SectionKind.Function => FileIcons.Logo("python"),
+        SectionKind.File when Code18.Branding.Logos.IconKeyFor(Info.Name) is { } key => FileIcons.Logo(key),
         _ => Application.Current.TryFindResource(Info.Kind switch
         {
             SectionKind.Package => "Icon.Folder",

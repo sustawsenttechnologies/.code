@@ -87,10 +87,11 @@ public static class Repair
             Check(files[i].RelativePath, files[i].Open, files[i].Length);
         }
 
-        progress.Report(new(0.9, Loc.T("setup.fix.checking"), "LICENSE.txt, THIRD-PARTY-NOTICES.txt, Setup"));
+        progress.Report(new(0.9, Loc.T("setup.fix.checking"), "LICENSE.txt, THIRD-PARTY-NOTICES.txt, PRIVACY.txt, Setup"));
         var asm = Assembly.GetExecutingAssembly();
         bool sameVersion = UpdateFeed.Parse(InstallerEngine.Version) == UpdateFeed.Parse(version);
         if (sameVersion && Resource(asm, "Code18.LICENSE.txt") is { } license) Check("LICENSE.txt", () => new MemoryStream(license), license.Length);
+        if (sameVersion && Resource(asm, "Code18.PRIVACY.txt") is { } privacy) Check("PRIVACY.txt", () => new MemoryStream(privacy), privacy.Length);
         if (payload.Entries.FirstOrDefault(e => e.RelativePath.Equals(@"IDE\THIRD-PARTY-NOTICES.txt", StringComparison.OrdinalIgnoreCase)) is { } notices)
             Check("THIRD-PARTY-NOTICES.txt", notices.Open, notices.Length);
         Check(InstallerEngine.SetupExe, () => File.OpenRead(setup), new FileInfo(setup).Length);

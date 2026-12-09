@@ -8,6 +8,7 @@ on GitHub; you do not need to install anything. Every change is reviewed and shi
 <!-- languages:start -->
 | Language | In English | Code | Progress | |
 |---|---|---|---|---|
+| Dansk | Danish | `da-DK` | 48%, 321 missing | [File](languages/da-DK.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/da-DK.json) |
 | Deutsch (Schweiz) | German (Switzerland), variant of de-DE | `de-CH` | 100% | [File](languages/de-CH.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/de-CH.json) |
 | Deutsch (Deutschland) | German (Germany) | `de-DE` | 100% | [File](languages/de-DE.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/de-DE.json) |
 | English (United Kingdom) | English (United Kingdom), variant of en-US | `en-GB` | 100% | [File](languages/en-GB.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/en-GB.json) |
@@ -19,11 +20,13 @@ on GitHub; you do not need to install anything. Every change is reviewed and shi
 | Italiano (Italia) | Italian (Italy) | `it-IT` | 100% | [File](languages/it-IT.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/it-IT.json) |
 | 日本語 | Japanese | `ja-JP` | 100% | [File](languages/ja-JP.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/ja-JP.json) |
 | 한국어 | Korean | `ko-KR` | 100% | [File](languages/ko-KR.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/ko-KR.json) |
+| Norsk bokmål | Norwegian Bokmål | `nb-NO` | 48%, 321 missing | [File](languages/nb-NO.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/nb-NO.json) |
 | Nederlands | Dutch | `nl-NL` | 100% | [File](languages/nl-NL.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/nl-NL.json) |
 | Polski | Polish | `pl-PL` | 100% | [File](languages/pl-PL.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/pl-PL.json) |
 | Português (Brasil) | Portuguese (Brazil) | `pt-BR` | 100% | [File](languages/pt-BR.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/pt-BR.json) |
 | Português (Portugal) | Portuguese (Portugal), variant of pt-BR | `pt-PT` | 100% | [File](languages/pt-PT.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/pt-PT.json) |
 | Русский | Russian | `ru-RU` | 100% | [File](languages/ru-RU.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/ru-RU.json) |
+| Svenska | Swedish | `sv-SE` | 48%, 321 missing | [File](languages/sv-SE.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/sv-SE.json) |
 | Türkçe | Turkish | `tr-TR` | 100% | [File](languages/tr-TR.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/tr-TR.json) |
 | 中文（简体） | Chinese (Simplified) | `zh-CN` | 100% | [File](languages/zh-CN.json) · [Edit](https://github.com/sustawsenttechnologies/.code/edit/main/languages/zh-CN.json) |
 <!-- languages:end -->

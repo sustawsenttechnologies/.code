@@ -52,6 +52,26 @@ MODE = {
 }
 
 
+# Explorer icon (a .code 18 page with the logo, like .py) for languages with a logo in assets/logos.
+LOGO = {
+    'Markdown': 'markdown', 'MDX': 'markdown', 'RMarkdown': 'r', 'JSON': 'json', 'JSON with Comments': 'json', 'JSON5': 'json',
+    'JSONLD': 'json', 'YAML': 'yaml', 'XML': 'xml', 'XML Property List': 'xml', 'XSLT': 'xml', 'HTML': 'html', 'CSS': 'css',
+    'SCSS': 'sass', 'Sass': 'sass', 'Less': 'less', 'Shell': 'bash', 'PowerShell': 'powershell', 'Lua': 'lua', 'Swift': 'swift',
+    'Scala': 'scala', 'Haskell': 'haskell', 'Elixir': 'elixir', 'Erlang': 'erlang', 'Julia': 'julia', 'R': 'r', 'Perl': 'perl',
+    'Clojure': 'clojure', 'OCaml': 'ocaml', 'Nim': 'nim', 'Crystal': 'crystal', 'Groovy': 'groovy', 'Objective-C': 'objectivec',
+    'Objective-C++': 'objectivec', 'Solidity': 'solidity', 'GraphQL': 'graphql', 'Dockerfile': 'docker', 'HCL': 'terraform',
+    'Terraform Template': 'terraform', 'Vue': 'vue', 'Svelte': 'svelte', 'Astro': 'astro', 'TeX': 'latex', 'BibTeX': 'latex',
+    'Fortran': 'fortran', 'Fortran Free Form': 'fortran', 'Haxe': 'haxe', 'CoffeeScript': 'coffeescript', 'Elm': 'elm',
+    'PureScript': 'purescript', 'Prolog': 'prolog', 'Gradle': 'gradle', 'Gradle Kotlin DSL': 'gradle', 'CMake': 'cmake',
+    'Nix': 'nix', 'Vim script': 'vim', 'Vim9 Script': 'vim', 'Jupyter Notebook': 'jupyter', 'Processing': 'processing', 'GDScript': 'godot',
+    'Godot Resource': 'godot', 'WebAssembly': 'wasm', 'WebAssembly Interface Type': 'wasm', 'Handlebars': 'handlebars',
+    'Ignore List': 'git', 'Git Config': 'git', 'Git Attributes': 'git', 'MATLAB': 'matlab', 'Ballerina': 'ballerina',
+    'APL': 'apl', 'QML': 'qt', 'Qt Script': 'qt', 'ApacheConf': 'apache', 'Nginx': 'nginx', 'Bicep': 'azure',
+'Unity3D Asset': 'unity', 'UnrealScript': 'unrealengine', 'PLpgSQL': 'postgresql',
+}
+LOGO_EXT = {'.ino': 'arduino', '.jsx': 'react', '.nuspec': 'nuget', '.bicep': 'azure', '.ps1': 'powershell', '.psm1': 'powershell', '.psd1': 'powershell'}
+
+
 def parse(path):
     langs, cur, key = [], None, None
     for line in open(path, encoding='utf-8'):
@@ -105,6 +125,11 @@ def main():
             if e not in owner or rank < owner[e][1]:
                 owner[e] = (l, rank)
     rows = sorted((e, l['name'], editor(l), l['type']) for e, (l, _) in owner.items())
+    logos = sorted((e, LOGO_EXT.get(e) or LOGO.get(n)) for e, n, _, _ in rows if LOGO_EXT.get(e) or LOGO.get(n))
+    names = {l['name'] for l in langs}
+    unknown = sorted(k for k in LOGO if k not in names)
+    if unknown:
+        print('logo languages not in Linguist:', ', '.join(unknown))
 
     def q(s):
         return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
@@ -121,6 +146,11 @@ def main():
         '    [',
     ]
     out += [f'        ({q(e)}, {q(n)}, {q(m)}, {q(t)}),' for e, n, m, t in rows]
+    out += ['    ];', '',
+             f'    /// <summary>{len(logos)} extensions with a logo for their Explorer icon (assets/logos/&lt;key&gt;.png).</summary>',
+             '    public static readonly (string Ext, string Logo)[] Logos =',
+             '    [']
+    out += [f'        ({q(e)}, {q(k)}),' for e, k in logos]
     out += ['    ];', '}', '']
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(out))

@@ -91,6 +91,8 @@ public static class ToolchainCatalog
             Languages = ["JavaScript", "HTML", "CSS", "Desktop"], License = "MIT",
             Homepage = "https://www.electronjs.org", DownloadBytes = 115 * MB, DiskBytes = 310 * MB,
             Kind = InstallKind.Zip, MainExecutable = "electron.exe", ForRedistributable = true,
+            // electron.exe opens a window instead of printing a version; the package version is used.
+            VerifyAfterInstall = false,
             Resolve = ResolveElectron,
         },
         new()

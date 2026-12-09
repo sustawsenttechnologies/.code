@@ -109,9 +109,10 @@ public static class SetupLauncher
             });
             return true;
         }
-        catch (Win32Exception)
+        catch (Win32Exception ex)
         {
-            return false;
+            // 1223: the user answered No when Windows asked for administrator rights; nothing to report.
+            return ex.NativeErrorCode == 1223;
         }
     }
 }

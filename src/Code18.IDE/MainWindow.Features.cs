@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using AvalonDock.Layout;
 using Code18.Branding;
 using Code18.Format;
 using Code18.IDE.Models;
@@ -33,7 +34,7 @@ public partial class MainWindow
 
     private void ApplyEditorOptions()
     {
-        foreach (var doc in _docs) _ = doc.View.SetOptionsAsync(_settings.WordWrap, _settings.Minimap, _settings.FontSize);
+        foreach (var doc in _docs) _ = doc.View.SetOptionsAsync(WrapFor(doc.FilePath), _settings.Minimap, _settings.FontSize);
         UpdateViewMenu();
         _settings.Save();
     }
@@ -314,6 +315,87 @@ public partial class MainWindow
     }
 
     private FileNode? SelectedNode => ProjectTree.SelectedItem as FileNode;
+
+    // The editor runs in its own browser window, which does not see clicks in the rest of .code 18: its context menu
+    // would stay open. A click anywhere else in the window, or switching to another program, closes it.
+    private void Window_PreviewMouseDown(object sender, MouseButtonEventArgs e) => DismissEditorPopups();
+    private void Window_Deactivated(object? sender, EventArgs e) => DismissEditorPopups();
+
+    private void DismissEditorPopups()
+    {
+        foreach (var doc in _docs) doc.View.Dismiss();
+    }
+
+    // ================================================================== tab bar menu
+
+    /// <summary>
+    /// Right-click on the free part of a document tab bar: the tab bar menu. Tabs keep their own menu, and the
+    /// documents below the bar and the tool panels are left alone.
+    /// </summary>
+    private void Dock_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        for (var d = e.OriginalSource as DependencyObject; d is not null; d = ParentOf(d))
+        {
+            if (d is AvalonDock.Controls.LayoutDocumentTabItem or AvalonDock.Controls.LayoutAnchorableControl
+                or AvalonDock.Controls.LayoutAnchorablePaneControl or MenuItem) return;
+            if (d is AvalonDock.Controls.DocumentPaneTabPanel) { ShowTabStripMenu(e); return; }
+            if (d is AvalonDock.Controls.LayoutDocumentPaneControl pane)
+            {
+                // Outside the tab panel itself: only the strip at the height of the tabs counts, not the document.
+                if (FindDescendant<AvalonDock.Controls.DocumentPaneTabPanel>(pane) is { IsVisible: true } strip
+                    && e.GetPosition(pane).Y <= strip.TranslatePoint(new Point(0, strip.ActualHeight), pane).Y)
+                    ShowTabStripMenu(e);
+                return;
+            }
+        }
+    }
+
+    private void ShowTabStripMenu(MouseButtonEventArgs e)
+    {
+        if (TryFindResource("TabStripContextMenu") is not ContextMenu menu) return;
+        e.Handled = true;
+        menu.PlacementTarget = Dock;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        menu.IsOpen = true;
+    }
+
+    private void TabStripMenu_Opened(object sender, RoutedEventArgs e)
+    {
+        // "Close all" only when there is something to close besides the start page, which then stays open by itself.
+        if (sender is ContextMenu menu && menu.Items.OfType<MenuItem>().FirstOrDefault(i => i.Name == "TabStripCloseAll") is { } closeAll)
+            closeAll.IsEnabled = Dock.Layout.Descendents().OfType<AvalonDock.Layout.LayoutDocument>().Any(d => d != _startPage);
+    }
+
+    /// <summary>Same as "Close all" on a tab: unsaved files are asked about one by one.</summary>
+    private void TabStripCloseAll_Click(object sender, RoutedEventArgs e)
+    {
+        var any = Dock.Layout.Descendents().OfType<AvalonDock.Layout.LayoutDocument>().FirstOrDefault();
+        if (any is not null && Dock.GetLayoutItemFromModel(any) is AvalonDock.Controls.LayoutDocumentItem item && item.CloseAllCommand.CanExecute(null))
+            item.CloseAllCommand.Execute(null);
+    }
+
+    private static DependencyObject? ParentOf(DependencyObject d) =>
+        d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) ?? LogicalTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+
+    private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T found) return found;
+            if (FindDescendant<T>(child) is { } deeper) return deeper;
+        }
+        return null;
+    }
+
+    /// <summary>Right-click in the code: the editor menu of .code 18 instead of the English one of Monaco.</summary>
+    private void ShowEditorMenu(FrameworkElement view)
+    {
+        if (TryFindResource("EditorContextMenu") is not ContextMenu menu) return;
+        menu.PlacementTarget = view;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        menu.IsOpen = true;
+    }
 
     private void TreeOpen_Click(object sender, RoutedEventArgs e)
     {

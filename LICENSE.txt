@@ -32,3 +32,11 @@ provided that the copyright notice and this permission notice are included.
 Programs that you write and compile into .code / .code18 files are your own
 work and are not covered by this license. Third-party components used by
 ".code 18" are listed, with their licenses, in THIRD-PARTY-NOTICES.txt.
+
+-------------------------------------------------------------------------------
+Copyright holder and project name
+
+".code 18 Authors" means the individual people who have contributed to
+".code 18". "Sustaw's Ent. Technologies" is the name of the project and of
+its GitHub account; it is not a company, partnership or other legal entity.
+".code 18" is developed and maintained by a private individual.

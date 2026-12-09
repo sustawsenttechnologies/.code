@@ -9,7 +9,8 @@
         WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource Glass.UiFont}" FontSize="12"
         Background="#FF17375C"
-        UseLayoutRounding="True" SnapsToDevicePixels="True">
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        PreviewMouseDown="Window_PreviewMouseDown" Deactivated="Window_Deactivated">
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="30" ResizeBorderThickness="6" GlassFrameThickness="-1"
@@ -63,6 +64,29 @@
             <Setter Property="Margin" Value="6,4" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
+        <!-- Right-click menu of the code editor -->
+        <ContextMenu x:Key="EditorContextMenu">
+            <MenuItem Header="{b:Tr ide.menu.cut}" InputGestureText="Ctrl+X" Tag="editor.action.clipboardCutAction" Click="EditorAction_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Cut}" /></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{b:Tr ide.menu.copy}" InputGestureText="Ctrl+C" Tag="editor.action.clipboardCopyAction" Click="EditorAction_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Copy}" /></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{b:Tr ide.menu.paste}" InputGestureText="Ctrl+V" Tag="editor.action.clipboardPasteAction" Click="EditorAction_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Paste}" /></MenuItem.Icon></MenuItem>
+            <Separator />
+            <MenuItem Header="{b:Tr ide.menu.multiCursor}" InputGestureText="Ctrl+Shift+L" Tag="editor.action.selectHighlights" Click="EditorAction_Click" />
+            <MenuItem Header="{b:Tr ide.menu.toggleComment}" InputGestureText="Ctrl+/" Tag="editor.action.commentLine" Click="EditorAction_Click" />
+            <MenuItem Header="{b:Tr ide.menu.gotoLine}" InputGestureText="Ctrl+G" Tag="editor.action.gotoLine" Click="EditorAction_Click" />
+            <Separator />
+            <MenuItem Header="{b:Tr ide.cmd.palette}" InputGestureText="F1" Tag="editor.action.quickCommand" Click="EditorAction_Click" />
+        </ContextMenu>
+        <!-- Right-click on the free part of the tab bar (the tabs have their own menu) -->
+        <ContextMenu x:Key="TabStripContextMenu" Opened="TabStripMenu_Opened">
+            <MenuItem Header="{b:Tr ide.cmd.newFile}" Command="{x:Static local:IdeCommands.NewFile}"><MenuItem.Icon><Image Source="{StaticResource Icon.NewFile}" /></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{b:Tr ide.cmd.openFile}" Command="{x:Static local:IdeCommands.OpenFile}"><MenuItem.Icon><Image Source="{StaticResource Icon.OpenFolder}" /></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{b:Tr ide.cmd.openFolder}" Command="{x:Static local:IdeCommands.OpenFolder}"><MenuItem.Icon><Image Source="{StaticResource Icon.Folder}" /></MenuItem.Icon></MenuItem>
+            <Separator />
+            <MenuItem Header="{b:Tr ide.cmd.saveAll}" Command="{x:Static local:IdeCommands.SaveAll}"><MenuItem.Icon><Image Source="{StaticResource Icon.SaveAll}" /></MenuItem.Icon></MenuItem>
+            <MenuItem x:Name="TabStripCloseAll" Header="{b:Tr ide.dock.closeAll}" Click="TabStripCloseAll_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Close}" /></MenuItem.Icon></MenuItem>
+            <Separator />
+            <MenuItem Header="{b:Tr ide.menu.startPage}" Click="ShowStartPage_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Logo}" /></MenuItem.Icon></MenuItem>
+        </ContextMenu>
         <Style x:Key="ConsoleBox" TargetType="TextBox">
             <Setter Property="FontFamily" Value="{StaticResource Glass.MonoFont}" />
             <Setter Property="FontSize" Value="12.5" />
@@ -334,7 +358,39 @@
             <!-- ============================================================ Docking area -->
             <ad:DockingManager x:Name="Dock" Grid.Row="3" AllowMixedOrientation="True"
                                DocumentClosing="Dock_DocumentClosing" DocumentClosed="Dock_DocumentClosed"
-                               ActiveContentChanged="Dock_ActiveContentChanged">
+                               ActiveContentChanged="Dock_ActiveContentChanged" PreviewMouseRightButtonUp="Dock_PreviewMouseRightButtonUp">
+                <!-- Menus of the tabs and panels in the display language (the built-in ones of AvalonDock are English).
+                     AvalonDock sets the tab or panel as DataContext when it opens them. -->
+                <ad:DockingManager.DocumentContextMenu>
+                    <ContextMenu>
+                        <ContextMenu.Resources>
+                            <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                <Style.Triggers>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ContextMenu.Resources>
+                        <MenuItem Header="{b:Tr ide.dock.close}" Command="{Binding CloseCommand}"><MenuItem.Icon><Image Source="{StaticResource Icon.Close}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.dock.closeOthers}" Command="{Binding CloseAllButThisCommand}" />
+                        <MenuItem Header="{b:Tr ide.dock.closeAll}" Command="{Binding CloseAllCommand}" />
+                        <Separator />
+                        <MenuItem Header="{b:Tr ide.dock.float}" Command="{Binding FloatCommand}" />
+                        <MenuItem Header="{b:Tr ide.dock.dockAsDocument}" Command="{Binding DockAsDocumentCommand}" />
+                        <MenuItem Header="{b:Tr ide.dock.newHorizontal}" Command="{Binding NewHorizontalTabGroupCommand}" />
+                        <MenuItem Header="{b:Tr ide.dock.newVertical}" Command="{Binding NewVerticalTabGroupCommand}" />
+                    </ContextMenu>
+                </ad:DockingManager.DocumentContextMenu>
+                <ad:DockingManager.AnchorableContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="{b:Tr ide.dock.float}" Command="{Binding FloatCommand}" />
+                        <MenuItem Header="{b:Tr ide.dock.dock}" Command="{Binding DockCommand}" />
+                        <MenuItem Header="{b:Tr ide.dock.dockAsDocument}" Command="{Binding DockAsDocumentCommand}" />
+                        <MenuItem Header="{b:Tr ide.dock.autoHide}" Command="{Binding AutoHideCommand}" />
+                        <MenuItem Header="{b:Tr ide.dock.hide}" Command="{Binding HideCommand}" />
+                    </ContextMenu>
+                </ad:DockingManager.AnchorableContextMenu>
                 <ad:LayoutRoot>
                     <ad:LayoutPanel Orientation="Vertical">
                         <ad:LayoutPanel Orientation="Horizontal">

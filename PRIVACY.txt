@@ -1,0 +1,40 @@
+.code 18 - PRIVACY POLICY
+
+This program will not transfer any information to other networked systems
+unless specifically requested by the user or the person installing or
+operating it.
+
+What .code 18 does not do
+- It has no telemetry, no usage statistics, no crash reporting, no user
+  accounts and no product keys.
+- It does not send your files, your projects, your settings or information
+  about your computer anywhere.
+
+Connections made only when you ask for them
+1. Installing or updating languages and tools in Setup: Setup contacts the
+   publisher of each tool you selected (for example nodejs.org, python.org,
+   go.dev or static.rust-lang.org), and api.github.com for tools published on
+   GitHub, to find the current version and download it.
+2. Update in Setup, Check for updates in .code 18, and Repair: Setup contacts
+   github.com, api.github.com and raw.githubusercontent.com (the .code 18
+   repository) to find a newer release, download it and show its release
+   notes.
+3. Links in Instructions, Settings or Setup open the linked website in your
+   web browser when you click them.
+
+These requests contain only what any download needs: the address of the file,
+your IP address and the program name "code18-setup". The code editor (Monaco)
+is included in every release and is not loaded from the internet.
+
+Services of other organizations
+The services contacted above have their own privacy policies:
+- GitHub: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
+- Microsoft (.NET, Visual Studio Build Tools and the Microsoft Edge WebView2
+  runtime that displays the code editor): https://privacy.microsoft.com/privacystatement
+- The publishers of the languages and tools you choose to install.
+
+Who is responsible
+.code 18 is free and open source software (MIT License), developed and
+maintained by a private individual under the project name "Sustaw's Ent.
+Technologies", which is not a company or other legal entity. Questions about
+privacy can be asked at https://github.com/sustawsenttechnologies/.code/issues

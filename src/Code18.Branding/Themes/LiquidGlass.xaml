@@ -436,6 +436,32 @@
         </Setter>
     </Style>
 
+    <!-- Context menus (right-click, docking panel menus): the same glass popup as the drop-down menus -->
+    <Style x:Key="Glass.ContextMenu" TargetType="ContextMenu">
+        <Setter Property="Foreground" Value="{DynamicResource Menu.Text}" />
+        <Setter Property="FontFamily" Value="{StaticResource Glass.UiFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <!-- Keeps the popup transparent around the rounded border; the shadow itself is drawn by the template. -->
+        <Setter Property="HasDropShadow" Value="True" />
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Margin="0,0,6,6" Background="{DynamicResource Menu.PopupBackground}" BorderBrush="{DynamicResource Menu.PopupBorder}" BorderThickness="1" CornerRadius="3" Effect="{StaticResource Glass.SoftShadow}">
+                        <Grid>
+                            <Rectangle Width="26" HorizontalAlignment="Left" Fill="{DynamicResource Menu.IconColumn}" Margin="1" />
+                            <Rectangle Width="1" HorizontalAlignment="Left" Fill="{DynamicResource Menu.IconRule}" Margin="27,1,0,1" />
+                            <ScrollViewer Style="{DynamicResource {ComponentResourceKey ResourceId=MenuScrollViewer, TypeInTargetAssembly={x:Type FrameworkElement}}}" Margin="2">
+                                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle" />
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ContextMenu" BasedOn="{StaticResource Glass.ContextMenu}" />
+
     <!-- ================================================================ Misc -->
     <Style x:Key="Glass.ToolSeparator" TargetType="Rectangle">
         <Setter Property="Width" Value="1" />

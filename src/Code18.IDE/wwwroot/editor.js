@@ -50,7 +50,31 @@
             else if (id === 'redo') editor.trigger('code18', 'redo', null);
             else { const a = editor.getAction(id); if (a) a.run(); }
         },
+        // Cut and copy from the menus: the selection, or the whole line when nothing is selected (as Ctrl+C does).
+        takeSelection(cut) {
+            if (!editor) return '';
+            const model = editor.getModel();
+            let range = editor.getSelection();
+            let text;
+            if (range.isEmpty()) {
+                const line = range.startLineNumber, last = model.getLineCount();
+                text = model.getLineContent(line) + model.getEOL();
+                range = line < last
+                    ? new monaco.Range(line, 1, line + 1, 1)
+                    : new monaco.Range(line, 1, line, model.getLineMaxColumn(line));
+            } else text = model.getValueInRange(range);
+            if (cut) { editor.executeEdits('code18', [{ range, text: '' }]); editor.pushUndoStop(); }
+            editor.focus();
+            return text;
+        },
+        paste(text) {
+            if (!editor) return;
+            editor.focus();
+            editor.trigger('keyboard', 'paste', { text });
+        },
         focus() { if (editor) editor.focus(); },
+        // A click outside the editor (in the window around it) closes the editor's context menu and hovers.
+        dismiss() { window.dispatchEvent(new Event('blur')); },
         setFontSize(size) { if (editor) editor.updateOptions({ fontSize: size }); },
         // View options from the IDE: word wrap, minimap and font size (zoom).
         setOptions(o) {
@@ -122,6 +146,8 @@
             linkedEditing: true,
             folding: true,
             showFoldingControls: 'mouseover',
+            // The right-click menu is the one of .code 18 (glass, in the display language); see 'contextmenu' below.
+            contextmenu: false,
         });
 
         const K = monaco.KeyCode, M = monaco.KeyMod;
@@ -150,6 +176,12 @@
         editor.onDidChangeModelContent(reportDirty);
         editor.onDidChangeCursorPosition((e) => post({ type: 'cursor', line: e.position.lineNumber, column: e.position.column }));
         editor.onDidFocusEditorText(() => post({ type: 'focus' }));
+        editor.onContextMenu((e) => {
+            const pos = e.target && e.target.position;
+            const sel = editor.getSelection();
+            if (pos && (!sel || !sel.containsPosition(pos))) editor.setPosition(pos);
+            post({ type: 'contextmenu' });
+        });
 
         document.getElementById('loading').remove();
         pending.splice(0).forEach((f) => f());

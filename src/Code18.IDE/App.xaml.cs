@@ -29,6 +29,9 @@ public partial class App : Application
 
         // The language chosen in Setup or in Tools > Display Language; otherwise the closest match to Windows.
         Loc.ApplySavedOrSystem();
+        // Tool tips of the docking panels (Auto Hide, Close, Window Position) in the display language, where
+        // AvalonDock has a translation; the panel and tab menus come from the .code 18 language packs.
+        AvalonDock.Properties.Resources.Culture = Loc.Culture;
         var window = new MainWindow();
         MainWindow = window;
         window.Show();
@@ -40,12 +43,15 @@ public partial class App : Application
         _ = ListenAsync(window);
 
         // "Open in .code 18" in Explorer follows the display language (it changes when .code 18 starts again).
+        // An installed IDE also puts the Explorer commands back when they are missing.
         string? exe = Environment.ProcessPath;
         string language = Loc.Language;
+        string description = Loc.T("setup.reg.source");
+        string textDescription = Loc.T("setup.reg.txt18");
         if (exe is not null)
             _ = Task.Run(() =>
             {
-                try { ShellIntegration.UpdateLanguage(exe, language); }
+                try { ShellIntegration.EnsureForCurrentUser(exe, language, description, textDescription); }
                 catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException) { }
             });
     }
@@ -54,7 +60,7 @@ public partial class App : Application
     {
         try
         {
-            using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.Out);
+            using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.Out, PipeOptions.CurrentUserOnly);
             client.Connect(400);
             AllowSetForegroundWindow(-1);   // this process was started by Explorer: let the open window come to the front
             byte[] data = Encoding.UTF8.GetBytes(string.Join("\n", files));
@@ -74,7 +80,7 @@ public partial class App : Application
         while (true)
         {
             NamedPipeServerStream server;
-            try { server = new NamedPipeServerStream(PipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous); }
+            try { server = new NamedPipeServerStream(PipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly); }
             catch (IOException) { return; }   // another window already listens
             using (server)
             {

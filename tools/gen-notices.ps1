@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Regenerates THIRD-PARTY-NOTICES.txt from the license files shipped inside the NuGet packages and Monaco,
   so every license text is copied verbatim (never retyped).

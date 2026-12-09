@@ -171,7 +171,15 @@ public sealed class ToolchainInstaller(HttpClient http)
         if (!File.Exists(executable)) throw new ToolchainException($"{def.Name}: installation finished but {executable} is missing.");
         PostInstall(def, home, executable);
 
-        string version = package.Version is "stable" or "" ? ToolchainLocator.ProbeVersion(def.Id, executable) ?? package.Version : package.Version;
+        // The toolchain must start before it is recorded: a broken install is reported, never shown as installed.
+        string? probed = null;
+        if (def.VerifyAfterInstall)
+        {
+            Report(new(def.Id, ToolchainPhase.Installing, 0.98));
+            probed = ToolchainLocator.Check(def.Id, executable, def.SystemWide ? null : home, out string? problem, timeoutMs: 120_000);
+            if (probed is null) throw new ToolchainException($"{def.Name} was installed, but it does not start: {problem}");
+        }
+        string version = ToolchainLocator.IsVersion(package.Version) ? package.Version : probed ?? "";
         if (!def.SystemWide)
             ToolchainState.Upsert(new ToolchainState.Entry(def.Id, version, home, executable, DateTime.UtcNow));
         return new InstalledToolchain(def.Id, version, home, executable, Managed: !def.SystemWide);

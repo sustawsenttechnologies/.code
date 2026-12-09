@@ -13,3 +13,4 @@ secrets/
 *.pem
 *.snk
 .env
+INSTRUKCJA-LOKALNA.md

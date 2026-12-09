@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Code18.Branding;
+using Code18.IDE.Models;
 using Code18.IDE.Services;
 using Code18.Toolchains;
 
@@ -28,7 +29,7 @@ public partial class StartPage : UserControl
         _main = main;
         _recent = recent.ToList();
         InitializeComponent();
-        SampleLogo.Source = Logos.Get("python");
+        SampleLogo.Source = FileIcons.Picture("python");
         SampleLink.Visibility = Directory.Exists(SamplePath) ? Visibility.Visible : Visibility.Collapsed;
         // AvalonDock unloads inactive tabs, so subscriptions follow Loaded / Unloaded.
         Loaded += async (_, _) =>
@@ -58,7 +59,7 @@ public partial class StartPage : UserControl
         ToolsInfo.Text = Loc.T("ide.start.checking");
         var found = await Task.Run(() => ToolchainCatalog.All.Where(d => d.ForIde)
             .Select(d => (Def: d, Tool: ToolchainLocator.Find(d.Id))).Where(x => x.Tool is not null).ToList());
-        ToolList.ItemsSource = found.Select(x => new StartTool(x.Def.Id, x.Def.Name, x.Tool!.Version, x.Tool.Home, Logos.Get(x.Def.Logo))).ToList();
+        ToolList.ItemsSource = found.Select(x => new StartTool(x.Def.Id, x.Def.Name, x.Tool!.Version, x.Tool.Home, FileIcons.Picture(x.Def.Logo))).ToList();
         ToolsInfo.Text = found.Count == 0 ? Loc.T("ide.start.noTools") : "";
         ToolsInfo.Visibility = found.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -67,8 +68,20 @@ public partial class StartPage : UserControl
     {
         TemplateTiles.ItemsSource = Featured
             .Select(id => ProjectTemplates.All.First(t => t.Id == id))
-            .Select(t => new StartTemplate(t.Id, Loc.T(t.NameKey), t.Language, Loc.T(t.DescriptionKey), Logos.Get(t.Logo)))
+            .Select(t => new StartTemplate(t.Id, Loc.T(t.NameKey), t.Language, Loc.T(t.DescriptionKey), FileIcons.Picture(t.Logo)))
             .ToList();
+    }
+
+    /// <summary>Logos again after the window theme changed (black logos are drawn light on Aero Dark).</summary>
+    public void RefreshLogos()
+    {
+        SampleLogo.Source = FileIcons.Picture("python");
+        RefreshTemplates();
+        if (ToolList.ItemsSource is IEnumerable<StartTool> tools)
+            ToolList.ItemsSource = tools.Select(t => t with
+            {
+                Logo = ToolchainCatalog.All.FirstOrDefault(d => d.Id == t.Id) is { } def ? FileIcons.Picture(def.Logo) : t.Logo,
+            }).ToList();
     }
 
     private void NewProject_Click(object sender, RoutedEventArgs e) => _main.ShowNewProject(null);

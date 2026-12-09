@@ -27,7 +27,16 @@ public static class ToolchainLocator
     {
         var managed = ToolchainState.Load().FirstOrDefault(e => e.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
         if (managed is not null && File.Exists(managed.Executable))
-            return new InstalledToolchain(managed.Id, managed.Version, managed.Home, managed.Executable, Managed: true);
+        {
+            string version = managed.Version;
+            // Older builds could record a tool's error message as its version; check the tool again and correct it.
+            if (!IsVersion(version))
+            {
+                version = ProbeVersion(managed.Id, managed.Executable, managed.Home) ?? "";
+                if (version.Length > 0) ToolchainState.Upsert(managed with { Version = version });
+            }
+            return new InstalledToolchain(managed.Id, version, managed.Home, managed.Executable, Managed: true);
+        }
 
         string? exe = SystemCandidates(id).FirstOrDefault(File.Exists);
         if (exe is null) return null;
@@ -114,29 +123,74 @@ public static class ToolchainLocator
         return File.Exists(vcvars) ? vcvars : null;
     }
 
-    public static string? ProbeVersion(string id, string exe)
+    /// <summary>Version reported by the tool, or null when it does not start or reports no version.</summary>
+    /// <param name="home">Toolchain folder; its own settings (RUSTUP_HOME, JAVA_HOME, ...) are used for the check.</param>
+    public static string? ProbeVersion(string id, string exe, string? home = null) => Check(id, exe, home, out _);
+
+    /// <summary>
+    /// Runs the tool's version command with the toolchain's own environment. Returns the version, or null with a
+    /// readable reason when the tool does not start.
+    /// </summary>
+    public static string? Check(string id, string exe, string? home, out string? problem, int timeoutMs = 15000)
     {
+        problem = null;
+        if (!File.Exists(exe)) { problem = $"{Path.GetFileName(exe)} is missing."; return null; }
+        string? version = ProbeCore(id, exe, home, timeoutMs, out int exitCode, out string? output);
+        if (version is not null) return version;
+        problem = exitCode switch
+        {
+            // STATUS_DLL_NOT_FOUND / STATUS_INVALID_IMAGE_FORMAT: a Windows library the tool needs is not installed.
+            -1073741515 or -1073741701 => "a required Windows component is missing. Install the latest Microsoft Visual C++ Redistributable (x64) and try again.",
+            int.MinValue => "it did not respond.",
+            _ => FirstLine(output) is { Length: > 0 } line ? line : $"it exited with code {exitCode}.",
+        };
+        return null;
+    }
+
+    private static string? FirstLine(string? text) =>
+        text?.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+
+    /// <summary>True for "1.2", "1.2.3", "25.0.5.1+2", "20261202"; false for messages and empty text.</summary>
+    public static bool IsVersion(string? text) =>
+        !string.IsNullOrWhiteSpace(text) && System.Text.RegularExpressions.Regex.IsMatch(text, @"^v?\d+([.\-+][\w.+\-]*)?$");
+
+    private static string? ProbeCore(string id, string exe, string? home, int timeoutMs, out int exitCode, out string? output)
+    {
+        exitCode = 0; output = null;
         var def = ToolchainCatalog.Get(id);
         if (id == "msvc")
         {
             string vswhere = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft Visual Studio", "Installer", "vswhere.exe");
-            return RunCapture(vswhere, ["-latest", "-products", "*", "-property", "catalog_productDisplayVersion"], 10000)?.Trim();
+            string? vs = RunCapture(vswhere, ["-latest", "-products", "*", "-property", "catalog_productDisplayVersion"], 10000)?.Trim();
+            return IsVersion(vs) ? vs : null;
         }
         if (id == "python" && PythonLocator.Find() is { } py && py.Executable == exe) return py.Version.ToString();
-        string? text = RunCapture(exe, def?.VersionArguments ?? ["--version"], 15000, ToolchainEnvironment.For(id));
-        return text is null ? null : ExtractVersion(text);
+        output = RunCapture(exe, def?.VersionArguments ?? ["--version"], timeoutMs, ToolchainEnvironment.ForHome(id, home ?? HomeFromExecutable(id, exe), exe), out exitCode);
+        if (output is null) { exitCode = int.MinValue; return null; }
+        return exitCode == 0 ? ExtractVersion(output) : null;
     }
 
-    /// <summary>First version-looking token ("1.2.3") of a tool's version banner.</summary>
+    /// <summary>First version-looking token ("1.2.3") of a tool's version banner; null when there is none.</summary>
     public static string? ExtractVersion(string text)
     {
-        var m = System.Text.RegularExpressions.Regex.Match(text, @"\d+\.\d+(\.\d+)?([.\-+][\w.]+)?");
-        return m.Success ? m.Value : text.Split('\n').FirstOrDefault()?.Trim();
+        // Error lines ("error: ...") never count, even when they mention a version.
+        foreach (string line in text.Split('\n'))
+        {
+            if (line.TrimStart().StartsWith("error", StringComparison.OrdinalIgnoreCase)) continue;
+            var m = System.Text.RegularExpressions.Regex.Match(line, @"\d+\.\d+(\.\d+)?([.\-+][\w.]+)?");
+            if (m.Success) return m.Value;
+        }
+        return null;
     }
 
     /// <summary>Runs a tool and returns stdout + stderr (null when it cannot be started or times out).</summary>
-    public static string? RunCapture(string exe, IEnumerable<string> args, int timeoutMs, IReadOnlyDictionary<string, string>? env = null)
+    public static string? RunCapture(string exe, IEnumerable<string> args, int timeoutMs, IReadOnlyDictionary<string, string>? env = null) =>
+        RunCapture(exe, args, timeoutMs, env, out _);
+
+    /// <summary>Same as <see cref="RunCapture(string, IEnumerable{string}, int, IReadOnlyDictionary{string, string}?)"/>, with the exit code.</summary>
+    public static string? RunCapture(string exe, IEnumerable<string> args, int timeoutMs, IReadOnlyDictionary<string, string>? env, out int exitCode)
     {
+        exitCode = -1;
         try
         {
             var psi = new ProcessStartInfo(exe)
@@ -157,6 +211,7 @@ public static class ToolchainLocator
                 try { p.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
                 return null;
             }
+            exitCode = p.ExitCode;
             return (stdout.Result + "\n" + stderr.Result).Trim();
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
@@ -195,23 +250,50 @@ public static class ToolchainEnvironment
             var t = ToolchainState.Load().FirstOrDefault(e => e.Id == id) is { } m
                 ? new InstalledToolchain(m.Id, m.Version, m.Home, m.Executable, true)
                 : null;
-            if (t is null) continue;
-            paths.AddRange(BinDirectories(t).Where(Directory.Exists));
-            switch (id)
-            {
-                case "rust":
-                    env["RUSTUP_HOME"] = Path.Combine(t.Home, "rustup");
-                    env["CARGO_HOME"] = Path.Combine(t.Home, "cargo");
-                    break;
-                case "java":
-                    env["JAVA_HOME"] = t.Home;
-                    break;
-                case "dotnet" or "dotnet-runtime":
-                    env["DOTNET_ROOT"] = t.Home;
-                    env["DOTNET_MULTILEVEL_LOOKUP"] = "0";
-                    break;
-            }
+            if (t is not null) Add(t, env, paths);
         }
+        return Finish(env, paths);
+    }
+
+    /// <summary>
+    /// Variables for running the toolchain in <paramref name="home"/> itself, also before it is recorded (right after
+    /// installation) and for copies found on the system. Required toolchains (a JDK for Kotlin) come from the records.
+    /// </summary>
+    public static Dictionary<string, string> ForHome(string id, string home, string exe)
+    {
+        var env = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var paths = new List<string>();
+        // Only the toolchain's own layout: a system Rust in %USERPROFILE%\.cargo keeps rustup's default folders.
+        if (!(id == "rust" && !Directory.Exists(Path.Combine(home, "rustup"))))
+            Add(new InstalledToolchain(id, "", home, exe, true), env, paths);
+        var requires = (ToolchainCatalog.Get(id)?.Requires ?? []).Concat(id == "kotlin" ? ["java"] : Array.Empty<string>());
+        foreach (string dep in requires.Distinct())
+            if (!env.ContainsKey(dep) && ToolchainState.Load().FirstOrDefault(e => e.Id == dep) is { } m)
+                Add(new InstalledToolchain(m.Id, m.Version, m.Home, m.Executable, true), env, paths);
+        return Finish(env, paths);
+    }
+
+    private static void Add(InstalledToolchain t, Dictionary<string, string> env, List<string> paths)
+    {
+        paths.AddRange(BinDirectories(t).Where(Directory.Exists));
+        switch (t.Id)
+        {
+            case "rust":
+                env["RUSTUP_HOME"] = Path.Combine(t.Home, "rustup");
+                env["CARGO_HOME"] = Path.Combine(t.Home, "cargo");
+                break;
+            case "java":
+                env["JAVA_HOME"] = t.Home;
+                break;
+            case "dotnet" or "dotnet-runtime":
+                env["DOTNET_ROOT"] = t.Home;
+                env["DOTNET_MULTILEVEL_LOOKUP"] = "0";
+                break;
+        }
+    }
+
+    private static Dictionary<string, string> Finish(Dictionary<string, string> env, List<string> paths)
+    {
         env["DOTNET_NOLOGO"] = "1";
         if (paths.Count > 0)
             env["PATH"] = string.Join(Path.PathSeparator, paths.Distinct(StringComparer.OrdinalIgnoreCase)) + Path.PathSeparator +

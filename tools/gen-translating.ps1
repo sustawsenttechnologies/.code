@@ -1,4 +1,4 @@
-# Writes the language table of TRANSLATING.md (between the languages:start and languages:end markers)
+﻿# Writes the language table of TRANSLATING.md (between the languages:start and languages:end markers)
 # from languages\*.json: progress of each language against en-US, and links to the file and to the GitHub editor.
 param([string]$Root = (Split-Path $PSScriptRoot -Parent))
 

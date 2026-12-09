@@ -15,6 +15,7 @@
   <ItemGroup>
     <EmbeddedResource Include="$(Code18Root)LICENSE.txt" LogicalName="Code18.LICENSE.txt" />
     <EmbeddedResource Include="$(Code18Root)THIRD-PARTY-NOTICES.txt" LogicalName="Code18.THIRD-PARTY-NOTICES.txt" />
+    <EmbeddedResource Include="$(Code18Root)PRIVACY.txt" LogicalName="Code18.PRIVACY.txt" />
     <EmbeddedResource Include="$(Code18PayloadZip)" LogicalName="Code18.payload.zip" Condition="Exists('$(Code18PayloadZip)') and '$(_IsPublishing)' != 'true'" />
     <!-- Every language pack ships inside Setup; only the selected ones are copied to <install>\Languages. -->
     <EmbeddedResource Include="$(Code18Root)languages\*.json" LogicalName="Code18.Strings.%(Filename).json" />
@@ -82,6 +83,6 @@
 
   <Target Name="Code18Dist" AfterTargets="Publish" Condition="'$(_IsPublishing)' == 'true'">
     <RemoveDir Directories="$(Code18Root)dist" />
-    <Copy SourceFiles="$(PublishDir)Code18Setup.exe;$(Code18Root)LICENSE.txt;$(Code18Root)THIRD-PARTY-NOTICES.txt" DestinationFolder="$(Code18Root)dist" />
+    <Copy SourceFiles="$(PublishDir)Code18Setup.exe;$(Code18Root)LICENSE.txt;$(Code18Root)THIRD-PARTY-NOTICES.txt;$(Code18Root)PRIVACY.txt" DestinationFolder="$(Code18Root)dist" />
     <Message Importance="high" Text=".code 18 $(Version) installer: $(Code18Root)dist\Code18Setup.exe" />
   </Target></Project>

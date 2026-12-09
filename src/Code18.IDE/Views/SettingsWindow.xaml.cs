@@ -33,29 +33,14 @@ public partial class SettingsWindow : Window
 
     private void Refresh()
     {
-        var edition = Licensing.Current;
-        var ends = Licensing.SupportEnds(edition);
-        LicenseLine.Text = Loc.T("set.license", Licensing.LongName(edition));
+        LicenseLine.Text = Loc.T("set.license", "MIT");
         FactsList.ItemsSource = new List<Fact>
         {
             new(Loc.T("set.fact.version"), $"{AppVersion.ToString(3)} ({BuildDate.ToString("d", Loc.Culture)})"),
-            new(Loc.T("set.fact.support"), ends is { } d ? d.ToString("d MMMM yyyy", Loc.Culture) : Loc.T("set.lic.supportFree")),
-            new(Loc.T("set.fact.status"), Loc.T(Licensing.IsActive ? "set.status.active" : "set.status.inactive")),
         };
     }
 
     private static DateTime BuildDate => File.GetLastWriteTime(typeof(SettingsWindow).Assembly.Location);
-
-    // ---------------------------------------------------------------- licence
-
-    private void Activate_Click(object sender, RoutedEventArgs e)
-    {
-        var dlg = new ActivateDialog { Owner = this };
-        if (dlg.ShowDialog() != true) return;
-        // The new edition is loaded when the application starts again.
-        if (Owner is { } main) { Close(); Licensing.Restart(main); }
-        else Refresh();
-    }
 
     // ---------------------------------------------------------------- pages
 
@@ -179,8 +164,8 @@ public partial class SettingsWindow : Window
             column.Children.Add(new TextBlock { Style = (Style)FindResource("TileDesc"), Text = Loc.T(desc) });
             tiles.Children.Add(column);
         }
-        Add(1, "", "set.change.tools", "set.change.tools.desc");
-        Add(2, "", "set.change.repair", "set.change.repair.desc");
+        Add(1, "\uE943", "set.change.tools", "set.change.tools.desc");
+        Add(2, "\uE90F", "set.change.repair", "set.change.repair.desc");
 
         var body = new StackPanel { Margin = new Thickness(28, 22, 28, 24) };
         body.Children.Add(new TextBlock { Text = Loc.T("set.change.title"), FontSize = 20, FontWeight = FontWeights.Light, Foreground = (System.Windows.Media.Brush)FindResource("Ink") });
@@ -221,9 +206,8 @@ public partial class SettingsWindow : Window
         if (LicenseList.Items.Count == 0)
         {
             var list = new List<LicenseEntry>();
-            var edition = Licensing.Current;
-            list.Add(new LicenseEntry(Loc.T("set.lic.yours"), Licensing.Name(edition), YourLicense(edition)));
             if (ReadLegal("LICENSE.txt") is { } mit) list.Add(new LicenseEntry(".code 18 (2018)", "MIT License", mit));
+            if (ReadLegal("PRIVACY.txt") is { } privacy) list.Add(new LicenseEntry(Loc.T("set.lic.privacy"), ".code 18 (2018)", privacy));
             if (ReadLegal("THIRD-PARTY-NOTICES.txt") is { } notices) list.AddRange(ParseNotices(notices));
             LicenseList.ItemsSource = list;
             LicenseList.SelectedIndex = 0;
@@ -235,28 +219,6 @@ public partial class SettingsWindow : Window
     {
         LicenseText.Text = (LicenseList.SelectedItem as LicenseEntry)?.Text ?? "";
         LicenseText.ScrollToHome();
-    }
-
-    private static string YourLicense(Edition edition)
-    {
-        var ends = Licensing.SupportEnds(edition);
-        var lines = new List<string>
-        {
-            ".code 18 (2018) " + Licensing.Name(edition),
-            "",
-            Loc.T("set.lic.edition", Licensing.Name(edition)),
-            Loc.T("set.lic.key", Licensing.ActiveKey is { } k ? Licensing.Mask(k) : Loc.T("set.lic.noKey")),
-            Loc.T("set.lic.status", Loc.T(Licensing.IsActive ? "set.status.active" : "set.status.inactive")),
-            Loc.T("set.lic.support", ends is { } d ? d.ToString("d MMMM yyyy", Loc.Culture) : Loc.T("set.lic.supportFree")),
-            Loc.T("set.lic.only"),
-            "",
-            Loc.T("set.lic.owned"),
-        };
-        lines.AddRange(Licensing.OwnedKeys.Select(key => Licensing.Mask(key) + "  " + Licensing.Name(Licensing.Check(key)!.Value)));
-        if (Licensing.OwnedKeys.Count == 0) lines.Add("  -");
-        lines.Add("");
-        lines.Add(Loc.T("set.lic.terms"));
-        return string.Join(Environment.NewLine, lines);
     }
 
     private static string? ReadLegal(string file) =>
@@ -289,11 +251,9 @@ public partial class SettingsWindow : Window
     {
         if (AboutFacts.Items.Count == 0)
         {
-            var edition = Licensing.Current;
-            AboutEdition.Text = Loc.T("set.version", AppVersion.ToString(3), BuildDate.ToString("d", Loc.Culture)) + "   ·   " + Licensing.Name(edition);
+            AboutVersion.Text = Loc.T("set.version", AppVersion.ToString(3), BuildDate.ToString("d", Loc.Culture));
             AboutFacts.ItemsSource = new List<Fact>
             {
-                new(Loc.T("set.fact.edition"), Licensing.Name(edition)),
                 new(Loc.T("set.fact.version"), typeof(SettingsWindow).Assembly.GetName().Version?.ToString() ?? ""),
                 new(Loc.T("set.fact.built"), BuildDate.ToString("f", Loc.Culture)),
                 new(Loc.T("set.fact.runtime"), RuntimeInformation.FrameworkDescription),

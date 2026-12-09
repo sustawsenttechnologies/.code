@@ -43,6 +43,8 @@ language normally runs. When a single file is more convenient, the same project 
 - **Built-in documentation.** Step-by-step instructions for each language and tool, available inside the IDE.
 - **Single-file programs.** Optional `.code` (smallest size) and `.code18` (fastest start-up) packages, built and
   started with `c18c build` and `c18c run`.
+- **.txt18 text documents.** The .code 18 text format: UTF-8 text with its own icon, opened by .code 18 with a
+  double-click, created from New in Explorer, searchable by content and shown in the preview pane.
 - **Window and editor themes.** Aero (Liquid Glass) and Aero Dark for the whole window, including menus, panels,
   tabs and scroll bars, plus light and dark editor themes. Everything switches live under Settings > Themes, with a
   preview of each theme.
@@ -50,7 +52,7 @@ language normally runs. When a single file is more convenient, the same project 
   follow the selected theme.
 - **Always up to date.** Setup checks for new releases and installs them in place, and the IDE shows what changed
   after an update.
-- **Localized.** 18 interface languages with regional variants. English, Polish, Spanish and French are complete,
+- **Localized.** 21 interface languages with regional variants (Swedish, Norwegian and Danish are still incomplete). English, Polish, Spanish and French are complete,
   including the Instructions pages; more languages are on the way.
 - **Help translate.** Translations are made on GitHub: [TRANSLATING.md](TRANSLATING.md) lists every language with its
   progress and an edit link for each file. Settings > Language > Help Translate opens it.
@@ -102,7 +104,7 @@ There are two ways to get .code 18. Choose the one that fits you.
 That is all: the installer contains the complete environment, nothing has to be built.
 If the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) is missing, Windows offers to install it.
 
-To update, open **.code 18 Setup** and choose **Update**. Setup finds the newest release, downloads it and installs it.
+To update, open **.code 18 Setup** (in the Start menu, or search for it) and choose **Update**. Setup finds the newest release, downloads it and installs it.
 
 <details>
 <summary>Command-line options for administrators</summary>
@@ -115,9 +117,25 @@ To update, open **.code 18 Setup** and choose **Update**. Setup finds the newest
 | `/allusers` | Install for all users of the computer |
 | `/nodesktop` | Do not create a desktop shortcut |
 | `/modify`, `/langpage` | Change installed tools or display languages |
+| `/update` | Look for a newer release and install it |
+| `/repair` | Check the installed files and put back what is missing or changed |
 | `/uninstall` | Remove .code 18 |
 
 </details>
+
+#### What Setup changes on your computer
+
+Setup shows each step while it works, and **Uninstall** removes all of it again.
+
+| Change | Where |
+|---|---|
+| Program files | `%LOCALAPPDATA%\Programs\code18` (or the folder you choose; `Program Files` with `/allusers`) |
+| Languages and tools you select | The `Toolchains` folder of the installation; .NET and the Visual Studio Build Tools use their own Microsoft installers |
+| Shortcuts | Start menu (*.code 18* and *.code 18 Setup*) and, unless you choose `/nodesktop`, the desktop |
+| File types | `.code`, `.code18` and `.txt18` open in .code 18. For other developer files .code 18 is added to *Open with* and to the right-click menu (*Open in .code 18*); it becomes their default program only where no other program is set, and never replaces one |
+| Uninstall entry | *Settings > Apps* (Windows) with Modify and Uninstall |
+
+Setup installs no services, drivers, browser extensions or background tasks, and changes no security settings.
 
 ### Option 2: Build from source
 
@@ -156,17 +174,82 @@ In Visual Studio, open `Code18.sln`, right-click **Code18.Installer** and choose
 | `src/Code18.Toolchains` | Toolchain catalog, detection and installation |
 | `src/Code18.Runtime`, `src/Code18.Runtime.Core` | Program execution for `.code` / `.code18` packages |
 | `src/Code18.Format` | The `.code` / `.code18` container format |
-| `src/Code18.Installer` | Setup and updates |
+| `src/Code18.Installer` | Setup, updates and repair |
 | `src/Code18.Cli` | `c18c`, the command-line compiler (`build`, `run`, `info`, `toolchains`) |
 | `src/Code18.Branding` | Liquid Glass theme, icons, logos and localization |
 | `src/Code18.IDE/Themes` | Aero and Aero Dark window themes |
 | `languages` | Interface language packs |
 | `docs` | Language and tool instructions shown in the IDE |
+| `tools` | Build scripts and language-table generators |
 
 ## Releases
 
 Releases are built and published automatically by GitHub Actions when the version in `Directory.Build.props`
-changes. Every release is tagged `v<version>` and contains `Code18Setup.exe`.
+changes. Every release is tagged `v<version>` and contains `Code18Setup.exe`. Each release is built from the source
+code in this repository at the tagged commit; nothing is added by hand.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+.code 18 is applying for free code signing for open source projects. Until signing is in place, releases are
+published unsigned and Windows may show *Unknown publisher*.
+
+**What is signed.** Only files built from the source code in this repository: `Code18Setup.exe` and the .code 18
+programs and libraries it installs (`Code18.IDE.exe`, `Code18.Runtime.exe`, `c18c.exe` and the `Code18.*.dll` libraries).
+Third-party libraries (AvalonDock, WPF UI, the WebView2 SDK and others listed in
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)) are included as published by their authors and are never signed
+with the .code 18 certificate. Every signed file carries the product name `.code 18` and the release version.
+
+**How a release is signed.** GitHub Actions builds the release from the tagged commit ([release workflow](.github/workflows/release.yml)).
+The build is sent to SignPath for signing, and each signing request is approved by hand before the release is
+published.
+
+**Team roles.** .code 18 is maintained by one person, who holds every role:
+
+| Role | Members |
+|---|---|
+| Committers and reviewers | [Maintainer](https://github.com/sustawsenttechnologies) |
+| Approvers | [Maintainer](https://github.com/sustawsenttechnologies) |
+
+Changes from other people (pull requests) are reviewed by the maintainer before they are merged. Multi-factor
+authentication is required for the maintainer's GitHub and SignPath accounts.
+
+## Privacy policy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user
+or the person installing or operating it.
+
+.code 18 has no telemetry, no usage statistics, no crash reporting, no user accounts and no product keys. The
+following connections are made only when you ask for them:
+
+| When | Connects to | Purpose |
+|---|---|---|
+| You install or update languages and tools in Setup | The publisher of each tool (for example nodejs.org, python.org, go.dev, static.rust-lang.org) and `api.github.com` for tools published on GitHub | Find the current version and download it |
+| You choose Update in Setup, Check for updates in .code 18, or open Repair | `github.com`, `api.github.com` and `raw.githubusercontent.com` (this repository) | Find a newer release, download it and show its release notes |
+| You click a link in Instructions or Settings | The linked website, in your browser | Open the page |
+
+These requests contain only what any download needs: the address of the file, your IP address and the program name
+`code18-setup`. Nothing about you, your computer or your projects is sent. The services involved have their own
+privacy policies: [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement),
+[Microsoft](https://privacy.microsoft.com/privacystatement) (.NET, Visual Studio Build Tools and the Microsoft Edge
+WebView2 runtime that shows the code editor) and the publishers of the tools you choose to install.
+
+The code editor (Monaco) is included in every release. Only a build from source without the downloaded editor files
+loads Monaco from [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
+
+## License
+
+.code 18 is free and open source software under the [MIT License](LICENSE.txt). There is one edition: every feature
+is available to everyone, free of charge and without a product key, including for commercial use. All of the source
+code is in this repository. Third-party components keep their own
+licenses; they are listed with their full license texts in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and in
+.code 18 under Settings > Product information > Licenses. To report a security problem, see [SECURITY.md](SECURITY.md).
+
+**About the name.** *Sustaw's Ent. Technologies* is the name of this project and of its GitHub account. It is not a
+company, partnership or any other legal entity. .code 18 is developed and maintained by one private individual. The
+copyright holder named in the license is ".code 18 Authors", meaning everyone who has contributed to .code 18.
 
 ## Language packs
 

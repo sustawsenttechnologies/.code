@@ -38,8 +38,6 @@ jobs:
         if: steps.version.outputs.exists != 'True'
         shell: pwsh
         run: dotnet publish src/Code18.Installer/Code18.Installer.csproj -c Release
-        env:
-          CODE18_LICENSING_SECRET: ${{ secrets.CODE18_LICENSING_SECRET }}
 
       - name: Publish release
         if: steps.version.outputs.exists != 'True'
@@ -50,7 +48,10 @@ jobs:
           $v = "${{ steps.version.outputs.version }}"
           $section = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## $([regex]::Escape($v))\b[^\n]*\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
           if (-not $section) { $section = "Maintenance release." }
-          "$section`n`n---`n`n$(Get-Content .github/release-notes.md -Raw)" | Set-Content notes.md -Encoding utf8NoBOM
-          gh release create "v$v" dist/Code18Setup.exe --title ".code 18 $v" --notes-file notes.md
+          $sha = (Get-FileHash dist/Code18Setup.exe -Algorithm SHA256).Hash
+          "$sha  Code18Setup.exe" | Set-Content dist/Code18Setup.exe.sha256 -Encoding ascii -NoNewline
+          $install = (Get-Content .github/release-notes.md -Raw).Replace("{{SHA256}}", $sha)
+          "$section`n`n---`n`n$install" | Set-Content notes.md -Encoding utf8NoBOM
+          gh release create "v$v" dist/Code18Setup.exe dist/Code18Setup.exe.sha256 --title ".code 18 $v" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}

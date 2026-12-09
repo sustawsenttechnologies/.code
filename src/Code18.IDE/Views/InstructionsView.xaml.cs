@@ -9,6 +9,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using Code18.Branding;
 using Code18.IDE.Editor;
+using Code18.IDE.Models;
 using Code18.IDE.Services;
 using Code18.Toolchains;
 using Microsoft.Web.WebView2.Core;
@@ -25,7 +26,7 @@ public sealed class InstructionTopic
     public ToolchainDef? Definition { get; init; }
     public InstalledToolchain? Installed { get; init; }
     public string Status { get; init; } = "";
-    public Brush StatusBrush { get; init; } = Brushes.Gray;
+    public bool IsInstalled { get; init; }
 }
 
 /// <summary>
@@ -36,9 +37,6 @@ public partial class InstructionsView : UserControl
 {
     public const string OverviewId = "overview";
 
-    private static readonly Brush InstalledBrush = Frozen(0x2E, 0x7D, 0x32);
-    private static readonly Brush MissingBrush = Frozen(0x6B, 0x7A, 0x8C);
-
     private readonly MainWindow _main;
     private InstructionTopic? _current;
     private bool _webReady;
@@ -48,17 +46,15 @@ public partial class InstructionsView : UserControl
     {
         _main = main;
         InitializeComponent();
-        Loaded += async (_, _) => await InitializeWebAsync();
+        SetPageBackground();
+        Loaded += async (_, _) =>
+        {
+            EditorView.ClipSiblings(Doc);
+            await InitializeWebAsync();
+        };
         Loc.LanguageChanged += OnLanguageChanged;
         SetupLauncher.SetupClosed += Reload;
         _ = ReloadAsync(refresh: false);
-    }
-
-    private static Brush Frozen(byte r, byte g, byte b)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        brush.Freeze();
-        return brush;
     }
 
     /// <summary>Rebuilds the list (after Setup installed or removed toolchains, or the language changed).</summary>
@@ -83,7 +79,7 @@ public partial class InstructionsView : UserControl
             new()
             {
                 Id = OverviewId, Name = Loc.T("ide.instr.overview"), Group = Loc.T("ide.instr.group.start"),
-                Logo = Application.Current.TryFindResource("Icon.Logo") as ImageSource, Status = ".code 18", StatusBrush = MissingBrush,
+                Logo = Application.Current.TryFindResource("Icon.Logo") as ImageSource, Status = ".code 18",
             },
         };
         foreach (var def in ToolchainCatalog.All.Where(d => d.ForIde))
@@ -94,11 +90,11 @@ public partial class InstructionsView : UserControl
                 Id = def.Id,
                 Name = def.Name,
                 Group = Loc.T("group." + GroupKey(def.Group)),
-                Logo = Logos.Get(def.Logo),
+                Logo = FileIcons.Picture(def.Logo),
                 Definition = def,
                 Installed = installed,
                 Status = installed is null ? Loc.T("ide.instr.notInstalled") : Loc.T("ide.instr.installedVersion", installed.Version),
-                StatusBrush = installed is null ? MissingBrush : InstalledBrush,
+                IsInstalled = installed is not null,
             });
         }
         var view = new ListCollectionView(topics);
@@ -139,6 +135,16 @@ public partial class InstructionsView : UserControl
     }
 
     private void OnLanguageChanged() => _ = ReloadAsync(refresh: false);
+
+    /// <summary>After the window theme changed: the logos and the document in the colours of the theme.</summary>
+    public void RefreshTheme()
+    {
+        SetPageBackground();
+        _ = ReloadAsync(refresh: false);
+    }
+
+    private void SetPageBackground() =>
+        Doc.DefaultBackgroundColor = FileIcons.Dark ? System.Drawing.Color.FromArgb(0x13, 0x26, 0x3D) : System.Drawing.Color.White;
 
     private void TopicList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -219,7 +225,7 @@ public partial class InstructionsView : UserControl
         string copied = JsonSerializer.Serialize(Loc.T("ide.instr.copied"));
         return $$"""
             <!DOCTYPE html>
-            <html lang="{{WebUtility.HtmlEncode(Loc.Language)}}">
+            <html lang="{{WebUtility.HtmlEncode(Loc.Language)}}" class="{{(FileIcons.Dark ? "dark" : "light")}}">
             <head>
             <meta charset="utf-8">
             <style>
@@ -250,6 +256,24 @@ public partial class InstructionsView : UserControl
             blockquote p { margin: 4px 0; }
             kbd { font: 12px "Segoe UI", sans-serif; border: 1px solid #c8d0da; border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; background: #fafbfc; }
             hr { border: 0; border-top: 1px solid #e3e8ef; margin: 24px 0; }
+            /* Aero Dark: the deep blue of the editor panels */
+            html.dark { background: #13263d; }
+            .dark body { color: #dce6f2; }
+            .dark h2 { color: #e3edf8; border-bottom-color: #2a4d78; }
+            .dark h3 { color: #e3edf8; }
+            .dark a { color: #72b6f2; }
+            .dark code { background: #1b3859; color: #e6eef8; }
+            .dark pre { background: #0d1f35; border: 1px solid #23446b; }
+            .dark pre code { background: none; }
+            .dark th, .dark td { border-color: #2a4d78; }
+            .dark th, .dark table.facts td:first-child { background: #1b3a5e; color: #c3d3e6; }
+            .dark blockquote { background: #17365a; border-left-color: #3b8edb; }
+            .dark blockquote.warning, .dark blockquote.important { background: #3a2f17; border-left-color: #d9962a; }
+            .dark blockquote.tip { background: #173a26; border-left-color: #5fbf6e; }
+            .dark kbd { background: #1b3859; border-color: #35598a; color: #e6eef8; }
+            .dark hr { border-top-color: #2a4d78; }
+            .dark ::-webkit-scrollbar { width: 12px; height: 12px; background: #0f2239; }
+            .dark ::-webkit-scrollbar-thumb { background: #35597f; border-radius: 4px; border: 2px solid #0f2239; }
             </style>
             </head>
             <body>
@@ -287,6 +311,7 @@ public partial class InstructionsView : UserControl
             return;
         }
         if (Doc.CoreWebView2 is not { } core) return;
+        EditorView.ClipSiblings(Doc);
         core.Settings.AreDefaultContextMenusEnabled = true;
         core.Settings.IsStatusBarEnabled = false;
         core.Settings.AreDevToolsEnabled = false;

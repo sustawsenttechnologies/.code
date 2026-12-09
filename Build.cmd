@@ -51,7 +51,7 @@ if defined PWSH (
 
 if /i "%ACTION%"=="ide" goto :ide
 
-call :step "Building Setup (editor, compiler, runtime and installer)"
+call :step "Building Setup (editor, runtime, installer)"
 dotnet publish src\Code18.Installer\Code18.Installer.csproj -c Release -nologo -v q >"%LOG%" 2>&1
 if errorlevel 1 (call :fail "The build failed." & call :tail & goto :end)
 call :done ""

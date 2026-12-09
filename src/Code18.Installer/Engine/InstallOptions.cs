@@ -17,7 +17,7 @@ public enum InstallMode
 ///   /redist        install only the Redistributable, immediately (no mode choice)
 ///   /ide           install the full IDE immediately
 ///   /quiet         no UI at all (exit code 0 = success); implies immediate install
-///   /passive       progress UI only, no questions, closes itself when done
+///   /passive       progress UI only, no questions; the result page stays open until it is closed
 ///   /allusers      install to Program Files for every user (asks for UAC elevation)
 ///   /dir PATH      custom installation folder (also /dir=PATH)
 ///   /nodesktop     do not create a Desktop shortcut

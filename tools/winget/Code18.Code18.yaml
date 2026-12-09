@@ -1,0 +1,6 @@
+# Version manifest for winget (https://github.com/microsoft/winget-pkgs). Filled in by tools\new-winget-manifest.ps1.
+PackageIdentifier: Code18.Code18
+PackageVersion: {{VERSION}}
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.9.0

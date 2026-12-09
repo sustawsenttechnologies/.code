@@ -38,6 +38,9 @@
     <SolidColorBrush x:Key="Ide.TilePressed" Color="#FF2B5689" />
     <SolidColorBrush x:Key="Ide.TileText" Color="#FFE6EEF8" />
     <SolidColorBrush x:Key="Ide.TileSub" Color="#FF9DB1C8" />
+    <!-- Instructions: topic list and rules -->
+    <SolidColorBrush x:Key="Ide.Sidebar" Color="#FF102540" />
+    <SolidColorBrush x:Key="Ide.Rule" Color="#FF2A4D78" />
     <SolidColorBrush x:Key="Ide.Good" Color="#FF7DD08A" />
 
     <!-- Drop-down menus: deep-blue glass -->
@@ -139,6 +142,163 @@
                 </Setter>
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <!-- Rows of the lists (error list, find results, inspector): blue glass on hover and selection, never white -->
+    <Style TargetType="ListViewItem">
+        <Setter Property="Foreground" Value="#FFDCE6F2" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="0,1">
+                        <GridViewRowPresenter Columns="{TemplateBinding GridView.ColumnCollection}" Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#FF1F3E66" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF2E5A8C" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSelected" Value="True" />
+                                <Condition Property="Selector.IsSelectionActive" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Background" Value="#FF27486F" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF3A6596" />
+                            <Setter Property="Foreground" Value="#FFFFFFFF" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSelected" Value="True" />
+                                <Condition Property="Selector.IsSelectionActive" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Menu.HoverFill}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF6AA3DE" />
+                            <Setter Property="Foreground" Value="#FFFFFFFF" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Text boxes (search in files) -->
+    <Style TargetType="TextBox">
+        <Setter Property="Background" Value="#FF0F2239" />
+        <Setter Property="Foreground" Value="#FFE6EEF8" />
+        <Setter Property="BorderBrush" Value="#FF35598A" />
+        <Setter Property="CaretBrush" Value="#FFFFFFFF" />
+        <Setter Property="SelectionBrush" Value="#FF3B8EDB" />
+    </Style>
+
+    <!-- Check boxes -->
+    <Style TargetType="CheckBox">
+        <Setter Property="Foreground" Value="#FFE6EEF8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                        <Border x:Name="Box" Width="14" Height="14" CornerRadius="2" BorderThickness="1" BorderBrush="#FF4F7DB2" Background="#FF0F2239" VerticalAlignment="Center">
+                            <Path x:Name="Mark" Data="M0,4 L3,7 L8,1" Stroke="#FFFFFFFF" StrokeThickness="1.6" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                        </Border>
+                        <ContentPresenter Margin="5,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Box" Property="Background" Value="#FF1E5C9C" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="#FF7DB6F0" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Drop-down lists of the toolbar (configuration, profile) -->
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource Menu.Text}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="2" Padding="6,2">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Menu.HoverFill}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Menu.HoverBorder}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Foreground" Value="#FFE6EEF8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Bd" CornerRadius="2" BorderThickness="1" BorderBrush="#FF35598A" Background="#FF0F2239">
+                                        <Path Data="M0,0 L7,0 L3.5,4 Z" Fill="#FFB8C8DA" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF6AA3DE" />
+                                            <Setter TargetName="Bd" Property="Background" Value="#FF17365A" />
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF6AA3DE" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter Margin="6,0,20,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                          Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+                        <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
+                               IsOpen="{TemplateBinding IsDropDownOpen}">
+                            <Border Margin="0,1,6,6" MinWidth="{TemplateBinding ActualWidth}" Background="{DynamicResource Menu.PopupBackground}"
+                                    BorderBrush="{DynamicResource Menu.PopupBorder}" BorderThickness="1" CornerRadius="3" Padding="2" Effect="{StaticResource Glass.SoftShadow}">
+                                <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tool tips -->
+    <Style TargetType="ToolTip">
+        <Setter Property="Foreground" Value="#FFE6EEF8" />
+        <Setter Property="HasDropShadow" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Margin="0,0,5,5" Background="#FF15304F" BorderBrush="#FF35598A" BorderThickness="1" CornerRadius="2" Padding="7,3" Effect="{StaticResource Glass.SoftShadow}">
+                        <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Column headers of the lists (inspector, error list) -->

@@ -210,7 +210,7 @@
                             <StackPanel>
                                 <TextBlock Text=".code 18 (2018)" FontSize="30" FontWeight="Light" Foreground="#FF1B3A60" />
                                 <TextBlock x:Name="LicenseLine" FontSize="14" Foreground="{StaticResource Ink}" Margin="0,2,0,0" />
-                                <TextBlock Text="{b:Tr set.lic.only}" FontSize="12" Foreground="#FF6A6A6A" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                <TextBlock Text="{b:Tr set.free}" FontSize="12" Foreground="#FF6A6A6A" Margin="0,3,0,0" TextWrapping="Wrap" />
                                 <Rectangle Height="1" Fill="#FFE6E6E6" Margin="0,14,0,10" />
                                 <ItemsControl x:Name="FactsList">
                                     <ItemsControl.ItemTemplate>
@@ -244,13 +244,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <UniformGrid Columns="3" Margin="0,32,0,0">
-                        <StackPanel Margin="0,0,20,0">
-                            <Button Style="{StaticResource Tile}" Tag="&#xE192;" Click="Activate_Click">
-                                <TextBlock Text="{b:Tr set.activate}" TextWrapping="Wrap" TextAlignment="Center" />
-                            </Button>
-                            <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.activate.desc}" />
-                        </StackPanel>
+                    <UniformGrid Columns="2" Margin="0,32,0,0">
                         <StackPanel Margin="0,0,20,0">
                             <Button Style="{StaticResource Tile}" Tag="&#xE8A5;" Click="Licenses_Click">
                                 <TextBlock Text="{b:Tr set.licenses}" TextWrapping="Wrap" TextAlignment="Center" />
@@ -296,7 +290,7 @@
                         <Image Source="{StaticResource Icon.Logo}" Width="48" Height="48" />
                         <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text=".code 18 (2018)" FontSize="30" FontWeight="Light" Foreground="{StaticResource Brand}" />
-                            <TextBlock x:Name="AboutEdition" FontSize="14" Foreground="{StaticResource Ink}" />
+                            <TextBlock x:Name="AboutVersion" FontSize="14" Foreground="{StaticResource Ink}" />
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="{b:Tr set.about.text}" FontSize="14" Foreground="{StaticResource Ink}" TextWrapping="Wrap" Margin="0,14,0,18" />

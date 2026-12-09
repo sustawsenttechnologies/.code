@@ -1,3 +1,4 @@
+using System.IO;
 using Microsoft.Win32;
 
 namespace Code18.Branding;
@@ -51,12 +52,118 @@ public static class ShellIntegration
         return OpenIn.TryGetValue(code, out var text) ? text : OpenIn["en"];
     }
 
-    /// <summary>Types without their own .code 18 type (those with a language logo are registered by Setup itself).</summary>
+    /// <summary>Types without their own .code 18 type (those with a logo icon are registered by Setup itself).</summary>
     private static IEnumerable<(string Ext, string Language, string Editor, string Kind)> OpenWithTypes() =>
-        DevFileTypes.All.Where(t => Logos.KeyForFile("x" + t.Ext) is null);
+        DevFileTypes.All.Where(t => Logos.IconKeyFor("x" + t.Ext) is null);
+
+    /// <summary>Extensions that get "Open in .code 18": every developer file type and the .code 18 text format.</summary>
+    private static IEnumerable<string> VerbExtensions() => DevFileTypes.All.Select(t => t.Ext).Append(TextExtension);
 
     private static IEnumerable<string> VerbKeys() =>
-        FolderKeys.Select(k => k + Verb).Concat(DevFileTypes.All.Select(t => $@"SystemFileAssociations\{t.Ext}\shell\{Verb}"));
+        FolderKeys.Select(k => k + Verb).Concat(VerbExtensions().Select(ext => $@"SystemFileAssociations\{ext}\shell\{Verb}"));
+
+    // ------------------------------------------------------------------ .txt18, the .code 18 text format
+
+    public const string TextExtension = ".txt18";
+    public const string TextProgId = "Code18.Txt18.1";
+
+    // Windows' own plain-text handlers, so .txt18 files are searched by content and shown in the preview pane.
+    private const string PlainTextFilter = "{5e941d80-bf96-11cd-b579-08002b30bfeb}";
+    private const string PreviewHandlerSlot = "{8895b1c6-b41f-4c1c-a562-0d564250836f}";
+    private const string PlainTextPreview = "{1531d583-8375-4d3f-b5fb-d23bbd169f22}";
+    private static readonly string[] TextExtras = ["ShellNew", "PersistentHandler", $@"ShellEx\{PreviewHandlerSlot}"];
+
+    /// <summary>The icon of .txt18 files next to the IDE: &lt;installation&gt;\Icons\txt18.ico.</summary>
+    public static string TextIconPath(string ideExe) =>
+        Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(ideExe)!)!, "Icons", IconFactory.FileNames[Code18Icon.Txt18File]);
+
+    /// <summary>
+    /// .txt18 belongs to .code 18: its own type with the .txt18 icon, opened by the IDE with a double-click, first in
+    /// "Open with", in Explorer's New menu, searched by content and shown in the preview pane like .txt files.
+    /// </summary>
+    public static void RegisterTextType(RegistryKey classes, string ideExe, string description)
+    {
+        string icon = TextIconPath(ideExe);
+        if (!File.Exists(icon))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(icon)!);
+            IconFactory.WriteIco(Code18Icon.Txt18File, icon);
+        }
+        classes.DeleteSubKeyTree(TextProgId, false);
+        using (var p = classes.CreateSubKey(TextProgId))
+        {
+            p.SetValue("", description);
+            p.SetValue("FriendlyTypeName", description);
+            using (var di = p.CreateSubKey("DefaultIcon")) di.SetValue("", $"\"{icon}\",0");
+            using (var app = p.CreateSubKey("Application")) app.SetValue("ApplicationName", ".code 18");
+            using var cmd = p.CreateSubKey(@"shell\open\command");
+            cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
+        }
+        using var e = classes.CreateSubKey(TextExtension);
+        e.SetValue("", TextProgId);
+        e.SetValue("PerceivedType", "text");
+        e.SetValue("Content Type", "text/plain");
+        using (var owp = e.CreateSubKey("OpenWithProgids")) owp.SetValue(TextProgId, Array.Empty<byte>(), RegistryValueKind.None);
+        using (var shellNew = e.CreateSubKey("ShellNew")) shellNew.SetValue("NullFile", "");
+        using (var filter = e.CreateSubKey("PersistentHandler")) filter.SetValue("", PlainTextFilter);
+        using (var preview = e.CreateSubKey(TextExtras[2])) preview.SetValue("", PlainTextPreview);
+        using (var types = classes.CreateSubKey(@"Applications\Code18.IDE.exe\SupportedTypes")) types.SetValue(TextExtension, "");
+    }
+
+    /// <summary>True when every part of <see cref="RegisterTextType"/> is in place and points to <paramref name="ideExe"/>.</summary>
+    public static bool IsTextTypeRegistered(RegistryKey root, string ideExe)
+    {
+        using var classes = root.OpenSubKey(@"Software\Classes");
+        if (classes is null || !File.Exists(TextIconPath(ideExe))) return false;
+        bool Has(string key, string name, Func<string, bool> ok)
+        {
+            using var k = classes.OpenSubKey(key);
+            return k?.GetValue(name) is string v && ok(v);
+        }
+        bool Exists(string key)
+        {
+            using var k = classes.OpenSubKey(key);
+            return k is not null;
+        }
+        string ext = TextExtension;
+        return Has(ext, "", v => v == TextProgId)
+               && Has(ext, "PerceivedType", v => v == "text")
+               && Has($@"{ext}\ShellNew", "NullFile", _ => true)
+               && Has($@"{ext}\PersistentHandler", "", v => v == PlainTextFilter)
+               && Has($@"{ext}\{TextExtras[2]}", "", v => v == PlainTextPreview)
+               && Exists($@"{ext}\OpenWithProgids") && OpenWithHas(classes, ext, TextProgId)
+               && Has($@"{TextProgId}\shell\open\command", "", v => v.Contains(ideExe, StringComparison.OrdinalIgnoreCase))
+               && Has($@"{TextProgId}\DefaultIcon", "", v => v.Contains(TextIconPath(ideExe), StringComparison.OrdinalIgnoreCase))
+               && Has(@"Applications\Code18.IDE.exe\SupportedTypes", ext, _ => true);
+    }
+
+    private static bool OpenWithHas(RegistryKey classes, string ext, string progId)
+    {
+        using var owp = classes.OpenSubKey(ext + @"\OpenWithProgids");
+        return owp?.GetValueNames().Contains(progId) == true;
+    }
+
+    /// <summary>
+    /// Removes the .txt18 type. The extension key goes when .code 18 is its default; otherwise only the parts
+    /// .code 18 added (New menu, search and preview handlers, "Open with" entry) are removed.
+    /// </summary>
+    public static void UnregisterTextType(RegistryKey classes)
+    {
+        classes.DeleteSubKeyTree(TextProgId, false);
+        using (var types = classes.OpenSubKey(@"Applications\Code18.IDE.exe\SupportedTypes", writable: true)) types?.DeleteValue(TextExtension, false);
+        bool ours;
+        using (var e = classes.OpenSubKey(TextExtension, writable: true))
+        {
+            if (e is null) return;
+            ours = string.Equals(e.GetValue("") as string, TextProgId, StringComparison.Ordinal);
+            if (!ours)
+            {
+                using (var owp = e.OpenSubKey("OpenWithProgids", writable: true)) owp?.DeleteValue(TextProgId, false);
+                foreach (string sub in TextExtras) e.DeleteSubKeyTree(sub, false);
+            }
+        }
+        if (ours) classes.DeleteSubKeyTree(TextExtension, false);
+    }
 
     /// <summary>Writes everything under <paramref name="root"/>\Software\Classes (HKCU or HKLM).</summary>
     public static void Register(RegistryKey root, string ideExe, string language, string description)
@@ -77,7 +184,7 @@ public static class ShellIntegration
             owp.SetValue(ProgId, Array.Empty<byte>(), RegistryValueKind.None);
         }
         using (var app = classes.CreateSubKey(@"Applications\Code18.IDE.exe\SupportedTypes"))
-            foreach (var t in DevFileTypes.All) app.SetValue(t.Ext, "");
+            foreach (string ext in VerbExtensions()) app.SetValue(ext, "");
         WriteVerbs(classes, ideExe, OpenInText(language));
         SaveLanguage(root, language);
     }
@@ -131,6 +238,48 @@ public static class ShellIntegration
         SaveLanguage(Registry.CurrentUser, language);
     }
 
+    /// <summary>
+    /// Called by the IDE at start-up. An installed IDE (the one App Paths points to) puts back "Open with" and
+    /// "Open in .code 18" for this user when they are missing, for example after an update by an older Setup;
+    /// otherwise the command text follows the display language. Development builds change nothing.
+    /// </summary>
+    public static void EnsureForCurrentUser(string ideExe, string language, string description, string textDescription)
+    {
+        if (!IsInstalledIde(ideExe)) return;
+        // .txt18 files: their type, icon, New menu entry and handlers come back when any part is missing.
+        if (!IsTextTypeRegistered(Registry.CurrentUser, ideExe) && !IsTextTypeRegistered(Registry.LocalMachine, ideExe))
+        {
+            using (var classes = Registry.CurrentUser.CreateSubKey(@"Software\Classes"))
+                RegisterTextType(classes, ideExe, textDescription);
+            NotifyChanged();
+        }
+        if (!IsRegistered(Registry.CurrentUser, ideExe) && !IsRegistered(Registry.LocalMachine, ideExe))
+        {
+            Unregister(Registry.CurrentUser);
+            Register(Registry.CurrentUser, ideExe, language, description);
+            NotifyChanged();
+            return;
+        }
+        UpdateLanguage(ideExe, language);
+    }
+
+    private static bool IsInstalledIde(string ideExe)
+    {
+        foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
+        {
+            using var key = root.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe");
+            if (key?.GetValue("") is string path &&
+                string.Equals(Path.GetFullPath(path.Trim('"')), Path.GetFullPath(ideExe), StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Tells Explorer that file associations changed, so menus and "Open with" refresh at once.</summary>
+    public static void NotifyChanged() => SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
+
+    [System.Runtime.InteropServices.DllImport("shell32.dll")]
+    private static extern void SHChangeNotify(int eventId, int flags, IntPtr item1, IntPtr item2);
+
     private static void SaveLanguage(RegistryKey root, string language)
     {
         if (root != Registry.CurrentUser) return;
@@ -154,6 +303,8 @@ public static class ShellIntegration
             DeleteIfEmpty(classes, $@"SystemFileAssociations\{t.Ext}\shell");
             DeleteIfEmpty(classes, $@"SystemFileAssociations\{t.Ext}");
         }
+        DeleteIfEmpty(classes, $@"SystemFileAssociations\{TextExtension}\shell");
+        DeleteIfEmpty(classes, $@"SystemFileAssociations\{TextExtension}");
         foreach (string parent in new[] { @"Directory\Background\shell", @"Directory\Background", @"Directory\shell", "Directory", "SystemFileAssociations" })
             DeleteIfEmpty(classes, parent);
         classes.DeleteSubKeyTree(ProgId, false);

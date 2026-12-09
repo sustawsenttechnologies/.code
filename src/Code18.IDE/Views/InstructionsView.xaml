@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:b="clr-namespace:Code18.Branding;assembly=Code18.Branding"
              xmlns:wv="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
-             FontFamily="{StaticResource Glass.UiFont}" FontSize="12.5" Background="White">
+             FontFamily="{StaticResource Glass.UiFont}" FontSize="12.5" Background="{DynamicResource Ide.Panel}">
     <UserControl.Resources>
         <Style x:Key="TopicItem" TargetType="ListBoxItem">
             <Setter Property="Padding" Value="10,5" />
@@ -17,11 +17,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#FFE8F0FA" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Ide.TileHover}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#FFDCE8F6" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF1F6FC2" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Ide.TilePressed}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Ide.Link}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -37,12 +37,12 @@
         </Grid.ColumnDefinitions>
 
         <!-- Topic list -->
-        <Border Background="#FFF6F8FB" BorderBrush="#FFDCE3EC" BorderThickness="0,0,1,0">
+        <Border Background="{DynamicResource Ide.Sidebar}" BorderBrush="{DynamicResource Ide.Rule}" BorderThickness="0,0,1,0">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="{b:Tr ide.instr.title}" FontSize="16" Foreground="#FF1B3A60" Margin="14,14,14,8" />
-                <Border DockPanel.Dock="Bottom" BorderBrush="#FFDCE3EC" BorderThickness="0,1,0,0" Padding="14,10">
+                <TextBlock DockPanel.Dock="Top" Text="{b:Tr ide.instr.title}" FontSize="16" Foreground="{DynamicResource Ide.Heading}" Margin="14,14,14,8" />
+                <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Ide.Rule}" BorderThickness="0,1,0,0" Padding="14,10">
                     <TextBlock TextWrapping="Wrap">
-                        <Hyperlink Click="ManageTools_Click"><Run Text="{b:Tr ide.instr.manage}" /></Hyperlink>
+                        <Hyperlink Click="ManageTools_Click" Foreground="{DynamicResource Ide.Link}"><Run Text="{b:Tr ide.instr.manage}" /></Hyperlink>
                     </TextBlock>
                 </Border>
                 <ListBox x:Name="TopicList" BorderThickness="0" Background="Transparent" ItemContainerStyle="{StaticResource TopicItem}"
@@ -51,7 +51,7 @@
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" Foreground="#FF6B7A8C" FontSize="11.5" Margin="14,12,0,3" />
+                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ide.TileSub}" FontSize="11.5" Margin="14,12,0,3" />
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>
@@ -62,8 +62,19 @@
                                 <Image Source="{Binding Logo}" Width="20" Height="20" Margin="0,0,9,0" VerticalAlignment="Center"
                                        RenderOptions.BitmapScalingMode="HighQuality" />
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Name}" Foreground="#FF1E2A36" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ide.TileText}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Status}" FontSize="11" TextTrimming="CharacterEllipsis">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource Ide.TileSub}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Ide.Good}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
                             </DockPanel>
                         </DataTemplate>
@@ -74,7 +85,7 @@
 
         <!-- Document -->
         <DockPanel Grid.Column="1">
-            <Border DockPanel.Dock="Top" BorderBrush="#FFE3E8EF" BorderThickness="0,0,0,1" Padding="32,18,24,14">
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Ide.Rule}" BorderThickness="0,0,0,1" Padding="32,18,24,14">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="InstallButton" Style="{StaticResource Glass.AccentButton}" MinWidth="96" Margin="0,0,8,0"
@@ -86,14 +97,14 @@
                     </StackPanel>
                     <Image x:Name="HeaderLogo" Width="44" Height="44" Margin="0,0,14,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock x:Name="HeaderTitle" FontSize="22" FontWeight="Light" Foreground="#FF1B3A60" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="HeaderStatus" Foreground="#FF6B7A8C" TextWrapping="Wrap" Margin="0,2,12,0" />
+                        <TextBlock x:Name="HeaderTitle" FontSize="22" FontWeight="Light" Foreground="{DynamicResource Ide.Heading}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="HeaderStatus" Foreground="{DynamicResource Ide.TileSub}" TextWrapping="Wrap" Margin="0,2,12,0" />
                     </StackPanel>
                 </DockPanel>
             </Border>
             <Grid>
-                <wv:WebView2 x:Name="Doc" DefaultBackgroundColor="White" />
-                <TextBlock x:Name="DocMessage" Visibility="Collapsed" Margin="32,24" TextWrapping="Wrap" Foreground="#FF6B7A8C" />
+                <wv:WebView2 x:Name="Doc" />
+                <TextBlock x:Name="DocMessage" Visibility="Collapsed" Margin="32,24" TextWrapping="Wrap" Foreground="{DynamicResource Ide.TileSub}" />
             </Grid>
         </DockPanel>
     </Grid>

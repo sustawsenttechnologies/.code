@@ -291,16 +291,26 @@ public partial class MainWindow : Window
         view.CaretMoved += (line, col) => { if (_activeDoc == doc) CaretText.Text = Loc.T("ide.status.caret", line, col); };
         view.CommandRequested += OnEditorCommand;
         view.EditorFocused += () => _activeDoc = doc;
+        view.ContextMenuRequested += () =>
+        {
+            _activeDoc = doc;
+            ShowEditorMenu(view);
+        };
         _docs.Add(doc);
         DocumentPane.Children.Add(layout);
         layout.IsActive = true;
         _activeDoc = doc;
         UpdateStartPageClose();
         _ = view.SetThemeAsync(_settings.EditorTheme);
-        _ = view.SetOptionsAsync(_settings.WordWrap, _settings.Minimap, _settings.FontSize);
+        _ = view.SetOptionsAsync(WrapFor(path), _settings.Minimap, _settings.FontSize);
         _ = view.SetTextAsync(text, LanguageFor(path));
         return doc;
     }
+
+    /// <summary>.txt18 text documents always wrap long lines; code follows the Word Wrap setting.</summary>
+    private bool WrapFor(string? path) => _settings.WordWrap || IsText18(path);
+
+    private static bool IsText18(string? path) => string.Equals(Path.GetExtension(path), ".txt18", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Monaco language id for a file.</summary>
     private static string LanguageFor(string? path) => Path.GetExtension(path ?? "").ToLowerInvariant() switch
@@ -333,6 +343,7 @@ public partial class MainWindow : Window
         ".bat" or ".cmd" => "bat",
         ".sh" => "shell",
         ".sql" => "sql",
+        ".txt18" or ".txt" => "plaintext",
         // Every other developer file type .code 18 knows (GitHub Linguist list): its editor language, else plain text.
         _ => DevFileTypes.EditorFor(path ?? "") ?? "plaintext",
     };
@@ -486,6 +497,7 @@ public partial class MainWindow : Window
 
     private static string SourceFilter =>
         Loc.T("ide.filter.source") + "|*.cs;*.fs;*.vb;*.c;*.cpp;*.h;*.hpp;*.rs;*.go;*.zig;*.js;*.mjs;*.ts;*.py;*.java;*.kt;*.php;*.rb;*.dart;*.xaml;*.html;*.css|" +
+        Loc.T("ide.filter.txt18") + "|*.txt18|" +
         Loc.T("ide.filter.containers") + "|*.code;*.code18|" +
         Loc.T("ide.filter.all") + "|*.*";
 
@@ -548,7 +560,8 @@ public partial class MainWindow : Window
         {
             var dlg = new SaveFileDialog
             {
-                Filter = Loc.T("ide.filter.all") + "|*.*|" + Loc.T("ide.filter.source") + "|*.cs;*.cpp;*.c;*.rs;*.go;*.js;*.ts;*.py;*.java;*.kt;*.php;*.rb;*.dart",
+                Filter = Loc.T("ide.filter.all") + "|*.*|" + Loc.T("ide.filter.source") + "|*.cs;*.cpp;*.c;*.rs;*.go;*.js;*.ts;*.py;*.java;*.kt;*.php;*.rb;*.dart|" +
+                         Loc.T("ide.filter.txt18") + "|*.txt18",
                 FileName = doc.DisplayName,
                 InitialDirectory = _projectRoot ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             };
@@ -575,6 +588,7 @@ public partial class MainWindow : Window
         {
             doc.Layout.IconSource = FileNode.IconFor(path, false);
             _ = doc.View.SetLanguageAsync(LanguageFor(path));
+            _ = doc.View.SetOptionsAsync(WrapFor(path), _settings.Minimap, _settings.FontSize);
         }
         SetStatus(Loc.T("ide.status.saved", Path.GetFileName(path)), StatusKind.Ready);
         return true;
@@ -722,6 +736,16 @@ public partial class MainWindow : Window
         if (name != "Aero Dark") name = "Aero";
         bool dark = name == "Aero Dark";
         Dock.Theme = dark ? new Themes.AeroDarkTheme() : new AeroTheme();
+        ApplyAeroDarkTabs(dark);
+        // File logos: light versions of the black ones on the dark theme, in the tree, the tabs and the document list.
+        if (FileIcons.Dark != dark)
+        {
+            FileIcons.Dark = dark;
+            if (ProjectTree.ItemsSource is IEnumerable<FileNode> roots) foreach (var root in roots) root.RefreshIcons();
+            foreach (var doc in _docs) if (doc.FilePath is { } file) doc.Layout.IconSource = FileNode.IconFor(file, false);
+            if (_startPage?.Content is StartPage start) start.RefreshLogos();
+            _instructions?.RefreshTheme();
+        }
         Resources.MergedDictionaries[0] = new ResourceDictionary
         {
             Source = new Uri($"/Code18.IDE;component/Themes/{(dark ? "IdeDark" : "IdeLight")}.xaml", UriKind.Relative),
@@ -730,6 +754,27 @@ public partial class MainWindow : Window
         foreach (MenuItem item in DockThemeMenu.Items) item.IsChecked = (string)item.Tag == name;
         foreach (MenuItem item in EditorThemeMenu.Items) item.IsChecked = (string)item.Tag == _settings.EditorTheme;
         _settings.Save();
+    }
+
+    /// <summary>
+    /// Aero Dark keeps the docking layout of the VS2013 dark theme but takes two things from Aero: the curved document
+    /// tabs (in deep-blue glass) and the icons on the panel tabs. Aero gets the values of its own theme back.
+    /// </summary>
+    private void ApplyAeroDarkTabs(bool dark)
+    {
+        Dock.ClearValue(DockingManager.DocumentPaneControlStyleProperty);
+        Dock.ClearValue(DockingManager.AnchorableHeaderTemplateProperty);
+        if (!dark) return;
+        var themeStyle = Dock.TryFindResource(typeof(DockingManager)) as Style;
+        var paneStyle = themeStyle?.Setters.OfType<Setter>()
+            .FirstOrDefault(s => s.Property == DockingManager.DocumentPaneControlStyleProperty)?.Value as Style;
+        if (Dock.TryFindResource("AeroDark.DocumentTab") is Style tabStyle && paneStyle is not null)
+        {
+            var style = new Style(typeof(AvalonDock.Controls.LayoutDocumentPaneControl), paneStyle);
+            style.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, tabStyle));
+            Dock.DocumentPaneControlStyle = style;
+        }
+        if (Dock.TryFindResource("AeroDark.AnchorableHeader") is DataTemplate header) Dock.AnchorableHeaderTemplate = header;
     }
 
     private void EditorTheme_Click(object sender, RoutedEventArgs e)

@@ -9,6 +9,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Description>.code 18 IDE</Description>
     <TieredCompilationQuickStartForLoops>true</TieredCompilationQuickStartForLoops>
+    <!-- AvalonDock's own translations (tool tips of the docking panels) for the languages it has. -->
+    <SatelliteResourceLanguages>en;pl;de;fr;it;es;pt;ru;ja;ko;zh-Hans;zh-Hant;cs;hu;ro;sv;nl-BE;ca-ES</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
@@ -33,7 +35,7 @@
     <Content Include="..\..\samples\**\*" Exclude="..\..\samples\**\bin\**" LinkBase="Samples" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Instruction documents (Instructions\<language>\<toolchain>.md). -->
     <Content Include="..\..\docs\instructions\**\*.md" LinkBase="Instructions" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <!-- Development builds see every language pack; Setup installs only the chosen ones next to the IDE (build.ps1 leaves these out). -->
+    <!-- Development builds see every language pack; Setup installs only the chosen ones next to the IDE. -->
     <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
     <!-- Release notes window: the changelog is built in. -->
     <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="Code18.Changelog.md" />

@@ -62,6 +62,9 @@ public sealed class ToolchainDef
     public required string MainExecutable { get; init; }
     public string[] VersionArguments { get; init; } = ["--version"];
 
+    /// <summary>Run the version command after installation and fail the install when the tool does not start.</summary>
+    public bool VerifyAfterInstall { get; init; } = true;
+
     public string DescriptionKey => $"tc.{Id}.desc";
 }
 

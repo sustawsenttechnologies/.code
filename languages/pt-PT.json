@@ -20,9 +20,6 @@
   "strings": {
     "setup.lang.title": "Escolha o seu idioma",
     "ide.start.noRecent": "As pastas que abrir aparecem aqui.",
-    "set.lic.yours": "A sua licença",
-    "act.title": "Introduza a sua chave de produto",
-    "act.owned": "Ou escolha uma licença que já tem",
     "ide.menu.settings": "_Definições",
     "set.title": "Definições",
     "setup.upd.available.subtitle": "O .code 18 {0} está pronto para ser instalado. As suas definições, projetos e ferramentas mantêm-se.",

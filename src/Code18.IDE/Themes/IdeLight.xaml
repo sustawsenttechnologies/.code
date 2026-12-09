@@ -38,5 +38,8 @@
     <SolidColorBrush x:Key="Ide.TilePressed" Color="#FFE1ECF8" />
     <SolidColorBrush x:Key="Ide.TileText" Color="#FF1E2A36" />
     <SolidColorBrush x:Key="Ide.TileSub" Color="#FF6B7A8C" />
+    <!-- Instructions: topic list and rules -->
+    <SolidColorBrush x:Key="Ide.Sidebar" Color="#FFF6F8FB" />
+    <SolidColorBrush x:Key="Ide.Rule" Color="#FFDCE3EC" />
     <SolidColorBrush x:Key="Ide.Good" Color="#FF2E7D32" />
 </ResourceDictionary>
