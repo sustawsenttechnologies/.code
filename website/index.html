@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content=".code 18 is a complete Windows development environment with native toolchains, a professional editor and support for 16 programming languages.">
+  <title>.code 18 — One workspace. Sixteen languages.</title>
+  <link rel="icon" href="assets/icons/ide.png" type="image/png">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #647087;
+      --line: #e4e9f1;
+      --paper: #ffffff;
+      --wash: #f5f7fb;
+      --blue: #2876d2;
+      --blue-deep: #1756a4;
+      --mint: #55d6b0;
+      --night: #101522;
+      --night-soft: #171f30;
+      --radius: 22px;
+      --shadow: 0 24px 70px rgb(16 21 34 / 12%);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 88px;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.65;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--mint);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 44px));
+      margin-inline: auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 14px;
+      color: var(--blue);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 23px;
+      height: 2px;
+      background: currentColor;
+      content: "";
+    }
+
+    .section-heading {
+      max-width: 680px;
+      margin-bottom: 42px;
+    }
+
+    .section-heading h2 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      letter-spacing: -.045em;
+      line-height: 1.1;
+    }
+
+    .section-heading p {
+      max-width: 640px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      border-bottom: 1px solid rgb(255 255 255 / 9%);
+      background: rgb(16 21 34 / 94%);
+      color: #fff;
+      backdrop-filter: blur(16px);
+    }
+
+    .nav {
+      display: flex;
+      min-height: 74px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .brand small {
+      color: #a7b3c8;
+      font-size: .73rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .nav-links a {
+      color: #c3cada;
+      font-size: .88rem;
+      font-weight: 650;
+      text-decoration: none;
+      transition: color .18s ease;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    .nav-links .nav-cta {
+      padding: 9px 15px;
+      border: 1px solid rgb(255 255 255 / 20%);
+      border-radius: 999px;
+      color: #fff;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 90px 0 84px;
+      background:
+        radial-gradient(ellipse at 82% 18%, rgb(40 118 210 / 28%), transparent 34%),
+        radial-gradient(ellipse at 0% 100%, rgb(85 214 176 / 9%), transparent 30%),
+        var(--night);
+      color: #fff;
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -200px;
+      bottom: -450px;
+      width: 760px;
+      height: 760px;
+      border: 1px solid rgb(255 255 255 / 7%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 70px rgb(255 255 255 / 2%), 0 0 0 140px rgb(255 255 255 / 2%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      align-items: center;
+      gap: 64px;
+      grid-template-columns: 1fr 1.08fr;
+    }
+
+    .hero .eyebrow {
+      color: var(--mint);
+    }
+
+    .hero h1 {
+      max-width: 610px;
+      margin: 0;
+      font-size: clamp(3rem, 6.2vw, 5.7rem);
+      letter-spacing: -.075em;
+      line-height: .99;
+    }
+
+    .hero h1 span {
+      color: #88baff;
+    }
+
+    .hero-copy {
+      max-width: 555px;
+      margin: 24px 0 30px;
+      color: #c2cad8;
+      font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 18px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: .95rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-primary {
+      background: #71b4ff;
+      color: #101522;
+    }
+
+    .button-primary:hover {
+      background: #91c5ff;
+    }
+
+    .button-quiet {
+      border-color: rgb(255 255 255 / 22%);
+      color: #fff;
+    }
+
+    .button-quiet:hover {
+      border-color: rgb(255 255 255 / 48%);
+      background: rgb(255 255 255 / 6%);
+    }
+
+    .hero-note {
+      margin: 16px 0 0;
+      color: #9da9bd;
+      font-size: .84rem;
+    }
+
+    .hero-visual {
+      position: relative;
+      padding: 12px;
+      border: 1px solid rgb(255 255 255 / 16%);
+      border-radius: 18px;
+      background: rgb(255 255 255 / 7%);
+      box-shadow: 0 32px 90px rgb(0 0 0 / 35%);
+      transform: perspective(1100px) rotateY(-4deg) rotateX(2deg);
+    }
+
+    .hero-visual::before {
+      position: absolute;
+      z-index: 2;
+      top: 22px;
+      left: 23px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff7777;
+      box-shadow: 13px 0 #f7c45e, 26px 0 #62d7a8;
+      content: "";
+    }
+
+    .hero-visual img {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    .visual-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 6px 2px;
+      color: #d7dfeb;
+      font-size: .8rem;
+    }
+
+    .visual-caption strong {
+      color: #fff;
+    }
+
+    .visual-caption span:last-child {
+      color: #91c5ff;
+      font-weight: 700;
+    }
+
+    .proof {
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .proof-grid {
+      display: grid;
+      padding: 26px 0;
+      gap: 12px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .proof-item {
+      padding: 4px 20px;
+      border-right: 1px solid var(--line);
+    }
+
+    .proof-item:first-child {
+      padding-left: 0;
+    }
+
+    .proof-item:last-child {
+      border: 0;
+    }
+
+    .proof-item strong {
+      display: block;
+      color: var(--ink);
+      font-size: 1.05rem;
+      letter-spacing: -.02em;
+    }
+
+    .proof-item span {
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    section {
+      padding: 94px 0;
+    }
+
+    .intro {
+      padding-bottom: 38px;
+    }
+
+    .feature-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .feature-card {
+      min-height: 220px;
+      padding: 27px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .feature-card:hover {
+      border-color: #cbd9ed;
+      box-shadow: 0 18px 42px rgb(26 56 94 / 8%);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      display: grid;
+      width: 43px;
+      height: 43px;
+      margin-bottom: 22px;
+      place-items: center;
+      border-radius: 13px;
+      background: #edf5ff;
+      color: var(--blue-deep);
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.16rem;
+      letter-spacing: -.025em;
+    }
+
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .94rem;
+    }
+
+    .language-section {
+      background: var(--wash);
+    }
+
+    .language-layout {
+      display: grid;
+      align-items: start;
+      gap: 70px;
+      grid-template-columns: .8fr 1.2fr;
+    }
+
+    .language-layout .section-heading {
+      margin: 0;
+    }
+
+    .language-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .language-chips span {
+      padding: 8px 13px;
+      border: 1px solid #dfe6ef;
+      border-radius: 999px;
+      background: #fff;
+      color: #36445b;
+      font-size: .88rem;
+      font-weight: 700;
+    }
+
+    .language-footnote {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .workflow-grid {
+      display: grid;
+      align-items: stretch;
+      gap: 44px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .workflow-copy {
+      align-self: center;
+    }
+
+    .workflow-copy h2 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      letter-spacing: -.05em;
+      line-height: 1.08;
+    }
+
+    .workflow-copy > p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1.04rem;
+    }
+
+    .check-list {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      gap: 13px;
+      list-style: none;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      color: #3e4a5e;
+    }
+
+    .check-list li::before {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      margin-top: 2px;
+      place-items: center;
+      border-radius: 50%;
+      background: #e8f7f2;
+      color: #168765;
+      content: "✓";
+      font-size: .8rem;
+      font-weight: 900;
+    }
+
+    .code-card {
+      overflow: hidden;
+      align-self: center;
+      border: 1px solid #293247;
+      border-radius: var(--radius);
+      background: var(--night);
+      box-shadow: var(--shadow);
+      color: #e8edf6;
+    }
+
+    .code-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 20px;
+      border-bottom: 1px solid rgb(255 255 255 / 10%);
+      color: #aeb8c9;
+      font-size: .78rem;
+    }
+
+    .code-card-header strong {
+      color: #f1f5fb;
+      font-weight: 700;
+    }
+
+    .code-card pre {
+      overflow-x: auto;
+      margin: 0;
+      padding: 24px 22px 28px;
+      color: #d2e3ff;
+      font: 500 .9rem/2 "Cascadia Code", Consolas, monospace;
+    }
+
+    .code-card .comment {
+      color: #7f8ba1;
+    }
+
+    .code-card .command {
+      color: #8be0bf;
+    }
+
+    .gallery-section {
+      background: var(--wash);
+    }
+
+    .gallery-grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .shot {
+      overflow: hidden;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 9px 28px rgb(16 21 34 / 5%);
+    }
+
+    .shot img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      object-position: top;
+      background: #e8edf4;
+    }
+
+    .shot figcaption {
+      padding: 14px 17px;
+      color: var(--muted);
+      font-size: .87rem;
+    }
+
+    .shot figcaption strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ink);
+      font-size: .96rem;
+    }
+
+    .download-section {
+      padding: 88px 0;
+    }
+
+    .download-panel {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(32px, 6vw, 66px);
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 100% 0%, rgb(85 214 176 / 19%), transparent 33%),
+        linear-gradient(120deg, #172033, #202f49);
+      color: #fff;
+    }
+
+    .download-panel::after {
+      position: absolute;
+      right: -80px;
+      bottom: -220px;
+      width: 400px;
+      height: 400px;
+      border: 1px solid rgb(255 255 255 / 11%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 45px rgb(255 255 255 / 3%), 0 0 0 90px rgb(255 255 255 / 3%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .download-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+    }
+
+    .download-content .eyebrow {
+      color: var(--mint);
+    }
+
+    .download-content h2 {
+      max-width: 600px;
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      letter-spacing: -.05em;
+      line-height: 1.08;
+    }
+
+    .download-content p {
+      max-width: 580px;
+      margin: 0;
+      color: #c2cad8;
+    }
+
+    .download-actions {
+      display: flex;
+      flex: 0 0 auto;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .download-actions .button {
+      min-width: 190px;
+    }
+
+    .details-grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .detail-card {
+      padding: 23px;
+      border-top: 2px solid #dfe6ef;
+    }
+
+    .detail-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .detail-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .detail-card a {
+      color: var(--blue-deep);
+      font-weight: 700;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+      background: var(--wash);
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .footer-brand img {
+      width: 25px;
+      height: 25px;
+      object-fit: contain;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: #4b5a72;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--blue-deep);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 850px) {
+      .hero-grid {
+        gap: 40px;
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        max-width: 680px;
+        transform: none;
+      }
+
+      .language-layout {
+        gap: 30px;
+        grid-template-columns: 1fr;
+      }
+
+      .download-content {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .download-actions {
+        flex-direction: row;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .wrap {
+        width: min(100% - 32px, 1120px);
+      }
+
+      .nav {
+        min-height: 64px;
+      }
+
+      .nav-links {
+        gap: 14px;
+      }
+
+      .nav-links a {
+        font-size: .8rem;
+      }
+
+      .nav-links a:nth-child(1),
+      .nav-links a:nth-child(2) {
+        display: none;
+      }
+
+      .brand small {
+        display: none;
+      }
+
+      .hero {
+        padding: 66px 0 60px;
+      }
+
+      .proof-grid {
+        gap: 18px 8px;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .proof-item,
+      .proof-item:first-child {
+        padding: 0 8px;
+        border: 0;
+      }
+
+      section {
+        padding: 68px 0;
+      }
+
+      .intro {
+        padding-bottom: 28px;
+      }
+
+      .feature-grid,
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-card {
+        min-height: auto;
+      }
+
+      .workflow-grid {
+        gap: 28px;
+        grid-template-columns: 1fr;
+      }
+
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .download-actions {
+        align-items: stretch;
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .download-actions .button {
+        width: 100%;
+      }
+
+      .footer-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="#top">
+        <img src="assets/icons/ide.png" alt="">
+        <span>.code 18 <small>DEVELOPMENT ENVIRONMENT</small></span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#getting-started">Getting started</a>
+        <a class="nav-cta" href="https://github.com/sustawsenttechnologies/.code">View on GitHub ↗</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-grid wrap">
+        <div>
+          <p class="eyebrow">A complete development environment for Windows</p>
+          <h1>One workspace.<br><span>Sixteen languages.</span></h1>
+          <p class="hero-copy">
+            Write, build, run and package applications from one focused IDE.
+            Work with each language's own toolchain and keep your projects in familiar formats.
+          </p>
+          <div class="actions">
+            <a class="button button-primary" href="https://github.com/sustawsenttechnologies/.code/releases/latest">Get .code 18 <span aria-hidden="true">→</span></a>
+            <a class="button button-quiet" href="#features">Explore the IDE</a>
+          </div>
+          <p class="hero-note">Free and open source · Windows 10/11 · 64-bit</p>
+        </div>
+        <figure class="hero-visual">
+          <img src="assets/screenshots/run.gif" alt="A project being built and run in .code 18">
+          <figcaption class="visual-caption">
+            <span><strong>From project to running app.</strong> One familiar workflow.</span>
+            <span>Press F5 ↗</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="proof" aria-label="Product facts">
+      <div class="proof-grid wrap">
+        <div class="proof-item"><strong>16 languages</strong><span>One consistent workspace</span></div>
+        <div class="proof-item"><strong>Native builds</strong><span>Official compilers and runtimes</span></div>
+        <div class="proof-item"><strong>Windows 10 &amp; 11</strong><span>64-bit desktop environment</span></div>
+        <div class="proof-item"><strong>Open source</strong><span>MIT licensed, including commercial use</span></div>
+      </div>
+    </div>
+
+    <section class="intro" id="features">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="eyebrow">Built for getting work done</p>
+          <h2>Your tools, together.</h2>
+          <p>.code 18 brings the everyday parts of a development workflow into one place—without replacing the tools that build your code.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">&lt;/&gt;</div>
+            <h3>Real toolchains. Real builds.</h3>
+            <p>Projects are compiled by their language's own toolchain into ordinary program files. Nothing is emulated or reinterpreted.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">✳</div>
+            <h3>A professional editor</h3>
+            <p>Write in Monaco, the editor behind Visual Studio Code, with syntax highlighting, code completion and a dockable layout.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">⌘</div>
+            <h3>Toolchains in one place</h3>
+            <p>Find and install compilers and runtimes from their publishers, manage them together and detect tools already on your PC.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">▧</div>
+            <h3>Start with a template</h3>
+            <p>Choose a ready-to-run starting point for console, desktop or web projects, then build with the workflow you already know.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">▶</div>
+            <h3>Build and run with F5</h3>
+            <p>Open a project, build it with the language's own tools and run the result—all from the same environment.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">▤</div>
+            <h3>Portable single-file programs</h3>
+            <p>Optionally package a program as a <code>.code</code> or <code>.code18</code> file with the <code>c18c</code> command-line compiler.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="language-section" id="languages">
+      <div class="language-layout wrap">
+        <div class="section-heading">
+          <p class="eyebrow">Your language, your compiler</p>
+          <h2>Sixteen languages.<br>One familiar flow.</h2>
+          <p>Use the language you need without switching to a different environment for every project.</p>
+        </div>
+        <div>
+          <div class="language-chips" aria-label="Supported languages">
+            <span>C#</span><span>F#</span><span>Visual Basic</span><span>C</span><span>C++</span><span>Rust</span>
+            <span>Go</span><span>Zig</span><span>JavaScript</span><span>TypeScript</span><span>Python</span>
+            <span>Java</span><span>Kotlin</span><span>PHP</span><span>Ruby</span><span>Dart</span>
+          </div>
+          <p class="language-footnote">Plus support for Electron, Deno and Bun. Toolchains are installed from their official publishers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="getting-started">
+      <div class="workflow-grid wrap">
+        <div class="workflow-copy">
+          <p class="eyebrow">A straightforward start</p>
+          <h2>Install it—or build it yourself.</h2>
+          <p>Get the ready-to-use installer, or explore the source and build .code 18 with the .NET 8 SDK.</p>
+          <ul class="check-list">
+            <li>Setup guides you through the languages and tools you want.</li>
+            <li>Updates are available from Setup and the IDE.</li>
+            <li>The source repository includes build instructions and language documentation.</li>
+          </ul>
+        </div>
+        <div class="code-card" aria-label="Build from source commands">
+          <div class="code-card-header"><strong>Build from source</strong><span>PowerShell</span></div>
+          <pre><span class="comment"># Clone the repository</span>
+<span class="command">git clone https://github.com/sustawsenttechnologies/.code.git</span>
+<span class="command">cd .code</span>
+
+<span class="comment"># Build the solution</span>
+<span class="command">dotnet build Code18.sln</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="gallery-section" id="screenshots">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="eyebrow">A closer look</p>
+          <h2>Designed for your daily workflow.</h2>
+          <p>Projects, tools, themes and updates—all in one consistent desktop experience.</p>
+        </div>
+        <div class="gallery-grid">
+          <figure class="shot">
+            <img src="assets/screenshots/start.png" alt=".code 18 start page with project templates" loading="lazy">
+            <figcaption><strong>Start with a project</strong>Choose a template and get coding.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/editor.png" alt="Monaco editor with Project Explorer and build output" loading="lazy">
+            <figcaption><strong>Keep your work in view</strong>Editor, Project Explorer and output in one layout.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/tools.png" alt="Languages and development tools in Setup" loading="lazy">
+            <figcaption><strong>Choose the tools you need</strong>Install compilers and SDKs from their publishers.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/screenshots/themes.png" alt="Theme settings with live previews" loading="lazy">
+            <figcaption><strong>Make it yours</strong>Switch window and editor themes with live previews.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="download-section">
+      <div class="download-panel wrap">
+        <div class="download-content">
+          <div>
+            <p class="eyebrow">Ready when you are</p>
+            <h2>Start building with .code 18.</h2>
+            <p>Download the latest release, or visit the repository to explore the source, report an issue or learn how to contribute.</p>
+          </div>
+          <div class="download-actions">
+            <a class="button button-primary" href="https://github.com/sustawsenttechnologies/.code/releases/latest">Download for Windows ↗</a>
+            <a class="button button-quiet" href="https://github.com/sustawsenttechnologies/.code">Explore the repository ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="details-grid wrap">
+        <article class="detail-card">
+          <h3>Open source and MIT licensed</h3>
+          <p>Free to use, modify and distribute, including for commercial use. Third-party components retain their own licenses.</p>
+          <p><a href="https://github.com/sustawsenttechnologies/.code/blob/main/LICENSE.txt">Read the license →</a></p>
+        </article>
+        <article class="detail-card">
+          <h3>Privacy by design</h3>
+          <p>.code 18 has no telemetry, usage statistics, crash reporting, user accounts or product keys. Network connections are made only when requested.</p>
+          <p><a href="https://github.com/sustawsenttechnologies/.code#privacy-policy">Read the privacy policy →</a></p>
+        </article>
+        <article class="detail-card">
+          <h3>Built for Windows</h3>
+          <p>Windows 10 or later, 64-bit. The .NET 8 Desktop Runtime is required; Setup can offer to install it if it is missing.</p>
+          <p><a href="https://github.com/sustawsenttechnologies/.code#system-requirements">System requirements →</a></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-row wrap">
+      <div class="footer-brand">
+        <img src="assets/icons/ide.png" alt="">
+        <span>.code 18 <span aria-hidden="true">·</span> © 2026 .code 18 Authors</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://github.com/sustawsenttechnologies/.code">GitHub</a>
+        <a href="https://github.com/sustawsenttechnologies/.code/blob/main/THIRD-PARTY-NOTICES.txt">Third-party notices</a>
+        <a href="https://github.com/sustawsenttechnologies/.code/blob/main/SECURITY.md">Security</a>
+        <a href="https://github.com/sustawsenttechnologies/.code/blob/main/TRANSLATING.md">Translate</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
