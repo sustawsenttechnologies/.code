@@ -3,56 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101522">
-  <meta name="description" content=".code 18 is a complete Windows development environment with native toolchains, a professional editor and support for 16 programming languages.">
-  <title>.code 18 — One workspace. Sixteen languages.</title>
+  <meta name="theme-color" content="#17375c">
+  <meta name="description" content=".code 18 is a complete development environment for Windows. Build and run projects in 16 languages with their native toolchains.">
+  <title>.code 18</title>
   <link rel="icon" href="assets/icons/ide.png" type="image/png">
   <style>
     :root {
-      color-scheme: light;
-      --ink: #172033;
-      --muted: #647087;
-      --line: #e4e9f1;
-      --paper: #ffffff;
-      --wash: #f5f7fb;
-      --blue: #2876d2;
-      --blue-deep: #1756a4;
-      --mint: #55d6b0;
-      --night: #101522;
-      --night-soft: #171f30;
-      --radius: 22px;
-      --shadow: 0 24px 70px rgb(16 21 34 / 12%);
-      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      --accent: #007acc;
+      --heading: #1b3a60;
+      --link: #1f6fc2;
+      --link-hot: #0a4f99;
+      --text: #1e1e1e;
+      --text-muted: #5a6573;
+      --line: #b7c7da;
+      --card-line: #c5d5e8;
+      --tile-line: #d5dfea;
+      --window: #f5f8fc;
+      --soft-shadow: 0 2px 14px rgb(11 39 69 / 28%);
+      font-family: "Segoe UI", Arial, sans-serif;
       font-synthesis: none;
-      text-rendering: optimizeLegibility;
     }
 
-    *,
-    *::before,
-    *::after {
+    * {
       box-sizing: border-box;
     }
 
     html {
+      min-width: 320px;
+      background: #17375c;
       scroll-behavior: smooth;
-      scroll-padding-top: 88px;
     }
 
     body {
+      min-height: 100vh;
       margin: 0;
-      color: var(--ink);
-      background: var(--paper);
-      line-height: 1.65;
+      color: var(--text);
+      background:
+        linear-gradient(135deg, rgb(255 255 255 / 4%), transparent 42%),
+        linear-gradient(180deg, #244f7c 0, #17375c 46%, #102d50 100%);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    button,
+    a {
+      font: inherit;
     }
 
     a {
-      color: inherit;
+      color: var(--link);
     }
 
     a:focus-visible {
-      outline: 3px solid var(--mint);
-      outline-offset: 4px;
-      border-radius: 4px;
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     img {
@@ -60,509 +64,464 @@
       max-width: 100%;
     }
 
-    .wrap {
-      width: min(1120px, calc(100% - 44px));
-      margin-inline: auto;
+    .window {
+      width: min(1398px, calc(100% - 24px));
+      min-height: calc(100vh - 24px);
+      margin: 12px auto;
+      overflow: hidden;
+      border: 1px solid #0b1e36;
+      background: var(--window);
+      box-shadow: 0 12px 42px rgb(0 0 0 / 44%);
     }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      margin: 0 0 14px;
-      color: var(--blue);
-      font-size: .76rem;
-      font-weight: 800;
-      letter-spacing: .13em;
-      text-transform: uppercase;
-    }
-
-    .eyebrow::before {
-      width: 23px;
-      height: 2px;
-      background: currentColor;
-      content: "";
-    }
-
-    .section-heading {
-      max-width: 680px;
-      margin-bottom: 42px;
-    }
-
-    .section-heading h2 {
-      margin: 0 0 12px;
-      font-size: clamp(2rem, 4vw, 3.2rem);
-      letter-spacing: -.045em;
-      line-height: 1.1;
-    }
-
-    .section-heading p {
-      max-width: 640px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 1.08rem;
-    }
-
-    .topbar {
-      position: sticky;
-      z-index: 10;
-      top: 0;
-      border-bottom: 1px solid rgb(255 255 255 / 9%);
-      background: rgb(16 21 34 / 94%);
-      color: #fff;
-      backdrop-filter: blur(16px);
-    }
-
-    .nav {
+    .titlebar {
+      position: relative;
       display: flex;
-      min-height: 74px;
+      height: 30px;
       align-items: center;
-      justify-content: space-between;
-      gap: 22px;
+      padding: 0 0 0 9px;
+      border-top: 1px solid rgb(255 255 255 / 44%);
+      border-bottom: 1px solid #0b1e36;
+      background:
+        linear-gradient(180deg, rgb(255 255 255 / 33%) 0, rgb(255 255 255 / 3%) 48%, transparent 49%),
+        linear-gradient(180deg, rgb(42 90 147 / 85%) 0 48%, rgb(29 70 119 / 85%) 49% 52%, rgb(15 56 98 / 88%) 53%, rgb(16 45 82 / 91%) 100%);
+      color: white;
+      text-shadow: 0 1px 3px #000;
     }
 
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: -.02em;
-      text-decoration: none;
-    }
-
-    .brand img {
-      width: 34px;
-      height: 34px;
+    .titlebar img {
+      width: 18px;
+      height: 18px;
+      margin-right: 7px;
       object-fit: contain;
     }
 
-    .brand small {
-      color: #a7b3c8;
-      font-size: .73rem;
-      font-weight: 600;
-      letter-spacing: .04em;
+    .title {
+      font-size: 12px;
     }
 
-    .nav-links {
+    .quick-launch {
+      width: 210px;
+      height: 21px;
+      margin: 0 10px 0 auto;
+      padding: 1px 25px 2px 6px;
+      border: 1px solid rgb(255 255 255 / 38%);
+      border-radius: 2px;
+      background: rgb(255 255 255 / 25%);
+      color: white;
+      box-shadow: inset 0 1px 2px rgb(0 0 0 / 15%);
+      font-size: 12px;
+      line-height: 17px;
+    }
+
+    .quick-launch::after {
+      content: "⌕";
+      float: right;
+      margin-right: -19px;
+      font-size: 16px;
+      line-height: 15px;
+    }
+
+    .window-buttons {
       display: flex;
-      align-items: center;
-      gap: 26px;
+      align-self: stretch;
+      margin-left: 0;
+      padding-right: 5px;
+      background: #173a63;
     }
 
-    .nav-links a {
-      color: #c3cada;
-      font-size: .88rem;
-      font-weight: 650;
-      text-decoration: none;
-      transition: color .18s ease;
-    }
-
-    .nav-links a:hover {
-      color: #fff;
-    }
-
-    .nav-links .nav-cta {
-      padding: 9px 15px;
-      border: 1px solid rgb(255 255 255 / 20%);
-      border-radius: 999px;
-      color: #fff;
-    }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      padding: 90px 0 84px;
-      background:
-        radial-gradient(ellipse at 82% 18%, rgb(40 118 210 / 28%), transparent 34%),
-        radial-gradient(ellipse at 0% 100%, rgb(85 214 176 / 9%), transparent 30%),
-        var(--night);
-      color: #fff;
-    }
-
-    .hero::after {
-      position: absolute;
-      right: -200px;
-      bottom: -450px;
-      width: 760px;
-      height: 760px;
-      border: 1px solid rgb(255 255 255 / 7%);
-      border-radius: 50%;
-      box-shadow: 0 0 0 70px rgb(255 255 255 / 2%), 0 0 0 140px rgb(255 255 255 / 2%);
-      content: "";
-      pointer-events: none;
-    }
-
-    .hero-grid {
-      position: relative;
-      z-index: 1;
+    .window-button {
       display: grid;
-      align-items: center;
-      gap: 64px;
-      grid-template-columns: 1fr 1.08fr;
-    }
-
-    .hero .eyebrow {
-      color: var(--mint);
-    }
-
-    .hero h1 {
-      max-width: 610px;
-      margin: 0;
-      font-size: clamp(3rem, 6.2vw, 5.7rem);
-      letter-spacing: -.075em;
-      line-height: .99;
-    }
-
-    .hero h1 span {
-      color: #88baff;
-    }
-
-    .hero-copy {
-      max-width: 555px;
-      margin: 24px 0 30px;
-      color: #c2cad8;
-      font-size: clamp(1.05rem, 1.6vw, 1.2rem);
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .button {
-      display: inline-flex;
-      min-height: 48px;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 11px 18px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      font-size: .95rem;
-      font-weight: 800;
-      text-decoration: none;
-      transition: transform .18s ease, background .18s ease, border-color .18s ease;
-    }
-
-    .button:hover {
-      transform: translateY(-2px);
-    }
-
-    .button-primary {
-      background: #71b4ff;
-      color: #101522;
-    }
-
-    .button-primary:hover {
-      background: #91c5ff;
-    }
-
-    .button-quiet {
-      border-color: rgb(255 255 255 / 22%);
-      color: #fff;
-    }
-
-    .button-quiet:hover {
-      border-color: rgb(255 255 255 / 48%);
-      background: rgb(255 255 255 / 6%);
-    }
-
-    .hero-note {
-      margin: 16px 0 0;
-      color: #9da9bd;
-      font-size: .84rem;
-    }
-
-    .hero-visual {
-      position: relative;
-      padding: 12px;
-      border: 1px solid rgb(255 255 255 / 16%);
-      border-radius: 18px;
-      background: rgb(255 255 255 / 7%);
-      box-shadow: 0 32px 90px rgb(0 0 0 / 35%);
-      transform: perspective(1100px) rotateY(-4deg) rotateX(2deg);
-    }
-
-    .hero-visual::before {
-      position: absolute;
-      z-index: 2;
-      top: 22px;
-      left: 23px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #ff7777;
-      box-shadow: 13px 0 #f7c45e, 26px 0 #62d7a8;
-      content: "";
-    }
-
-    .hero-visual img {
-      width: 100%;
-      border-radius: 10px;
-    }
-
-    .visual-caption {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 6px 2px;
-      color: #d7dfeb;
-      font-size: .8rem;
-    }
-
-    .visual-caption strong {
-      color: #fff;
-    }
-
-    .visual-caption span:last-child {
-      color: #91c5ff;
-      font-weight: 700;
-    }
-
-    .proof {
-      border-bottom: 1px solid var(--line);
-      background: #fff;
-    }
-
-    .proof-grid {
-      display: grid;
-      padding: 26px 0;
-      gap: 12px;
-      grid-template-columns: repeat(4, 1fr);
-    }
-
-    .proof-item {
-      padding: 4px 20px;
-      border-right: 1px solid var(--line);
-    }
-
-    .proof-item:first-child {
-      padding-left: 0;
-    }
-
-    .proof-item:last-child {
-      border: 0;
-    }
-
-    .proof-item strong {
-      display: block;
-      color: var(--ink);
-      font-size: 1.05rem;
-      letter-spacing: -.02em;
-    }
-
-    .proof-item span {
-      color: var(--muted);
-      font-size: .84rem;
-    }
-
-    section {
-      padding: 94px 0;
-    }
-
-    .intro {
-      padding-bottom: 38px;
-    }
-
-    .feature-grid {
-      display: grid;
-      gap: 18px;
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .feature-card {
-      min-height: 220px;
-      padding: 27px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--paper);
-      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-    }
-
-    .feature-card:hover {
-      border-color: #cbd9ed;
-      box-shadow: 0 18px 42px rgb(26 56 94 / 8%);
-      transform: translateY(-4px);
-    }
-
-    .feature-icon {
-      display: grid;
-      width: 43px;
-      height: 43px;
-      margin-bottom: 22px;
+      width: 30px;
+      height: 20px;
       place-items: center;
-      border-radius: 13px;
-      background: #edf5ff;
-      color: var(--blue-deep);
-      font-size: 1.2rem;
-      font-weight: 900;
+      border: 1px solid rgb(0 0 0 / 45%);
+      border-top: 0;
+      background: linear-gradient(180deg, rgb(255 255 255 / 31%) 0 50%, rgb(255 255 255 / 8%) 51%, rgb(255 255 255 / 19%) 100%);
+      box-shadow: inset 1px 0 rgb(255 255 255 / 14%), inset -1px 0 rgb(0 0 0 / 13%);
+      color: white;
+      text-shadow: 0 1px 2px #000;
+      font-size: 12px;
+      line-height: 1;
+      text-decoration: none;
     }
 
-    .feature-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.16rem;
-      letter-spacing: -.025em;
+    .window-button.close {
+      width: 46px;
+      border-color: #5a1408;
+      border-radius: 0 0 4px;
+      background: linear-gradient(180deg, #e8a493 0, #d2614a 48%, #c03a22 50%, #d9634a 100%);
+      box-shadow: inset 0 1px rgb(255 255 255 / 45%);
     }
 
-    .feature-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: .94rem;
+    .menubar,
+    .toolbar,
+    .statusbar {
+      border-bottom: 1px solid #a9bcd3;
+      background: linear-gradient(180deg, #f4f8fd 0, #e3ebf6 100%);
+      box-shadow: inset 0 1px white;
     }
 
-    .language-section {
-      background: var(--wash);
-    }
-
-    .language-layout {
-      display: grid;
-      align-items: start;
-      gap: 70px;
-      grid-template-columns: .8fr 1.2fr;
-    }
-
-    .language-layout .section-heading {
-      margin: 0;
-    }
-
-    .language-chips {
+    .menubar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      min-height: 27px;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 5px;
     }
 
-    .language-chips span {
-      padding: 8px 13px;
-      border: 1px solid #dfe6ef;
-      border-radius: 999px;
-      background: #fff;
-      color: #36445b;
-      font-size: .88rem;
-      font-weight: 700;
+    .menubar a {
+      padding: 3px 9px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      color: #1e1e1e;
+      font-size: 12px;
+      text-decoration: none;
     }
 
-    .language-footnote {
-      margin: 18px 0 0;
-      color: var(--muted);
-      font-size: .9rem;
+    .menubar a:hover {
+      border-color: #7da2ce;
+      background: linear-gradient(180deg, #fdfefe 0 45%, #d6eafb 50%, #c4e0fa 100%);
     }
 
-    .workflow-grid {
+    .toolbar {
+      display: flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      background:
+        linear-gradient(180deg, rgb(251 253 255 / 95%) 0 50%, rgb(220 232 245 / 95%) 51%, rgb(211 225 241 / 95%) 100%);
+    }
+
+    .tool-button {
+      display: inline-flex;
+      min-height: 25px;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .tool-button:hover {
+      border-color: #7da2ce;
+      background: linear-gradient(180deg, #fff 0 45%, #d6eafb 50%, #c4e0fa 100%);
+      box-shadow: inset 0 1px white;
+    }
+
+    .tool-separator {
+      width: 1px;
+      height: 22px;
+      margin: 0 3px;
+      background: #b7c7da;
+      box-shadow: 1px 0 white;
+    }
+
+    .tool-button.primary {
+      border-color: #0b5c99;
+      background: linear-gradient(180deg, #4fa8e8 0 50%, #0a72c2 51%, #1287d8 100%);
+      box-shadow: inset 0 1px rgb(255 255 255 / 50%);
+      color: white;
+      text-shadow: 0 1px #07508e;
+    }
+
+    .tool-button.primary:hover {
+      box-shadow: inset 0 1px rgb(255 255 255 / 60%), 0 0 7px rgb(59 163 240 / 80%);
+    }
+
+    .document-tab {
+      display: flex;
+      width: fit-content;
+      min-height: 27px;
+      margin-left: 8px;
+      align-items: center;
+      align-self: end;
+      padding: 4px 17px 3px 10px;
+      border: 1px solid #b9c9db;
+      border-bottom: 0;
+      border-radius: 5px 5px 0 0;
+      background: linear-gradient(180deg, #fefefe 0 35%, #e5edf7 36% 100%);
+      color: #2d3948;
+    }
+
+    .page {
+      min-height: 690px;
+      padding: 36px 48px 48px;
+      border-top: 1px solid white;
+      background: linear-gradient(180deg, #eaf2fb 0, #fff 310px);
+    }
+
+    .page-inner {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+    }
+
+    .product {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .product img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgb(11 39 69 / 28%));
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--heading);
+      font-size: 34px;
+      font-weight: 300;
+      letter-spacing: -.4px;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      max-width: 710px;
+      margin: 5px 0 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .start-grid {
       display: grid;
-      align-items: stretch;
-      gap: 44px;
-      grid-template-columns: 1fr 1fr;
+      margin-top: 32px;
+      gap: 24px;
+      grid-template-columns: 300px minmax(0, 1fr);
     }
 
-    .workflow-copy {
-      align-self: center;
+    .side-column,
+    .content-column {
+      min-width: 0;
     }
 
-    .workflow-copy h2 {
-      margin: 0 0 16px;
-      font-size: clamp(2rem, 4vw, 3.1rem);
-      letter-spacing: -.05em;
-      line-height: 1.08;
+    h2 {
+      margin: 0 0 10px;
+      color: var(--heading);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.25;
     }
 
-    .workflow-copy > p {
-      margin: 0 0 24px;
-      color: var(--muted);
-      font-size: 1.04rem;
+    h3 {
+      margin: 0 0 12px;
+      color: var(--heading);
+      font-size: 16px;
+      font-weight: 600;
     }
 
-    .check-list {
+    .link-list {
       display: grid;
       margin: 0;
       padding: 0;
-      gap: 13px;
+      gap: 8px;
       list-style: none;
     }
 
-    .check-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      color: #3e4a5e;
-    }
-
-    .check-list li::before {
-      display: grid;
-      width: 22px;
-      height: 22px;
-      flex: 0 0 22px;
-      margin-top: 2px;
-      place-items: center;
-      border-radius: 50%;
-      background: #e8f7f2;
-      color: #168765;
-      content: "✓";
-      font-size: .8rem;
-      font-weight: 900;
-    }
-
-    .code-card {
-      overflow: hidden;
-      align-self: center;
-      border: 1px solid #293247;
-      border-radius: var(--radius);
-      background: var(--night);
-      box-shadow: var(--shadow);
-      color: #e8edf6;
-    }
-
-    .code-card-header {
-      display: flex;
+    .link-list a {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 15px 20px;
-      border-bottom: 1px solid rgb(255 255 255 / 10%);
-      color: #aeb8c9;
-      font-size: .78rem;
+      gap: 8px;
+      color: var(--link);
+      font-size: 13.5px;
+      text-decoration: none;
     }
 
-    .code-card-header strong {
-      color: #f1f5fb;
+    .link-list a:hover {
+      color: var(--link-hot);
+      text-decoration: underline;
+    }
+
+    .link-icon {
+      display: grid;
+      width: 17px;
+      place-items: center;
+      color: #007acc;
+      font-size: 15px;
       font-weight: 700;
     }
 
-    .code-card pre {
-      overflow-x: auto;
+    .side-section + .side-section {
+      margin-top: 26px;
+    }
+
+    .small-copy {
       margin: 0;
-      padding: 24px 22px 28px;
-      color: #d2e3ff;
-      font: 500 .9rem/2 "Cascadia Code", Consolas, monospace;
+      color: var(--text-muted);
     }
 
-    .code-card .comment {
-      color: #7f8ba1;
+    .aero-card {
+      padding: 22px 21px;
+      border: 1px solid var(--card-line);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #fff 0, #f1f6fc 100%);
+      box-shadow: var(--soft-shadow);
     }
 
-    .code-card .command {
-      color: #8be0bf;
+    .aero-card + .aero-card {
+      margin-top: 18px;
     }
 
-    .gallery-section {
-      background: var(--wash);
-    }
-
-    .gallery-grid {
+    .language-grid {
       display: grid;
-      gap: 20px;
-      grid-template-columns: repeat(2, 1fr);
+      gap: 7px 8px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .language-tile {
+      display: flex;
+      min-height: 48px;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border: 1px solid var(--tile-line);
+      border-radius: 3px;
+      background: white;
+      color: #1e2a36;
+      text-decoration: none;
+    }
+
+    .language-tile:hover {
+      border-color: #8db4e2;
+      background: #f0f6fd;
+    }
+
+    .language-tile:active {
+      background: #e1ecf8;
+    }
+
+    .language-tile img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .language-tile strong {
+      display: block;
+      overflow: hidden;
+      font-size: 12.5px;
+      font-weight: 400;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .language-tile span {
+      color: #6b7a8c;
+      font-size: 11px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .aero-button {
+      display: inline-flex;
+      min-width: 84px;
+      min-height: 28px;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 16px;
+      border: 1px solid #8ea6c2;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #fff 0 50%, #e1e9f3 51%, #e9f0f8 100%);
+      box-shadow: inset 0 1px white;
+      color: var(--text);
+      font-size: 12.5px;
+      text-decoration: none;
+    }
+
+    .aero-button:hover {
+      border-color: #7da2ce;
+      background: linear-gradient(180deg, #fdfefe 0 45%, #d6eafb 50%, #c4e0fa 100%);
+    }
+
+    .aero-button:active {
+      border-color: #5a87be;
+      background: linear-gradient(180deg, #b8d6f2 0 50%, #98c2ec 51%, #b5d5f3 100%);
+    }
+
+    .aero-button.accent {
+      border-color: #0b5c99;
+      background: linear-gradient(180deg, #4fa8e8 0 50%, #0a72c2 51%, #1287d8 100%);
+      color: white;
+      font-weight: 600;
+      text-shadow: 0 1px #07508e;
+    }
+
+    .intro-copy {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .feature-list {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      gap: 8px 20px;
+      list-style: none;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .feature-list li {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .feature-list li::before {
+      position: absolute;
+      left: 0;
+      color: #007acc;
+      content: "✓";
+      font-weight: 700;
+    }
+
+    .section {
+      margin-top: 18px;
+      scroll-margin-top: 20px;
+    }
+
+    .section-rule {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-rule::after {
+      height: 1px;
+      flex: 1;
+      background: #dce3ec;
+      content: "";
+    }
+
+    .section-rule h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .screenshots {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    figure {
+      margin: 0;
     }
 
     .shot {
       overflow: hidden;
-      margin: 0;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: #fff;
-      box-shadow: 0 9px 28px rgb(16 21 34 / 5%);
+      border: 1px solid #b7c7da;
+      background: white;
     }
 
     .shot img {
@@ -570,494 +529,333 @@
       aspect-ratio: 16 / 9;
       object-fit: cover;
       object-position: top;
-      background: #e8edf4;
     }
 
     .shot figcaption {
-      padding: 14px 17px;
-      color: var(--muted);
-      font-size: .87rem;
+      padding: 7px 10px;
+      border-top: 1px solid #dce3ec;
+      background: linear-gradient(180deg, #f9fbfd 0, #e7eef7 100%);
+      color: #5a6573;
+      font-size: 12px;
     }
 
-    .shot figcaption strong {
-      display: block;
-      margin-bottom: 2px;
-      color: var(--ink);
-      font-size: .96rem;
-    }
-
-    .download-section {
-      padding: 88px 0;
-    }
-
-    .download-panel {
-      position: relative;
-      overflow: hidden;
-      padding: clamp(32px, 6vw, 66px);
-      border-radius: 26px;
-      background:
-        radial-gradient(circle at 100% 0%, rgb(85 214 176 / 19%), transparent 33%),
-        linear-gradient(120deg, #172033, #202f49);
-      color: #fff;
-    }
-
-    .download-panel::after {
-      position: absolute;
-      right: -80px;
-      bottom: -220px;
-      width: 400px;
-      height: 400px;
-      border: 1px solid rgb(255 255 255 / 11%);
-      border-radius: 50%;
-      box-shadow: 0 0 0 45px rgb(255 255 255 / 3%), 0 0 0 90px rgb(255 255 255 / 3%);
-      content: "";
-      pointer-events: none;
-    }
-
-    .download-content {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 30px;
-    }
-
-    .download-content .eyebrow {
-      color: var(--mint);
-    }
-
-    .download-content h2 {
-      max-width: 600px;
-      margin: 0 0 12px;
-      font-size: clamp(2rem, 4vw, 3.2rem);
-      letter-spacing: -.05em;
-      line-height: 1.08;
-    }
-
-    .download-content p {
-      max-width: 580px;
-      margin: 0;
-      color: #c2cad8;
-    }
-
-    .download-actions {
-      display: flex;
-      flex: 0 0 auto;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .download-actions .button {
-      min-width: 190px;
-    }
-
-    .details-grid {
+    .detail-grid {
       display: grid;
       gap: 20px;
       grid-template-columns: repeat(3, 1fr);
     }
 
-    .detail-card {
-      padding: 23px;
-      border-top: 2px solid #dfe6ef;
+    .detail-block {
+      padding: 4px 0;
     }
 
-    .detail-card h3 {
-      margin: 0 0 8px;
-      font-size: 1rem;
+    .detail-block h3 {
+      margin-bottom: 6px;
+      font-size: 14px;
     }
 
-    .detail-card p {
+    .detail-block p {
       margin: 0;
-      color: var(--muted);
-      font-size: .9rem;
+      color: var(--text-muted);
+      font-size: 12.5px;
     }
 
-    .detail-card a {
-      color: var(--blue-deep);
-      font-weight: 700;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 3px;
-    }
-
-    .footer {
-      padding: 28px 0;
-      border-top: 1px solid var(--line);
-      background: var(--wash);
-      color: var(--muted);
-      font-size: .84rem;
-    }
-
-    .footer-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .footer-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--ink);
-      font-weight: 800;
-    }
-
-    .footer-brand img {
-      width: 25px;
-      height: 25px;
-      object-fit: contain;
-    }
-
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-    }
-
-    .footer-links a {
-      color: #4b5a72;
+    .detail-block a {
+      display: inline-block;
+      margin-top: 7px;
+      font-size: 12.5px;
       text-decoration: none;
     }
 
-    .footer-links a:hover {
-      color: var(--blue-deep);
+    .detail-block a:hover {
       text-decoration: underline;
     }
 
-    @media (max-width: 850px) {
-      .hero-grid {
-        gap: 40px;
-        grid-template-columns: 1fr;
+    .statusbar {
+      display: flex;
+      min-height: 24px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 3px 9px;
+      border-top: 1px solid #a9bcd3;
+      border-bottom: 0;
+      background: linear-gradient(180deg, #4fa8e8 0, #1686d1 50%, #0875c4 51%, #1287d8 100%);
+      color: white;
+      font-size: 11.5px;
+      text-shadow: 0 1px rgb(0 0 0 / 24%);
+    }
+
+    .status-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .statusbar a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .statusbar a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .window {
+        width: calc(100% - 12px);
+        min-height: calc(100vh - 12px);
+        margin: 6px;
       }
 
-      .hero-visual {
-        max-width: 680px;
-        transform: none;
+      .page {
+        padding: 30px 26px 40px;
       }
 
-      .language-layout {
-        gap: 30px;
-        grid-template-columns: 1fr;
+      .start-grid {
+        grid-template-columns: 220px minmax(0, 1fr);
       }
 
-      .download-content {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .download-actions {
-        flex-direction: row;
+      .language-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 650px) {
-      .wrap {
-        width: min(100% - 32px, 1120px);
+      body {
+        background: var(--window);
       }
 
-      .nav {
-        min-height: 64px;
-      }
-
-      .nav-links {
-        gap: 14px;
-      }
-
-      .nav-links a {
-        font-size: .8rem;
-      }
-
-      .nav-links a:nth-child(1),
-      .nav-links a:nth-child(2) {
-        display: none;
-      }
-
-      .brand small {
-        display: none;
-      }
-
-      .hero {
-        padding: 66px 0 60px;
-      }
-
-      .proof-grid {
-        gap: 18px 8px;
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .proof-item,
-      .proof-item:first-child {
-        padding: 0 8px;
+      .window {
+        width: 100%;
+        min-height: 100vh;
+        margin: 0;
         border: 0;
+        box-shadow: none;
       }
 
-      section {
-        padding: 68px 0;
+      .quick-launch,
+      .window-buttons,
+      .toolbar .optional {
+        display: none;
       }
 
-      .intro {
-        padding-bottom: 28px;
+      .menubar {
+        overflow-x: auto;
       }
 
-      .feature-grid,
-      .details-grid {
+      .toolbar {
+        flex-wrap: wrap;
+      }
+
+      .document-tab {
+        margin-left: auto;
+      }
+
+      .page {
+        padding: 24px 16px 32px;
+      }
+
+      .product {
+        align-items: flex-start;
+      }
+
+      .product img {
+        width: 48px;
+        height: 48px;
+      }
+
+      h1 {
+        font-size: 29px;
+      }
+
+      .start-grid,
+      .screenshots,
+      .detail-grid {
         grid-template-columns: 1fr;
       }
 
-      .feature-card {
-        min-height: auto;
+      .side-column {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 1fr 1fr;
       }
 
-      .workflow-grid {
-        gap: 28px;
+      .side-section + .side-section {
+        margin-top: 0;
+      }
+
+      .feature-list {
         grid-template-columns: 1fr;
       }
 
-      .gallery-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .download-actions {
-        align-items: stretch;
-        flex-direction: column;
-        width: 100%;
-      }
-
-      .download-actions .button {
-        width: 100%;
-      }
-
-      .footer-row {
+      .statusbar {
         align-items: flex-start;
         flex-direction: column;
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
+    @media (max-width: 430px) {
+      .side-column {
+        grid-template-columns: 1fr;
+      }
+
+      .language-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <nav class="nav wrap" aria-label="Main navigation">
-      <a class="brand" href="#top">
-        <img src="assets/icons/ide.png" alt="">
-        <span>.code 18 <small>DEVELOPMENT ENVIRONMENT</small></span>
-      </a>
-      <div class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#screenshots">Screenshots</a>
-        <a href="#getting-started">Getting started</a>
-        <a class="nav-cta" href="https://github.com/sustawsenttechnologies/.code">View on GitHub ↗</a>
+  <div class="window">
+    <header class="titlebar">
+      <img src="assets/icons/ide.png" alt="">
+      <span class="title">.code 18</span>
+      <div class="quick-launch" aria-hidden="true">Quick Launch (Ctrl+Q)</div>
+      <div class="window-buttons" aria-hidden="true">
+        <span class="window-button">—</span>
+        <span class="window-button">□</span>
+        <span class="window-button close">×</span>
       </div>
+    </header>
+
+    <nav class="menubar" aria-label="Main navigation">
+      <a href="#start">Start</a>
+      <a href="#features">Features</a>
+      <a href="#languages">Languages</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#about">About</a>
+      <a href="https://github.com/sustawsenttechnologies/.code">GitHub</a>
     </nav>
-  </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="hero-grid wrap">
-        <div>
-          <p class="eyebrow">A complete development environment for Windows</p>
-          <h1>One workspace.<br><span>Sixteen languages.</span></h1>
-          <p class="hero-copy">
-            Write, build, run and package applications from one focused IDE.
-            Work with each language's own toolchain and keep your projects in familiar formats.
-          </p>
-          <div class="actions">
-            <a class="button button-primary" href="https://github.com/sustawsenttechnologies/.code/releases/latest">Get .code 18 <span aria-hidden="true">→</span></a>
-            <a class="button button-quiet" href="#features">Explore the IDE</a>
-          </div>
-          <p class="hero-note">Free and open source · Windows 10/11 · 64-bit</p>
-        </div>
-        <figure class="hero-visual">
-          <img src="assets/screenshots/run.gif" alt="A project being built and run in .code 18">
-          <figcaption class="visual-caption">
-            <span><strong>From project to running app.</strong> One familiar workflow.</span>
-            <span>Press F5 ↗</span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <div class="proof" aria-label="Product facts">
-      <div class="proof-grid wrap">
-        <div class="proof-item"><strong>16 languages</strong><span>One consistent workspace</span></div>
-        <div class="proof-item"><strong>Native builds</strong><span>Official compilers and runtimes</span></div>
-        <div class="proof-item"><strong>Windows 10 &amp; 11</strong><span>64-bit desktop environment</span></div>
-        <div class="proof-item"><strong>Open source</strong><span>MIT licensed, including commercial use</span></div>
-      </div>
+    <div class="toolbar">
+      <a class="tool-button primary" href="https://github.com/sustawsenttechnologies/.code/releases/latest">↓ Download</a>
+      <a class="tool-button optional" href="https://github.com/sustawsenttechnologies/.code">〈/〉 View source</a>
+      <span class="tool-separator" aria-hidden="true"></span>
+      <a class="tool-button optional" href="https://github.com/sustawsenttechnologies/.code/blob/main/LICENSE.txt">MIT License</a>
+      <a class="tool-button optional" href="https://github.com/sustawsenttechnologies/.code/blob/main/SECURITY.md">Security</a>
+      <span class="document-tab">Start Page&nbsp; ✕</span>
     </div>
 
-    <section class="intro" id="features">
-      <div class="wrap">
-        <div class="section-heading">
-          <p class="eyebrow">Built for getting work done</p>
-          <h2>Your tools, together.</h2>
-          <p>.code 18 brings the everyday parts of a development workflow into one place—without replacing the tools that build your code.</p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">&lt;/&gt;</div>
-            <h3>Real toolchains. Real builds.</h3>
-            <p>Projects are compiled by their language's own toolchain into ordinary program files. Nothing is emulated or reinterpreted.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">✳</div>
-            <h3>A professional editor</h3>
-            <p>Write in Monaco, the editor behind Visual Studio Code, with syntax highlighting, code completion and a dockable layout.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">⌘</div>
-            <h3>Toolchains in one place</h3>
-            <p>Find and install compilers and runtimes from their publishers, manage them together and detect tools already on your PC.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">▧</div>
-            <h3>Start with a template</h3>
-            <p>Choose a ready-to-run starting point for console, desktop or web projects, then build with the workflow you already know.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">▶</div>
-            <h3>Build and run with F5</h3>
-            <p>Open a project, build it with the language's own tools and run the result—all from the same environment.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">▤</div>
-            <h3>Portable single-file programs</h3>
-            <p>Optionally package a program as a <code>.code</code> or <code>.code18</code> file with the <code>c18c</code> command-line compiler.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="language-section" id="languages">
-      <div class="language-layout wrap">
-        <div class="section-heading">
-          <p class="eyebrow">Your language, your compiler</p>
-          <h2>Sixteen languages.<br>One familiar flow.</h2>
-          <p>Use the language you need without switching to a different environment for every project.</p>
-        </div>
-        <div>
-          <div class="language-chips" aria-label="Supported languages">
-            <span>C#</span><span>F#</span><span>Visual Basic</span><span>C</span><span>C++</span><span>Rust</span>
-            <span>Go</span><span>Zig</span><span>JavaScript</span><span>TypeScript</span><span>Python</span>
-            <span>Java</span><span>Kotlin</span><span>PHP</span><span>Ruby</span><span>Dart</span>
-          </div>
-          <p class="language-footnote">Plus support for Electron, Deno and Bun. Toolchains are installed from their official publishers.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="getting-started">
-      <div class="workflow-grid wrap">
-        <div class="workflow-copy">
-          <p class="eyebrow">A straightforward start</p>
-          <h2>Install it—or build it yourself.</h2>
-          <p>Get the ready-to-use installer, or explore the source and build .code 18 with the .NET 8 SDK.</p>
-          <ul class="check-list">
-            <li>Setup guides you through the languages and tools you want.</li>
-            <li>Updates are available from Setup and the IDE.</li>
-            <li>The source repository includes build instructions and language documentation.</li>
-          </ul>
-        </div>
-        <div class="code-card" aria-label="Build from source commands">
-          <div class="code-card-header"><strong>Build from source</strong><span>PowerShell</span></div>
-          <pre><span class="comment"># Clone the repository</span>
-<span class="command">git clone https://github.com/sustawsenttechnologies/.code.git</span>
-<span class="command">cd .code</span>
-
-<span class="comment"># Build the solution</span>
-<span class="command">dotnet build Code18.sln</span></pre>
-        </div>
-      </div>
-    </section>
-
-    <section class="gallery-section" id="screenshots">
-      <div class="wrap">
-        <div class="section-heading">
-          <p class="eyebrow">A closer look</p>
-          <h2>Designed for your daily workflow.</h2>
-          <p>Projects, tools, themes and updates—all in one consistent desktop experience.</p>
-        </div>
-        <div class="gallery-grid">
-          <figure class="shot">
-            <img src="assets/screenshots/start.png" alt=".code 18 start page with project templates" loading="lazy">
-            <figcaption><strong>Start with a project</strong>Choose a template and get coding.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/screenshots/editor.png" alt="Monaco editor with Project Explorer and build output" loading="lazy">
-            <figcaption><strong>Keep your work in view</strong>Editor, Project Explorer and output in one layout.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/screenshots/tools.png" alt="Languages and development tools in Setup" loading="lazy">
-            <figcaption><strong>Choose the tools you need</strong>Install compilers and SDKs from their publishers.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/screenshots/themes.png" alt="Theme settings with live previews" loading="lazy">
-            <figcaption><strong>Make it yours</strong>Switch window and editor themes with live previews.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="download-section">
-      <div class="download-panel wrap">
-        <div class="download-content">
+    <main class="page" id="start">
+      <div class="page-inner">
+        <section class="product" aria-labelledby="product-title">
+          <img src="assets/icons/ide.png" alt="">
           <div>
-            <p class="eyebrow">Ready when you are</p>
-            <h2>Start building with .code 18.</h2>
-            <p>Download the latest release, or visit the repository to explore the source, report an issue or learn how to contribute.</p>
+            <h1 id="product-title">.code 18</h1>
+            <p class="subtitle">Build and run C#, C++, Rust, Go, Python, JavaScript and more with .code 18 programs.</p>
           </div>
-          <div class="download-actions">
-            <a class="button button-primary" href="https://github.com/sustawsenttechnologies/.code/releases/latest">Download for Windows ↗</a>
-            <a class="button button-quiet" href="https://github.com/sustawsenttechnologies/.code">Explore the repository ↗</a>
+        </section>
+
+        <div class="start-grid">
+          <aside class="side-column">
+            <div class="side-section">
+              <h2>Get started</h2>
+              <ul class="link-list">
+                <li><a href="https://github.com/sustawsenttechnologies/.code/releases/latest"><span class="link-icon">▣</span>Download the installer</a></li>
+                <li><a href="https://github.com/sustawsenttechnologies/.code#option-2-build-from-source"><span class="link-icon">〈</span>Build from source</a></li>
+                <li><a href="#screenshots"><span class="link-icon">▤</span>View screenshots</a></li>
+                <li><a href="https://github.com/sustawsenttechnologies/.code"><span class="link-icon">?</span>Documentation</a></li>
+                <li><a href="https://github.com/sustawsenttechnologies/.code/blob/main/TRANSLATING.md"><span class="link-icon">A</span>Help translate .code 18</a></li>
+              </ul>
+            </div>
+
+            <div class="side-section">
+              <h2>System</h2>
+              <p class="small-copy">Windows 10 or later, 64-bit.<br>The .NET 8 Desktop Runtime is required.</p>
+            </div>
+          </aside>
+
+          <div class="content-column">
+            <section class="aero-card" id="languages">
+              <h3>Choose a language</h3>
+              <div class="language-grid">
+                <a class="language-tile" href="https://github.com/sustawsenttechnologies/.code#overview"><img src="assets/logos/csharp.png" alt=""><span><strong>C#</strong><span>Console / Desktop</span></span></a>
+                <a class="language-tile" href="https://github.com/sustawsenttechnologies/.code#overview"><img src="assets/logos/cplusplus.png" alt=""><span><strong>C++</strong><span>Native</span></span></a>
+                <a class="language-tile" href="https://github.com/sustawsenttechnologies/.code#overview"><img src="assets/logos/rust.png" alt=""><span><strong>Rust</strong><span>Cargo</span></span></a>
+                <a class="language-tile" href="https://github.com/sustawsenttechnologies/.code#overview"><img src="assets/logos/go.png" alt=""><span><strong>Go</strong><span>Go toolchain</span></span></a>
+                <a class="language-tile" href="https://github.com/sustawsenttechnologies/.code#overview"><img src="assets/logos/python.png" alt=""><span><strong>Python</strong><span>CPython</span></span></a>
+                <a class="language-tile" href="https://github.com/sustawsenttechnologies/.code#overview"><img src="assets/logos/javascript.png" alt=""><span><strong>JavaScript</strong><span>Node.js</span></span></a>
+                <a class="language-tile" href="https://github.com/sustawsenttechnologies/.code#overview"><img src="assets/logos/java.png" alt=""><span><strong>Java</strong><span>Eclipse Temurin</span></span></a>
+                <a class="language-tile" href="https://github.com/sustawsenttechnologies/.code#overview"><img src="assets/logos/typescript.png" alt=""><span><strong>TypeScript</strong><span>TypeScript</span></span></a>
+              </div>
+              <p class="small-copy" style="margin-top: 10px">Also available: F#, Visual Basic, C, Zig, Kotlin, PHP, Ruby and Dart.</p>
+            </section>
+
+            <section class="aero-card" id="features">
+              <h3>One IDE, 16 languages</h3>
+              <p class="intro-copy">.code 18 brings the tools of a modern development workflow into a single environment while using each language's own compiler and runtime.</p>
+              <ul class="feature-list">
+                <li>Native builds to ordinary program files</li>
+                <li>Monaco editor with code completion</li>
+                <li>Managed compiler and runtime setup</li>
+                <li>Console, desktop and web templates</li>
+                <li>Single-file .code and .code18 programs</li>
+                <li>Aero and Aero Dark window themes</li>
+                <li>Built-in language documentation</li>
+                <li>Setup, updates and repair in one tool</li>
+              </ul>
+              <div class="action-row">
+                <a class="aero-button accent" href="https://github.com/sustawsenttechnologies/.code/releases/latest">Download for Windows</a>
+                <a class="aero-button" href="https://github.com/sustawsenttechnologies/.code#overview">Read the overview</a>
+              </div>
+            </section>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section id="about">
-      <div class="details-grid wrap">
-        <article class="detail-card">
-          <h3>Open source and MIT licensed</h3>
-          <p>Free to use, modify and distribute, including for commercial use. Third-party components retain their own licenses.</p>
-          <p><a href="https://github.com/sustawsenttechnologies/.code/blob/main/LICENSE.txt">Read the license →</a></p>
-        </article>
-        <article class="detail-card">
-          <h3>Privacy by design</h3>
-          <p>.code 18 has no telemetry, usage statistics, crash reporting, user accounts or product keys. Network connections are made only when requested.</p>
-          <p><a href="https://github.com/sustawsenttechnologies/.code#privacy-policy">Read the privacy policy →</a></p>
-        </article>
-        <article class="detail-card">
-          <h3>Built for Windows</h3>
-          <p>Windows 10 or later, 64-bit. The .NET 8 Desktop Runtime is required; Setup can offer to install it if it is missing.</p>
-          <p><a href="https://github.com/sustawsenttechnologies/.code#system-requirements">System requirements →</a></p>
-        </article>
-      </div>
-    </section>
-  </main>
+        <section class="section" id="screenshots">
+          <div class="section-rule"><h2>Screenshots</h2></div>
+          <div class="screenshots">
+            <figure class="shot">
+              <img src="assets/screenshots/start.png" alt=".code 18 Start Page">
+              <figcaption>Start Page — templates, recent projects and managed tools</figcaption>
+            </figure>
+            <figure class="shot">
+              <img src="assets/screenshots/editor.png" alt=".code 18 editor and Project Explorer">
+              <figcaption>Monaco editor, Project Explorer and build output</figcaption>
+            </figure>
+            <figure class="shot">
+              <img src="assets/screenshots/tools.png" alt="Languages and tools in Setup">
+              <figcaption>Install toolchains from their publishers in Setup</figcaption>
+            </figure>
+            <figure class="shot">
+              <img src="assets/screenshots/themes.png" alt="Aero theme choices in Settings">
+              <figcaption>Aero and Aero Dark with live theme previews</figcaption>
+            </figure>
+          </div>
+        </section>
 
-  <footer class="footer">
-    <div class="footer-row wrap">
-      <div class="footer-brand">
-        <img src="assets/icons/ide.png" alt="">
-        <span>.code 18 <span aria-hidden="true">·</span> © 2026 .code 18 Authors</span>
+        <section class="section" id="about">
+          <div class="section-rule"><h2>About .code 18</h2></div>
+          <div class="detail-grid">
+            <article class="detail-block">
+              <h3>Free and open source</h3>
+              <p>.code 18 is provided under the MIT License, including for commercial use. Third-party components keep their own licenses.</p>
+              <a href="https://github.com/sustawsenttechnologies/.code/blob/main/LICENSE.txt">License.txt →</a>
+            </article>
+            <article class="detail-block">
+              <h3>Privacy policy</h3>
+              <p>No telemetry, usage statistics, crash reporting, user accounts or product keys. Network requests are made only when requested.</p>
+              <a href="https://github.com/sustawsenttechnologies/.code#privacy-policy">Read the privacy policy →</a>
+            </article>
+            <article class="detail-block">
+              <h3>Source and security</h3>
+              <p>All .code 18 source is in the repository. Security problems can be reported privately through GitHub.</p>
+              <a href="https://github.com/sustawsenttechnologies/.code/blob/main/SECURITY.md">Security policy →</a>
+            </article>
+          </div>
+        </section>
       </div>
-      <nav class="footer-links" aria-label="Footer links">
-        <a href="https://github.com/sustawsenttechnologies/.code">GitHub</a>
+    </main>
+
+    <footer class="statusbar">
+      <span>Ready &nbsp;|&nbsp; Windows 10/11 x64 &nbsp;|&nbsp; Native toolchains</span>
+      <nav class="status-links" aria-label="Footer links">
+        <a href="https://github.com/sustawsenttechnologies/.code/releases/latest">Latest release</a>
         <a href="https://github.com/sustawsenttechnologies/.code/blob/main/THIRD-PARTY-NOTICES.txt">Third-party notices</a>
-        <a href="https://github.com/sustawsenttechnologies/.code/blob/main/SECURITY.md">Security</a>
-        <a href="https://github.com/sustawsenttechnologies/.code/blob/main/TRANSLATING.md">Translate</a>
+        <span>.code 18 Authors · MIT</span>
       </nav>
-    </div>
-  </footer>
+    </footer>
+  </div>
 </body>
 </html>
