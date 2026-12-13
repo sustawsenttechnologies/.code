@@ -182,6 +182,17 @@ In Visual Studio, open `Code18.sln`, right-click **Code18.Installer** and choose
 | `docs` | Language and tool instructions shown in the IDE |
 | `tools` | Build scripts and language-table generators |
 
+## Commit attribution
+
+When `sustaw-s-ent[bot]` co-authors a change, add this trailer to the commit message, after a blank line:
+
+```text
+Co-authored-by: sustaw-s-ent[bot] <368602306+sustaw-s-ent[bot]@users.noreply.github.com>
+```
+
+GitHub reads co-authors from commit messages, not source files. See
+[GitHub's co-author documentation](https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors).
+
 ## Releases
 
 Releases are built and published automatically by GitHub Actions when the version in `Directory.Build.props`
