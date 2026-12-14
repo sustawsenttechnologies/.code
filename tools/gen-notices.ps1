@@ -40,6 +40,7 @@ Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'Microsoft.Web.WebView2 SDK', $wv2Ver, 'BSD-3
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f '.NET runtime (self-contained only)', '8.0', 'MIT', 'IDE, Runtime, Setup')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'Devicon (language logos)', '2.16.0', 'MIT', 'IDE, Setup')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'GitHub Linguist (file type list)', 'languages.yml', 'MIT', 'IDE, Setup')
+Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'JetBrains Mono (font, Bold)', '2.305', 'OFL-1.1', 'IDE, Setup')
 Add $thin
 Add
 Add 'IMPORTANT NOTE ABOUT LICENSE TYPES'
@@ -47,6 +48,8 @@ Add 'AvalonDock is MS-PL, WPF UI, Monaco and .NET are MIT. The WebView2 SDK (the
 Add 'distributed by Microsoft under its own BSD-3-Clause-style license reproduced below — it is a permissive license'
 Add 'that allows commercial redistribution, but it is NOT one of MIT / Apache-2.0 / MS-PL. The WebView2 *Runtime*'
 Add '(Microsoft Edge engine) is not redistributed by .code 18; it is part of Windows 10/11 or installed by Microsoft.'
+Add 'JetBrains Mono is a font under the SIL Open Font License 1.1, which allows it to be bundled with software and'
+Add 'redistributed, also commercially; the font may not be sold by itself.'
 Add
 Add 'NOT BUNDLED: language toolchains. Compilers, SDKs and runtimes (.NET, MSVC Build Tools, Rust, LLVM/Clang,'
 Add 'Go, Zig, Node.js, Electron, TypeScript, Deno, Bun, Python, PHP, Ruby, Eclipse Temurin, Kotlin, Dart) are not'
@@ -221,6 +224,14 @@ SOFTWARE.
 '@
 Add
 
+# ---------------------------------------------------------------- JetBrains Mono
+Section 'JetBrains Mono (font)' @"
+Version 2.305 - https://github.com/JetBrains/JetBrainsMono
+JetBrainsMono-Bold.ttf is built into Code18.Branding.dll; it writes the extension on the .txt18 file icon.
+License: SIL Open Font License 1.1 - text copied from the project's OFL.txt (assets/fonts/OFL.txt)
+"@
+Add (Read-Required (Join-Path $root 'assets\fonts\OFL.txt'))
+Add
 # ---------------------------------------------------------------- Monaco's own third-party notices
 Section 'APPENDIX A — Monaco Editor ThirdPartyNotices.txt (components bundled inside Monaco), verbatim' ''
 Add (Read-Required (Join-Path $monacoDir 'ThirdPartyNotices.txt'))

@@ -8,6 +8,8 @@
   <ItemGroup>
     <!-- Language and toolchain logos rendered by tools/fetch-logos.ps1 (devicon, MIT; marks belong to their owners). -->
     <Resource Include="..\..\assets\logos\*.png" LinkBase="Logos" />
+    <!-- JetBrains Mono Bold (SIL Open Font License 1.1, assets/fonts/OFL.txt): the extension on the .txt18 icon. -->
+    <Resource Include="..\..\assets\fonts\JetBrainsMono-Bold.ttf" LinkBase="Fonts" />
     <!-- English (United States) is the master string table and the fallback for every other language. -->
     <EmbeddedResource Include="..\..\languages\en-US.json" LogicalName="Code18.Strings.en-US.json" />
   </ItemGroup>

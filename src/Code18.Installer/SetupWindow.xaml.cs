@@ -1015,6 +1015,9 @@ public partial class SetupWindow : Window
     private void ShowResult(ResultKind kind)
     {
         _result = kind;
+        // /autoclose (winget's progress-only install): nobody is there to close the result page.
+        if (_options.AutoClose && kind != ResultKind.ConfirmUninstall)
+            Dispatcher.BeginInvoke(async () => { await Task.Delay(1500); Close(); });
         if (kind is ResultKind.Installed or ResultKind.Modified or ResultKind.Repaired) SetStep(Step.Finish, compact: _heroCompact || _options.Modify || _options.Repair);
         ResultExtra.Visibility = Visibility.Collapsed;
         ResultFailed.Visibility = Visibility.Collapsed;

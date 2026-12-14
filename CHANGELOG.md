@@ -2,6 +2,16 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.21 (experimental)
+
+- Output, stdin and the section preview in the Container Inspector follow the editor theme: white with dark text for the light theme, dark only with the dark theme.
+- .txt18 icon: ".txt18" in JetBrains Mono Bold inside the frame of the Markdown mark, in the Aero blue of .code 18, on the corner plate where other source files show their language logo.
+- JetBrains Mono (SIL Open Font License 1.1) is built into .code 18 for the icon and listed with its license in THIRD-PARTY-NOTICES.txt and under Settings > Product information > Licenses.
+- Explorer's New menu names the type with its extension: ".code 18 text document (.txt18)". New files keep the name without it, and earlier installations are updated the next time .code 18 starts or Setup repairs it.
+- Setup has a new /autoclose switch: with /passive the result page closes by itself and Setup exits with the result code, so package managers can install .code 18 with a progress window and no clicks.
+- winget: the package submitted to the winget catalog (`winget install Code18.Code18`) installs the .NET 8 Desktop Runtime first when it is missing, and tools\new-winget-manifest.ps1 writes the manifests of a published release with its SHA-256 checksum.
+- Releases marked experimental in this changelog are published as GitHub pre-releases. Setup > Update only offers regular releases, so an experimental build is installed only when you download it yourself.
+
 ## 18.1.20
 
 - .code 18 is completely free and open source: there are no more editions or product keys. Every feature is available to everyone without activation, Settings no longer has Activate or "Your license", and the product page says "License: MIT". Product keys entered in earlier versions are no longer needed.

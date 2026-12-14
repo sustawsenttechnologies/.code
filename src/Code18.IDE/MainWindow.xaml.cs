@@ -92,6 +92,7 @@ public partial class MainWindow : Window
         ConfigCombo.SelectedIndex = _settings.Configuration == "Debug" ? 0 : 1;
         ProfileCombo.SelectedIndex = _settings.Output switch { ".code18" => 1, ".code" => 2, _ => 0 };
         ApplyDockTheme(_settings.DockTheme);
+        ApplyConsoleTheme(_settings.EditorTheme);
 
         _outputTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Background, (_, _) => FlushOutput(), Dispatcher);
         _outputTimer.Start();
@@ -787,7 +788,30 @@ public partial class MainWindow : Window
         _settings.EditorTheme = theme;
         foreach (MenuItem item in EditorThemeMenu.Items) item.IsChecked = (string)item.Tag == theme;
         foreach (var doc in _docs) _ = doc.View.SetThemeAsync(theme);
+        ApplyConsoleTheme(theme);
         _settings.Save();
+    }
+
+    /// <summary>
+    /// Output, stdin and the section preview of the Container Inspector follow the editor theme: white with dark text
+    /// for the light editor, the dark console colours for the dark one.
+    /// </summary>
+    private void ApplyConsoleTheme(string theme)
+    {
+        bool dark = theme == "dark";
+        static System.Windows.Media.SolidColorBrush B(uint argb)
+        {
+            var brush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(
+                (byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
+            brush.Freeze();
+            return brush;
+        }
+        Resources["Console.Background"] = B(dark ? 0xFF1E1E1E : 0xFFFFFFFF);
+        Resources["Console.Text"] = B(dark ? 0xFFDCDCDC : 0xFF1E1E1E);
+        Resources["Console.Selection"] = B(dark ? 0xFF264F78 : 0xFFADD6FF);
+        Resources["Console.Input"] = B(dark ? 0xFF252526 : 0xFFF3F6FA);
+        Resources["Console.Border"] = B(dark ? 0xFF3F3F46 : 0xFFD5DFEA);
+        Resources["Console.Prompt"] = B(dark ? 0xFF7CF08A : 0xFF1C6FB5);
     }
 
     private void RefreshRecentMenu()

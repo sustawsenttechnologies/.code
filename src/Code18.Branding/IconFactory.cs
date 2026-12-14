@@ -141,8 +141,8 @@ public static class IconFactory
                 case Code18Icon.Setup: DrawMark(dc); DrawSetupBadge(dc); break;
                 case Code18Icon.CodeFile: DrawDocument(dc, detailed, ".code", code18: false); break;
                 case Code18Icon.Code18File: DrawDocument(dc, detailed, ".code18", code18: true); break;
-                // The extension stays on the plate at every size: ".txt18" from 24 px, "txt18" below.
-                case Code18Icon.Txt18File: DrawSourcePage(dc, detailed, null, size >= 24 ? ".txt18" : "txt18"); break;
+                // The extension sits in the corner plate where other source files show their language logo.
+                case Code18Icon.Txt18File: DrawSourcePage(dc, detailed, null, ShellIntegration.TextExtension); break;
             }
             dc.Pop();
         }
@@ -190,8 +190,8 @@ public static class IconFactory
     }
 
     /// <summary>
-    /// Page with the .code 18 mark and a white glass plate in the lower right corner that holds a language logo or,
-    /// for the .code 18 text format, the extension itself (".txt" dark, "18" in the .code 18 blue).
+    /// Page with the .code 18 mark and either a white glass plate in the lower right corner that holds a language
+    /// logo or, for the .code 18 text format, a flat label with the extension.
     /// </summary>
     private static void DrawSourcePage(DrawingContext dc, bool detailed, ImageSource? logo, string? label)
     {
@@ -202,25 +202,29 @@ public static class IconFactory
         dc.Pop();
         if (logo is null && label is null) return;
 
-        // A label needs a wider plate than a square logo.
-        var plate = label is not null
-            ? (detailed ? new Rect(5.0, 9.4, 10.6, 6.2) : new Rect(3.4, 8.2, 12.4, 7.6))
-            : (detailed ? new Rect(7.6, 7.6, 8.0, 8.0) : new Rect(6.6, 6.6, 9.2, 9.2));
+        var plate = detailed ? new Rect(7.6, 7.6, 8.0, 8.0) : new Rect(6.6, 6.6, 9.2, 9.2);
         dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(0x40, 0, 0, 0)), null, new Rect(plate.X + 0.3, plate.Y + 0.4, plate.Width, plate.Height), 1.8, 1.8);
         dc.DrawRoundedRectangle(Vertical("#FFFFFFFF", "#FFF3F7FB", "#FFE1E9F2"), new Pen(Hex("#FF8FA3BC"), detailed ? 0.25 : 0.4), plate, 1.8, 1.8);
         var inner = Rect.Inflate(plate, detailed ? -1.0 : -0.9, detailed ? -1.0 : -0.9);
-        if (logo is not null)
-        {
-            dc.DrawImage(logo, inner);
-            return;
-        }
+        if (logo is not null) dc.DrawImage(logo, inner);
+        else DrawExtensionFrame(dc, detailed, label!, inner);
+    }
 
-        string text = label!;
-        var ft = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), 10, Hex("#FF2B3E55"), 1.0);
-        int digits = text.Length - text.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').Length;
-        if (digits > 0) ft.SetForegroundBrush(Hex("#FF1F68D6"), text.Length - digits, digits);
-        // Fit the text into the plate by its ink, so it is centred optically and never touches the rim.
+    /// <summary>
+    /// The extension inside the frame of the Markdown mark (208 x 128 with a rounded outline), in the Aero
+    /// blue of .code 18 and written in JetBrains Mono Bold.
+    /// </summary>
+    private static void DrawExtensionFrame(DrawingContext dc, bool detailed, string label, Rect area)
+    {
+        double w = area.Width, h = w * 128 / 208;
+        var blue = Span(area.Y + area.Height / 2 + h / 2, area.Y + area.Height / 2 - h / 2, ("#FF0D3A94", 0), ("#FF1F68D6", 0.55), ("#FF3A93F5", 1));
+        double stroke = detailed ? w * 16 / 208 : 0.7;
+        var frame = new Rect(area.X + stroke / 2, area.Y + (area.Height - h) / 2 + stroke / 2, w - stroke, h - stroke);
+        dc.DrawRoundedRectangle(Brushes.White, new Pen(blue, stroke), frame, w * 14 / 208, w * 14 / 208);
+        var inner = Rect.Inflate(frame, -w * 16 / 208, -h * 24 / 128);
+
+        var ft = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, MonoTypeface.Value, 10, Hex("#FF1A5CC8"), 1.0);
+        // Fit the text into the frame by its ink, so it is centred optically and never touches the edge.
         var ink = ft.BuildGeometry(new Point(0, 0)).Bounds;
         double k = Math.Min(inner.Width / ink.Width, inner.Height / ink.Height);
         dc.PushTransform(new TransformGroup
@@ -235,6 +239,19 @@ public static class IconFactory
         dc.DrawText(ft, new Point(0, 0));
         dc.Pop();
     }
+
+    /// <summary>JetBrains Mono Bold, built into this library (assets/fonts, SIL OFL 1.1); Consolas if it cannot load.</summary>
+    private static readonly Lazy<Typeface> MonoTypeface = new(() =>
+    {
+        try
+        {
+            var family = new FontFamily(new Uri("pack://application:,,,/Code18.Branding;component/"), "./Fonts/#JetBrains Mono");
+            var typeface = new Typeface(family, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+            if (typeface.TryGetGlyphTypeface(out _)) return typeface;
+        }
+        catch (Exception) { }
+        return new Typeface(new FontFamily("Consolas"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+    });
 
     private static void DrawPage(DrawingContext dc, bool detailed)
     {

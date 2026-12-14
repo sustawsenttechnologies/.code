@@ -90,10 +90,13 @@ public static class ShellIntegration
             IconFactory.WriteIco(Code18Icon.Txt18File, icon);
         }
         classes.DeleteSubKeyTree(TextProgId, false);
+        // The type name carries the extension, so Explorer's New menu reads ".code 18 text document (.txt18)";
+        // ItemName keeps new files named without it ("New .code 18 text document.txt18").
+        string typeName = TypeNameWithExtension(description);
         using (var p = classes.CreateSubKey(TextProgId))
         {
-            p.SetValue("", description);
-            p.SetValue("FriendlyTypeName", description);
+            p.SetValue("", typeName);
+            p.SetValue("FriendlyTypeName", typeName);
             using (var di = p.CreateSubKey("DefaultIcon")) di.SetValue("", $"\"{icon}\",0");
             using (var app = p.CreateSubKey("Application")) app.SetValue("ApplicationName", ".code 18");
             using var cmd = p.CreateSubKey(@"shell\open\command");
@@ -104,11 +107,17 @@ public static class ShellIntegration
         e.SetValue("PerceivedType", "text");
         e.SetValue("Content Type", "text/plain");
         using (var owp = e.CreateSubKey("OpenWithProgids")) owp.SetValue(TextProgId, Array.Empty<byte>(), RegistryValueKind.None);
-        using (var shellNew = e.CreateSubKey("ShellNew")) shellNew.SetValue("NullFile", "");
+        using (var shellNew = e.CreateSubKey("ShellNew"))
+        {
+            shellNew.SetValue("NullFile", "");
+            shellNew.SetValue("ItemName", description);
+        }
         using (var filter = e.CreateSubKey("PersistentHandler")) filter.SetValue("", PlainTextFilter);
         using (var preview = e.CreateSubKey(TextExtras[2])) preview.SetValue("", PlainTextPreview);
         using (var types = classes.CreateSubKey(@"Applications\Code18.IDE.exe\SupportedTypes")) types.SetValue(TextExtension, "");
     }
+
+    private static string TypeNameWithExtension(string description) => $"{description} ({TextExtension})";
 
     /// <summary>True when every part of <see cref="RegisterTextType"/> is in place and points to <paramref name="ideExe"/>.</summary>
     public static bool IsTextTypeRegistered(RegistryKey root, string ideExe)
@@ -129,6 +138,8 @@ public static class ShellIntegration
         return Has(ext, "", v => v == TextProgId)
                && Has(ext, "PerceivedType", v => v == "text")
                && Has($@"{ext}\ShellNew", "NullFile", _ => true)
+               && Has($@"{ext}\ShellNew", "ItemName", _ => true)
+               && Has(TextProgId, "FriendlyTypeName", v => v.EndsWith($"({ext})", StringComparison.Ordinal))
                && Has($@"{ext}\PersistentHandler", "", v => v == PlainTextFilter)
                && Has($@"{ext}\{TextExtras[2]}", "", v => v == PlainTextPreview)
                && Exists($@"{ext}\OpenWithProgids") && OpenWithHas(classes, ext, TextProgId)

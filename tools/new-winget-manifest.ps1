@@ -10,13 +10,18 @@ if (-not $Version) {
 }
 $base = "https://github.com/sustawsenttechnologies/.code/releases/download/v$Version"
 $headers = @{ 'User-Agent' = 'code18-setup/18.1' }
-$sha = ((Invoke-WebRequest "$base/Code18Setup.exe.sha256" -Headers $headers -UseBasicParsing).Content -split '\s+')[0].Trim()
+$content = (Invoke-WebRequest "$base/Code18Setup.exe.sha256" -Headers $headers -UseBasicParsing).Content
+if ($content -is [byte[]]) { $content = [Text.Encoding]::ASCII.GetString($content) }
+$sha = ($content.Trim() -split '\s+')[0]
 if ($sha -notmatch '^[0-9A-Fa-f]{64}$') { throw "No SHA-256 found for v$Version." }
+# ReleaseDate is the day GitHub published the release (UTC), not the day the manifests are written.
+$release = Invoke-RestMethod "https://api.github.com/repos/sustawsenttechnologies/.code/releases/tags/v$Version" -Headers $headers
+$date = ([datetime]$release.published_at).ToUniversalTime().ToString('yyyy-MM-dd')
 $out = Join-Path $root "builds\winget\$Version"
 New-Item -ItemType Directory -Force $out | Out-Null
 foreach ($file in Get-ChildItem (Join-Path $PSScriptRoot 'winget') -Filter *.yaml) {
-    $text = (Get-Content $file.FullName -Raw).Replace('{{VERSION}}', $Version).Replace('{{SHA256}}', $sha.ToUpperInvariant()).Replace('{{DATE}}', (Get-Date -Format 'yyyy-MM-dd'))
-    $text = ($text -split "`n" | Where-Object { $_ -notmatch '^# ' }) -join "`n"
+    $text = (Get-Content $file.FullName -Raw).Replace('{{VERSION}}', $Version).Replace('{{SHA256}}', $sha.ToUpperInvariant()).Replace('{{DATE}}', $date)
+    $text = ($text -split "`n" | Where-Object { $_ -notmatch '^## ' }) -join "`n"
     [IO.File]::WriteAllText((Join-Path $out $file.Name), $text, [Text.UTF8Encoding]::new($false))
 }
 Write-Host "Winget manifests for $Version written to $out"

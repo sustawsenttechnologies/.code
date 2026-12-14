@@ -90,12 +90,12 @@
         <Style x:Key="ConsoleBox" TargetType="TextBox">
             <Setter Property="FontFamily" Value="{StaticResource Glass.MonoFont}" />
             <Setter Property="FontSize" Value="12.5" />
-            <Setter Property="Background" Value="#FF1E1E1E" />
-            <Setter Property="Foreground" Value="#FFDCDCDC" />
+            <Setter Property="Background" Value="{DynamicResource Console.Background}" />
+            <Setter Property="Foreground" Value="{DynamicResource Console.Text}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="6,4" />
-            <Setter Property="CaretBrush" Value="White" />
-            <Setter Property="SelectionBrush" Value="#FF264F78" />
+            <Setter Property="CaretBrush" Value="{DynamicResource Console.Text}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource Console.Selection}" />
         </Style>
         </ResourceDictionary>
     </Window.Resources>
@@ -494,11 +494,11 @@
                                                 </Button>
                                             </DockPanel>
                                         </Border>
-                                        <Border DockPanel.Dock="Bottom" Background="#FF252526" BorderBrush="#FF3F3F46" BorderThickness="0,1,0,0">
+                                        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Console.Input}" BorderBrush="{DynamicResource Console.Border}" BorderThickness="0,1,0,0">
                                             <DockPanel>
-                                                <TextBlock Text="stdin" Foreground="#FF7CF08A" FontFamily="{StaticResource Glass.MonoFont}" Margin="8,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="stdin" Foreground="{DynamicResource Console.Prompt}" FontFamily="{StaticResource Glass.MonoFont}" Margin="8,0,6,0" VerticalAlignment="Center" />
                                                 <Button DockPanel.Dock="Right" Content="{b:Tr ide.output.send}" Style="{StaticResource Glass.Button}" MinWidth="60" MinHeight="22" Padding="8,1" Margin="4,2" Click="SendInput_Click" />
-                                                <TextBox x:Name="InputBox" Style="{StaticResource ConsoleBox}" Background="#FF252526" KeyDown="InputBox_KeyDown" />
+                                                <TextBox x:Name="InputBox" Style="{StaticResource ConsoleBox}" Background="{DynamicResource Console.Input}" KeyDown="InputBox_KeyDown" />
                                             </DockPanel>
                                         </Border>
                                         <TextBox x:Name="OutputBox" Style="{StaticResource ConsoleBox}" IsReadOnly="True" TextWrapping="NoWrap"

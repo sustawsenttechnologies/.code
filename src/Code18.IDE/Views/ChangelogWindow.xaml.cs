@@ -35,7 +35,7 @@ public partial class ChangelogWindow : Window
             if (line.StartsWith("## "))
             {
                 string version = line[3..].Trim();
-                bool installed = version == current;
+                bool installed = version.Split(' ')[0] == current;   // "18.1.21 (experimental)"
                 var section = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
                 var head = new DockPanel { LastChildFill = false };
                 head.Children.Add(new TextBlock { Text = version, FontSize = 22, FontWeight = FontWeights.Light, Foreground = Heading });

@@ -18,6 +18,7 @@ public enum InstallMode
 ///   /ide           install the full IDE immediately
 ///   /quiet         no UI at all (exit code 0 = success); implies immediate install
 ///   /passive       progress UI only, no questions; the result page stays open until it is closed
+///   /autoclose     with /passive: the result page closes by itself and Setup exits with the result code (winget)
 ///   /allusers      install to Program Files for every user (asks for UAC elevation)
 ///   /dir PATH      custom installation folder (also /dir=PATH)
 ///   /nodesktop     do not create a Desktop shortcut
@@ -50,6 +51,7 @@ public sealed class InstallOptions
     /// <summary>/langpage: modify only the display language and language packs.</summary>
     public bool LanguagePage { get; set; }
     public bool Relaunch { get; set; }
+    public bool AutoClose { get; set; }
     /// <summary>/update: look for a newer release of .code 18 and install it.</summary>
     public bool Update { get; set; }
     /// <summary>/removesetups: with /uninstall, also delete .code 18 Setup copies and older versions.</summary>
@@ -88,6 +90,7 @@ public sealed class InstallOptions
                 case "nodesktop": o.DesktopShortcut = false; break;
                 case "elevated": o.Elevated = true; break;
                 case "relaunch": o.Relaunch = true; break;
+                case "autoclose" or "norestart": o.AutoClose = true; break;
                 case "update" or "checkupdates": o.Update = true; break;
                 case "removesetups": o.RemoveSetups = true; break;
                 case "repair" or "fix": o.Repair = true; break;
@@ -130,6 +133,7 @@ public sealed class InstallOptions
         if (Modify) parts.Add(LanguagePage ? "/langpage" : "/modify");
         if (!DesktopShortcut) parts.Add("/nodesktop");
         if (Relaunch) parts.Add("/relaunch");
+        if (AutoClose) parts.Add("/autoclose");
         if (Update) parts.Add("/update");
         if (RemoveSetups) parts.Add("/removesetups");
         if (Repair) parts.Add("/repair");
