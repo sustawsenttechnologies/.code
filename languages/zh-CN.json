@@ -148,6 +148,7 @@
     "setup.accept.and": "和",
     "setup.accept.notices": "第三方声明",
     "setup.accept.privacy": "隐私策略",
+    "setup.signpath": "免费代码签名由 SignPath.io 提供，证书由 SignPath Foundation 颁发。SignPath 仅负责为文件签名；.code 18 由 .code 18 Authors 开发。",
 
     "setup.install": "安装(_I)",
     "setup.update": "更新(_U)",

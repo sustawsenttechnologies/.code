@@ -146,6 +146,7 @@
     "setup.accept.and": "und die",
     "setup.accept.notices": "Hinweise zu Drittanbietern",
     "setup.accept.privacy": "Datenschutzrichtlinie",
+    "setup.signpath": "Kostenlose Codesignierung durch SignPath.io, Zertifikat von SignPath Foundation. SignPath signiert nur die Dateien; .code 18 wird von .code 18 Authors entwickelt.",
     "setup.install": "_Installieren",
     "setup.update": "_Aktualisieren",
     "setup.fixInstall": "Installation _reparieren",

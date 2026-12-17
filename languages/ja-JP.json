@@ -148,6 +148,7 @@
     "setup.accept.and": "および",
     "setup.accept.notices": "サードパーティの通知に同意したことになります",
     "setup.accept.privacy": "プライバシー ポリシー",
+    "setup.signpath": "無料のコード署名は SignPath.io が提供し、証明書は SignPath Foundation が発行しています。SignPath はファイルに署名するだけです。.code 18 の開発元は .code 18 Authors です。",
 
     "setup.install": "インストール(_I)",
     "setup.update": "更新(_U)",

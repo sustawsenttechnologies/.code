@@ -148,6 +148,7 @@
     "setup.accept.and": "e le",
     "setup.accept.notices": "note di terze parti",
     "setup.accept.privacy": "Informativa sulla privacy",
+    "setup.signpath": "Firma del codice gratuita fornita da SignPath.io, certificato di SignPath Foundation. SignPath firma solo i file; .code 18 è sviluppato da .code 18 Authors.",
 
     "setup.install": "_Installa",
     "setup.update": "_Aggiorna",

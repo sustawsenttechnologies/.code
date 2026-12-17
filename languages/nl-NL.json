@@ -148,6 +148,7 @@
     "setup.accept.and": "en de",
     "setup.accept.notices": "kennisgevingen van derden",
     "setup.accept.privacy": "Privacybeleid",
+    "setup.signpath": "Gratis codeondertekening door SignPath.io, certificaat van SignPath Foundation. SignPath ondertekent alleen de bestanden; .code 18 wordt gemaakt door .code 18 Authors.",
 
     "setup.install": "_Installeren",
     "setup.update": "Bij_werken",

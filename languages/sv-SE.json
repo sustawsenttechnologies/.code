@@ -45,6 +45,7 @@
     "setup.accept.and": "och",
     "setup.accept.notices": "meddelanden från tredje part",
     "setup.accept.privacy": "Sekretesspolicy",
+    "setup.signpath": "Gratis kodsignering tillhandahålls av SignPath.io, certifikat från SignPath Foundation. SignPath signerar bara filerna; .code 18 görs av .code 18 Authors.",
     "set.lic.privacy": "Sekretesspolicy",
     "setup.install": "_Installera",
     "setup.update": "_Uppdatera",

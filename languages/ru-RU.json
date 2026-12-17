@@ -146,6 +146,7 @@
     "setup.accept.and": "и",
     "setup.accept.notices": "уведомления о сторонних компонентах",
     "setup.accept.privacy": "Политика конфиденциальности",
+    "setup.signpath": "Бесплатная подпись кода предоставлена SignPath.io, сертификат выдан SignPath Foundation. SignPath только подписывает файлы; .code 18 создают .code 18 Authors.",
     "setup.install": "_Установить",
     "setup.update": "_Обновить",
     "setup.fixInstall": "_Исправить установку",

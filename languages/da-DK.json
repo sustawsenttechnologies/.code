@@ -45,6 +45,7 @@
     "setup.accept.and": "og",
     "setup.accept.notices": "meddelelserne fra tredjepart",
     "setup.accept.privacy": "Privatlivspolitik",
+    "setup.signpath": "Gratis kodesignering leveres af SignPath.io, certifikat fra SignPath Foundation. SignPath signerer kun filerne; .code 18 laves af .code 18 Authors.",
     "set.lic.privacy": "Privatlivspolitik",
     "setup.install": "_Installer",
     "setup.update": "_Opdater",

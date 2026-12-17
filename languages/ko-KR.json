@@ -148,6 +148,7 @@
     "setup.accept.and": "및",
     "setup.accept.notices": "타사 고지 사항",
     "setup.accept.privacy": "개인정보처리방침",
+    "setup.signpath": "무료 코드 서명은 SignPath.io가 제공하며 인증서는 SignPath Foundation이 발급합니다. SignPath는 파일 서명만 담당하며 .code 18은 .code 18 Authors가 만듭니다.",
 
     "setup.install": "설치(_I)",
     "setup.update": "업데이트(_U)",

@@ -59,6 +59,7 @@
     "setup.accept.and": "oraz",
     "setup.accept.notices": "informacje o składnikach innych firm",
     "setup.accept.privacy": "Zasady ochrony prywatności",
+    "setup.signpath": "Bezpłatne podpisywanie kodu zapewnia SignPath.io, certyfikat wydaje SignPath Foundation. SignPath tylko podpisuje pliki; .code 18 tworzą .code 18 Authors.",
     "setup.install": "_Zainstaluj",
     "setup.update": "_Aktualizuj",
     "setup.fixInstall": "_Napraw instalację",

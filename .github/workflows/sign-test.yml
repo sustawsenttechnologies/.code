@@ -1,0 +1,64 @@
+# Test of code signing with SignPath and its test certificate: builds Setup from this repository, has SignPath sign
+# it with the "test-signing" policy, checks the signature and keeps the signed file as an artifact of the run.
+# Nothing is released. Code signing is provided by SignPath.io, the certificate by SignPath Foundation.
+# Needs the repository secret SIGNPATH_API_TOKEN (API token of the SignPath CI user).
+name: Sign test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  SIGNPATH_ORGANIZATION_ID: de93797b-d153-441f-a9ba-6d58d9abf23b
+  SIGNPATH_PROJECT_SLUG: .code
+
+jobs:
+  sign:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        shell: pwsh
+        run: dotnet publish src/Code18.Installer/Code18.Installer.csproj -c Release
+
+      - name: Upload the unsigned Setup
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: Code18Setup-unsigned
+          path: dist/Code18Setup.exe
+          if-no-files-found: error
+
+      - name: Sign with SignPath (test certificate)
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: test-signing
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Check the signature
+        shell: pwsh
+        run: |
+          $s = Get-AuthenticodeSignature signed/Code18Setup.exe
+          "Status: $($s.Status) ($($s.StatusMessage))"
+          if (-not $s.SignerCertificate) { throw 'Code18Setup.exe came back without a signature.' }
+          $s.SignerCertificate | Format-List Subject, Issuer, Thumbprint, NotBefore, NotAfter
+          # The test certificate is self-signed, so Windows does not trust it: only the signature itself is checked here.
+          if ($s.SignerCertificate.Subject -notmatch 'Test certificate') { Write-Warning 'Not signed with the test certificate.' }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Code18Setup-test-signed
+          path: signed/Code18Setup.exe

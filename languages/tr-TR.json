@@ -148,6 +148,7 @@
     "setup.accept.and": "ve",
     "setup.accept.notices": "üçüncü taraf bildirimleri",
     "setup.accept.privacy": "Gizlilik ilkesi",
+    "setup.signpath": "Ücretsiz kod imzalama SignPath.io tarafından, sertifika SignPath Foundation tarafından sağlanır. SignPath yalnızca dosyaları imzalar; .code 18'i .code 18 Authors geliştirir.",
 
     "setup.install": "_Yükle",
     "setup.update": "_Güncelle",

@@ -54,6 +54,7 @@
     "setup.accept.and": "et les",
     "setup.accept.notices": "avis de tiers",
     "setup.accept.privacy": "Politique de confidentialité",
+    "setup.signpath": "Signature de code gratuite fournie par SignPath.io, certificat de SignPath Foundation. SignPath signe uniquement les fichiers ; .code 18 est développé par .code 18 Authors.",
 
     "setup.install": "_Installer",
     "setup.update": "_Mettre à jour",

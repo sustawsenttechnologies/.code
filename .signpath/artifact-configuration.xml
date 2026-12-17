@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration of the project ".code" (organization ".code 18 (2018) [OSS]").
+  GitHub Actions hands SignPath a zip with the files to sign (actions/upload-artifact); the signed zip comes back
+  with the same layout. Paste this into SignPath: Projects > .code > Artifact configurations > default.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="Code18Setup.exe">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

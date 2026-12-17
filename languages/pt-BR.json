@@ -148,6 +148,7 @@
     "setup.accept.and": "e os",
     "setup.accept.notices": "avisos de terceiros",
     "setup.accept.privacy": "Política de privacidade",
+    "setup.signpath": "Assinatura de código gratuita fornecida pela SignPath.io, certificado da SignPath Foundation. A SignPath apenas assina os arquivos; o .code 18 é feito pelos .code 18 Authors.",
 
     "setup.install": "_Instalar",
     "setup.update": "_Atualizar",
