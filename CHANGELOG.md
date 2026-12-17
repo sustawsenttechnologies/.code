@@ -26,7 +26,7 @@ This release adds a terminal in the editor, .code 18 Build Tools with the dotcod
 ### Swift
 
 - Swift: Tools > Languages and Tools installs the latest Swift from swift.org for your user account, with MSVC Build Tools first when they are missing. A Swift installed earlier is found and used, and when Swift is updated outside .code 18 the newer version is picked up.
-- Two Swift templates in New Project: Console App (main.swift, built with swiftc) and Swift Package (Package.swift and Sources, built with the Swift Package Manager). F5 builds a package with swift build, or all .swift files in a folder with swiftc, starting in main.swift or the type marked @main.
+- Two Swift templates in New Project: Console App (main.swift, built with swiftc) and Swift Package (Package.swift and Sources, built with the Swift Package Manager). F5 builds a package with swift build, or all .swift files in a folder with swiftc, starting in main.swift or the type marked `@main`.
 - Swift programs take the Swift runtime libraries they use (swiftCore, Foundation and others) into the container, so they run on a computer without Swift with only the Redistributable.
 - Swift compiler errors appear in the Error List with line and column, and a fatal error at run time (an index out of range, a failed unwrap, fatalError) is linked to the line that caused it.
 - .swift files and Package.swift show the Swift logo in Explorer and Solution Explorer, open in .code 18 and are coloured in the editor; the .build and .swiftpm folders are hidden from Solution Explorer and left out of builds. Swift packages also build in folders whose path has letters such as ą or ń.
