@@ -18,7 +18,7 @@ public sealed record RepairReport(int Checked, IReadOnlyList<string> Restored, I
 /// Everything else .code 18 puts on the computer is checked as well: the Setup copy, file types, "Open with" and the
 /// "Open in .code 18" commands in Explorer, App Paths, Start menu
 /// shortcut, Apps &amp; features entry, the sample project in Documents, the settings file, the Local History store,
-/// installed toolchains and .code 18 Build Tools.
+/// installed toolchains, languages kept by an uninstall, .code 18 Build Tools and the community packages of dotcode.
 /// Projects and settings are never overwritten. Any new place .code 18 writes to must be added here too.
 /// </summary>
 public static class Repair
@@ -181,6 +181,23 @@ public static class Repair
             }
         }
 
+        // Languages kept by an uninstall ("Keep the languages and tools"): taken into this installation, or the note
+        // that points at them is removed when they are gone.
+        foreach (string note in Code18.Toolchains.ToolchainPaths.KeptMarkerFiles.Where(File.Exists))
+        {
+            checkedCount++;
+            if (Code18.Toolchains.ToolchainPaths.KeptRoot is null)
+            {
+                try { File.Delete(note); fixedItems.Add(Loc.T("setup.fix.item.keptGone")); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            else if (InstallerEngine.AdoptKeptLanguages(dir))
+            {
+                fixedItems.Add(Loc.T("setup.fix.item.kept"));
+            }
+            break;
+        }
+
         // Languages and tools installed by .code 18: their folders must still exist (reinstalling is done in Setup).
         Code18.Toolchains.ToolchainPaths.SetRoot(Path.Combine(dir, "Toolchains"));
         foreach (var t in Code18.Toolchains.ToolchainState.Load())
@@ -208,6 +225,22 @@ public static class Repair
                 Code18.Toolchains.BuildTools.Register(buildToolsDir, buildToolsVersion);
                 fixedItems.Add(Loc.T("setup.fix.item.buildtools"));
             }
+        }
+
+        // Community packages of dotcode package (%LOCALAPPDATA%\code18\Packages): their commands in bin\ and the PATH
+        // entry are written again; packages whose files are gone are reported (dotcode package install <id> --force).
+        if (Code18.Toolchains.PackageStore.Load() is { Count: > 0 } packages)
+        {
+            checkedCount += packages.Count;
+            var (broken, missingCommands) = Code18.Toolchains.PackageStore.Check();
+            foreach (var p in broken) problems.Add(Loc.T("setup.fix.item.package", p.Name, p.Id));
+            foreach (var (_, command) in missingCommands) Code18.Toolchains.PackageStore.WriteShim(command, Code18.Toolchains.PackageStore.Runner);
+            if (missingCommands.Count > 0) fixedItems.Add(Loc.T("setup.fix.item.packageCommands", missingCommands.Count));
+            try
+            {
+                if (Code18.Toolchains.PackageStore.AddToUserPath()) fixedItems.Add(Loc.T("setup.fix.item.packagePath"));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
         }
 
         progress.Report(new(1.0, "", ""));

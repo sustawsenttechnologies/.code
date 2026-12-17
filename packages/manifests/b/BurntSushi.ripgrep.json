@@ -1,0 +1,26 @@
+{
+  "id": "BurntSushi.ripgrep",
+  "name": "ripgrep",
+  "publisher": "Andrew Gallant",
+  "description": "Searches directories for a regex pattern, fast, and respects .gitignore.",
+  "homepage": "https://github.com/BurntSushi/ripgrep",
+  "license": "Unlicense OR MIT",
+  "tags": [
+    "search",
+    "grep",
+    "regex"
+  ],
+  "versions": [
+    {
+      "version": "16.0.0",
+      "type": "zip",
+      "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+      "sha256": "f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931",
+      "size": 1782487,
+      "bin": [
+        "rg.exe"
+      ],
+      "released": "2026-11-22"
+    }
+  ]
+}

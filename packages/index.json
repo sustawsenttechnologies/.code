@@ -1,0 +1,184 @@
+{
+  "format": 1,
+  "name": "community",
+  "generated": "2026-12-17T16:28:00.7107226Z",
+  "packages": [
+    {
+      "id": "BurntSushi.ripgrep",
+      "name": "ripgrep",
+      "publisher": "Andrew Gallant",
+      "description": "Searches directories for a regex pattern, fast, and respects .gitignore.",
+      "homepage": "https://github.com/BurntSushi/ripgrep",
+      "license": "Unlicense OR MIT",
+      "tags": [
+        "search",
+        "grep",
+        "regex"
+      ],
+      "versions": [
+        {
+          "version": "16.0.0",
+          "type": "zip",
+          "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+          "sha256": "f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931",
+          "size": 1782487,
+          "bin": [
+            "rg.exe"
+          ],
+          "released": "2026-11-22"
+        }
+      ]
+    },
+    {
+      "id": "jqlang.jq",
+      "name": "jq",
+      "publisher": "jqlang",
+      "description": "Slices, filters and transforms JSON on the command line.",
+      "homepage": "https://jqlang.org",
+      "license": "MIT",
+      "tags": [
+        "json",
+        "filter"
+      ],
+      "versions": [
+        {
+          "version": "1.8.2",
+          "type": "exe",
+          "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.exe",
+          "sha256": "a6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627",
+          "size": 1035264,
+          "released": "2026-06-20"
+        }
+      ]
+    },
+    {
+      "id": "junegunn.fzf",
+      "name": "fzf",
+      "publisher": "Junegunn Choi",
+      "description": "A command-line fuzzy finder for files, history and any list.",
+      "homepage": "https://junegunn.github.io/fzf/",
+      "license": "MIT",
+      "tags": [
+        "fuzzy",
+        "finder",
+        "search"
+      ],
+      "versions": [
+        {
+          "version": "0.76.0",
+          "type": "zip",
+          "url": "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-windows_amd64.zip",
+          "sha256": "5d6a8aa923a912ca29e06e954387f7fae12db33e65d8b3600e370c2657763c42",
+          "size": 2620738,
+          "bin": [
+            "fzf.exe"
+          ],
+          "released": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "id": "ninja-build.ninja",
+      "name": "Ninja",
+      "publisher": "Ninja authors",
+      "description": "A small build system with a focus on speed, used by CMake and Meson.",
+      "homepage": "https://ninja-build.org",
+      "license": "Apache-2.0",
+      "tags": [
+        "build",
+        "cmake",
+        "c\u002B\u002B"
+      ],
+      "versions": [
+        {
+          "version": "1.13.2",
+          "type": "zip",
+          "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip",
+          "sha256": "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65",
+          "size": 291570,
+          "bin": [
+            "ninja.exe"
+          ],
+          "released": "2025-11-20"
+        }
+      ]
+    },
+    {
+      "id": "sharkdp.bat",
+      "name": "bat",
+      "publisher": "David Peter",
+      "description": "Shows files with syntax highlighting and Git changes, like cat with colours.",
+      "homepage": "https://github.com/sharkdp/bat",
+      "license": "MIT OR Apache-2.0",
+      "tags": [
+        "cat",
+        "highlighting",
+        "pager"
+      ],
+      "versions": [
+        {
+          "version": "0.27.0",
+          "type": "zip",
+          "url": "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-pc-windows-msvc.zip",
+          "sha256": "3c0b0a9765bd4679de82a1f2772c522025eea5a1de5f7b97c6fa119c25721b1b",
+          "size": 4014447,
+          "bin": [
+            "bat.exe"
+          ],
+          "released": "2026-11-28"
+        }
+      ]
+    },
+    {
+      "id": "sharkdp.fd",
+      "name": "fd",
+      "publisher": "David Peter",
+      "description": "A simple, fast and friendly alternative to find.",
+      "homepage": "https://github.com/sharkdp/fd",
+      "license": "MIT OR Apache-2.0",
+      "tags": [
+        "find",
+        "files",
+        "search"
+      ],
+      "versions": [
+        {
+          "version": "10.5.2",
+          "type": "zip",
+          "url": "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-pc-windows-msvc.zip",
+          "sha256": "7edac75ef96b7e9a01ebb251a21ee86ea365a09adcfb865f1ec3346a906153b6",
+          "size": 1564536,
+          "bin": [
+            "fd.exe"
+          ],
+          "released": "2026-11-07"
+        }
+      ]
+    },
+    {
+      "id": "sharkdp.hyperfine",
+      "name": "hyperfine",
+      "publisher": "David Peter",
+      "description": "Benchmarks commands with statistics over many runs.",
+      "homepage": "https://github.com/sharkdp/hyperfine",
+      "license": "MIT OR Apache-2.0",
+      "tags": [
+        "benchmark",
+        "performance"
+      ],
+      "versions": [
+        {
+          "version": "2.0.0",
+          "type": "zip",
+          "url": "https://github.com/sharkdp/hyperfine/releases/download/v2.0.0/hyperfine-v2.0.0-x86_64-pc-windows-msvc.zip",
+          "sha256": "3dec51acee1060908e67948838d6bc0a7aacde0774acebfa4afb220dcf0bc078",
+          "size": 632670,
+          "bin": [
+            "hyperfine.exe"
+          ],
+          "released": "2026-10-07"
+        }
+      ]
+    }
+  ]
+}

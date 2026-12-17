@@ -13,7 +13,8 @@ public static class ToolchainPaths
 
     /// <summary>
     /// Toolchains folder. Order: CODE18_TOOLCHAINS, the installation folder recorded by Setup (per-user first),
-    /// a "Toolchains" folder next to the application folder, then %LOCALAPPDATA%\code18\Toolchains.
+    /// languages kept when .code 18 was uninstalled (<see cref="KeptRoot"/>), a "Toolchains" folder next to the
+    /// application folder, then %LOCALAPPDATA%\code18\Toolchains.
     /// </summary>
     public static string Root
     {
@@ -23,6 +24,7 @@ public static class ToolchainPaths
             string? env = Environment.GetEnvironmentVariable("CODE18_TOOLCHAINS");
             if (!string.IsNullOrWhiteSpace(env)) return _root = Path.GetFullPath(env);
             if (InstallDirectory is { } install) return _root = Path.Combine(install, "Toolchains");
+            if (KeptRoot is { } kept) return _root = kept;
             string sibling = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "Toolchains"));
             if (Directory.Exists(sibling)) return _root = sibling;
             return _root = Path.Combine(DataDirectory, "Toolchains");
@@ -47,6 +49,66 @@ public static class ToolchainPaths
                 catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException) { }
             }
             return null;
+        }
+    }
+
+    // ================================================================== languages kept by an uninstall
+
+    private static readonly string[] KeptMarkers =
+    [
+        Path.Combine(DataDirectory, "kept-toolchains.json"),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "code18", "kept-toolchains.json"),
+    ];
+
+    private sealed record KeptNote(string Toolchains, DateTime Kept);
+
+    /// <summary>
+    /// Toolchains folder that an uninstall of .code 18 left on the computer ("Keep the languages and tools"), or null.
+    /// The next installation takes it over; until then dotcode keeps using it.
+    /// </summary>
+    public static string? KeptRoot
+    {
+        get
+        {
+            foreach (string marker in KeptMarkers)
+            {
+                try
+                {
+                    if (!File.Exists(marker)) continue;
+                    var note = JsonSerializer.Deserialize<KeptNote>(File.ReadAllText(marker));
+                    if (note?.Toolchains is { Length: > 0 } dir && File.Exists(Path.Combine(dir, "toolchains.json"))) return dir;
+                }
+                catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
+            }
+            return null;
+        }
+    }
+
+    /// <summary>The marker files that point at kept languages (for Setup's repair).</summary>
+    public static IReadOnlyList<string> KeptMarkerFiles => KeptMarkers;
+
+    /// <summary>Records that <paramref name="toolchains"/> stays after an uninstall (for all users also in ProgramData).</summary>
+    public static void Keep(string toolchains, bool allUsers)
+    {
+        string text = JsonSerializer.Serialize(new KeptNote(Path.GetFullPath(toolchains), DateTime.UtcNow));
+        foreach (string marker in allUsers ? KeptMarkers : KeptMarkers[..1])
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
+                File.WriteAllText(marker, text);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>Forgets kept languages (taken over by an installation, or gone).</summary>
+    public static void ForgetKept()
+    {
+        foreach (string marker in KeptMarkers)
+        {
+            try { File.Delete(marker); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
     }
 
@@ -83,6 +145,24 @@ public static class ToolchainState
         list.RemoveAll(e => e.Id.Equals(entry.Id, StringComparison.OrdinalIgnoreCase));
         list.Add(entry);
     });
+
+    /// <summary>The toolchains folder moved from <paramref name="oldRoot"/>: every recorded path follows it.</summary>
+    public static void Rebase(string oldRoot, string newRoot)
+    {
+        string from = Path.TrimEndingDirectorySeparator(Path.GetFullPath(oldRoot));
+        string to = Path.TrimEndingDirectorySeparator(Path.GetFullPath(newRoot));
+        string Move(string path)
+        {
+            try { path = Path.GetFullPath(path); } catch (Exception ex) when (ex is ArgumentException or NotSupportedException) { return path; }
+            return Rebased(path);
+        }
+        string Rebased(string path) => path.StartsWith(from + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || path.Equals(from, StringComparison.OrdinalIgnoreCase)
+            ? to + path[from.Length..] : path;
+        Update(list =>
+        {
+            for (int i = 0; i < list.Count; i++) list[i] = list[i] with { Home = Move(list[i].Home), Executable = Move(list[i].Executable) };
+        });
+    }
 
     public static void Remove(string id) => Update(list => list.RemoveAll(e => e.Id.Equals(id, StringComparison.OrdinalIgnoreCase)));
 

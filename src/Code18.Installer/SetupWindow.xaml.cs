@@ -729,7 +729,7 @@ public partial class SetupWindow : Window
     }
 
     /// <summary>What to remove: .code 18 always; Setup copies and older versions when ticked.</summary>
-    private void ShowUninstallChoices()
+    private void ShowUninstallChoices(string installDir)
     {
         UninstallChoices.Visibility = Visibility.Visible;
         RemoveSetupsBox.IsChecked = _options.RemoveSetups;
@@ -743,11 +743,44 @@ public partial class SetupWindow : Window
             RemoveSetupsText.Text = copies.Count == 0 ? Loc.T("setup.unin.setups.none") : Loc.T("setup.unin.setups.found", copies.Count);
             RemoveSetupsBox.ToolTip = copies.Count == 0 ? null : string.Join(Environment.NewLine, copies);
         }));
+
+        // Languages and tools that .code 18 installed can stay, ready for the next installation.
+        KeepLanguagesBox.IsChecked = _options.KeepLanguages;
+        KeepLanguagesBox.IsEnabled = false;
+        KeepLanguagesText.Text = Loc.T("setup.unin.searching.tools");
+        string toolchains = Path.Combine(installDir, "Toolchains");
+        Task.Run(() =>
+        {
+            ToolchainPaths.SetRoot(toolchains);
+            var names = ToolchainState.Load()
+                .Select(e => ToolchainCatalog.Get(e.Id))
+                .Where(d => d is not null && !d.SystemWide)
+                .Select(d => d!.Name).ToList();
+            long bytes = 0;
+            if (Directory.Exists(toolchains))
+                bytes = new DirectoryInfo(toolchains).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint })
+                    .Where(f => !f.FullName.Contains(@"\.downloads\", StringComparison.OrdinalIgnoreCase) && !f.FullName.Contains(@"\.staging\", StringComparison.OrdinalIgnoreCase))
+                    .Sum(f => f.Length);
+            return (names, bytes);
+        }).ContinueWith(t => Dispatcher.BeginInvoke(() =>
+        {
+            var (names, bytes) = t.Exception is null ? t.Result : ([], 0);
+            KeepLanguagesBox.IsEnabled = names.Count > 0;
+            if (names.Count == 0) KeepLanguagesBox.IsChecked = false;
+            KeepLanguagesText.Text = names.Count == 0
+                ? Loc.T("setup.unin.keep.none")
+                : Loc.T("setup.unin.keep.found", names.Count, Loc.Size(bytes));
+            KeepLanguagesBox.ToolTip = names.Count == 0 ? null : string.Join(Environment.NewLine, names);
+        }));
     }
 
     private void StartUninstall()
     {
-        if (UninstallChoices.Visibility == Visibility.Visible) _options.RemoveSetups = RemoveSetupsBox.IsChecked == true;
+        if (UninstallChoices.Visibility == Visibility.Visible)
+        {
+            _options.RemoveSetups = RemoveSetupsBox.IsChecked == true;
+            _options.KeepLanguages = KeepLanguagesBox.IsChecked == true;
+        }
         SubStatusText.Text = Loc.T("setup.uninstall.subtitle");
         var engine = new InstallerEngine(_options);
         RunWork(() => engine.Uninstall(Reporter()), () => ShowResult(ResultKind.Uninstalled));
@@ -1176,7 +1209,7 @@ public partial class SetupWindow : Window
                     : Loc.T("setup.result.confirm.text", inst.Directory);
                 PrimaryButton.Content = Loc.T("setup.result.uninstall");
                 PrimaryButton.IsEnabled = inst is not null;
-                if (inst is not null) ShowUninstallChoices();
+                if (inst is not null) ShowUninstallChoices(inst.Directory);
                 SecondaryButton.Content = Loc.T("setup.cancel");
                 break;
             }

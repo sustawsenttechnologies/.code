@@ -1,0 +1,26 @@
+{
+  "id": "sharkdp.bat",
+  "name": "bat",
+  "publisher": "David Peter",
+  "description": "Shows files with syntax highlighting and Git changes, like cat with colours.",
+  "homepage": "https://github.com/sharkdp/bat",
+  "license": "MIT OR Apache-2.0",
+  "tags": [
+    "cat",
+    "highlighting",
+    "pager"
+  ],
+  "versions": [
+    {
+      "version": "0.27.0",
+      "type": "zip",
+      "url": "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-pc-windows-msvc.zip",
+      "sha256": "3c0b0a9765bd4679de82a1f2772c522025eea5a1de5f7b97c6fa119c25721b1b",
+      "size": 4014447,
+      "bin": [
+        "bat.exe"
+      ],
+      "released": "2026-11-28"
+    }
+  ]
+}

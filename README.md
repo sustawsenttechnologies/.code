@@ -127,6 +127,7 @@ To update, open **.code 18 Setup** (in the Start menu, or search for it) and cho
 | `/update` | Look for a newer release and install it |
 | `/repair` | Check the installed files and put back what is missing or changed |
 | `/uninstall` | Remove .code 18 |
+| `/keeplanguages` | With `/uninstall`: keep the installed languages and tools for the next installation |
 
 </details>
 
@@ -145,6 +146,10 @@ Setup shows each step while it works, and **Uninstall** removes all of it again.
 
 Setup installs no services, drivers, browser extensions or background tasks, and changes no security settings.
 
+When you uninstall, **Keep the languages and tools** leaves everything Setup installed in Languages and tools on the
+computer. The next installation of .code 18, in any folder, takes them over: they are ready at once and nothing is
+downloaded again. Without that option, Uninstall removes them too.
+
 ### .code 18 Build Tools and the dotcode command
 
 .code 18 Build Tools are not part of the editor and are never installed with it. Select them in Setup > Languages and
@@ -159,12 +164,36 @@ window, and in the terminal of the editor. Before that, none of these names exis
 | `dotcode`, `.code` | The newest .code version installed on the computer |
 | `dotcode18`, `.code18` | Exactly .code 18, also when a later version is installed next to it |
 
+`dotcode help` lists every command and `dotcode help <command>` shows its options and examples.
+
+| Group | Commands |
+|---|---|
+| Projects | `new`, `init`, `build`, `rebuild`, `clean`, `detect`, `watch`, `test`, `fmt`, `lint` |
+| .code and .code18 programs | `run`, `info`, `inspect`, `unpack`, `verify`, `diff` |
+| Source code | `stats`, `tree`, `todo`, `deps`, `encoding` |
+| Languages and environment | `toolchains`, `versions`, `doctor`, `which`, `path`, `exec`, `shell`, `env`, `buildtools` |
+| Releases | `pack`, `checksum`, `version`, `changelog` |
+| Community packages | `package` (`search`, `show`, `install`, `list`, `upgrade`, `uninstall`, `update`, `source`, `new`, `validate`, `index`) |
+| Tools | `serve`, `bench`, `history`, `completion`, `help` |
+
 ```powershell
-dotcode build <project folder | source file> [-o <out>] [--code] [--debug]
-dotcode run <program.code18>
-dotcode toolchains list
-dotcode --version
+dotcode new rust "Hello World"          # a project from a template of the editor
+dotcode build "Hello World"              # a .code18 program; --native for the language's own build
+dotcode watch . --run                    # build and start again on every change
+dotcode test                             # the test runner of the project's language
+dotcode inspect app.code18               # what is inside a program
+dotcode doctor                           # check Build Tools, languages, PATH and Windows settings
+dotcode exec --msvc cl /EHsc main.cpp    # any tool with every installed language ready
+dotcode version bump patch               # one version number in every manifest
+dotcode package install ripgrep         # a community package; its command works in every new window
+dotcode completion powershell | Out-String | Invoke-Expression
 ```
+
+`dotcode package` installs command-line tools from the community list in [`packages`](packages) for the current user,
+with no administrator prompt: each download is checked against the SHA-256 in the list, the files go to
+`%LOCALAPPDATA%\code18\Packages` and their commands to its `bin` folder on the user PATH. `dotcode package uninstall`
+removes a package and its commands; the last one also takes the folder off PATH. Anyone can add a package with a pull
+request; [`packages/README.md`](packages/README.md) shows how.
 
 The Start menu folder *.code 18 Build Tools* has a Command Prompt and a PowerShell with every installed language
 ready. A script prepares its own window with `call "%ProgramFiles%\.code 18 Build Tools\dotcodevars.cmd"` (or
@@ -211,7 +240,8 @@ stays in `builds`:
 | `src/Code18.Format` | The `.code` / `.code18` container format |
 | `src/Code18.Installer` | Setup, updates and repair |
 | `src/Code18.IDE/Terminal` | The Terminal panel: shells in Windows pseudo consoles (ConPTY), drawn by xterm.js |
-| `src/Code18.Cli` | `dotcode`, the command line of .code 18 Build Tools (`build`, `run`, `info`, `toolchains`, `env`) |
+| `src/Code18.Cli` | `dotcode`, the command line of .code 18 Build Tools (`build`, `run`, `doctor`, `package` and more) |
+| `packages` | The community package list of `dotcode package` |
 | `buildtools` | `dotcodevars.cmd` and `dotcodevars.ps1` of .code 18 Build Tools |
 | `src/Code18.Branding` | Liquid Glass theme, icons, logos and localization |
 | `src/Code18.IDE/Themes` | Aero and Aero Dark window themes |
@@ -278,6 +308,7 @@ following connections are made only when you ask for them:
 |---|---|---|
 | You install or update languages and tools in Setup | The publisher of each tool (for example nodejs.org, python.org, go.dev, static.rust-lang.org) and `api.github.com` for tools published on GitHub | Find the current version and download it |
 | You select .code 18 Build Tools in Setup | `ghcr.io` (GitHub Packages of this repository) | Find and download the package |
+| You run `dotcode package` search, install or upgrade | `raw.githubusercontent.com` (the package list of this repository) and the download address of the package you install | Read the list and download the package |
 | You choose Update in Setup, Check for updates in .code 18, or open Repair | `github.com`, `api.github.com` and `raw.githubusercontent.com` (this repository) | Find a newer release, download it and show its release notes |
 | You click a link in Instructions or Settings | The linked website, in your browser | Open the page |
 

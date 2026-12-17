@@ -4,13 +4,18 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <AssemblyName>dotcode</AssemblyName>
     <RootNamespace>Code18.Cli</RootNamespace>
-    <Description>.code 18 command-line compiler, runner and inspector.</Description>
+    <Description>.code 18 Build Tools command line.</Description>
     <InvariantGlobalization>true</InvariantGlobalization>
     <ApplicationIcon>..\..\assets\icons\buildtools.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Code18.Compiler\Code18.Compiler.csproj" />
     <ProjectReference Include="..\Code18.Runtime.Core\Code18.Runtime.Core.csproj" />
+  </ItemGroup>
+  <!-- The editor's project templates and its Local History store, shared as source (they only use the base library). -->
+  <ItemGroup>
+    <Compile Include="..\Code18.IDE\Services\ProjectTemplates.cs" Link="Linked\ProjectTemplates.cs" />
+    <Compile Include="..\Code18.IDE\Services\LocalHistory.cs" Link="Linked\LocalHistory.cs" />
   </ItemGroup>
   <!--
     The same command under more names, copies of the apphost (it loads dotcode.dll by its embedded name):

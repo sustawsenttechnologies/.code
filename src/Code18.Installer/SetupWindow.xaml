@@ -834,6 +834,12 @@
                                         <TextBlock x:Name="RemoveSetupsText" FontSize="11.5" Foreground="{StaticResource Glass.TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                     </StackPanel>
                                 </CheckBox>
+                                <CheckBox x:Name="KeepLanguagesBox" Margin="0,8,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{b:Tr setup.unin.keep}" FontSize="12.5" Foreground="#FF16324F" />
+                                        <TextBlock x:Name="KeepLanguagesText" FontSize="11.5" Foreground="{StaticResource Glass.TextMuted}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </CheckBox>
                             </StackPanel>
                         </StackPanel>
                     </DockPanel>

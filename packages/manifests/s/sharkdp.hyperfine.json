@@ -1,0 +1,25 @@
+{
+  "id": "sharkdp.hyperfine",
+  "name": "hyperfine",
+  "publisher": "David Peter",
+  "description": "Benchmarks commands with statistics over many runs.",
+  "homepage": "https://github.com/sharkdp/hyperfine",
+  "license": "MIT OR Apache-2.0",
+  "tags": [
+    "benchmark",
+    "performance"
+  ],
+  "versions": [
+    {
+      "version": "2.0.0",
+      "type": "zip",
+      "url": "https://github.com/sharkdp/hyperfine/releases/download/v2.0.0/hyperfine-v2.0.0-x86_64-pc-windows-msvc.zip",
+      "sha256": "3dec51acee1060908e67948838d6bc0a7aacde0774acebfa4afb220dcf0bc078",
+      "size": 632670,
+      "bin": [
+        "hyperfine.exe"
+      ],
+      "released": "2026-10-07"
+    }
+  ]
+}

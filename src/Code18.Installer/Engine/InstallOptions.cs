@@ -23,6 +23,7 @@ public enum InstallMode
 ///   /dir PATH      custom installation folder (also /dir=PATH)
 ///   /nodesktop     do not create a Desktop shortcut
 ///   /uninstall     remove .code 18 (used by "Apps &amp; features")
+///   /keeplanguages with /uninstall: keep the languages and tools .code 18 installed, ready for the next installation
 ///   /modify        add languages, tools and language packs to an existing installation
 ///   /select a,b    with /modify: preselect these toolchains
 ///   /components=a,b   toolchains to download and install after the program (e.g. rust,python)
@@ -56,6 +57,8 @@ public sealed class InstallOptions
     public bool Update { get; set; }
     /// <summary>/removesetups: with /uninstall, also delete .code 18 Setup copies and older versions.</summary>
     public bool RemoveSetups { get; set; }
+    /// <summary>/keeplanguages: with /uninstall, leave the toolchains folder for the next installation.</summary>
+    public bool KeepLanguages { get; set; }
     /// <summary>/repair: check every file of the installation against its release and put back what is missing or changed.</summary>
     public bool Repair { get; set; }
 
@@ -93,6 +96,7 @@ public sealed class InstallOptions
                 case "autoclose" or "norestart": o.AutoClose = true; break;
                 case "update" or "checkupdates": o.Update = true; break;
                 case "removesetups": o.RemoveSetups = true; break;
+                case "keeplanguages" or "keeptools": o.KeepLanguages = true; break;
                 case "repair" or "fix": o.Repair = true; break;
                 case "modify" or "change": o.Modify = true; break;
                 case "langpage": o.Modify = true; o.LanguagePage = true; break;
@@ -136,6 +140,7 @@ public sealed class InstallOptions
         if (AutoClose) parts.Add("/autoclose");
         if (Update) parts.Add("/update");
         if (RemoveSetups) parts.Add("/removesetups");
+        if (KeepLanguages) parts.Add("/keeplanguages");
         if (Repair) parts.Add("/repair");
         if (Directory is not null) parts.Add($"/dir \"{Directory}\"");
         if (Components.Count > 0) parts.Add("/components=" + string.Join(',', Components));

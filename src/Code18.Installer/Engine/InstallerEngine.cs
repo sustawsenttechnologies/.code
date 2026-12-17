@@ -128,6 +128,7 @@ public sealed class InstallerEngine(InstallOptions options)
                 aside.Add((live, old));
             }
             var result = InstallFiles(payload, dir, ide, mode, files, total, progress, ct);
+            AdoptKeptLanguages(dir, progress);
             foreach (var (_, old) in aside)
                 try { Directory.Delete(old, recursive: true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             return result;
@@ -144,6 +145,84 @@ public sealed class InstallerEngine(InstallOptions options)
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Languages and tools kept by an earlier uninstall ("Keep the languages and tools") become part of this
+    /// installation: the folder moves into it (when it is somewhere else) and every recorded path follows.
+    /// When this installation already has languages of its own, the kept ones stay where they are.
+    /// </summary>
+    public static bool AdoptKeptLanguages(string dir, IProgress<InstallProgress>? progress = null)
+    {
+        if (ToolchainPaths.KeptRoot is not { } kept) return false;
+        string target = Path.Combine(dir, "Toolchains");
+        try
+        {
+            if (!string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(kept)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(target)), StringComparison.OrdinalIgnoreCase))
+            {
+                if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any()) return false;
+                progress?.Report(new(0.99, Loc.T("setup.status.keptTools"), kept));
+                if (Directory.Exists(target)) Directory.Delete(target);
+                try
+                {
+                    Directory.Move(kept, target);
+                }
+                catch (IOException)
+                {
+                    // Another drive: copy, then remove the old folder.
+                    CopyDirectory(kept, target);
+                    TryDeleteDirectory(kept);
+                }
+                ToolchainPaths.SetRoot(target);
+                ToolchainState.Rebase(kept, target);
+                RebaseUninstallEntries(kept, target);
+                // The folder of the old installation is empty now.
+                if (Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(kept)) is { } oldDir && Directory.Exists(oldDir)
+                    && !Directory.EnumerateFileSystemEntries(oldDir).Any())
+                    TryDeleteDirectory(oldDir);
+            }
+            ToolchainPaths.ForgetKept();
+            ToolchainLocator.Refresh();
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;   // they stay kept; the next installation or a repair tries again
+        }
+    }
+
+    private static void CopyDirectory(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (string d in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, d)));
+        foreach (string f in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+            File.Copy(f, Path.Combine(to, Path.GetRelativePath(from, f)), overwrite: true);
+    }
+
+    /// <summary>Toolchains that ran their own installer (RubyInstaller) have an Apps &amp; features entry that points into the folder.</summary>
+    private static void RebaseUninstallEntries(string from, string to)
+    {
+        from = Path.TrimEndingDirectorySeparator(Path.GetFullPath(from));
+        to = Path.TrimEndingDirectorySeparator(Path.GetFullPath(to));
+        foreach (var hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
+        {
+            try
+            {
+                using var root = hive.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall", writable: true);
+                if (root is null) continue;
+                foreach (string name in root.GetSubKeyNames())
+                {
+                    using var app = root.OpenSubKey(name, writable: true);
+                    if (app?.GetValue("InstallLocation") is not string location
+                        || !location.StartsWith(from, StringComparison.OrdinalIgnoreCase)) continue;
+                    foreach (string value in new[] { "InstallLocation", "UninstallString", "QuietUninstallString", "DisplayIcon", "ModifyPath" })
+                        if (app.GetValue(value) is string text)
+                            app.SetValue(value, text.Replace(from, to, StringComparison.OrdinalIgnoreCase));
+                }
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException) { }
         }
     }
 
@@ -655,13 +734,25 @@ public sealed class InstallerEngine(InstallOptions options)
         progress.Report(new(0.05, Loc.T("setup.status.closing"), dir));
         CloseRunning(dir);
 
-        // Toolchains that ran their own installer (RubyInstaller) have an uninstaller and an Apps & features entry.
-        progress.Report(new(0.10, Loc.T("setup.status.removeTools"), Path.Combine(dir, "Toolchains")));
-        ToolchainPaths.SetRoot(Path.Combine(dir, "Toolchains"));
-        foreach (var t in ToolchainState.Load())
+        // "Keep the languages and tools": the toolchains folder stays for the next installation (its download cache goes).
+        string toolchains = Path.Combine(dir, "Toolchains");
+        ToolchainPaths.SetRoot(toolchains);
+        bool keep = options.KeepLanguages && ToolchainState.Load().Count > 0;
+        if (keep)
         {
-            try { ToolchainInstaller.Uninstall(t.Id); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ToolchainException) { }
+            progress.Report(new(0.10, Loc.T("setup.status.keepTools"), toolchains));
+            TryDeleteDirectory(ToolchainPaths.DownloadsDirectory);
+            TryDeleteDirectory(ToolchainPaths.StagingDirectory);
+        }
+        else
+        {
+            // Toolchains that ran their own installer (RubyInstaller) have an uninstaller and an Apps & features entry.
+            progress.Report(new(0.10, Loc.T("setup.status.removeTools"), toolchains));
+            foreach (var t in ToolchainState.Load())
+            {
+                try { ToolchainInstaller.Uninstall(t.Id); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ToolchainException) { }
+            }
         }
 
         progress.Report(new(0.15, Loc.T("setup.status.removeShortcuts"), StartMenuFolder));
@@ -696,16 +787,37 @@ public sealed class InstallerEngine(InstallOptions options)
         string? self = Environment.ProcessPath is { } p ? Path.GetFullPath(p) : null;
         string root = Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar;
         bool runningFromInside = self is not null && self.StartsWith(root, StringComparison.OrdinalIgnoreCase);
-        var entries = Directory.EnumerateFileSystemEntries(dir).ToList();
+        var entries = Directory.EnumerateFileSystemEntries(dir)
+            .Where(e => !keep || !string.Equals(e, toolchains, StringComparison.OrdinalIgnoreCase)).ToList();
+        string? holdsSelf = null;
         for (int i = 0; i < entries.Count; i++)
         {
             string e = entries[i];
-            if (runningFromInside && self!.StartsWith(e + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
+            if (runningFromInside && (self!.StartsWith(e + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                                      || string.Equals(self, e, StringComparison.OrdinalIgnoreCase)))
+            {
+                holdsSelf = e;
+                continue;
+            }
             if (Directory.Exists(e)) TryDeleteDirectory(e); else TryDeleteFile(e);
             progress.Report(new(0.50 + 0.45 * (i + 1) / entries.Count, Loc.T("setup.status.removeFiles"), e));
         }
-        if (runningFromInside) ScheduleDelete(dir);
-        else TryDeleteDirectory(dir);
+        if (keep)
+        {
+            // The folder stays with only Toolchains in it; dotcode and the next installation find it through the note.
+            if (holdsSelf is not null)
+            {
+                if (Directory.Exists(holdsSelf)) ScheduleDelete(holdsSelf); else ScheduleDeleteFile(holdsSelf);
+            }
+            ToolchainPaths.Keep(toolchains, options.AllUsers);
+        }
+        else
+        {
+            if (runningFromInside) ScheduleDelete(dir);
+            else TryDeleteDirectory(dir);
+            if (ToolchainPaths.KeptRoot is { } kept && kept.StartsWith(Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                ToolchainPaths.ForgetKept();
+        }
 
         if (options.RemoveSetups)
         {

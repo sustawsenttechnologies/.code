@@ -1,0 +1,46 @@
+# Checks the community package list (packages/) of dotcode package: every manifest must be valid and index.json must
+# list exactly the manifests. Runs for pull requests that add or change packages, and for pushes to main.
+name: Packages
+
+on:
+  pull_request:
+    paths: [packages/**]
+  push:
+    branches: [main, master]
+    paths: [packages/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build dotcode
+        run: dotnet build src/Code18.Cli/Code18.Cli.csproj -c Release --nologo -v q -o "${{ runner.temp }}/dotcode"
+
+      - name: Validate manifests
+        shell: pwsh
+        run: |
+          & "${{ runner.temp }}/dotcode/dotcode.exe" package validate packages/manifests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: index.json is up to date
+        shell: pwsh
+        run: |
+          $fresh = Join-Path $env:RUNNER_TEMP 'index.json'
+          & "${{ runner.temp }}/dotcode/dotcode.exe" package index packages/manifests -o $fresh --name community
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $a = (Get-Content $fresh -Raw | ConvertFrom-Json).packages | ConvertTo-Json -Depth 10 -Compress
+          $b = (Get-Content packages/index.json -Raw | ConvertFrom-Json).packages | ConvertTo-Json -Depth 10 -Compress
+          if ($a -ne $b) {
+            Write-Error 'packages/index.json does not match the manifests. Run: dotcode package index packages/manifests -o packages/index.json --name community'
+            exit 1
+          }

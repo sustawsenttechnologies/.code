@@ -252,6 +252,13 @@ public sealed class Loc : INotifyPropertyChanged
                 result[key] = value;
             }
         }
+        // A pack file from an older installed copy lacks newer keys: the embedded pack of the same language fills them
+        // in before the file's own strings, so a new Setup never falls back to English for them.
+        if (ReadEmbedded(code) is { } embedded && embedded != json)
+        {
+            try { foreach (var (k, v) in ParsePack(embedded).Strings) result[k] = v; }
+            catch (JsonException) { }
+        }
         foreach (var (k, v) in pack.Strings) result[k] = v;
         return result;
     }

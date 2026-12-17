@@ -16,3 +16,5 @@ Requirements: Windows 10 or 11 (x64). If the .NET 8 Desktop Runtime is missing, 
 anywhere unless you ask for it (installing tools, checking for updates).
 
 Developers can also build .code 18 from source; see the [README](https://github.com/sustawsenttechnologies/.code#option-2-build-from-source).
+
+Contributors: @sustawsenttechnologies, @sustawsent

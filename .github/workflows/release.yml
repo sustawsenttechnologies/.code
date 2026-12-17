@@ -10,6 +10,11 @@ on:
     branches: [main, master]
     paths: [Directory.Build.props]
   workflow_dispatch:
+    inputs:
+      republish:
+        description: Build this version again and replace the files of its existing release and Build Tools package
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -32,7 +37,12 @@ jobs:
           $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
           "version=$v" >> $env:GITHUB_OUTPUT
           gh release view "v$v" *> $null
-          "exists=$($LASTEXITCODE -eq 0)" >> $env:GITHUB_OUTPUT
+          # A republish (manual run with "republish") treats an existing release as missing: everything is built again,
+          # the Build Tools package tag is pushed again and the release gets the new files, notes and tag.
+          $exists = $LASTEXITCODE -eq 0
+          "republish=$($exists -and '${{ inputs.republish }}' -eq 'true')" >> $env:GITHUB_OUTPUT
+          if ('${{ inputs.republish }}' -eq 'true') { $exists = $false }
+          "exists=$exists" >> $env:GITHUB_OUTPUT
           $global:LASTEXITCODE = 0
         env:
           GH_TOKEN: ${{ github.token }}
@@ -78,6 +88,8 @@ jobs:
         shell: pwsh
         run: |
           # Release body: this version's section of CHANGELOG.md, a "---" line, then the install notes.
+          # The install notes end with "Contributors: @sustawsenttechnologies, @sustawsent" (Sustaw's Ent. Technologies and
+          # Sustaw's Ent.), so every release lists both accounts.
           # Setup shows the part above "---" as "What's new".
           $v = "${{ steps.version.outputs.version }}"
           $match = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## $([regex]::Escape($v))\b([^\n]*)\n(.*?)(?=^## |\z)")
@@ -85,6 +97,10 @@ jobs:
           # "## <version> (experimental)" in CHANGELOG.md publishes a pre-release: Setup > Update (releases/latest) skips it.
           $experimental = $match.Groups[1].Value -match 'experimental'
           if (-not $section) { $section = "Maintenance release." }
+          # GitHub turns @word into a link to that user and lists them as a contributor of the release:
+          # attributes and package names (@main, @types/node) must be written as code, `@main`.
+          $mentions = [regex]::Matches(($section -replace '`[^`]*`', ''), '(?<![\w./-])@[A-Za-z0-9][A-Za-z0-9-]*') | ForEach-Object Value
+          if ($mentions) { throw "CHANGELOG.md mentions $($mentions -join ', '): write it as code (`@...`) so GitHub does not credit a user." }
           $sha = (Get-FileHash dist/Code18Setup.exe -Algorithm SHA256).Hash
           "$sha  Code18Setup.exe" | Set-Content dist/Code18Setup.exe.sha256 -Encoding ascii -NoNewline
           $install = (Get-Content .github/release-notes.md -Raw).Replace("{{SHA256}}", $sha)
@@ -94,6 +110,14 @@ jobs:
           "$section`n`n---`n`n$install" | Set-Content notes.md -Encoding utf8NoBOM
           $flags = if ($experimental) { @('--prerelease', '--latest=false') } else { @() }
           $title = if ($experimental) { ".code 18 $v (experimental)" } else { ".code 18 $v" }
-          gh release create "v$v" dist/Code18Setup.exe dist/Code18Setup.exe.sha256 --title $title --notes-file notes.md @flags
+          if ('${{ steps.version.outputs.republish }}' -eq 'True') {
+            git push --force origin "HEAD:refs/tags/v$v"
+            if ($LASTEXITCODE -ne 0) { throw "Moving the tag v$v failed." }
+            gh release upload "v$v" dist/Code18Setup.exe dist/Code18Setup.exe.sha256 --clobber
+            if ($LASTEXITCODE -ne 0) { throw "Uploading the files failed." }
+            gh release edit "v$v" --title $title --notes-file notes.md
+          } else {
+            gh release create "v$v" dist/Code18Setup.exe dist/Code18Setup.exe.sha256 --title $title --notes-file notes.md @flags
+          }
         env:
           GH_TOKEN: ${{ github.token }}

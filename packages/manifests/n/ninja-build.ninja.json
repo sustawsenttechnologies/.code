@@ -1,0 +1,26 @@
+{
+  "id": "ninja-build.ninja",
+  "name": "Ninja",
+  "publisher": "Ninja authors",
+  "description": "A small build system with a focus on speed, used by CMake and Meson.",
+  "homepage": "https://ninja-build.org",
+  "license": "Apache-2.0",
+  "tags": [
+    "build",
+    "cmake",
+    "c++"
+  ],
+  "versions": [
+    {
+      "version": "1.13.2",
+      "type": "zip",
+      "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip",
+      "sha256": "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65",
+      "size": 291570,
+      "bin": [
+        "ninja.exe"
+      ],
+      "released": "2025-11-20"
+    }
+  ]
+}
