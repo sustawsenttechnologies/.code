@@ -31,6 +31,7 @@
 | `*.java` | Java | `javac` と `jar` |
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
+| `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
 | `*.py` | Python | .code 18 の Python コンパイラ |
 | `*.php`, `*.rb` | PHP, Ruby | `php -l` または `ruby -wc` による構文チェック |
 
@@ -58,7 +59,7 @@
 
 | 言語 | 相手の PC に必要なもの |
 |---|---|
-| C, C++, Rust, Go, Zig, Dart | なし |
+| C, C++, Rust, Go, Zig, Swift, Dart | なし |
 | C#, F#, Visual Basic | .NET Desktop Runtime |
 | JavaScript (Node.js), TypeScript | Node.js |
 | Electron | Electron |
@@ -71,7 +72,7 @@
 各言語には [説明] にページがあります。
 
 * Windows デスクトップ: [.NET SDK](code18:topic/dotnet), [MSVC Build Tools](code18:topic/msvc)
-* ネイティブ コード: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig)
+* ネイティブ コード: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig), [Swift](code18:topic/swift)
 * JavaScript と Web: [Node.js](code18:topic/node), [Electron](code18:topic/electron), [TypeScript](code18:topic/typescript), [Deno](code18:topic/deno), [Bun](code18:topic/bun)
 * スクリプト: [Python](code18:topic/python), [PHP](code18:topic/php), [Ruby](code18:topic/ruby)
 * Java プラットフォーム: [Java](code18:topic/java), [Kotlin](code18:topic/kotlin)

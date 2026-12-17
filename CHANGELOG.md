@@ -2,6 +2,57 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.22
+
+This release adds a terminal in the editor, .code 18 Build Tools with the dotcode command line, Local History for every saved file and Swift as a new language.
+
+### Terminal and .code 18 Build Tools
+
+- Terminal in the editor (View > Terminal, Ctrl+`): real PowerShell, Command Prompt and Git Bash sessions in Windows pseudo consoles, shown with colours, links and full-screen programs. Several sessions run side by side as tabs with a close button, as the document tabs (Ctrl+Shift+` opens another); the panel follows the light or dark editor theme. Each starts in the project folder with every installed language and the MSVC C++ tools ready on PATH; dotcode is there only when .code 18 Build Tools are installed. "Open terminal here" in the project tree now opens it in the editor. The terminal has its own icon (a dark shell window), apart from the blue Output window.
+- New: .code 18 Build Tools, for building .code 18 projects without the editor (build servers, CI, scripts). They hold the dotcode compiler, which needs no .NET on the computer, and a command line where every installed language is ready, the MSVC C++ tools included. Setup > Languages and tools offers them first, under .code 18, and installs them for all users into Program Files, like MSVC Build Tools. They put dotcode on the system PATH, so it works in every PowerShell, Command Prompt and Windows Terminal window, and nowhere before they are installed; the editor does not bring its own copy. The Start menu gets a Command Prompt and a PowerShell for them, and Windows' installed apps an entry that removes them with their PATH entry (dotcode buildtools uninstall). Scripts prepare their own window with `call "%ProgramFiles%\.code 18 Build Tools\dotcodevars.cmd"`. The package is published to GitHub Packages (ghcr.io/sustawsenttechnologies/code18-buildtools), apart from the releases, so it is downloaded only when it is selected. Repair checks their files, entries, shortcuts and PATH entry. Instructions show their logo also before they are installed.
+- The command line is called `dotcode`; `.code` is the same command. Both run the newest .code version installed on the computer, while `dotcode18` and `.code18` always run version 18, so a project can stay on 18 when a later version is installed next to it. All four come with .code 18 Build Tools and work in PowerShell, Command Prompt, Windows Terminal and Git Bash. New commands: `dotcode --version`, `dotcode env` (the variables of the Build Tools command line) and `dotcode buildtools uninstall`.
+
+### Local History
+
+- Local History: every time a file is saved, .code 18 keeps its version on this computer. File > Local History (Ctrl+Alt+H), the editor's right-click menu and the file menu in Solution Explorer open the versions of the file, grouped by day, with the lines added and removed in each one.
+- The Local History window compares a version with the current text or with the version before it, side by side or in one column, in the editor's own engine with syntax colours. It can show only the changed parts, jumps between changes, copies a version and restores it with one click; the replaced text stays in the history and Ctrl+Z in the editor brings it back.
+- Search in versions (Ctrl+F) shows only the versions whose text contains what you type, so a deleted function or setting is found in seconds. F7 and Shift+F7 jump between changes.
+- Versions can get a name (F2 or the right-click menu); named versions are never removed by the clean-up. A version can also be saved as a separate file or deleted on its own.
+- Restore Deleted Files, in the menu of a folder in Solution Explorer, lists the files deleted from that folder that Local History still keeps and brings them back, also when their folder was deleted too.
+- The state of a file when it is opened and versions changed outside .code 18 are kept too, Save As takes the history along to the new name, and Auto Save merges its versions into one every few minutes. Saves are kept in the order they happened, two open copies of .code 18 do not get in each other's way, and the lines added and removed are counted once at save, so the window opens at once even with hundreds of versions.
+- Settings > Local History turns it on or off, keeps versions for 7, 30 or 90 days or a year, limits the space (100 MB to 1 GB, oldest versions go first), shows the folder and how much it uses, and clears it.
+- Setup's Repair also checks the Local History store and rebuilds a damaged list of versions from the version files, without deleting any version.
+
+### Swift
+
+- Swift: Tools > Languages and Tools installs the latest Swift from swift.org for your user account, with MSVC Build Tools first when they are missing. A Swift installed earlier is found and used, and when Swift is updated outside .code 18 the newer version is picked up.
+- Two Swift templates in New Project: Console App (main.swift, built with swiftc) and Swift Package (Package.swift and Sources, built with the Swift Package Manager). F5 builds a package with swift build, or all .swift files in a folder with swiftc, starting in main.swift or the type marked @main.
+- Swift programs take the Swift runtime libraries they use (swiftCore, Foundation and others) into the container, so they run on a computer without Swift with only the Redistributable.
+- Swift compiler errors appear in the Error List with line and column, and a fatal error at run time (an index out of range, a failed unwrap, fatalError) is linked to the line that caused it.
+- .swift files and Package.swift show the Swift logo in Explorer and Solution Explorer, open in .code 18 and are coloured in the editor; the .build and .swiftpm folders are hidden from Solution Explorer and left out of builds. Swift packages also build in folders whose path has letters such as ą or ń.
+- Instructions has a Swift page, and Setup's Repair checks a Swift installed by .code 18.
+
+### Editor
+
+- Tool windows can always be brought back. After Hide, Floating or Dock as tabbed document, View showed nothing again once every window of a group was gone, and documents could no longer open. View now puts each window back in its own place in the fixed order (Output first, then Error List, Find Results and Terminal), not at the end. A floating window or a window docked as a document that is closed goes back to its bar by itself, with the same content (a running terminal keeps running), and Dock in its menu does the same. Auto Hide is gone. New: View > Reset window layout puts every tool window and document back where it is when .code 18 starts.
+- Instructions are complete in 13 languages: every language and tool page is now also in German, Italian, Portuguese, Dutch, Turkish, Russian, Japanese, Chinese and Korean, with the menu names of each display language. Swedish, Norwegian and Danish still show the English pages.
+
+### Setup
+
+- Setup > Update also finds pre-releases (the versions marked experimental in this changelog). They are shown with a Pre-Release mark and a notice that they are not yet stable, in every display language, and when a newer stable version exists too, one click switches to it.
+- A toolchain can be selected together with what it needs: selecting Swift without MSVC Build Tools selects them too, and the card shows the install order (MSVC Build Tools first, then Swift). Clearing the requirement clears the toolchains that cannot install without it, and a requirement selected again to reinstall it is still installed first.
+- Setup > Languages and tools shows the real state of what a toolchain needs. Swift, TypeScript and Kotlin no longer say they require MSVC Build Tools, Node.js or Java in warning colours when it is already on the computer, also when it was installed outside .code 18; the card says it is there.
+- Setup > Languages and tools shows every toolchain found on the computer as installed, with its version, also MSVC Build Tools and others installed outside .code 18. Before, their cards looked not installed (an empty checkbox and "On this computer") right after installing them.
+- When the Visual Studio Installer stops, Setup says why (Visual Studio is running, another installation is in progress, no connection, cancelled) instead of showing only its exit code, and a declined administrator prompt is reported as such.
+
+### Fixes
+
+- Installing languages no longer fails when the GitHub API has reached its hourly limit (60 requests from one address): LLVM, Electron, Deno, Bun, Ruby, Java and Kotlin then read their release from the GitHub release pages, and a release read once is reused for 15 minutes.
+- MSVC Build Tools install again on a computer that already has Visual Studio Build Tools: the Visual Studio Installer refused a second installation and stopped with code 1. Setup now updates the existing Build Tools, waits until the Visual Studio Installer has really finished, and adds the C++ tools only when they are missing, all with one administrator prompt.
+- Java and Kotlin programs no longer start their output with "Picked up JAVA_TOOL_OPTIONS": the UTF-8 console settings are passed to the program's own Java command instead.
+- A requirement installed outside .code 18 (a JDK in JAVA_HOME, Node.js in Program Files) is used when a new toolchain is checked after installation, so Kotlin and TypeScript no longer fail there.
+- The .NET Desktop Runtime installs again: Microsoft ships it without dotnet.exe and the base .NET runtime, so Setup now downloads the .NET Runtime of the same release with it and puts both in one folder.
+
 ## 18.1.21 (experimental)
 
 - Output, stdin and the section preview in the Container Inspector follow the editor theme: white with dark text for the light theme, dark only with the dark theme.
@@ -93,7 +144,7 @@ Each release of .code 18 is listed here. The section of a version is published w
 
 ## 18.1.12
 
-- .code and .code18 files open in .code 18 again, without the Redistributable. Packing now stores the project's source code in the file, and opening it unpacks the source as a project that can be edited and built again. The Inspector still shows the container. Build > Include Source Code in .code Files (or c18c build --no-source) turns this off.
+- .code and .code18 files open in .code 18 again, without the Redistributable. Packing now stores the project's source code in the file, and opening it unpacks the source as a project that can be edited and built again. The Inspector still shows the container. Build > Include Source Code in .code Files (or dotcode build --no-source) turns this off.
 - New file icons: .code (teal) and .code18 (blue) with the .code 18 mark, and a source-file icon for every language with its logo in the corner. Setup registers them; source types become the default only where no other program is set, otherwise .code 18 is offered in Open with.
 - Find in Files (Ctrl+Shift+F) with a results pane, and a Task List for TODO, FIXME, HACK, BUG and NOTE comments.
 - Edit: Lines (duplicate, move, delete, sort, remove trailing spaces), Outlining (collapse and expand all) and Select All Occurrences.

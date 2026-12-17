@@ -1,6 +1,6 @@
 # MSVC Build Tools
 
-MSVC is the Microsoft C and C++ compiler, linker and Windows SDK. .code 18 uses it to build C and C++ programs, including Win32 desktop applications. Rust also uses the MSVC linker when it is installed.
+MSVC is the Microsoft C and C++ compiler, linker and Windows SDK. .code 18 uses it to build C and C++ programs, including Win32 desktop applications. Rust also uses the MSVC linker when it is installed, and [Swift](code18:topic/swift) needs it to link its programs.
 
 | | |
 |---|---|

@@ -5,6 +5,7 @@
         xmlns:b="clr-namespace:Code18.Branding;assembly=Code18.Branding"
         xmlns:local="clr-namespace:Code18.IDE"
         xmlns:m="clr-namespace:Code18.IDE.Models"
+        xmlns:term="clr-namespace:Code18.IDE.Terminal"
         Title=".code 18" Width="1400" Height="880" MinWidth="760" MinHeight="440"
         WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource Glass.UiFont}" FontSize="12"
@@ -74,6 +75,7 @@
             <MenuItem Header="{b:Tr ide.menu.toggleComment}" InputGestureText="Ctrl+/" Tag="editor.action.commentLine" Click="EditorAction_Click" />
             <MenuItem Header="{b:Tr ide.menu.gotoLine}" InputGestureText="Ctrl+G" Tag="editor.action.gotoLine" Click="EditorAction_Click" />
             <Separator />
+            <MenuItem Header="{b:Tr ide.cmd.history}" InputGestureText="Ctrl+Alt+H" Click="EditorHistory_Click" />
             <MenuItem Header="{b:Tr ide.cmd.palette}" InputGestureText="F1" Tag="editor.action.quickCommand" Click="EditorAction_Click" />
         </ContextMenu>
         <!-- Right-click on the free part of the tab bar (the tabs have their own menu) -->
@@ -221,6 +223,8 @@
                         <MenuItem Header="{b:Tr ide.cmd.saveAll}" Command="{x:Static local:IdeCommands.SaveAll}"><MenuItem.Icon><Image Source="{StaticResource Icon.SaveAll}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.cmd.close}" Command="{x:Static local:IdeCommands.CloseDocument}"><MenuItem.Icon><Image Source="{StaticResource Icon.Close}" /></MenuItem.Icon></MenuItem>
                         <Separator />
+                        <MenuItem Header="{b:Tr ide.cmd.history}" Command="{x:Static local:IdeCommands.LocalHistory}" />
+                        <Separator />
                         <MenuItem x:Name="AutoSaveMenu" Header="{b:Tr ide.menu.autoSave}" IsCheckable="True" Tag="autoSave" Click="Option_Click" />
                         <MenuItem x:Name="RestoreSessionMenu" Header="{b:Tr ide.menu.restoreSession}" IsCheckable="True" Tag="restoreSession" Click="Option_Click" />
                         <Separator />
@@ -265,6 +269,8 @@
                         <MenuItem Header="{b:Tr ide.pane.output}" Tag="output" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Output}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.pane.errors}" Tag="errors" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.ErrorList}" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{b:Tr ide.pane.find}" Tag="find" Click="ShowPane_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Find}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.pane.terminal}" Command="{x:Static local:IdeCommands.Terminal}"><MenuItem.Icon><Image Source="{StaticResource Icon.Terminal}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{b:Tr ide.menu.resetLayout}" Click="ResetLayout_Click" />
                         <MenuItem Header="{b:Tr ide.menu.taskList}" Click="TaskList_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Info}" /></MenuItem.Icon></MenuItem>
                         <Separator />
                         <MenuItem x:Name="WordWrapMenu" Header="{b:Tr ide.menu.wordWrap}" IsCheckable="True" Command="{x:Static local:IdeCommands.WordWrap}" />
@@ -383,11 +389,10 @@
                     </ContextMenu>
                 </ad:DockingManager.DocumentContextMenu>
                 <ad:DockingManager.AnchorableContextMenu>
-                    <ContextMenu>
+                    <ContextMenu Opened="AnchorableMenu_Opened">
                         <MenuItem Header="{b:Tr ide.dock.float}" Command="{Binding FloatCommand}" />
-                        <MenuItem Header="{b:Tr ide.dock.dock}" Command="{Binding DockCommand}" />
+                        <MenuItem Header="{b:Tr ide.dock.dock}" Click="DockPane_Click" Tag="dock" />
                         <MenuItem Header="{b:Tr ide.dock.dockAsDocument}" Command="{Binding DockAsDocumentCommand}" />
-                        <MenuItem Header="{b:Tr ide.dock.autoHide}" Command="{Binding AutoHideCommand}" />
                         <MenuItem Header="{b:Tr ide.dock.hide}" Command="{Binding HideCommand}" />
                     </ContextMenu>
                 </ad:DockingManager.AnchorableContextMenu>
@@ -399,7 +404,7 @@
                             </ad:LayoutDocumentPaneGroup>
                             <ad:LayoutAnchorablePaneGroup DockWidth="310" Orientation="Vertical">
                                 <ad:LayoutAnchorablePane>
-                                    <ad:LayoutAnchorable x:Name="ExplorerPane" ContentId="explorer" CanClose="False" CanHide="True"
+                                    <ad:LayoutAnchorable x:Name="ExplorerPane" ContentId="explorer" CanClose="False" CanHide="True" CanAutoHide="False"
                                                          IconSource="{StaticResource Icon.SolutionExplorer}">
                                         <DockPanel Background="{DynamicResource Ide.Panel}">
                                             <Border DockPanel.Dock="Top" Background="{DynamicResource Ide.Bar}" BorderBrush="{DynamicResource Ide.BarBorder}" BorderThickness="0,0,0,1">
@@ -418,8 +423,10 @@
                                                         <MenuItem Header="{b:Tr ide.tree.setEntry}" Click="SetEntry_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Run}" /></MenuItem.Icon></MenuItem>
                                                         <Separator />
                                                         <MenuItem Header="{b:Tr ide.tree.reveal}" Click="TreeReveal_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Folder}" /></MenuItem.Icon></MenuItem>
-                                                        <MenuItem Header="{b:Tr ide.tree.terminal}" Click="TreeTerminal_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Output}" /></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{b:Tr ide.tree.terminal}" Click="TreeTerminal_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Terminal}" /></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{b:Tr ide.tree.copyPath}" Click="TreeCopyPath_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Copy}" /></MenuItem.Icon></MenuItem>
+                                                        <MenuItem x:Name="TreeHistoryItem" Header="{b:Tr ide.cmd.history}" Click="TreeHistory_Click" />
+                                                        <MenuItem x:Name="TreeDeletedItem" Header="{b:Tr ide.tree.deleted}" Click="TreeDeleted_Click" />
                                                         <Separator />
                                                         <MenuItem Header="{b:Tr ide.menu.findInFiles}" Command="{x:Static local:IdeCommands.FindInFiles}"><MenuItem.Icon><Image Source="{StaticResource Icon.Find}" /></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{b:Tr ide.tip.refresh}" Click="RefreshTree_Click"><MenuItem.Icon><Image Source="{StaticResource Icon.Refresh}" /></MenuItem.Icon></MenuItem>
@@ -443,7 +450,7 @@
                                             </TreeView>
                                         </DockPanel>
                                     </ad:LayoutAnchorable>
-                                    <ad:LayoutAnchorable x:Name="InspectorPane" ContentId="inspector" CanClose="False" CanHide="True"
+                                    <ad:LayoutAnchorable x:Name="InspectorPane" ContentId="inspector" CanClose="False" CanHide="True" CanAutoHide="False"
                                                          IconSource="{StaticResource Icon.Inspector}">
                                         <Grid Background="{DynamicResource Ide.Panel}">
                                             <Grid.RowDefinitions>
@@ -483,7 +490,7 @@
                         </ad:LayoutPanel>
                         <ad:LayoutAnchorablePaneGroup DockHeight="230">
                             <ad:LayoutAnchorablePane>
-                                <ad:LayoutAnchorable x:Name="OutputPane" ContentId="output" CanClose="False" CanHide="True"
+                                <ad:LayoutAnchorable x:Name="OutputPane" ContentId="output" CanClose="False" CanHide="True" CanAutoHide="False"
                                                      IconSource="{StaticResource Icon.Output}">
                                     <DockPanel>
                                         <Border DockPanel.Dock="Top" Background="{DynamicResource Ide.Bar}" BorderBrush="{DynamicResource Ide.BarBorder}" BorderThickness="0,0,0,1">
@@ -505,7 +512,7 @@
                                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
                                     </DockPanel>
                                 </ad:LayoutAnchorable>
-                                <ad:LayoutAnchorable x:Name="ErrorPane" ContentId="errors" CanClose="False" CanHide="True"
+                                <ad:LayoutAnchorable x:Name="ErrorPane" ContentId="errors" CanClose="False" CanHide="True" CanAutoHide="False"
                                                      IconSource="{StaticResource Icon.ErrorList}">
                                     <ListView x:Name="ErrorList" BorderThickness="0" Background="{DynamicResource Ide.Panel}" Foreground="{DynamicResource Ide.PanelText}" MouseDoubleClick="ErrorList_MouseDoubleClick">
                                         <ListView.View>
@@ -524,7 +531,7 @@
                                         </ListView.View>
                                     </ListView>
                                 </ad:LayoutAnchorable>
-                                <ad:LayoutAnchorable x:Name="FindPane" ContentId="find" CanClose="False" CanHide="True"
+                                <ad:LayoutAnchorable x:Name="FindPane" ContentId="find" CanClose="False" CanHide="True" CanAutoHide="False"
                                                      IconSource="{StaticResource Icon.Find}">
                                     <DockPanel Background="{DynamicResource Ide.Panel}">
                                         <Border DockPanel.Dock="Top" Background="{DynamicResource Ide.Bar}" BorderBrush="{DynamicResource Ide.BarBorder}" BorderThickness="0,0,0,1">
@@ -555,6 +562,10 @@
                                             </ListView.View>
                                         </ListView>
                                     </DockPanel>
+                                </ad:LayoutAnchorable>
+                                <ad:LayoutAnchorable x:Name="TerminalPane" ContentId="terminal" CanClose="False" CanHide="True" CanAutoHide="False"
+                                                     IconSource="{StaticResource Icon.Terminal}">
+                                    <term:TerminalPanel x:Name="Terminal" />
                                 </ad:LayoutAnchorable>
                             </ad:LayoutAnchorablePane>
                         </ad:LayoutAnchorablePaneGroup>

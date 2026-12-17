@@ -10,6 +10,7 @@ using AvalonDock.Layout;
 using Code18.Branding;
 using Code18.Format;
 using Code18.IDE.Models;
+using Code18.IDE.Services;
 using Code18.IDE.Views;
 
 namespace Code18.IDE;
@@ -311,8 +312,62 @@ public partial class MainWindow
 
     private void ProjectTree_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
-        if (ProjectTree.SelectedItem is not FileNode) e.Handled = true;
+        if (ProjectTree.SelectedItem is not FileNode node) { e.Handled = true; return; }
+        TreeHistoryItem.Visibility = node.IsDirectory ? Visibility.Collapsed : Visibility.Visible;
+        TreeDeletedItem.Visibility = node.IsDirectory ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    // ================================================================== Local History
+
+    /// <summary>Applies the Local History options of the settings and removes expired versions in the background.</summary>
+    public void ApplyHistorySettings()
+    {
+        LocalHistory.Enabled = _settings.LocalHistory;
+        LocalHistory.KeepDays = _settings.HistoryDays;
+        LocalHistory.MaxMegabytes = _settings.HistoryMegabytes;
+        _ = Task.Run(LocalHistory.Prune);
+    }
+
+    internal IdeSettings Settings => _settings;
+
+    public void ShowLocalHistory(string path)
+    {
+        new HistoryWindow(path, this) { Owner = this }.ShowDialog();
+    }
+
+    private void TreeHistory_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedNode is { IsDirectory: false } node) ShowLocalHistory(node.Path);
+    }
+
+    /// <summary>Files deleted from a folder that Local History still has, restored from their newest version.</summary>
+    private void TreeDeleted_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedNode is not { IsDirectory: true } node) return;
+        var window = new DeletedFilesWindow(node.Path, this) { Owner = this };
+        window.ShowDialog();
+        if (window.Restored > 0 && _projectRoot is not null) OpenFolder(_projectRoot);
+    }
+
+    private void EditorHistory_Click(object sender, RoutedEventArgs e)
+    {
+        if (_activeDoc?.FilePath is { } path) ShowLocalHistory(path);
+    }
+
+    private EditorDocument? DocumentFor(string path) =>
+        _docs.FirstOrDefault(d => d.FilePath is { } p && string.Equals(Path.GetFullPath(p), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
+
+    async Task<string?> HistoryWindow.IHost.EditorTextAsync(string path) =>
+        DocumentFor(path) is { } doc ? await doc.View.GetTextAsync() : null;
+
+    async Task<bool> HistoryWindow.IHost.RestoreInEditorAsync(string path, string text)
+    {
+        if (DocumentFor(path) is not { } doc) return false;
+        await doc.View.ReplaceAllAsync(text);
+        return await SaveAsync(doc);
+    }
+
+    string HistoryWindow.IHost.LanguageFor(string path) => LanguageFor(path);
 
     private FileNode? SelectedNode => ProjectTree.SelectedItem as FileNode;
 
@@ -417,14 +472,182 @@ public partial class MainWindow
     {
         if (SelectedNode is not { } node) return;
         string dir = node.IsDirectory ? node.Path : Path.GetDirectoryName(node.Path)!;
-        try
+        RestorePane(TerminalPane);
+        Terminal.Open(dir);
+    }
+
+    // ------------------------------------------------------------------ window layout
+
+    private LayoutAnchorable[] SidePanes => [ExplorerPane, InspectorPane];
+    private LayoutAnchorable[] BottomPanes => [OutputPane, ErrorPane, FindPane, TerminalPane];
+
+    /// <summary>The fixed order of the tool windows in their bar.</summary>
+    private int Order(LayoutAnchorable pane) => Array.IndexOf(SidePanes.Concat(BottomPanes).ToArray(), pane);
+
+    /// <summary>
+    /// Brings a tool window back to its bar whatever happened to it (hidden, floating, docked as a document), at its
+    /// own place in the fixed order. AvalonDock removes a bar that became empty; a window shown again into a removed
+    /// bar would never appear, so the bar is made again where it belongs.
+    /// </summary>
+    private void RestorePane(LayoutAnchorable pane, bool activate = true)
+    {
+        if (pane.IsAutoHidden) pane.ToggleAutoHide();
+        bool bottom = BottomPanes.Contains(pane);
+        bool docked = !pane.IsHidden && pane.Root == Dock.Layout && pane.Parent is LayoutAnchorablePane p
+            && p.FindParent<LayoutFloatingWindow>() is null;
+        if (!docked)
         {
-            Process.Start(new ProcessStartInfo("wt.exe") { ArgumentList = { "-d", dir }, UseShellExecute = false });
+            if (pane.IsHidden) Dock.Layout.Hidden.Remove(pane);
+            else pane.Parent?.RemoveChild(pane);
+            var home = HomePane(bottom ? BottomPanes : SidePanes, pane) ?? NewHomePane(bottom);
+            if (home is null) { ResetLayout(); home = (LayoutAnchorablePane)pane.Parent!; }
+            else
+            {
+                int index = home.Children.OfType<LayoutAnchorable>().Count(c => Order(c) >= 0 && Order(c) < Order(pane));
+                home.Children.Insert(Math.Min(index, home.Children.Count), pane);
+            }
         }
-        catch (Win32Exception)
+        if (!activate) return;
+        pane.IsSelected = true;
+        pane.IsActive = true;
+    }
+
+    /// <summary>The docked bar (in the main window) that holds one of the given windows.</summary>
+    private LayoutAnchorablePane? HomePane(IEnumerable<LayoutAnchorable> siblings, LayoutAnchorable except) =>
+        siblings.Where(s => s != except && !s.IsHidden && !s.IsAutoHidden)
+            .Select(s => s.Parent as LayoutAnchorablePane)
+            .FirstOrDefault(p => p is not null && p.Root == Dock.Layout && p.FindParent<LayoutFloatingWindow>() is null);
+
+    /// <summary>Makes the bottom bar or the right-hand bar again after AvalonDock removed it.</summary>
+    private LayoutAnchorablePane? NewHomePane(bool bottom)
+    {
+        var pane = new LayoutAnchorablePane();
+        if (bottom)
         {
-            Process.Start(new ProcessStartInfo("powershell.exe") { WorkingDirectory = dir, UseShellExecute = true });
+            if (Dock.Layout.RootPanel is not { Orientation: Orientation.Vertical } root)
+            {
+                if (Dock.Layout.RootPanel is not { } old) return null;
+                root = new LayoutPanel { Orientation = Orientation.Vertical };
+                Dock.Layout.RootPanel = root;
+                root.Children.Add(old);
+            }
+            root.Children.Add(new LayoutAnchorablePaneGroup(pane) { DockHeight = new GridLength(230) });
+            return pane;
         }
+        var row = DocumentHost().FindParent<LayoutPanel>();
+        while (row is not null && row.Orientation != Orientation.Horizontal) row = row.FindParent<LayoutPanel>();
+        if (row is null) return null;
+        row.Children.Add(new LayoutAnchorablePaneGroup(pane) { Orientation = Orientation.Vertical, DockWidth = new GridLength(310) });
+        return pane;
+    }
+
+    /// <summary>
+    /// A tool window that is closed while it floats or is docked as a document goes back to its bar, at its place, with
+    /// the same content; only Hide on a docked window hides it.
+    /// </summary>
+    private void WatchToolWindows()
+    {
+        foreach (var pane in SidePanes.Concat(BottomPanes))
+        {
+            bool goHome = false;
+            pane.Hiding += (_, _) => goHome = pane.FindParent<LayoutFloatingWindow>() is not null || pane.Parent is LayoutDocumentPane;
+            pane.IsVisibleChanged += (_, _) =>
+            {
+                if (!pane.IsHidden || !goHome) return;
+                goHome = false;
+                Dispatcher.BeginInvoke(() => RestorePane(pane, activate: false));
+            };
+        }
+    }
+
+    /// <summary>Dock is offered only for a window that is not in its bar (floating or docked as a document).</summary>
+    private void AnchorableMenu_Opened(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ContextMenu menu) return;
+        var pane = menu.DataContext switch
+        {
+            AvalonDock.Controls.LayoutAnchorableItem item => item.LayoutElement as LayoutAnchorable,
+            LayoutAnchorable model => model,
+            _ => null,
+        };
+        bool inBar = pane is null || (pane.Parent is LayoutAnchorablePane && !IsFloating(pane));
+        foreach (var item in menu.Items.OfType<MenuItem>().Where(i => "dock".Equals(i.Tag)))
+            item.Visibility = inBar ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private bool IsFloating(LayoutAnchorable pane) =>
+        pane.FindParent<LayoutFloatingWindow>() is not null
+        || Dock.Layout.FloatingWindows.Any(w => w.Descendents().OfType<LayoutAnchorable>().Contains(pane));
+
+    /// <summary>Dock in the menu of a tool window: back to its own bar and place.</summary>
+    private void DockPane_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is AvalonDock.Controls.LayoutAnchorableItem { LayoutElement: LayoutAnchorable pane })
+            RestorePane(pane);
+    }
+
+    /// <summary>The pane new documents open in: the main document pane, or another one when it was removed.</summary>
+    private LayoutDocumentPane DocumentHost()
+    {
+        if (DocumentPane.Root == Dock.Layout && DocumentPane.FindParent<LayoutFloatingWindow>() is null) return DocumentPane;
+        var other = Dock.Layout.Descendents().OfType<LayoutDocumentPane>()
+            .FirstOrDefault(p => p.FindParent<LayoutFloatingWindow>() is null);
+        if (other is not null) return other;
+        ResetLayout();
+        return DocumentPane;
+    }
+
+    /// <summary>
+    /// View > Reset window layout: every tool window and document back in the main window as when .code 18 starts:
+    /// documents in the middle, Project Explorer and Container Inspector on the right, Output, Error List, Find Results
+    /// and Terminal at the bottom. Floating windows are closed into it; open documents stay open.
+    /// </summary>
+    private void ResetLayout()
+    {
+        var active = Dock.ActiveContent;
+        var docs = Dock.Layout.Descendents().OfType<LayoutDocument>().ToList();
+        var shown = docs.FirstOrDefault(d => d.IsActive) ?? docs.FirstOrDefault(d => d.IsSelected && d.Parent == DocumentPane)
+            ?? docs.FirstOrDefault(d => d.IsSelected);
+        foreach (var tool in SidePanes.Concat(BottomPanes))
+        {
+            if (tool.IsAutoHidden) tool.ToggleAutoHide();
+            if (tool.IsHidden) Dock.Layout.Hidden.Remove(tool);
+            else tool.Parent?.RemoveChild(tool);
+        }
+        foreach (var doc in docs) doc.Parent?.RemoveChild(doc);
+
+        var documents = new LayoutDocumentPane();
+        foreach (var doc in docs) documents.Children.Add(doc);
+        var side = new LayoutAnchorablePane();
+        foreach (var tool in SidePanes) side.Children.Add(tool);
+        var bottom = new LayoutAnchorablePane();
+        foreach (var tool in BottomPanes) bottom.Children.Add(tool);
+
+        var row = new LayoutPanel(new LayoutDocumentPaneGroup(documents)) { Orientation = Orientation.Horizontal };
+        row.Children.Add(new LayoutAnchorablePaneGroup(side) { Orientation = Orientation.Vertical, DockWidth = new GridLength(310) });
+        var root = new LayoutPanel(row) { Orientation = Orientation.Vertical };
+        root.Children.Add(new LayoutAnchorablePaneGroup(bottom) { DockHeight = new GridLength(230) });
+        Dock.Layout = new LayoutRoot { RootPanel = root };
+        DocumentPane = documents;
+
+        ExplorerPane.IsSelected = true;
+        OutputPane.IsSelected = true;
+        if (shown is not null) shown.IsSelected = true;
+        if (active is not null) Dock.ActiveContent = active;
+    }
+
+    private void ResetLayout_Click(object sender, RoutedEventArgs e) => ResetLayout();
+
+    /// <summary>Ctrl+`: shows the Terminal panel (a new session when it has none), or hides it when it is in front.</summary>
+    private void ToggleTerminal()
+    {
+        if (TerminalPane.IsVisible && TerminalPane.IsActive && TerminalPane.IsSelected)
+        {
+            TerminalPane.Hide();
+            return;
+        }
+        RestorePane(TerminalPane);
+        Terminal.FocusTerminal();
     }
 
     private void TreeCopyPath_Click(object sender, RoutedEventArgs e)

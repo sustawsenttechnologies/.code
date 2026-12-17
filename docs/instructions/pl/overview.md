@@ -33,6 +33,7 @@ Przy kompilacji .code 18 sprawdza pliki w folderze projektu i wybiera kompilator
 | `*.java` | Java | `javac` i `jar` |
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
+| `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
 | `*.py` | Python | kompilator Pythona .code 18 |
 | `*.php`, `*.rb` | PHP, Ruby | kontrola składni przez `php -l` lub `ruby -wc` |
 
@@ -68,7 +69,7 @@ Programy skompilowane do kodu natywnego nie potrzebują niczego więcej. Pozosta
 
 | Język | Co jest potrzebne na drugim komputerze |
 |---|---|
-| C, C++, Rust, Go, Zig, Dart | Nic |
+| C, C++, Rust, Go, Zig, Swift, Dart | Nic |
 | C#, F#, Visual Basic | .NET Desktop Runtime |
 | JavaScript (Node.js), TypeScript | Node.js |
 | Electron | Electron |
@@ -81,7 +82,7 @@ Programy skompilowane do kodu natywnego nie potrzebują niczego więcej. Pozosta
 Każdy język ma własną stronę w Instrukcjach. Wybierz język z listy po lewej albo otwórz jedną z poniższych stron:
 
 * Pulpit Windows: [.NET SDK](code18:topic/dotnet), [MSVC Build Tools](code18:topic/msvc)
-* Kod natywny: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig)
+* Kod natywny: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig), [Swift](code18:topic/swift)
 * JavaScript i web: [Node.js](code18:topic/node), [Electron](code18:topic/electron), [TypeScript](code18:topic/typescript), [Deno](code18:topic/deno), [Bun](code18:topic/bun)
 * Języki skryptowe: [Python](code18:topic/python), [PHP](code18:topic/php), [Ruby](code18:topic/ruby)
 * Platforma Java: [Java](code18:topic/java), [Kotlin](code18:topic/kotlin)

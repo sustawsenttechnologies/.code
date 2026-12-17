@@ -134,7 +134,6 @@ public sealed class RunSession : IDisposable
         psi.Environment["NO_COLOR"] = "1";
         psi.Environment["DOTNET_SYSTEM_CONSOLE_ALLOW_ANSI_COLOR_REDIRECTION"] = "0";
         psi.Environment["PYTHONUNBUFFERED"] = "1";
-        if (runtime == ContainerRuntimes.Java) psi.Environment["JAVA_TOOL_OPTIONS"] = "-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8";
         return psi;
     }
 

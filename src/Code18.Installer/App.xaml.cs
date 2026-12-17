@@ -29,6 +29,9 @@ public partial class App : Application
             Shutdown(ExitFailed);
         };
         var options = InstallOptions.Parse(e.Args);
+        // .code 18 Build Tools: shortcut names in the chosen language; the package comes from this Setup's repository.
+        BuildTools.Text = key => Loc.Has(key) ? Loc.T(key) : null;
+        if (UpdateFeed.Repository.Length > 0) BuildTools.Repository = UpdateFeed.Repository;
 
         // Every language pack is embedded in Setup. A new installation always starts in English; the language page
         // switches the rest of setup. Modify and uninstall use the language chosen earlier.

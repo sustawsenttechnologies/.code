@@ -17,7 +17,8 @@ public sealed record RepairReport(int Checked, IReadOnlyList<string> Restored, I
 /// installed version (downloaded from GitHub) and only missing or changed files are written again.
 /// Everything else .code 18 puts on the computer is checked as well: the Setup copy, file types, "Open with" and the
 /// "Open in .code 18" commands in Explorer, App Paths, Start menu
-/// shortcut, Apps &amp; features entry, the sample project in Documents, the settings file and installed toolchains.
+/// shortcut, Apps &amp; features entry, the sample project in Documents, the settings file, the Local History store,
+/// installed toolchains and .code 18 Build Tools.
 /// Projects and settings are never overwritten. Any new place .code 18 writes to must be added here too.
 /// </summary>
 public static class Repair
@@ -165,17 +166,119 @@ public static class Repair
             }
         }
 
+        // Local History (%LOCALAPPDATA%\code18\History): an index that is broken or lists versions that are gone is
+        // rebuilt from the version files that exist; no version is ever deleted here.
+        string history = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "code18", "History");
+        if (Directory.Exists(history))
+        {
+            progress.Report(new(0.99, Loc.T("setup.fix.system"), history));
+            foreach (string folder in Directory.EnumerateDirectories(history))
+            {
+                checkedCount++;
+                foreach (string tmp in Directory.EnumerateFiles(folder, "*.tmp"))
+                    try { File.Delete(tmp); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                if (RepairHistoryIndex(folder)) fixedItems.Add(Loc.T("setup.fix.item.history", Path.GetFileName(folder)));
+            }
+        }
+
         // Languages and tools installed by .code 18: their folders must still exist (reinstalling is done in Setup).
         Code18.Toolchains.ToolchainPaths.SetRoot(Path.Combine(dir, "Toolchains"));
         foreach (var t in Code18.Toolchains.ToolchainState.Load())
         {
             checkedCount++;
-            if (!File.Exists(t.Executable) && !Directory.Exists(t.Home))
-                problems.Add(Loc.T("setup.fix.item.tool", Code18.Toolchains.ToolchainCatalog.Get(t.Id)?.Name ?? t.Id));
+            var def = Code18.Toolchains.ToolchainCatalog.Get(t.Id);
+            // A toolchain with its own installer (Swift, in %LocalAppData%\Programs\Swift) may have been updated or
+            // removed outside .code 18: follow the newer version, or report it when none is left.
+            if (Code18.Toolchains.ToolchainLocator.Relocate(t) is { } moved)
+                fixedItems.Add(Loc.T("setup.fix.item.toolMoved", def?.Name ?? t.Id, moved.Version));
+            else if (def?.Kind == Code18.Toolchains.InstallKind.UserBundle ? !File.Exists(t.Executable) : !File.Exists(t.Executable) && !Directory.Exists(t.Home))
+                problems.Add(Loc.T("setup.fix.item.tool", def?.Name ?? t.Id));
+        }
+
+        // .code 18 Build Tools (Program Files, for all users): with their files in place, the Apps & features entry and
+        // the Start menu shortcuts are written again; files that are gone are reported (reinstall in Languages and tools).
+        if (Code18.Toolchains.BuildTools.InstalledVersion is { } buildToolsVersion)
+        {
+            checkedCount++;
+            var buildTools = Code18.Toolchains.BuildTools.Check();
+            if (buildTools.Contains("files"))
+                problems.Add(Loc.T("setup.fix.item.tool", Code18.Toolchains.BuildTools.DisplayName));
+            else if (buildTools.Count > 0 && Code18.Toolchains.BuildTools.InstallDirectory is { } buildToolsDir)
+            {
+                Code18.Toolchains.BuildTools.Register(buildToolsDir, buildToolsVersion);
+                fixedItems.Add(Loc.T("setup.fix.item.buildtools"));
+            }
         }
 
         progress.Report(new(1.0, "", ""));
         return new RepairReport(checkedCount, restored, replaced, fixedItems, problems);
+    }
+
+    /// <summary>
+    /// Checks one file's Local History index (index.json: Path and Entries with Id, Time, Kind, Size, Sha256, Lines, and the
+    /// optional Added, Removed and Label, which are kept as they are);
+    /// when it cannot be read or does not match the version files, it is written again from those files.
+    /// Returns true when it was rebuilt.
+    /// </summary>
+    private static bool RepairHistoryIndex(string folder)
+    {
+        string indexFile = Path.Combine(folder, "index.json");
+        var versions = Directory.EnumerateFiles(folder, "*.gz").Select(f => Path.GetFileNameWithoutExtension(f)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        string path = "";
+        var keep = new List<System.Text.Json.Nodes.JsonNode>();
+        bool broken = false;
+        try
+        {
+            var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(indexFile))!.AsObject();
+            path = (string?)root["Path"] ?? "";
+            foreach (var e in root["Entries"]!.AsArray())
+            {
+                string? id = (string?)e!["Id"];
+                if (id is not null && versions.Remove(id)) keep.Add(e.DeepClone());
+                else broken = true;
+            }
+            if (versions.Count > 0) broken = true;          // version files the index does not know
+        }
+        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidOperationException or NullReferenceException or UnauthorizedAccessException)
+        {
+            broken = true;
+            keep.Clear();
+            versions = Directory.EnumerateFiles(folder, "*.gz").Select(f => Path.GetFileNameWithoutExtension(f)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+        if (!broken) return false;
+
+        // Versions without an entry: their entry is made again from the file itself.
+        foreach (string id in versions)
+        {
+            try
+            {
+                byte[] content;
+                using (var gz = new System.IO.Compression.GZipStream(File.OpenRead(Path.Combine(folder, id + ".gz")), System.IO.Compression.CompressionMode.Decompress))
+                using (var ms = new MemoryStream()) { gz.CopyTo(ms); content = ms.ToArray(); }
+                DateTime time = DateTime.TryParseExact(id[..Math.Min(19, id.Length)], "yyyyMMdd-HHmmss-fff",
+                    System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var t)
+                    ? t : File.GetLastWriteTime(Path.Combine(folder, id + ".gz"));
+                keep.Add(new System.Text.Json.Nodes.JsonObject
+                {
+                    ["Id"] = id,
+                    ["Time"] = time,
+                    ["Kind"] = "saved",
+                    ["Size"] = content.LongLength,
+                    ["Sha256"] = Convert.ToHexString(SHA256.HashData(content)),
+                    ["Lines"] = content.Length == 0 ? 0 : content.Count(b => b == (byte)'\n') + 1,
+                });
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { }
+        }
+        var sorted = new System.Text.Json.Nodes.JsonArray(keep.OrderBy(e => (DateTime)e["Time"]!).Select(e => e.DeepClone()).ToArray());
+        var index = new System.Text.Json.Nodes.JsonObject { ["Path"] = path, ["Entries"] = sorted };
+        try
+        {
+            if (File.Exists(indexFile)) File.Copy(indexFile, indexFile + ".broken", overwrite: true);
+            File.WriteAllText(indexFile, index.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
     private static byte[]? Resource(Assembly asm, string name)

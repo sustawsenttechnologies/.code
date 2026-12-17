@@ -195,7 +195,8 @@ public sealed class InstallerEngine(InstallOptions options)
         CopySetup(dir);
         BackupSetup(Path.Combine(dir, SetupExe), options.AllUsers);
         progress.Report(new(0.86, Loc.T("setup.status.languages"), "Languages\\*.json"));
-        InstallLanguagePacks(dir, options.Language, options.LanguagePacks);
+        // Language packs already in the folder are written again: an update brings their new texts too.
+        InstallLanguagePacks(dir, options.Language, options.LanguagePacks.Concat(InstalledLanguagePacks(dir)));
 
         // ---- registry (0.88 .. 0.95)
         ct.ThrowIfCancellationRequested();
@@ -500,7 +501,7 @@ public sealed class InstallerEngine(InstallOptions options)
     [
         ".py", ".pyw", ".cs", ".fs", ".vb", ".csproj", ".fsproj", ".vbproj", ".c", ".h", ".cpp", ".hpp", ".cc", ".rs", ".go", ".zig",
         ".js", ".mjs", ".ts", ".java", ".kt", ".php", ".rb", ".dart", ".fsx", ".cxx", ".hh", ".hxx", ".cjs", ".mts", ".cts", ".tsx",
-        ".kts", ".sln",
+        ".kts", ".sln", ".swift",
     ];
 
     private static void RemoveSourceAssociation(RegistryKey classes, string progId, IEnumerable<string> extensions)

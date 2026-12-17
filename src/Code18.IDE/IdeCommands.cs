@@ -29,6 +29,7 @@ public static class IdeCommands
     public static readonly RoutedUICommand SaveAll = Cmd("ide.cmd.saveAll", nameof(SaveAll), new KeyGesture(Key.S, ModifierKeys.Control | ModifierKeys.Shift));
     public static readonly RoutedUICommand SaveAs = Cmd("ide.cmd.saveAs", nameof(SaveAs));
     public static readonly RoutedUICommand CloseDocument = Cmd("ide.cmd.close", nameof(CloseDocument), new KeyGesture(Key.W, ModifierKeys.Control));
+    public static readonly RoutedUICommand LocalHistory = Cmd("ide.cmd.history", nameof(LocalHistory), new KeyGesture(Key.H, ModifierKeys.Control | ModifierKeys.Alt));
     public static readonly RoutedUICommand Exit = Cmd("ide.cmd.exit", nameof(Exit), new KeyGesture(Key.F4, ModifierKeys.Alt));
 
     public static readonly RoutedUICommand Undo = Cmd("ide.cmd.undo", nameof(Undo), new KeyGesture(Key.Z, ModifierKeys.Control));
@@ -47,5 +48,6 @@ public static class IdeCommands
     public static readonly RoutedUICommand Stop = Cmd("ide.cmd.stop", nameof(Stop), new KeyGesture(Key.F5, ModifierKeys.Shift));
 
     public static readonly RoutedUICommand Instructions = Cmd("ide.cmd.instructions", nameof(Instructions), new KeyGesture(Key.F1, ModifierKeys.Control));
+    public static readonly RoutedUICommand Terminal = Cmd("ide.pane.terminal", nameof(Terminal), new KeyGesture(Key.Oem3, ModifierKeys.Control));
     public static readonly RoutedUICommand QuickLaunch = Cmd("ide.cmd.quickLaunch", nameof(QuickLaunch), new KeyGesture(Key.Q, ModifierKeys.Control));
 }

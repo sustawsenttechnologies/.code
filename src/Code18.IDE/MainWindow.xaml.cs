@@ -28,7 +28,7 @@ using WindowBackdropType = Wpf.Ui.Controls.WindowBackdropType;
 
 namespace Code18.IDE;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Window, HistoryWindow.IHost
 {
     private enum StatusKind { Ready, Building, Running, Error }
 
@@ -63,6 +63,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        WatchToolWindows();
 
         Bind(IdeCommands.NewProject, (_, _) => ShowNewProject(null));
         Bind(IdeCommands.NewFile, (_, _) => NewDocument());
@@ -73,6 +74,8 @@ public partial class MainWindow : Window
         Bind(IdeCommands.SaveAll, async (_, _) => await SaveAllAsync(), (_, e) => e.CanExecute = _docs.Count > 0);
         Bind(IdeCommands.CloseDocument, (_, _) => CloseActiveDocument());
         Bind(IdeCommands.Exit, (_, _) => Close());
+        Bind(IdeCommands.LocalHistory, (_, _) => { if (_activeDoc?.FilePath is { } p) ShowLocalHistory(p); },
+            (_, e) => e.CanExecute = _activeDoc?.FilePath is not null);
         Bind(IdeCommands.Undo, (_, _) => EditorAction("undo"), HasDocument);
         Bind(IdeCommands.Redo, (_, _) => EditorAction("redo"), HasDocument);
         Bind(IdeCommands.Find, (_, _) => EditorAction("actions.find"), HasDocument);
@@ -88,11 +91,18 @@ public partial class MainWindow : Window
         Bind(IdeCommands.ZoomIn, (_, _) => Zoom(+1));
         Bind(IdeCommands.ZoomOut, (_, _) => Zoom(-1));
         Bind(IdeCommands.ZoomReset, (_, _) => Zoom(0));
+        Bind(IdeCommands.Terminal, (_, _) => ToggleTerminal());
+
+        // Terminal: real shells in the folder of the open project, with every installed language on PATH.
+        Terminal.WorkingDirectory = () => _projectRoot;
+        Terminal.ToggleRequested += ToggleTerminal;
 
         ConfigCombo.SelectedIndex = _settings.Configuration == "Debug" ? 0 : 1;
         ProfileCombo.SelectedIndex = _settings.Output switch { ".code18" => 1, ".code" => 2, _ => 0 };
         ApplyDockTheme(_settings.DockTheme);
         ApplyConsoleTheme(_settings.EditorTheme);
+        Terminal.SetTheme(_settings.EditorTheme);
+        ApplyHistorySettings();
 
         _outputTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Background, (_, _) => FlushOutput(), Dispatcher);
         _outputTimer.Start();
@@ -175,6 +185,7 @@ public partial class MainWindow : Window
     {
         _buildCts?.Cancel();
         _session?.Dispose();
+        Terminal.Shutdown();
         _instructions?.Detach();
         RememberSession();
         Loc.LanguageChanged -= RefreshTexts;
@@ -193,6 +204,7 @@ public partial class MainWindow : Window
         OutputPane.Title = Loc.T("ide.pane.output");
         ErrorPane.Title = Loc.T("ide.pane.errors");
         FindPane.Title = Loc.T("ide.pane.find");
+        TerminalPane.Title = Loc.T("ide.pane.terminal");
         if (_startPage is not null) _startPage.Title = Loc.T("ide.start.tab");
         if (_instructionsDoc is not null) _instructionsDoc.Title = Loc.T("ide.instr.tab");
         foreach (var doc in _docs) doc.UpdateTitle();
@@ -298,7 +310,7 @@ public partial class MainWindow : Window
             ShowEditorMenu(view);
         };
         _docs.Add(doc);
-        DocumentPane.Children.Add(layout);
+        DocumentHost().Children.Add(layout);
         layout.IsActive = true;
         _activeDoc = doc;
         UpdateStartPageClose();
@@ -381,6 +393,8 @@ public partial class MainWindow : Window
             return;
         }
         NewDocument(path, text);
+        // Local History: the state the file was in when it was opened (kept only when it differs from the newest version).
+        _ = LocalHistory.RecordFromDiskAsync(path, HistoryEntry.External);
         _settings.Remember(_settings.RecentFiles, path);
         if (_projectRoot is null) _ = UpdateProjectStatusAsync();
     }
@@ -489,7 +503,7 @@ public partial class MainWindow : Window
             "main.py", "__main__.py", "app.py", "Program.cs", "Program.fs", "Program.vb", @"src\main.rs", "main.go", @"src\main.zig",
             "main.c", "main.cpp", @"src\main.c", @"src\main.cpp", "index.js", "main.js", "index.ts", "main.ts", @"src\index.ts",
             @"src\main\java\Main.java", "Main.java", @"src\main\kotlin\Main.kt", "Main.kt", @"bin\main.dart", @"lib\main.dart",
-            "index.php", "main.php", "main.rb",
+            "index.php", "main.php", "main.rb", "main.swift",
         ];
         foreach (string rel in usual)
             if (File.Exists(Path.Combine(root, rel))) return Path.Combine(root, rel);
@@ -497,7 +511,7 @@ public partial class MainWindow : Window
     }
 
     private static string SourceFilter =>
-        Loc.T("ide.filter.source") + "|*.cs;*.fs;*.vb;*.c;*.cpp;*.h;*.hpp;*.rs;*.go;*.zig;*.js;*.mjs;*.ts;*.py;*.java;*.kt;*.php;*.rb;*.dart;*.xaml;*.html;*.css|" +
+        Loc.T("ide.filter.source") + "|*.cs;*.fs;*.vb;*.c;*.cpp;*.h;*.hpp;*.rs;*.go;*.zig;*.js;*.mjs;*.ts;*.py;*.java;*.kt;*.php;*.rb;*.dart;*.swift;*.xaml;*.html;*.css|" +
         Loc.T("ide.filter.txt18") + "|*.txt18|" +
         Loc.T("ide.filter.containers") + "|*.code;*.code18|" +
         Loc.T("ide.filter.all") + "|*.*";
@@ -561,7 +575,7 @@ public partial class MainWindow : Window
         {
             var dlg = new SaveFileDialog
             {
-                Filter = Loc.T("ide.filter.all") + "|*.*|" + Loc.T("ide.filter.source") + "|*.cs;*.cpp;*.c;*.rs;*.go;*.js;*.ts;*.py;*.java;*.kt;*.php;*.rb;*.dart|" +
+                Filter = Loc.T("ide.filter.all") + "|*.*|" + Loc.T("ide.filter.source") + "|*.cs;*.cpp;*.c;*.rs;*.go;*.js;*.ts;*.py;*.java;*.kt;*.php;*.rb;*.dart;*.swift|" +
                          Loc.T("ide.filter.txt18") + "|*.txt18",
                 FileName = doc.DisplayName,
                 InitialDirectory = _projectRoot ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
@@ -572,7 +586,15 @@ public partial class MainWindow : Window
         try
         {
             string text = await doc.View.GetTextAsync();
-            await File.WriteAllTextAsync(path, text, new UTF8Encoding(false));
+            byte[] bytes = new UTF8Encoding(false).GetBytes(text);
+            // Local History: what was on disk (when it changed outside .code 18) and what is saved now.
+            // Saved under a new name: the new file starts with the history of the one it came from.
+            if (doc.FilePath is { } from && !File.Exists(path)) await LocalHistory.CopyHistoryAsync(from, path);
+            await LocalHistory.RecordFromDiskAsync(path, HistoryEntry.External);
+            await File.WriteAllBytesAsync(path, bytes);
+            // Auto Save writes every few seconds: its versions are merged into one per few minutes.
+            TimeSpan merge = _autoSaving ? TimeSpan.FromMinutes(3) : TimeSpan.Zero;
+            _ = LocalHistory.RecordAsync(path, bytes, HistoryEntry.Saved, merge);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -672,7 +694,7 @@ public partial class MainWindow : Window
                 IconSource = (ImageSource)FindResource("Icon.Logo"),
                 Content = new StartPage(this, _settings.RecentFolders),
             };
-            DocumentPane.Children.Insert(0, _startPage);
+            DocumentHost().Children.Insert(0, _startPage);
         }
         _startPage.IsActive = true;
         UpdateStartPageClose();
@@ -700,7 +722,7 @@ public partial class MainWindow : Window
                 IconSource = (ImageSource)FindResource("Icon.Help"),
                 Content = _instructions,
             };
-            DocumentPane.Children.Add(_instructionsDoc);
+            DocumentHost().Children.Add(_instructionsDoc);
             UpdateStartPageClose();
         }
         _instructionsDoc.IsActive = true;
@@ -716,11 +738,11 @@ public partial class MainWindow : Window
             "output" => OutputPane,
             "errors" => ErrorPane,
             "find" => FindPane,
+            "terminal" => TerminalPane,
             _ => null,
         };
         if (pane is null) return;
-        pane.Show();
-        pane.IsActive = true;
+        RestorePane(pane);
     }
 
     private void DockTheme_Click(object sender, RoutedEventArgs e)
@@ -789,6 +811,7 @@ public partial class MainWindow : Window
         foreach (MenuItem item in EditorThemeMenu.Items) item.IsChecked = (string)item.Tag == theme;
         foreach (var doc in _docs) _ = doc.View.SetThemeAsync(theme);
         ApplyConsoleTheme(theme);
+        Terminal.SetTheme(theme);
         _settings.Save();
     }
 

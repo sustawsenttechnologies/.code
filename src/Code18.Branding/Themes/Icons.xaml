@@ -422,6 +422,45 @@
         </DrawingImage.Drawing>
     </DrawingImage>
 
+    <!-- ===================================================== Terminal (a shell window, unlike the blue Output) -->
+    <DrawingImage x:Key="Icon.Terminal">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="{StaticResource Ico.Clip}">
+                <GeometryDrawing Brush="{StaticResource Ico.Shadow}">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1.8,2.8,14,12" RadiusX="1.6" RadiusY="1.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="#FF6C7480" />
+                            <GradientStop Offset="1" Color="#FF3B4049" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF262A31" Thickness="0.8" />
+                    </GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="1,2,14,12" RadiusX="1.6" RadiusY="1.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FF0C0E12">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="2,4.6,12,8.4" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Geometry="M3.7,6.5 L5.9,8.4 L3.7,10.3">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFF0F2F5" Thickness="1.15" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#FFFFB13B" Geometry="M7,9.7 H10.6 V11 H7 Z" />
+                <GeometryDrawing Brush="{StaticResource Ico.Gloss}" Geometry="M1.6,2.6 H14.4 V4.2 H1.6 Z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
     <!-- ===================================================== Error / Warning / Info -->
     <DrawingImage x:Key="Icon.Error">
         <DrawingImage.Drawing>

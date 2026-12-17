@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """HelloGlass — sample program for .code 18.
 
-Build with F5 in the IDE (or `c18c build main.py`) and run the resulting
+Build with F5 in the IDE (or `dotcode build main.py`) and run the resulting
 main.code18 with the .code 18 Redistributable.
 """
 import sys

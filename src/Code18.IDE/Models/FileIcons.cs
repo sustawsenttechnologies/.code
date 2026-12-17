@@ -13,14 +13,22 @@ namespace Code18.IDE.Models;
 public static class FileIcons
 {
     private static readonly ConcurrentDictionary<(string Key, bool Dark), ImageSource?> Cache = new();
-    private static readonly ConcurrentDictionary<(string Key, bool Dark), BitmapSource?> Pictures = new();
+    private static readonly ConcurrentDictionary<(string Key, bool Dark), ImageSource?> Pictures = new();
 
     /// <summary>True while the Aero Dark window theme is on (set by the main window).</summary>
     public static bool Dark { get; set; }
 
-    /// <summary>The full-size logo for the current window theme (start page tiles and lists).</summary>
-    public static BitmapSource? Picture(string key) => Pictures.GetOrAdd((key, Dark), static k =>
-        Code18.Branding.Logos.Get(k.Key) is BitmapSource logo ? (k.Dark ? ForDarkBackground(logo) : logo) : null);
+    /// <summary>
+    /// The full-size logo for the current window theme (start page tiles and lists). .code 18's own marks (Build Tools)
+    /// are drawn, not pictures, and look the same on both backgrounds.
+    /// </summary>
+    public static ImageSource? Picture(string key) => Pictures.GetOrAdd((key, Dark), static k =>
+        Code18.Branding.Logos.Get(k.Key) switch
+        {
+            BitmapSource logo => k.Dark ? ForDarkBackground(logo) : logo,
+            { } drawn => drawn,
+            null => null,
+        });
 
     /// <summary>The logo as a 16 px icon for the current window theme (tree, tabs, lists).</summary>
     public static ImageSource? Logo(string key) => Cache.GetOrAdd((key, Dark), static k =>

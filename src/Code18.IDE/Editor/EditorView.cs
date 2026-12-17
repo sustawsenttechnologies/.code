@@ -17,19 +17,27 @@ public sealed class EditorView : Border
     private readonly WebView2 _web = new();
     private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private string _theme = "dark";
+    private readonly bool _diff;
 
     public event Action<bool>? DirtyChanged;
     public event Action<int, int>? CaretMoved;
     public event Action<string>? CommandRequested;
     public event Action? EditorFocused;
     public event Action? ContextMenuRequested;
+    /// <summary>Diff mode: the comparison was computed; the argument is the number of changed blocks.</summary>
+    public event Action<int>? DiffUpdated;
 
     public Task Ready => _ready.Task;
 
-    public EditorView()
+    public EditorView() : this(false) { }
+
+    /// <param name="diff">A read-only comparison of two texts (Local History) instead of the editor; starts in the light theme.</param>
+    public EditorView(bool diff)
     {
-        Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E));
-        _web.DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 0x1E, 0x1E, 0x1E);
+        _diff = diff;
+        if (diff) _theme = "light";
+        Background = diff ? Brushes.White : new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E));
+        _web.DefaultBackgroundColor = diff ? System.Drawing.Color.White : System.Drawing.Color.FromArgb(255, 0x1E, 0x1E, 0x1E);
         Child = _web;
         Loaded += async (_, _) =>
         {
@@ -97,7 +105,10 @@ public sealed class EditorView : Border
         core.WebMessageReceived += OnMessage;
         core.NewWindowRequested += (_, e) => e.Handled = true;
         bool offline = File.Exists(Path.Combine(wwwroot, "monaco", "vs", "loader.js"));
-        _web.Source = new Uri($"https://{VirtualHost}/editor.html{(offline ? "" : "?cdn=1")}");
+        var query = new List<string>();
+        if (!offline) query.Add("cdn=1");
+        if (_diff) query.Add("diff=1");
+        _web.Source = new Uri($"https://{VirtualHost}/editor.html{(query.Count == 0 ? "" : "?" + string.Join('&', query))}");
     }
 
     private void ShowRuntimeMissing(string? detail = null)
@@ -137,6 +148,9 @@ public sealed class EditorView : Border
             case "contextmenu":
                 ContextMenuRequested?.Invoke();
                 break;
+            case "diff":
+                DiffUpdated?.Invoke(root.GetProperty("changes").GetInt32());
+                break;
         }
     }
 
@@ -168,6 +182,31 @@ public sealed class EditorView : Border
         if (!Ready.IsCompletedSuccessfully) return "";
         string json = await Exec("window.code18.getSelection()");
         return JsonSerializer.Deserialize<string>(json) ?? "";
+    }
+
+    /// <summary>Replaces the whole text as one undoable edit.</summary>
+    public async Task ReplaceAllAsync(string text)
+    {
+        await Ready;
+        await Exec($"window.code18.replaceAll({Json(text)})");
+    }
+
+    public async Task SetDiffAsync(string original, string modified, string language)
+    {
+        await Ready;
+        await Exec($"window.code18.setDiff({Json(original)}, {Json(modified)}, {Json(language)})");
+    }
+
+    public async Task SetDiffOptionsAsync(bool sideBySide, bool onlyChanges)
+    {
+        await Ready;
+        await Exec($"window.code18.setDiffOptions({JsonSerializer.Serialize(new { sideBySide, onlyChanges })})");
+    }
+
+    public async Task GoToDiffAsync(bool next)
+    {
+        if (!Ready.IsCompletedSuccessfully) return;
+        await Exec($"window.code18.goToDiff({(next ? "true" : "false")})");
     }
 
     public async Task MarkSavedAsync()

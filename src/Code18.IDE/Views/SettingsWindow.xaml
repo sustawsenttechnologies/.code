@@ -95,6 +95,57 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Local History: on/off switch (as in the licence list) and one-of-several choices. -->
+        <Style x:Key="Switch" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="Track" Width="30" Height="16" CornerRadius="8" BorderThickness="1" BorderBrush="#FF8A8A8A" Background="White" VerticalAlignment="Center">
+                                <Ellipse x:Name="Knob" Width="8" Height="8" Fill="#FF6A6A6A" HorizontalAlignment="Left" Margin="3,0" />
+                            </Border>
+                            <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{StaticResource Brand}" />
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource Brand}" />
+                                <Setter TargetName="Knob" Property="Fill" Value="White" />
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Choice" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="MinWidth" Value="92" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="White" BorderBrush="#FFCFCFCF" BorderThickness="1" CornerRadius="3" Padding="14,7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brand}" />
+                                <Setter TargetName="Bd" Property="Background" Value="#FFF4F8FC" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brand}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brand}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <!-- Header card of the Language and Updates pages. -->
         <Style x:Key="Card" TargetType="Border">
             <Setter Property="Background" Value="White" />
@@ -195,6 +246,7 @@
                 <RadioButton x:Name="NavLanguage" Style="{StaticResource Nav}" Tag="&#xE774;" Checked="Nav_Checked" Content="{b:Tr set.nav.language}" />
                 <RadioButton x:Name="NavThemes" Style="{StaticResource Nav}" Tag="&#xE790;" Checked="Nav_Checked" Content="{b:Tr set.nav.themes}" />
                 <RadioButton x:Name="NavUpdates" Style="{StaticResource Nav}" Tag="&#xE895;" Checked="Nav_Checked" Content="{b:Tr set.nav.updates}" />
+                <RadioButton x:Name="NavHistory" Style="{StaticResource Nav}" Tag="&#xE81C;" Checked="Nav_Checked" Content="{b:Tr set.nav.history}" />
             </StackPanel>
         </Border>
 
@@ -511,6 +563,67 @@
                                 <TextBlock Text="{b:Tr set.upd.modify}" TextWrapping="Wrap" TextAlignment="Center" />
                             </Button>
                             <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.upd.modify.desc}" />
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= Local History ================= -->
+            <ScrollViewer x:Name="HistoryPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="40,28,40,32" MaxWidth="820" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{b:Tr set.nav.history}" />
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="72" Height="72" CornerRadius="36" Background="#FFE4ECF6" VerticalAlignment="Top" Margin="0,0,22,0">
+                                <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="30" Foreground="{StaticResource Brand}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="{b:Tr set.hist.heading}" FontSize="24" FontWeight="Light" Foreground="#FF1B3A60" />
+                                <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.hist.desc}" Margin="0,6,0,0" />
+                                <CheckBox x:Name="HistEnabled" Style="{StaticResource Switch}" Content="{b:Tr set.hist.enabled}" Margin="0,16,0,0" Click="HistEnabled_Click" />
+                                <Rectangle Height="1" Fill="#FFE6E6E6" Margin="0,16,0,10" />
+                                <ItemsControl x:Name="HistFacts">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,3">
+                                                <TextBlock Text="{Binding Key}" Width="150" Foreground="#FF767676" />
+                                                <TextBlock Text="{Binding Value}" Foreground="#FF222222" TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Text="{b:Tr set.hist.keep}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Ink}" Margin="0,28,0,10" />
+                    <WrapPanel x:Name="HistDays">
+                        <RadioButton Style="{StaticResource Choice}" GroupName="HistDays" Uid="7" Checked="HistDays_Checked" />
+                        <RadioButton Style="{StaticResource Choice}" GroupName="HistDays" Uid="30" Checked="HistDays_Checked" />
+                        <RadioButton Style="{StaticResource Choice}" GroupName="HistDays" Uid="90" Checked="HistDays_Checked" />
+                        <RadioButton Style="{StaticResource Choice}" GroupName="HistDays" Uid="365" Checked="HistDays_Checked" />
+                    </WrapPanel>
+                    <TextBlock Text="{b:Tr set.hist.limit}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Ink}" Margin="0,18,0,10" />
+                    <WrapPanel x:Name="HistSize">
+                        <RadioButton Style="{StaticResource Choice}" GroupName="HistSize" Uid="100" Content="100 MB" Checked="HistSize_Checked" />
+                        <RadioButton Style="{StaticResource Choice}" GroupName="HistSize" Uid="250" Content="250 MB" Checked="HistSize_Checked" />
+                        <RadioButton Style="{StaticResource Choice}" GroupName="HistSize" Uid="500" Content="500 MB" Checked="HistSize_Checked" />
+                        <RadioButton Style="{StaticResource Choice}" GroupName="HistSize" Uid="1000" Content="1 GB" Checked="HistSize_Checked" />
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Note}" Text="{b:Tr set.hist.limit.note}" Margin="0,2,0,0" />
+
+                    <UniformGrid Columns="3" Margin="0,28,0,0">
+                        <StackPanel Margin="0,0,20,0">
+                            <Button Style="{StaticResource Tile}" Tag="&#xE838;" Click="HistOpen_Click">
+                                <TextBlock Text="{b:Tr set.hist.open}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.hist.open.desc}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,20,0">
+                            <Button Style="{StaticResource Tile}" Tag="&#xE74D;" Click="HistClear_Click">
+                                <TextBlock Text="{b:Tr set.hist.clear}" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <TextBlock Style="{StaticResource TileDesc}" Text="{b:Tr set.hist.clear.desc}" />
                         </StackPanel>
                     </UniformGrid>
                 </StackPanel>

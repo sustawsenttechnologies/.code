@@ -13,12 +13,12 @@ public static class ProjectCompiler
     private static readonly string[] RootMarkers =
     [
         "*.csproj", "*.fsproj", "*.vbproj", "Cargo.toml", "go.mod", "build.zig", "pubspec.yaml", "package.json",
-        "deno.json", "deno.jsonc", "bunfig.toml", "tsconfig.json", "pyproject.toml", "CMakeLists.txt",
+        "deno.json", "deno.jsonc", "bunfig.toml", "tsconfig.json", "pyproject.toml", "CMakeLists.txt", "Package.swift",
     ];
 
     public static IReadOnlyList<ProjectBuilder> Builders { get; } =
     [
-        new DotnetBuilder(), new CargoBuilder(), new GoBuilder(), new ZigBuilder(), new DartBuilder(),
+        new DotnetBuilder(), new CargoBuilder(), new GoBuilder(), new ZigBuilder(), new SwiftBuilder(), new DartBuilder(),
         new DenoBuilder(), new BunBuilder(), new NodeBuilder(), new TypeScriptBuilder(),
         new JavaBuilder(), new KotlinBuilder(), new NativeCppBuilder(), ScriptBuilder.Php(), ScriptBuilder.Ruby(),
     ];
@@ -40,6 +40,7 @@ public static class ProjectCompiler
         ("tsconfig.json", [".ts", ".tsx", ".mts", ".cts"]),
         ("pyproject.toml", [".py", ".pyw"]),
         ("CMakeLists.txt", [".c", ".cpp", ".cc", ".cxx", ".h", ".hpp"]),
+        ("Package.swift", [".swift"]),
     ];
 
     private static readonly HashSet<string> KnownSourceExtensions =
@@ -111,7 +112,7 @@ public static class ProjectCompiler
         if (python) return "Python";
         return builder?.Id switch
         {
-            "dotnet" => ".NET", "cargo" => "Rust", "go" => "Go", "zig" => "Zig", "dart" => "Dart", "deno" => "Deno", "bun" => "Bun",
+            "dotnet" => ".NET", "cargo" => "Rust", "go" => "Go", "zig" => "Zig", "swift" => "Swift", "dart" => "Dart", "deno" => "Deno", "bun" => "Bun",
             "node" => NodeBuilder.IsElectron(root) ? "Electron" : "Node.js", "typescript" => "TypeScript", "java" => "Java",
             "kotlin" => "Kotlin", "cpp" => "C/C++", "php" => "PHP", "ruby" => "Ruby", _ => null,
         };
@@ -133,6 +134,7 @@ public static class ProjectCompiler
         "cargo" => ["rust"],
         "go" => ["go"],
         "zig" => ["zig"],
+        "swift" => ["swift"],
         "dart" => ["dart"],
         "deno" => ["deno"],
         "bun" => ["bun"],

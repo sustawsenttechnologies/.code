@@ -2,13 +2,32 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
-    <AssemblyName>c18c</AssemblyName>
+    <AssemblyName>dotcode</AssemblyName>
     <RootNamespace>Code18.Cli</RootNamespace>
     <Description>.code 18 command-line compiler, runner and inspector.</Description>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <ApplicationIcon>..\..\assets\icons\buildtools.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Code18.Compiler\Code18.Compiler.csproj" />
     <ProjectReference Include="..\Code18.Runtime.Core\Code18.Runtime.Core.csproj" />
   </ItemGroup>
+  <!--
+    The same command under more names, copies of the apphost (it loads dotcode.dll by its embedded name):
+    ".code" as the product is called, and "dotcode18" / ".code18" for exactly this major version. "dotcode" and ".code"
+    hand the call to the newest version installed; "dotcode18" and ".code18" always run version 18.
+  -->
+  <PropertyGroup>
+    <DotCodeMajor>$([System.Version]::Parse('$(Version)').Major)</DotCodeMajor>
+  </PropertyGroup>
+  <Target Name="DotCodeAliasBuild" AfterTargets="Build">
+    <Copy SourceFiles="$(OutDir)$(AssemblyName).exe" DestinationFiles="$(OutDir).code.exe" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(OutDir)$(AssemblyName).exe" DestinationFiles="$(OutDir)dotcode$(DotCodeMajor).exe" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(OutDir)$(AssemblyName).exe" DestinationFiles="$(OutDir).code$(DotCodeMajor).exe" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="DotCodeAliasPublish" AfterTargets="Publish">
+    <Copy SourceFiles="$(PublishDir)$(AssemblyName).exe" DestinationFiles="$(PublishDir).code.exe" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(PublishDir)$(AssemblyName).exe" DestinationFiles="$(PublishDir)dotcode$(DotCodeMajor).exe" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(PublishDir)$(AssemblyName).exe" DestinationFiles="$(PublishDir).code$(DotCodeMajor).exe" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

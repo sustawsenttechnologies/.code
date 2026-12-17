@@ -49,6 +49,7 @@ public sealed class ToolchainInstaller(HttpClient http)
                 Report(new(def.Id, ToolchainPhase.Installing, 0.0, Message: null, Version: package.Version));
                 var installed = await Task.Run(() => Install(def, package, file, ct), ct).ConfigureAwait(false);
                 TryDelete(file);
+                foreach (var extra in package.Extras) TryDelete(DownloadPath(def, extra));
                 ToolchainLocator.Refresh();
                 Report(new(def.Id, ToolchainPhase.Done, 1, Version: installed.Version));
                 results.Add(new(def, installed, null));
@@ -72,12 +73,28 @@ public sealed class ToolchainInstaller(HttpClient http)
     {
         Report(new(def.Id, ToolchainPhase.Resolving, 0));
         var package = await def.Resolve(new ResolveContext(http, ct)).ConfigureAwait(false);
-        // Keep the publisher's file name: some installers (rustup-init) choose what to do from their own name.
-        string downloads = Path.Combine(ToolchainPaths.DownloadsDirectory, def.Id);
-        Directory.CreateDirectory(downloads);
-        string file = Path.Combine(downloads, package.FileName);
+        string file = await DownloadAsync(def, package, ct).ConfigureAwait(false);
+        foreach (var extra in package.Extras) await DownloadAsync(def, extra, ct).ConfigureAwait(false);
+        return (package, file);
+    }
 
-        using var response = await http.GetAsync(package.Url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+    /// <summary>Where a package of a toolchain is downloaded, under the publisher's own file name.</summary>
+    private static string DownloadPath(ToolchainDef def, ResolvedPackage package) =>
+        Path.Combine(ToolchainPaths.DownloadsDirectory, def.Id, package.FileName);
+
+    private async Task<string> DownloadAsync(ToolchainDef def, ResolvedPackage package, CancellationToken ct)
+    {
+        // Keep the publisher's file name: some installers (rustup-init) choose what to do from their own name.
+        string file = DownloadPath(def, package);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, package.Url);
+        foreach (var (name, value) in package.Headers) request.Headers.TryAddWithoutValidation(name, value);
+        // A package on this computer (a development build of .code 18 Build Tools) is read like a download.
+        using var response = package.Url.IsFile
+            ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StreamContent(File.OpenRead(package.Url.LocalPath)) }
+            : await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+        if (package.Url.IsFile) response.Content.Headers.ContentLength = new FileInfo(package.Url.LocalPath).Length;
         response.EnsureSuccessStatusCode();
         long total = response.Content.Headers.ContentLength ?? package.Size ?? def.DownloadBytes;
         using var hash = package.HashKind switch
@@ -126,7 +143,7 @@ public sealed class ToolchainInstaller(HttpClient http)
                 throw new ToolchainException($"Checksum mismatch for {package.FileName}. The download was discarded.");
             }
         }
-        return (package, file);
+        return file;
     }
 
     // ================================================================== install
@@ -138,7 +155,7 @@ public sealed class ToolchainInstaller(HttpClient http)
         switch (def.Kind)
         {
             case InstallKind.Zip or InstallKind.NuGet or InstallKind.Tgz:
-                ExtractToHome(def, file, home, ct);
+                ExtractToHome(def, [file, .. package.Extras.Select(e => DownloadPath(def, e))], home, ct);
                 executable = Path.Combine(home, def.MainExecutable);
                 if (!File.Exists(executable))
                     executable = Directory.EnumerateFiles(home, Path.GetFileName(def.MainExecutable), SearchOption.AllDirectories).FirstOrDefault()
@@ -157,11 +174,30 @@ public sealed class ToolchainInstaller(HttpClient http)
                 break;
 
             case InstallKind.VisualStudio:
-                RunProcess(def, file, def.InstallerArgs, null, elevate: true, ct);
+                if (ToolchainLocator.FindBuildToolsInstance() is { } instance)
+                    UpdateBuildTools(def, file, instance, ct);
+                else
+                    RunProcess(def, file, def.InstallerArgs, null, elevate: true, ct);
                 ToolchainLocator.Refresh();
                 executable = ToolchainLocator.FindVcVars()
                              ?? throw new ToolchainException("Visual Studio Build Tools finished, but the C++ tools were not found.");
                 home = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(executable)!, "..", "..", ".."));
+                break;
+
+            case InstallKind.Code18BuildTools:
+                executable = BuildTools.Install(file, package.Version, f => Report(new(def.Id, ToolchainPhase.Installing, 0.1 + 0.8 * f)), ct);
+                home = Path.GetDirectoryName(Path.GetDirectoryName(executable)!)!;
+                ToolchainLocator.Refresh();
+                break;
+
+            case InstallKind.UserBundle:
+                // The vendor's installer puts the toolchain into its own folder (for this user, no elevation).
+                Report(new(def.Id, ToolchainPhase.Installing, 0.3, Message: def.Name));
+                RunProcess(def, file, def.InstallerArgs, null, elevate: false, ct);
+                ToolchainLocator.Refresh();
+                executable = ToolchainLocator.FindSystemExecutable(def.Id)
+                             ?? throw new ToolchainException($"{def.Name}: the installer finished, but {Path.GetFileName(def.MainExecutable)} was not found.");
+                home = ToolchainLocator.HomeOf(def.Id, executable);
                 break;
 
             default:
@@ -185,13 +221,15 @@ public sealed class ToolchainInstaller(HttpClient http)
         return new InstalledToolchain(def.Id, version, home, executable, Managed: !def.SystemWide);
     }
 
-    private void ExtractToHome(ToolchainDef def, string file, string home, CancellationToken ct)
+    private void ExtractToHome(ToolchainDef def, IReadOnlyList<string> files, string home, CancellationToken ct)
     {
         string staging = Path.Combine(ToolchainPaths.StagingDirectory, def.Id);
         TryDeleteDirectory(staging);
         Directory.CreateDirectory(staging);
         Report(new(def.Id, ToolchainPhase.Installing, 0.1));
 
+        // Every archive goes into the same folder; later ones add to it.
+        foreach (string file in files)
         if (def.Kind == InstallKind.Tgz)
         {
             using var fs = File.OpenRead(file);
@@ -256,17 +294,82 @@ public sealed class ToolchainInstaller(HttpClient http)
         }
     }
 
-    private void RunProcess(ToolchainDef def, string exe, IEnumerable<string> args, IReadOnlyDictionary<string, string>? env, bool elevate, CancellationToken ct)
+    /// <summary>
+    /// Visual Studio Build Tools are installed already (with or without the C++ tools). The installer refuses a second
+    /// "install" of the same product (exit code 1), so the existing instance is updated and the C++ workload is added
+    /// to it. Both steps run from one script, so Windows asks for administrator rights once.
+    /// </summary>
+    private void UpdateBuildTools(ToolchainDef def, string bootstrapper, string installPath, CancellationToken ct)
     {
-        var psi = new ProcessStartInfo(exe) { UseShellExecute = elevate, CreateNoWindow = !elevate };
-        foreach (var a in args) psi.ArgumentList.Add(a);
+        Report(new(def.Id, ToolchainPhase.Installing, 0.2, Message: installPath));
+        string[] add = [.. def.InstallerArgs.Where(a => a is not ("--passive" or "--wait" or "--norestart" or "--nocache"))];
+        string script = Path.Combine(ToolchainPaths.StagingDirectory, "msvc-update.cmd");
+        Directory.CreateDirectory(ToolchainPaths.StagingDirectory);
+        // Paths come in as arguments (%~1, %~2): the script itself stays ASCII whatever the user name is.
+        File.WriteAllText(script, string.Join("\r\n",
+        [
+            "@echo off",
+            "call \"%~1\" update --installPath \"%~2\" --passive --wait --norestart",
+            "set \"CODE=%errorlevel%\"",
+            "if not \"%CODE%\"==\"0\" if not \"%CODE%\"==\"3010\" exit /b %CODE%",
+            // The installer returns before its own update has finished (it keeps working for a while in the
+            // background); a modify started then fails with -1. Wait until no Visual Studio Installer process runs.
+            "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$d = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\\Installer';"
+                + " for ($i = 0; $i -lt 900; $i++) { if (-not (Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($d, 'OrdinalIgnoreCase') })) { break }; Start-Sleep 2 }\"",
+            // The C++ tools are there already (only the update was needed): done.
+            "\"%ProgramFiles(x86)%\\Microsoft Visual Studio\\Installer\\vswhere.exe\" -all -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | findstr /i /x /c:\"%~2\" >nul && exit /b %CODE%",
+            $"call \"%~1\" modify --installPath \"%~2\" {string.Join(' ', add)} --passive --wait --norestart",
+            "exit /b %errorlevel%",
+            "",
+        ]), System.Text.Encoding.ASCII);
+        // Started through cmd.exe /S /C with the whole command in one more pair of quotes: Windows' own "runas" verb
+        // for scripts uses cmd /C "%1" %*, which drops the first and last quote when there are more than two.
+        string cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        try { RunProcess(def, cmd, [], null, elevate: true, ct, hidden: true, rawArguments: $"/S /C \"\"{script}\" \"{bootstrapper}\" \"{installPath}\"\""); }
+        finally { TryDelete(script); }
+    }
+
+    /// <summary>What an exit code of the Visual Studio installer means (learn.microsoft.com, "Use command-line parameters").</summary>
+    private static string? VisualStudioExitReason(int code) => code switch
+    {
+        740 => "it needs administrator rights.",
+        1001 => "the Visual Studio Installer is already running. Close it and try again.",
+        1003 => "Visual Studio is in use. Close it and try again.",
+        1602 or 5004 => "the installation was cancelled.",
+        1618 => "another installation is running. Wait until it finishes and try again.",
+        5003 => "the Visual Studio Installer could not be downloaded. Check the internet connection.",
+        5007 => "the operation was blocked. Open the Visual Studio Installer and check for a pending update or restart.",
+        8006 => "Visual Studio processes are running. Close Visual Studio and the Developer Command Prompt and try again.",
+        8010 => "this version of Windows is not supported.",
+        -1073720687 => "there is no connection to the Visual Studio download servers.",
+        _ => null,
+    };
+
+    private void RunProcess(ToolchainDef def, string exe, IEnumerable<string> args, IReadOnlyDictionary<string, string>? env, bool elevate,
+                            CancellationToken ct, bool hidden = false, string? rawArguments = null)
+    {
+        // "runas" asks for administrator rights also for programs that do not request them themselves (a script);
+        // hidden keeps the console window of a script off the screen.
+        var psi = new ProcessStartInfo(exe)
+        {
+            UseShellExecute = elevate, CreateNoWindow = !elevate, Verb = elevate ? "runas" : "",
+            WindowStyle = hidden ? ProcessWindowStyle.Hidden : ProcessWindowStyle.Normal,
+        };
+        if (rawArguments is not null) psi.Arguments = rawArguments;
+        else foreach (var a in args) psi.ArgumentList.Add(a);
         if (!elevate)
         {
             psi.RedirectStandardOutput = true;
             psi.RedirectStandardError = true;
             if (env is not null) foreach (var (k, v) in env) psi.Environment[k] = v;
         }
-        using var p = Process.Start(psi) ?? throw new ToolchainException($"{def.Name}: the installer could not be started.");
+        Process? started;
+        try { started = Process.Start(psi); }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            throw new ToolchainException($"{def.Name}: administrator rights were not granted, so nothing was installed.");
+        }
+        using var p = started ?? throw new ToolchainException($"{def.Name}: the installer could not be started.");
         if (!elevate)
         {
             void Line(string? s)
@@ -282,7 +385,11 @@ public sealed class ToolchainInstaller(HttpClient http)
             p.WaitForExit();
         ct.ThrowIfCancellationRequested();
         if (!def.SuccessExitCodes.Contains(p.ExitCode))
-            throw new ToolchainException($"{def.Name}: the installer exited with code {p.ExitCode}.");
+            throw new ToolchainException(def.Kind == InstallKind.VisualStudio && VisualStudioExitReason(p.ExitCode) is { } reason
+                ? $"{def.Name}: {reason} (code {p.ExitCode})"
+                : def.Kind == InstallKind.VisualStudio
+                    ? $"{def.Name}: the Visual Studio Installer exited with code {p.ExitCode}. Its log is dd_installer_*.log in %TEMP%."
+                    : $"{def.Name}: the installer exited with code {p.ExitCode}.");
     }
 
     // ================================================================== uninstall
@@ -291,7 +398,17 @@ public sealed class ToolchainInstaller(HttpClient http)
     public static void Uninstall(string id)
     {
         var def = ToolchainCatalog.Get(id) ?? throw new ToolchainException($"Unknown toolchain '{id}'.");
-        if (def.SystemWide) throw new ToolchainException($"{def.Name} is installed system-wide. Remove it with the Visual Studio Installer.");
+        if (def.SystemWide)
+            throw new ToolchainException(def.Kind == InstallKind.Code18BuildTools
+                ? $"{def.Name} are installed for all users. Remove them in Windows Settings > Apps, or run: dotcode buildtools uninstall"
+                : $"{def.Name} is installed system-wide. Remove it with the Visual Studio Installer.");
+        if (def.Kind == InstallKind.UserBundle)
+        {
+            UninstallBundle(def);
+            ToolchainState.Remove(id);
+            ToolchainLocator.Refresh();
+            return;
+        }
         string home = ToolchainPaths.HomeOf(id);
         string uninstaller = Path.Combine(home, "unins000.exe");
         if (File.Exists(uninstaller))
@@ -300,6 +417,42 @@ public sealed class ToolchainInstaller(HttpClient http)
         if (Directory.Exists(home)) throw new ToolchainException($"{def.Name} is in use. Close programs that use it and try again.");
         ToolchainState.Remove(id);
         ToolchainLocator.Refresh();
+    }
+
+    /// <summary>Runs the vendor's own uninstaller of a <see cref="InstallKind.UserBundle"/> toolchain, without its window.</summary>
+    private static void UninstallBundle(ToolchainDef def)
+    {
+        const string uninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall";
+        var commands = new List<string>();
+        foreach (var hive in new[] { Microsoft.Win32.Registry.CurrentUser, Microsoft.Win32.Registry.LocalMachine })
+        {
+            using var root = hive.OpenSubKey(uninstallKey);
+            if (root is null) continue;
+            foreach (string name in root.GetSubKeyNames())
+            {
+                using var app = root.OpenSubKey(name);
+                if (app?.GetValue("DisplayName") is not string display || def.UninstallDisplayName is null
+                    || !display.StartsWith(def.UninstallDisplayName, StringComparison.OrdinalIgnoreCase)) continue;
+                // A WiX bundle: its own entry has the quiet command; the packages inside it are removed with it.
+                if (app.GetValue("BundleCachePath") is null && app.GetValue("QuietUninstallString") is null) continue;
+                if (app.GetValue("QuietUninstallString") is string quiet) commands.Add(quiet);
+                else if (app.GetValue("UninstallString") is string loud) commands.Add(loud + " /quiet");
+            }
+        }
+        if (commands.Count == 0) throw new ToolchainException($"{def.Name} was not found in the installed apps of Windows. Remove it in Settings > Apps.");
+        foreach (string command in commands)
+        {
+            // "C:\...\installer.exe" /uninstall /quiet
+            string exe, args;
+            if (command.StartsWith('"')) { int end = command.IndexOf('"', 1); exe = command[1..end]; args = command[(end + 1)..].Trim(); }
+            else { int space = command.IndexOf(' '); exe = space < 0 ? command : command[..space]; args = space < 0 ? "" : command[(space + 1)..]; }
+            if (!File.Exists(exe)) continue;
+            using var p = Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true })
+                          ?? throw new ToolchainException($"{def.Name}: the uninstaller could not be started.");
+            p.WaitForExit();
+            if (p.ExitCode is not (0 or 3010 or 1605))
+                throw new ToolchainException($"{def.Name}: the uninstaller exited with code {p.ExitCode}.");
+        }
     }
 
     private static void TryDelete(string file)

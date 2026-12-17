@@ -31,6 +31,7 @@
 | `*.java` | Java | `javac` 및 `jar` |
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
+| `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
 | `*.py` | Python | .code 18 Python 컴파일러 |
 | `*.php`, `*.rb` | PHP, Ruby | `php -l` 또는 `ruby -wc`로 구문 검사 |
 
@@ -58,7 +59,7 @@
 
 | 언어 | 다른 컴퓨터에 필요한 것 |
 |---|---|
-| C, C++, Rust, Go, Zig, Dart | 없음 |
+| C, C++, Rust, Go, Zig, Swift, Dart | 없음 |
 | C#, F#, Visual Basic | .NET Desktop Runtime |
 | JavaScript (Node.js), TypeScript | Node.js |
 | Electron | Electron |
@@ -71,7 +72,7 @@
 각 언어에는 설명 안에 페이지가 있습니다.
 
 * Windows 데스크톱: [.NET SDK](code18:topic/dotnet), [MSVC Build Tools](code18:topic/msvc)
-* 네이티브 코드: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig)
+* 네이티브 코드: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig), [Swift](code18:topic/swift)
 * JavaScript 및 웹: [Node.js](code18:topic/node), [Electron](code18:topic/electron), [TypeScript](code18:topic/typescript), [Deno](code18:topic/deno), [Bun](code18:topic/bun)
 * 스크립트: [Python](code18:topic/python), [PHP](code18:topic/php), [Ruby](code18:topic/ruby)
 * Java 플랫폼: [Java](code18:topic/java), [Kotlin](code18:topic/kotlin)

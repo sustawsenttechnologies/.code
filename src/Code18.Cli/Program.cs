@@ -3,23 +3,40 @@ using Code18.Format;
 using Code18.Runtime.Core;
 using Code18.Toolchains;
 
-// c18c: .code 18 command-line tool
+// dotcode: .code 18 command-line tool
+
+// "dotcode" and ".code" run the newest version installed on this computer; "dotcode18" and ".code18" run this one.
+if (VersionSelector.Forward(args) is { } forwarded) return forwarded;
 
 if (args.Length == 0 || args[0] is "-h" or "--help" or "help")
 {
     Console.WriteLine("""
-        c18c - .code 18 compiler
+        dotcode - .code 18 compiler
 
-          c18c build <project folder | source file> [-o <out>] [--code] [--debug] [--no-source] [-v]
+          dotcode, .code          the newest .code version installed on this computer
+          dotcode18, .code18      exactly .code 18 (when a newer version is installed too)
+
+          dotcode build <project folder | source file> [-o <out>] [--code] [--debug] [--no-source] [-v]
                      Python only: [--no-shake] [--keep-docs] [--include <module>]
-          c18c run   <program.code18> [args...]
-          c18c info  <program.code18> [--dump <section>] [--verify]
+          dotcode run   <program.code18> [args...]
+          dotcode info  <program.code18> [--dump <section>] [--verify]
 
-          c18c toolchains list                 installed and available toolchains
-          c18c toolchains resolve [id|all]     latest version and download URL, no download
-          c18c toolchains install <id> [...]   download, verify and install
-          c18c toolchains remove <id>          remove a toolchain installed by .code 18
+          dotcode toolchains list                 installed and available toolchains
+          dotcode toolchains resolve [id|all]     latest version and download URL, no download
+          dotcode toolchains install <id> [...]   download, verify and install
+          dotcode toolchains remove <id>          remove a toolchain installed by .code 18
+
+          dotcode env [--cmd | --vcvars | --banner]
+                     variables for building with every installed toolchain (used by dotcodevars.cmd / dotcodevars.ps1)
+          dotcode buildtools uninstall [--quiet]  remove .code 18 Build Tools from this computer
+          dotcode --version
         """);
+    return 0;
+}
+
+if (args[0] is "--version" or "-V" or "version")
+{
+    Console.WriteLine($"dotcode {BuildTools.ProductVersion}");
     return 0;
 }
 
@@ -31,6 +48,9 @@ try
         "run" => Run(args[1..]),
         "info" => Info(args[1..]),
         "toolchains" or "tc" => Toolchains(args[1..]),
+        "env" => Env(args[1..]),
+        "buildtools" when args.Length > 1 && args[1] == "uninstall" => BuildTools.Uninstall(args[2..], Console.Out),
+        "buildtools" => Fail("buildtools: the only command is 'uninstall'."),
         "minify-dir" => MinifyDir(args[1..]),
         _ => Fail($"Unknown command '{args[0]}'."),
     };
@@ -88,7 +108,7 @@ static int Toolchains(string[] a)
         {
             if (a.Length < 2) return Fail("toolchains install: name at least one toolchain.");
             var installed = ToolchainState.Load().Select(e => e.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var defs = ToolchainCatalog.WithDependencies(a[1..], installed.Contains);
+            var defs = ToolchainCatalog.WithDependencies(a[1..], id => installed.Contains(id) || ToolchainLocator.Find(id) is not null);
             using var http = ResolveContext.CreateClient();
             var installer = new ToolchainInstaller(http);
             string last = "";
@@ -124,9 +144,58 @@ static string FormatSize(long bytes) => bytes switch
     _ => $"{bytes / 1024.0 / 1024 / 1024:0.0} GB",
 };
 
+// Environment of the .code 18 Build Tools command line: every installed toolchain on PATH (with its own variables),
+// dotcode itself first. --cmd prints NAME=VALUE lines, --vcvars the vcvars64.bat of MSVC (when the C++ tools are
+// installed), --banner the header of the command line.
+static int Env(string[] a)
+{
+    string mode = a.Length > 0 ? a[0] : "--cmd";
+    switch (mode)
+    {
+        case "--vcvars":
+            if (ToolchainLocator.FindVcVars() is { } vcvars) Console.WriteLine(vcvars);
+            return 0;
+        case "--banner":
+        {
+            string line = new('*', 76);
+            Console.WriteLine(line);
+            Console.WriteLine($"** {BuildTools.DisplayName} {BuildTools.ProductVersion}");
+            Console.WriteLine($"** Copyright (c) {DateTime.Now.Year} .code 18 Authors");
+            Console.WriteLine(line);
+            var found = ToolchainLocator.FindAll().Where(t => t.Id != BuildTools.Id).ToList();
+            if (found.Count == 0)
+            {
+                Console.WriteLine("No languages are installed yet. Add them in .code 18 Setup > Languages and tools.");
+            }
+            else
+            {
+                Console.WriteLine("Languages and tools on this command line:");
+                foreach (var t in found)
+                    Console.WriteLine($"  {ToolchainCatalog.Get(t.Id)?.Name ?? t.Id,-30} {t.Version}");
+            }
+            Console.WriteLine();
+            Console.WriteLine("Build a project:  dotcode build <folder>      Run it:  dotcode run <program.code18>      Help:  dotcode help");
+            return 0;
+        }
+        case "--cmd":
+        {
+            var ids = ToolchainLocator.FindAll().Select(t => t.Id).Where(id => id is not ("msvc" or BuildTools.Id)).ToArray();
+            var env = ToolchainEnvironment.For(ids);
+            string bin = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+            string path = env.TryGetValue("PATH", out var p) ? p : Environment.GetEnvironmentVariable("PATH") ?? "";
+            env["PATH"] = bin + Path.PathSeparator + path;
+            foreach (var (name, value) in env.OrderBy(e => e.Key, StringComparer.OrdinalIgnoreCase))
+                Console.WriteLine($"{name}={value}");
+            return 0;
+        }
+        default:
+            return Fail($"env: unknown option '{mode}'.");
+    }
+}
+
 static int Fail(string message)
 {
-    Console.Error.WriteLine("c18c: " + message);
+    Console.Error.WriteLine("dotcode: " + message);
     return 1;
 }
 

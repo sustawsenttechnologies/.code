@@ -31,7 +31,7 @@
 
   <!--
     Distribution build: `dotnet publish src\Code18.Installer -c Release` (or Publish in Visual Studio).
-    The IDE, c18c and the Redistributable are published into artifacts\stage, packed into payload.zip and embedded
+    The IDE and the Redistributable are published into artifacts\stage, packed into payload.zip and embedded
     in Setup; dist\ receives Code18Setup.exe with the legal files.
   -->
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
@@ -66,7 +66,6 @@
           Condition="!Exists('$(Code18Root)src\Code18.IDE\wwwroot\monaco\vs\loader.js')" />
     <RemoveDir Directories="$(Code18Stage)" />
     <Exec Command="dotnet publish &quot;$(Code18Root)src\Code18.IDE\Code18.IDE.csproj&quot; $(_Code18Publish) -o &quot;$(Code18Stage)IDE&quot;" />
-    <Exec Command="dotnet publish &quot;$(Code18Root)src\Code18.Cli\Code18.Cli.csproj&quot; $(_Code18Publish) -o &quot;$(Code18Stage)IDE&quot;" />
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(Code18Root)tools\gen-notices.ps1&quot; -Output &quot;$(Code18Root)THIRD-PARTY-NOTICES.txt&quot;" />
     <Copy SourceFiles="$(Code18Root)THIRD-PARTY-NOTICES.txt" DestinationFolder="$(Code18Stage)IDE" />
     <ItemGroup>

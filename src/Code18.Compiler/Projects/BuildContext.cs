@@ -111,7 +111,7 @@ public static class ProjectFiles
     public static readonly HashSet<string> ExcludedDirectories = new(StringComparer.OrdinalIgnoreCase)
     {
         ".git", ".hg", ".svn", ".vs", ".vscode", ".idea", "__pycache__", ".venv", "venv", "node_modules", "bin", "obj",
-        "target", "build", "out", "dist", "zig-out", ".zig-cache", "zig-cache", ".dart_tool", ".gradle", ".code18",
+        "target", "build", "out", "dist", "zig-out", ".zig-cache", "zig-cache", ".dart_tool", ".gradle", ".code18", ".build", ".swiftpm",
     };
 
     public static IEnumerable<string> Enumerate(string root, ISet<string>? extraExcludes = null, string pattern = "*", ISet<string>? allow = null)

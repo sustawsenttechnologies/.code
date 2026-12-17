@@ -255,6 +255,170 @@ public sealed class ZigBuilder : ProjectBuilder
     }
 }
 
+// ======================================================================== Swift
+
+public sealed partial class SwiftBuilder : ProjectBuilder
+{
+    public override string Id => "swift";
+
+    public override int Detect(string root, string? file) =>
+        File.Exists(Path.Combine(root, "Package.swift")) ? (Ext(file, ".swift") ? 150 : 115)
+        : Ext(file, ".swift") ? 85
+        : ProjectFiles.Sources(root, ".swift").Any() ? 45 : 0;
+
+    [GeneratedRegex(@"\.executable(?:Target)?\s*\(\s*name\s*:\s*""(?<name>[^""]+)""")]
+    private static partial Regex ExecutableName();
+
+    [GeneratedRegex(@"Package\s*\(\s*name\s*:\s*""(?<name>[^""]+)""")]
+    private static partial Regex PackageName();
+
+    [GeneratedRegex(@"^\s*@main\b", RegexOptions.Multiline)]
+    private static partial Regex MainAttribute();
+
+    public override async Task BuildAsync(BuildContext ctx)
+    {
+        var swift = ctx.Require("swift");
+        if (swift is null) return;
+        ctx.Manifest.Language = "Swift";
+        // PATH with the compiler and the Swift runtime, and SDKROOT (the Windows platform of the toolchain).
+        var env = new Dictionary<string, string>(ToolchainEnvironment.For("swift"), StringComparer.OrdinalIgnoreCase);
+        string exe = File.Exists(Path.Combine(ctx.Root, "Package.swift"))
+            ? await BuildPackageAsync(ctx, swift, env) ?? ""
+            : await BuildFilesAsync(ctx, swift, env) ?? "";
+        if (exe.Length == 0) return;
+
+        // Swift programs load the Swift runtime (swiftCore.dll, Foundation.dll ...): they travel with the program, so it
+        // also runs on a computer without Swift.
+        if (SwiftLayout.RuntimeBin(swift.Home, swift.Executable) is { } runtime)
+        {
+            foreach (string dll in PeImports.Closure(exe, [runtime, ctx.Staging]))
+            {
+                string target = Path.Combine(ctx.Staging, Path.GetFileName(dll));
+                if (!string.Equals(Path.GetDirectoryName(dll), ctx.Staging.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) && !File.Exists(target))
+                    File.Copy(dll, target);
+            }
+        }
+        foreach (string pattern in new[] { "*.exp", "*.lib", "*.ilk" })
+            foreach (string f in Directory.EnumerateFiles(ctx.Staging, pattern)) File.Delete(f);
+        if (!ctx.Options.Debug)
+            foreach (string f in Directory.EnumerateFiles(ctx.Staging, "*.pdb")) File.Delete(f);
+
+        ctx.Manifest.Name = Path.GetFileNameWithoutExtension(exe);
+        ctx.Manifest.Runtime = ContainerRuntimes.Native;
+        ctx.Manifest.Entry = Path.GetFileName(exe);
+        ctx.Manifest.Subsystem = "console";
+    }
+
+    /// <summary>Swift Package Manager: swift build, then the executable product and its libraries and resources.</summary>
+    private static async Task<string?> BuildPackageAsync(BuildContext ctx, InstalledToolchain swift, Dictionary<string, string> env)
+    {
+        string config = ctx.Options.Debug ? "debug" : "release";
+        // The linker step of Swift's build system fails in folders whose path has letters outside ASCII (a Windows user
+        // name such as "Paweł"). The 8.3 short form of the path avoids them; without one, the older build system is used.
+        string package = ctx.Root;
+        var extra = new List<string>();
+        if (!package.All(char.IsAscii))
+        {
+            if (ShortPath(package) is { } shortPath && shortPath.All(char.IsAscii)) package = shortPath;
+            else extra.AddRange(["--build-system", "native"]);
+        }
+        var args = new List<string> { "build", "-c", config, "--package-path", package };
+        args.AddRange(extra);
+        int code = await ctx.RunAsync(swift.Executable, args, package, env);
+        ctx.FailIfNoErrors(code, "swift build");
+        if (code != 0) return null;
+
+        // Where this build system put the products (.build\out\Products\Release-windows-x86_64 or .build\...\release).
+        var lines = new List<string>();
+        int shown = await ToolRunner.RunAsync(swift.Executable, [.. args, "--show-bin-path"], package, env, l => lines.Add(l), ctx.Cancellation);
+        string? bin = shown == 0 ? lines.Select(l => l.Trim()).LastOrDefault(l => l.Length > 0 && Directory.Exists(l)) : null;
+        if (bin is null)
+        {
+            ctx.Error("swift build finished, but its output folder (.build) was not found.");
+            return null;
+        }
+
+        string manifest = File.ReadAllText(Path.Combine(ctx.Root, "Package.swift"));
+        string? product = ExecutableName().Match(manifest) is { Success: true } m ? m.Groups["name"].Value
+            : PackageName().Match(manifest) is { Success: true } p ? p.Groups["name"].Value : null;
+        var programs = Directory.EnumerateFiles(bin, "*.exe")
+            .Where(f => !Path.GetFileName(f).Contains("PackageTests", StringComparison.OrdinalIgnoreCase)
+                        && !Path.GetFileName(f).Contains("-test-runner", StringComparison.OrdinalIgnoreCase)).ToList();
+        string? built = programs.FirstOrDefault(f => product is not null && Path.GetFileNameWithoutExtension(f).Equals(product, StringComparison.OrdinalIgnoreCase))
+                        ?? programs.OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+        if (built is null)
+        {
+            ctx.Error("The package has no executable product. Add .executableTarget(name: ...) to Package.swift.", Path.Combine(ctx.Root, "Package.swift"));
+            return null;
+        }
+        string exe = Path.Combine(ctx.Staging, Path.GetFileName(built));
+        File.Copy(built, exe, true);
+        // Libraries built from the package and the resource bundles of its targets.
+        foreach (string dll in Directory.EnumerateFiles(bin, "*.dll")) File.Copy(dll, Path.Combine(ctx.Staging, Path.GetFileName(dll)), true);
+        foreach (string resources in Directory.EnumerateDirectories(bin, "*.resources")) CopyDirectory(resources, Path.Combine(ctx.Staging, Path.GetFileName(resources)));
+        return exe;
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, EntryPoint = "GetShortPathNameW")]
+    private static extern uint GetShortPathName(string longPath, System.Text.StringBuilder shortPath, uint size);
+
+    /// <summary>The 8.3 form of an existing path, or null when the volume has no short names.</summary>
+    private static string? ShortPath(string path)
+    {
+        var buffer = new System.Text.StringBuilder(1024);
+        uint n = GetShortPathName(path, buffer, (uint)buffer.Capacity);
+        return n == 0 || n > buffer.Capacity ? null : buffer.ToString();
+    }
+
+    /// <summary>Swift files without a package: swiftc compiles all of them into one program.</summary>
+    private static async Task<string?> BuildFilesAsync(BuildContext ctx, InstalledToolchain swift, Dictionary<string, string> env)
+    {
+        var sources = ProjectFiles.Sources(ctx.Root, ".swift").ToList();
+        if (ctx.File is { } file && Ext(file, ".swift") && !sources.Contains(file, StringComparer.OrdinalIgnoreCase)) sources.Add(file);
+        if (sources.Count == 0)
+        {
+            ctx.Error("No Swift source files were found.");
+            return null;
+        }
+        bool mainFile = sources.Any(s => Path.GetFileName(s).Equals("main.swift", StringComparison.OrdinalIgnoreCase));
+        bool mainAttribute = sources.Any(s => MainAttribute().IsMatch(File.ReadAllText(s)));
+        if (!mainFile && !mainAttribute && sources.Count > 1)
+        {
+            ctx.Error("Several Swift files and none of them starts the program. Add main.swift, or mark a type with @main.");
+            return null;
+        }
+        string stem = Path.GetFileNameWithoutExtension(sources[0]);
+        string name = sources.Count == 1 && !stem.Equals("main", StringComparison.OrdinalIgnoreCase) ? stem : ctx.Name;
+        string exe = Path.Combine(ctx.Staging, name + ".exe");
+
+        string swiftc = Path.Combine(Path.GetDirectoryName(swift.Executable)!, "swiftc.exe");
+        var args = new List<string> { ctx.Options.Debug ? "-Onone" : "-O" };
+        if (ctx.Options.Debug) args.Add("-g");
+        // With @main and no main.swift, the files contain declarations only.
+        if (!mainFile && mainAttribute) args.Add("-parse-as-library");
+        args.AddRange(["-module-name", ModuleName(name), "-o", exe]);
+        args.AddRange(sources);
+        int code = await ctx.RunAsync(File.Exists(swiftc) ? swiftc : swift.Executable, args, ctx.Root, env);
+        ctx.FailIfNoErrors(code, "swiftc");
+        return code == 0 && File.Exists(exe) ? exe : null;
+    }
+
+    /// <summary>A valid Swift module name from the program name ("Hello World 2" -> "Hello_World_2").</summary>
+    private static string ModuleName(string name)
+    {
+        var chars = name.Select(c => char.IsLetterOrDigit(c) && c < 128 ? c : '_').ToArray();
+        string module = new(chars);
+        return module.Length == 0 || char.IsDigit(module[0]) ? "App" + module : module;
+    }
+
+    private static void CopyDirectory(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (string f in Directory.EnumerateFiles(from)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true);
+        foreach (string d in Directory.EnumerateDirectories(from)) CopyDirectory(d, Path.Combine(to, Path.GetFileName(d)));
+    }
+}
+
 // ======================================================================== Dart
 
 public sealed class DartBuilder : ProjectBuilder

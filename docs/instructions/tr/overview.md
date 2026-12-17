@@ -31,6 +31,7 @@ Derleme sırasında .code 18 proje klasöründeki dosyalara bakar ve bir derleyi
 | `*.java` | Java | `javac` ve `jar` |
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
+| `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
 | `*.py` | Python | .code 18 Python derleyicisi |
 | `*.php`, `*.rb` | PHP, Ruby | `php -l` veya `ruby -wc` ile sözdizimi denetimi |
 
@@ -58,7 +59,7 @@ Derleyici hataları ve uyarıları **Hata Listesi**'nde görünür. Satıra gitm
 
 | Dil | Diğer bilgisayarın gereksinimi |
 |---|---|
-| C, C++, Rust, Go, Zig, Dart | Hiçbir şey |
+| C, C++, Rust, Go, Zig, Swift, Dart | Hiçbir şey |
 | C#, F#, Visual Basic | .NET Desktop Runtime |
 | JavaScript (Node.js), TypeScript | Node.js |
 | Electron | Electron |
@@ -71,7 +72,7 @@ Derleyici hataları ve uyarıları **Hata Listesi**'nde görünür. Satıra gitm
 Her dilin Yönergeler içinde bir sayfası vardır:
 
 * Windows masaüstü: [.NET SDK](code18:topic/dotnet), [MSVC Build Tools](code18:topic/msvc)
-* Yerel kod: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig)
+* Yerel kod: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig), [Swift](code18:topic/swift)
 * JavaScript ve web: [Node.js](code18:topic/node), [Electron](code18:topic/electron), [TypeScript](code18:topic/typescript), [Deno](code18:topic/deno), [Bun](code18:topic/bun)
 * Betik: [Python](code18:topic/python), [PHP](code18:topic/php), [Ruby](code18:topic/ruby)
 * Java platformu: [Java](code18:topic/java), [Kotlin](code18:topic/kotlin)

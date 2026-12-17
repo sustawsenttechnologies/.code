@@ -31,6 +31,7 @@ Durante la compilazione .code 18 esamina i file nella cartella del progetto e sc
 | `*.java` | Java | `javac` e `jar` |
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
+| `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
 | `*.py` | Python | compilatore Python di .code 18 |
 | `*.php`, `*.rb` | PHP, Ruby | controllo della sintassi con `php -l` o `ruby -wc` |
 
@@ -58,7 +59,7 @@ Invia il file `.code` o `.code18`. Sull'altro computer installa il .code 18 Redi
 
 | Linguaggio | Cosa serve all'altro computer |
 |---|---|
-| C, C++, Rust, Go, Zig, Dart | Niente |
+| C, C++, Rust, Go, Zig, Swift, Dart | Niente |
 | C#, F#, Visual Basic | .NET Desktop Runtime |
 | JavaScript (Node.js), TypeScript | Node.js |
 | Electron | Electron |
@@ -71,7 +72,7 @@ Invia il file `.code` o `.code18`. Sull'altro computer installa il .code 18 Redi
 Ogni linguaggio ha una pagina in Istruzioni:
 
 * Desktop Windows: [.NET SDK](code18:topic/dotnet), [MSVC Build Tools](code18:topic/msvc)
-* Codice nativo: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig)
+* Codice nativo: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig), [Swift](code18:topic/swift)
 * JavaScript e web: [Node.js](code18:topic/node), [Electron](code18:topic/electron), [TypeScript](code18:topic/typescript), [Deno](code18:topic/deno), [Bun](code18:topic/bun)
 * Scripting: [Python](code18:topic/python), [PHP](code18:topic/php), [Ruby](code18:topic/ruby)
 * Piattaforma Java: [Java](code18:topic/java), [Kotlin](code18:topic/kotlin)

@@ -1,6 +1,6 @@
 # MSVC Build Tools
 
-MSVC to kompilator C i C++, konsolidator i Windows SDK firmy Microsoft. .code 18 używa go do kompilowania programów w C i C++, w tym aplikacji Win32. Rust również korzysta z konsolidatora MSVC, gdy jest zainstalowany.
+MSVC to kompilator C i C++, konsolidator i Windows SDK firmy Microsoft. .code 18 używa go do kompilowania programów w C i C++, w tym aplikacji Win32. Rust również korzysta z konsolidatora MSVC, gdy jest zainstalowany, a [Swift](code18:topic/swift) potrzebuje go do łączenia swoich programów.
 
 | | |
 |---|---|

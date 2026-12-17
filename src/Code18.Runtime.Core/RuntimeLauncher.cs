@@ -64,7 +64,9 @@ public static class RuntimeLauncher
             case ContainerRuntimes.Java:
                 exe = Path.Combine(tool!.Home, "bin", "java.exe");
                 if (!File.Exists(exe)) exe = tool.Executable;
-                leading.AddRange(["-jar", entry]);
+                // UTF-8 console output as java options of this run: through JAVA_TOOL_OPTIONS the JVM would print
+                // "Picked up JAVA_TOOL_OPTIONS: ..." in front of every program's output.
+                leading.AddRange(["-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "-jar", entry]);
                 break;
             case ContainerRuntimes.Node or ContainerRuntimes.Php or ContainerRuntimes.Ruby:
                 exe = tool!.Executable;

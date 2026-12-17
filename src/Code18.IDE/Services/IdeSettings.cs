@@ -25,6 +25,10 @@ public sealed class IdeSettings
     public bool AutoSave { get; set; }
     public bool RestoreSession { get; set; } = true;
     public int FontSize { get; set; } = 14;
+    /// <summary>Local History: keep a version of a file at every save, for this many days, up to this many megabytes.</summary>
+    public bool LocalHistory { get; set; } = true;
+    public int HistoryDays { get; set; } = 30;
+    public int HistoryMegabytes { get; set; } = 250;
     /// <summary>Files open when the IDE was closed (with <see cref="RestoreSession"/>).</summary>
     public List<string> OpenFiles { get; set; } = [];
     public string? OpenFolder { get; set; }

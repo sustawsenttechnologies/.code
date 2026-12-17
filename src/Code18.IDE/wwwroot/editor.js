@@ -7,11 +7,14 @@
     const MONACO_VERSION = '0.52.2';
     const params = new URLSearchParams(location.search);
     const useCdn = params.get('cdn') === '1';
+    // ?diff=1: a read-only side-by-side comparison (Local History) instead of the editor.
+    const diffMode = params.get('diff') === '1';
     const base = useCdn ? `https://cdn.jsdelivr.net/npm/monaco-editor@${MONACO_VERSION}/min` : './monaco';
     const host = window.chrome && window.chrome.webview;
     const post = (msg) => host && host.postMessage(msg);
 
     let editor = null;
+    let diffEditor = null;
     let savedVersion = 0;
     let lastDirty = false;
     const pending = [];
@@ -28,6 +31,32 @@
             editor.setScrollTop(0);
         },
         getText() { return editor ? editor.getModel().getValue() : ''; },
+        // Replaces the whole text as one edit, so Ctrl+Z brings the previous text back (Local History > Restore).
+        replaceAll(text) {
+            if (!editor) return;
+            const model = editor.getModel();
+            editor.pushUndoStop();
+            editor.executeEdits('code18', [{ range: model.getFullModelRange(), text }]);
+            editor.pushUndoStop();
+        },
+        // Diff mode: original (left) and modified (right) text.
+        setDiff(original, modified, language) {
+            if (!diffEditor) { pending.push(() => window.code18.setDiff(original, modified, language)); return; }
+            const old = diffEditor.getModel();
+            diffEditor.setModel({
+                original: monaco.editor.createModel(original, language || 'plaintext'),
+                modified: monaco.editor.createModel(modified, language || 'plaintext'),
+            });
+            if (old) { old.original.dispose(); old.modified.dispose(); }
+        },
+        setDiffOptions(o) {
+            if (!diffEditor) { pending.push(() => window.code18.setDiffOptions(o)); return; }
+            diffEditor.updateOptions({
+                renderSideBySide: !!o.sideBySide,
+                hideUnchangedRegions: { enabled: !!o.onlyChanges, contextLineCount: 3, minimumLineCount: 3, revealLineCount: 20 },
+            });
+        },
+        goToDiff(next) { if (diffEditor) { diffEditor.goToDiff(next ? 'next' : 'previous'); } },
         getSelection() { return editor ? editor.getModel().getValueInRange(editor.getSelection()) : ''; },
         markSaved() { if (editor) { savedVersion = editor.getModel().getAlternativeVersionId(); reportDirty(); } },
         setLanguage(language) { if (editor) monaco.editor.setModelLanguage(editor.getModel(), language); },
@@ -117,6 +146,7 @@
     function init() {
         defineThemes();
         registerPython();
+        if (diffMode) { initDiff(); return; }
 
         editor = monaco.editor.create(document.getElementById('editor'), {
             value: '',
@@ -183,6 +213,38 @@
             post({ type: 'contextmenu' });
         });
 
+        document.getElementById('loading').remove();
+        pending.splice(0).forEach((f) => f());
+        post({ type: 'ready', cdn: useCdn, version: MONACO_VERSION });
+    }
+
+    function initDiff() {
+        diffEditor = monaco.editor.createDiffEditor(document.getElementById('editor'), {
+            theme: document.body.classList.contains('light') ? 'code18-light' : 'code18-dark',
+            automaticLayout: true,
+            readOnly: true,
+            originalEditable: false,
+            renderSideBySide: true,
+            enableSplitViewResizing: true,
+            ignoreTrimWhitespace: false,
+            renderIndicators: true,
+            renderOverviewRuler: true,
+            fontFamily: "'Cascadia Mono', Consolas, 'Courier New', monospace",
+            fontSize: 13,
+            fontLigatures: false,
+            minimap: { enabled: false },
+            scrollBeyondLastLine: false,
+            smoothScrolling: true,
+            contextmenu: false,
+            renderLineHighlight: 'none',
+            stickyScroll: { enabled: false },
+        });
+        // Theme calls and other helpers work on the right (newer) side.
+        editor = diffEditor.getModifiedEditor();
+        diffEditor.onDidUpdateDiff(() => {
+            const changes = diffEditor.getLineChanges() || [];
+            post({ type: 'diff', changes: changes.length });
+        });
         document.getElementById('loading').remove();
         pending.splice(0).forEach((f) => f());
         post({ type: 'ready', cdn: useCdn, version: MONACO_VERSION });

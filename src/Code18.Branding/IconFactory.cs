@@ -20,6 +20,8 @@ public enum Code18Icon
     Setup,
     /// <summary>Document icon for .txt18 text files (the .code 18 text format).</summary>
     Txt18File,
+    /// <summary>.code 18 Build Tools: the mark with a second slash, in orange.</summary>
+    BuildTools,
 }
 
 /// <summary>
@@ -38,11 +40,12 @@ public static class IconFactory
         [Code18Icon.Code18File] = "code18.ico",
         [Code18Icon.Setup] = "setup.ico",
         [Code18Icon.Txt18File] = "txt18.ico",
+        [Code18Icon.BuildTools] = "buildtools.ico",
     };
 
     /// <summary>Language logos that get a source-file icon (file name: source-&lt;key&gt;.ico).</summary>
     public static readonly string[] SourceLogos =
-        new[] { "python", "csharp", "fsharp", "vb", "c", "cplusplus", "rust", "go", "zig", "javascript", "typescript", "java", "kotlin", "php", "ruby", "dart", "visualstudio" }
+        new[] { "python", "csharp", "fsharp", "vb", "c", "cplusplus", "rust", "go", "zig", "javascript", "typescript", "java", "kotlin", "php", "ruby", "dart", "swift", "visualstudio" }
             .Concat(DevFileTypes.Logos.Select(l => l.Logo)).Distinct().ToArray();
 
     public static string SourceIconName(string logoKey) => $"source-{logoKey}.ico";
@@ -143,6 +146,7 @@ public static class IconFactory
                 case Code18Icon.Code18File: DrawDocument(dc, detailed, ".code18", code18: true); break;
                 // The extension sits in the corner plate where other source files show their language logo.
                 case Code18Icon.Txt18File: DrawSourcePage(dc, detailed, null, ShellIntegration.TextExtension); break;
+                case Code18Icon.BuildTools: DrawBuildToolsMark(dc); break;
             }
             dc.Pop();
         }
@@ -172,6 +176,26 @@ public static class IconFactory
         Fill(dc, "M9.25,14 H12 L15,2 H12.25 Z", Span(14, 2, ("#FF0D3A94", 0), ("#FF1F68D6", 0.55), ("#FF3A93F5", 1)));
         Fill(dc, "M1,8 H4.5 L10.5,14 H7 Z", Span(8, 14, ("#FF1A5CC8", 0), ("#FF2676E2", 1)));
         Fill(dc, "M7,2 H10.5 L4.5,8 H1 Z", Span(2, 8, ("#FF4FA8FF", 0), ("#FF3189F0", 1)));
+    }
+
+    /// <summary>
+    /// The .code 18 Build Tools mark: the .code 18 ribbon "&lt;/" with a second slash next to the first, "&lt;//", in
+    /// orange. The parts keep the shading of the blue mark: the slashes run dark at the bottom to light at the top,
+    /// the upper arm is the lightest part and the lower arm sits in its shade. Drawn on a wider grid (1..18.6) and
+    /// scaled into the 16-unit square, centred.
+    /// </summary>
+    private static void DrawBuildToolsMark(DrawingContext dc)
+    {
+        const double k = 14.6 / 17.6;
+        dc.PushTransform(new TransformGroup
+        {
+            Children = { new ScaleTransform(k, k), new TranslateTransform(0.7 - 1 * k, 8 - 8 * k) },
+        });
+        Fill(dc, "M12.85,14 H15.6 L18.6,2 H15.85 Z", Span(14, 2, ("#FF8A3304", 0), ("#FFD9650C", 0.55), ("#FFFFA24A", 1)));
+        Fill(dc, "M9.25,14 H12 L15,2 H12.25 Z", Span(14, 2, ("#FFA2410A", 0), ("#FFEA7716", 0.55), ("#FFFFB25E", 1)));
+        Fill(dc, "M1,8 H4.5 L10.5,14 H7 Z", Span(8, 14, ("#FFDC6A10", 0), ("#FFF28423", 1)));
+        Fill(dc, "M7,2 H10.5 L4.5,8 H1 Z", Span(2, 8, ("#FFFFBE6E", 0), ("#FFF99A3A", 1)));
+        dc.Pop();
     }
 
     /// <summary>Page with the .code 18 mark; the language logo sits on a white glass plate in the lower right corner.</summary>

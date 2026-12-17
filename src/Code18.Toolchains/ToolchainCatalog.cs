@@ -12,6 +12,16 @@ public static class ToolchainCatalog
 
     public static IReadOnlyList<ToolchainDef> All { get; } =
     [
+        // ------------------------------------------------------------------ .code 18
+        new()
+        {
+            Id = BuildTools.Id, Name = BuildTools.DisplayName, Logo = "code18-buildtools", Group = ToolchainGroup.Code18, Publisher = BuildTools.Publisher,
+            Languages = ["dotcode", "Command line", "CI"], License = "MIT",
+            Homepage = "https://github.com/sustawsenttechnologies/.code", DownloadBytes = 33 * MB, DiskBytes = 75 * MB,
+            Kind = InstallKind.Code18BuildTools, SystemWide = true, NeedsElevation = true, MainExecutable = @"bin\dotcode.exe",
+            Resolve = BuildTools.ResolveAsync,
+        },
+
         // ------------------------------------------------------------------ desktop / Windows
         new()
         {
@@ -66,6 +76,17 @@ public static class ToolchainCatalog
             Homepage = "https://go.dev", DownloadBytes = 80 * MB, DiskBytes = 260 * MB,
             Kind = InstallKind.Zip, MainExecutable = @"bin\go.exe", VersionArguments = ["version"],
             Resolve = ResolveGo,
+        },
+        new()
+        {
+            Id = "swift", Name = "Swift", Logo = "swift", Group = ToolchainGroup.Native, Publisher = "Swift.org · Apple",
+            Languages = ["Swift", "Swift Package Manager", "Foundation"], License = "Apache-2.0",
+            Homepage = "https://www.swift.org", DownloadBytes = 2000 * MB, DiskBytes = 5 * GB,
+            Kind = InstallKind.UserBundle, MainExecutable = @"usr\bin\swift.exe", Requires = ["msvc"],
+            // Swift's own installer: for this user only, into %LOCALAPPDATA%\Programs\Swift, no restart.
+            InstallerArgs = ["/quiet", "/norestart"], SuccessExitCodes = [0, 3010],
+            UninstallDisplayName = "Swift Developer Toolkit",
+            Resolve = ResolveSwift,
         },
         new()
         {
@@ -191,19 +212,23 @@ public static class ToolchainCatalog
 
     public static ToolchainDef? Get(string id) => All.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Adds missing dependencies and orders the list so requirements are installed first.</summary>
+    /// <summary>
+    /// Adds missing dependencies and orders the list so requirements are installed first, also when a requirement
+    /// is on the computer already and was selected again to reinstall it.
+    /// </summary>
     public static List<ToolchainDef> WithDependencies(IEnumerable<string> ids, Func<string, bool>? alreadyInstalled = null)
     {
+        var requested = new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
         var result = new List<ToolchainDef>();
         void Add(string id)
         {
             var def = Get(id) ?? throw new ToolchainException($"Unknown toolchain '{id}'.");
             if (result.Contains(def)) return;
             foreach (var dep in def.Requires)
-                if (alreadyInstalled?.Invoke(dep) != true) Add(dep);
+                if (requested.Contains(dep) || alreadyInstalled?.Invoke(dep) != true) Add(dep);
             result.Add(def);
         }
-        foreach (var id in ids) Add(id);
+        foreach (var id in requested) Add(id);
         return result;
     }
 
@@ -219,12 +244,22 @@ public static class ToolchainCatalog
             .FirstOrDefault() ?? throw new ToolchainException("No supported .NET LTS channel was found.");
         using var releases = await c.JsonAsync(channel);
         var latest = releases.RootElement.GetProperty("releases")[0];
-        var part = latest.GetProperty(sdk ? "sdk" : "windowsdesktop");
-        string wanted = sdk ? "dotnet-sdk-win-x64.zip" : "windowsdesktop-runtime-win-x64.zip";
-        var file = part.GetProperty("files").EnumerateArray().FirstOrDefault(f => f.GetProperty("name").GetString() == wanted);
+        if (sdk) return DotnetFile(latest, "sdk", "dotnet-sdk-win-x64.zip");
+        // The Desktop Runtime archive holds only Microsoft.WindowsDesktop.App; dotnet.exe, hostfxr and
+        // Microsoft.NETCore.App come in the .NET Runtime archive of the same release, extracted into the same folder.
+        return DotnetFile(latest, "windowsdesktop", "windowsdesktop-runtime-win-x64.zip") with
+        {
+            Extras = [DotnetFile(latest, "runtime", "dotnet-runtime-win-x64.zip")],
+        };
+    }
+
+    private static ResolvedPackage DotnetFile(JsonElement release, string part, string wanted)
+    {
+        var section = release.GetProperty(part);
+        var file = section.GetProperty("files").EnumerateArray().FirstOrDefault(f => f.GetProperty("name").GetString() == wanted);
         if (file.ValueKind != JsonValueKind.Object) throw new ToolchainException($".NET release has no {wanted}.");
         string url = file.GetProperty("url").GetString()!;
-        return new ResolvedPackage(part.GetProperty("version").GetString()!, new Uri(url), Path.GetFileName(new Uri(url).LocalPath),
+        return new ResolvedPackage(section.GetProperty("version").GetString()!, new Uri(url), Path.GetFileName(new Uri(url).LocalPath),
             null, HashKind.Sha512Hex, file.GetProperty("hash").GetString());
     }
 
@@ -251,7 +286,7 @@ public static class ToolchainCatalog
     {
         var rel = await c.GitHubLatestAsync("mstorsjo/llvm-mingw");
         var asset = ResolveContext.Asset(rel, n => n.EndsWith("-ucrt-x86_64.zip", StringComparison.Ordinal), "UCRT x86_64");
-        return new ResolvedPackage(rel.Tag, new Uri(asset.Url), asset.Name, asset.Size);
+        return new ResolvedPackage(rel.Tag, new Uri(asset.Url), asset.Name, asset.Size > 0 ? asset.Size : null);
     }
 
     private static async Task<ResolvedPackage> ResolveGo(ResolveContext c)
@@ -277,6 +312,22 @@ public static class ToolchainCatalog
             long.TryParse(element.GetProperty("size").ToString(), out long size) ? size : null, HashKind.Sha256Hex, element.GetProperty("shasum").GetString());
     }
 
+    private static async Task<ResolvedPackage> ResolveSwift(ResolveContext c)
+    {
+        // swift.org's own list of releases, oldest first; the newest one with a Windows x64 toolchain is installed.
+        using var doc = await c.JsonAsync("https://www.swift.org/api/v1/install/releases.json");
+        var release = doc.RootElement.EnumerateArray().Reverse().FirstOrDefault(r =>
+            r.TryGetProperty("platforms", out var platforms) && platforms.EnumerateArray().Any(p =>
+                p.GetProperty("platform").GetString() == "Windows" &&
+                p.TryGetProperty("archs", out var archs) && archs.EnumerateArray().Any(a => a.GetString() == "x86_64")));
+        if (release.ValueKind != JsonValueKind.Object) throw new ToolchainException("swift.org lists no Swift release for Windows.");
+        string tag = release.GetProperty("tag").GetString()!;                   // swift-6.4.3-RELEASE
+        string version = release.GetProperty("name").GetString()!;               // 6.4.3
+        string name = tag + "-windows10.exe";
+        var url = new Uri($"https://download.swift.org/{tag.ToLowerInvariant()}/windows10/{tag}/{name}");
+        return new ResolvedPackage(version, url, name);
+    }
+
     private static async Task<ResolvedPackage> ResolveNode(ResolveContext c)
     {
         using var doc = await c.JsonAsync("https://nodejs.org/dist/index.json");
@@ -296,7 +347,7 @@ public static class ToolchainCatalog
         var asset = ResolveContext.Asset(rel, n => n == $"electron-{rel.Tag}-win32-x64.zip", "Windows x64");
         var sums = rel.Assets.FirstOrDefault(a => a.Name == "SHASUMS256.txt");
         string? sha = sums is null ? null : await c.Sha256FromFileAsync(sums.Url, asset.Name);
-        return new ResolvedPackage(rel.Tag.TrimStart('v'), new Uri(asset.Url), asset.Name, asset.Size, sha is null ? HashKind.None : HashKind.Sha256Hex, sha);
+        return new ResolvedPackage(rel.Tag.TrimStart('v'), new Uri(asset.Url), asset.Name, asset.Size > 0 ? asset.Size : null, sha is null ? HashKind.None : HashKind.Sha256Hex, sha);
     }
 
     private static async Task<ResolvedPackage> ResolveTypeScript(ResolveContext c)
@@ -366,6 +417,6 @@ public static class ToolchainCatalog
         if (checksumAsset is not null && rel.Assets.FirstOrDefault(a => a.Name == checksumAsset(asset.Name)) is { } sums)
             sha = await c.Sha256FromFileAsync(sums.Url, asset.Name);
         string version = rel.Tag.Split('-').Select(p => p.TrimStart('v')).FirstOrDefault(p => p.Length > 0 && char.IsDigit(p[0])) ?? rel.Tag;
-        return new ResolvedPackage(version, new Uri(asset.Url), asset.Name, asset.Size, sha is null ? HashKind.None : HashKind.Sha256Hex, sha);
+        return new ResolvedPackage(version, new Uri(asset.Url), asset.Name, asset.Size > 0 ? asset.Size : null, sha is null ? HashKind.None : HashKind.Sha256Hex, sha);
     }
 }

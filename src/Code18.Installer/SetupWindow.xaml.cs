@@ -352,13 +352,18 @@ public partial class SetupWindow : Window
 
     private InstalledProduct? _updateTarget;
     private UpdateRelease? _release;
+    private UpdateOffer? _offer;
 
-    /// <summary>Asks GitHub for the latest release; shows what is new, or that .code 18 is up to date.</summary>
+    /// <summary>
+    /// Asks GitHub for the latest release and a newer pre-release; shows what is new, or that .code 18 is up to date.
+    /// The newest is shown first; a pre-release is marked as such and can be swapped for the regular version.
+    /// </summary>
     private void StartUpdate(InstalledProduct existing)
     {
         Loc.ApplySavedOrSystem();
         _updateTarget = existing;
         _release = null;
+        _offer = null;
         HeroSubtitle.Text = Loc.T("setup.upd.hero");
         SubStatusText.Text = Loc.T("setup.upd.subtitle", existing.Version);
         var progress = Reporter();
@@ -366,19 +371,45 @@ public partial class SetupWindow : Window
         {
             using var http = UpdateFeed.CreateClient();
             progress.Report(new(0.3, Loc.T("setup.upd.searching"), Loc.T("setup.upd.source", UpdateFeed.Repository)));
-            _release = UpdateFeed.FindNewerAsync(http, existing.Version, CancellationToken.None).GetAwaiter().GetResult();
+            _offer = UpdateFeed.FindUpdatesAsync(http, existing.Version, CancellationToken.None).GetAwaiter().GetResult();
+            _release = _offer.Newest;
         }, () =>
         {
-            if (_release is not { } r) { ShowResult(ResultKind.UpToDate); return; }
-            UpdSubtitle.Text = Loc.T("setup.upd.available.subtitle", r.Version.ToString(3));
-            UpdOld.Text = existing.Version;
-            UpdNew.Text = r.Version.ToString(3);
-            UpdMeta.Text = (r.Published is { } p ? Loc.T("setup.upd.published", p.LocalDateTime.ToString("d MMMM yyyy", Loc.Culture)) + Environment.NewLine : "")
-                           + Loc.T("setup.upd.size", Loc.Size(r.Size));
-            UpdNotes.Text = r.Notes.Length > 0 ? r.Notes : Loc.T("setup.upd.noNotes");
-            UpdSource.Text = Loc.T("setup.upd.source", UpdateFeed.Repository);
+            if (_release is null) { ShowResult(ResultKind.UpToDate); return; }
+            ShowRelease(_release);
             ShowPage(Page.Update);
         });
+    }
+
+    /// <summary>Fills the update page with one release: a regular one, or a pre-release with its notice.</summary>
+    private void ShowRelease(UpdateRelease r)
+    {
+        if (_updateTarget is not { } existing) return;
+        _release = r;
+        string v = r.Version.ToString(3);
+        UpdTitle.Text = Loc.T(r.PreRelease ? "setup.upd.pre.title" : "setup.upd.available.title");
+        UpdSubtitle.Text = Loc.T(r.PreRelease ? "setup.upd.pre.subtitle" : "setup.upd.available.subtitle", v);
+        UpdOld.Text = existing.Version;
+        UpdNew.Text = v;
+        UpdPreBadge.Visibility = r.PreRelease ? Visibility.Visible : Visibility.Collapsed;
+        UpdMeta.Text = (r.Published is { } p ? Loc.T("setup.upd.published", p.LocalDateTime.ToString("d MMMM yyyy", Loc.Culture)) + Environment.NewLine : "")
+                       + Loc.T("setup.upd.size", Loc.Size(r.Size));
+        UpdNotes.Text = r.Notes.Length > 0 ? r.Notes : Loc.T("setup.upd.noNotes");
+        UpdSource.Text = Loc.T("setup.upd.source", UpdateFeed.Repository);
+        UpdNowButton.Content = Loc.T(r.PreRelease ? "setup.upd.pre.install" : "setup.upd.now");
+
+        // The other choice, when there is one: the regular version instead of the pre-release, or back.
+        var other = r.PreRelease ? _offer?.Stable : _offer?.PreRelease;
+        UpdPreNotice.Visibility = r.PreRelease ? Visibility.Visible : Visibility.Collapsed;
+        UpdSwitchLine.Visibility = other is null ? Visibility.Collapsed : Visibility.Visible;
+        if (other is not null)
+            UpdSwitchText.Text = Loc.T(r.PreRelease ? "setup.upd.pre.useStable" : "setup.upd.pre.usePre", other.Version.ToString(3));
+    }
+
+    private void UpdSwitch_Click(object sender, RoutedEventArgs e)
+    {
+        var other = _release?.PreRelease == true ? _offer?.Stable : _offer?.PreRelease;
+        if (other is not null) ShowRelease(other);
     }
 
     /// <summary>Downloads the newer Setup (size and SHA-256 checked); it replaces this window and installs in place.</summary>
@@ -829,10 +860,15 @@ public partial class SetupWindow : Window
             var preselect = new HashSet<string>(_options.Components.Concat(_options.Select), StringComparer.OrdinalIgnoreCase);
             _components = found.Select(x => new ComponentItem(x.d, x.Item2)).ToList();
             foreach (var c in _components)
+                c.Requirements = c.Definition.Requires.Select(r => _components.FirstOrDefault(o => o.Definition.Id == r)).OfType<ComponentItem>().ToList();
+            foreach (var c in _components)
             {
                 if (c.CanSelect && preselect.Contains(c.Definition.Id)) c.IsChecked = true;
                 c.CheckedChanged += OnComponentChecked;
             }
+            // A preselected toolchain (/select swift) brings what it needs, as a click on its card does.
+            foreach (var c in _components.Where(c => c.IsChecked).ToList()) SelectRequirements(c);
+            foreach (var c in _components) c.RefreshRequirement();
             _groups = _components.GroupBy(c => c.Definition.Group)
                 .Select(g => new ComponentGroup(GroupKey(g.Key), g.ToList())).ToList();
             GroupList.ItemsSource = _groups;
@@ -843,6 +879,7 @@ public partial class SetupWindow : Window
 
     private static string GroupKey(ToolchainGroup g) => g switch
     {
+        ToolchainGroup.Code18 => "group.code18",
         ToolchainGroup.Desktop => "group.desktop",
         ToolchainGroup.Native => "group.native",
         ToolchainGroup.Web => "group.web",
@@ -874,13 +911,40 @@ public partial class SetupWindow : Window
         _updatingChecks = true;
         try
         {
-            // Selecting Kotlin selects the JDK it needs (unless one is installed already).
             if (item.IsChecked)
-                foreach (string dep in item.Definition.Requires)
-                    if (_components.FirstOrDefault(c => c.Definition.Id == dep) is { CanSelect: true, IsInstalled: false } d) d.IsChecked = true;
+            {
+                SelectRequirements(item);
+            }
+            else
+            {
+                // Without a missing requirement a toolchain cannot be installed: clearing MSVC Build Tools clears
+                // Swift too when MSVC is not on this computer, and so on down the chain.
+                var pending = new Queue<ComponentItem>([item]);
+                while (pending.TryDequeue(out var cleared))
+                    foreach (var dependent in _components.Where(c => c.IsChecked && c.Requirements.Contains(cleared) && !cleared.IsInstalled))
+                    {
+                        dependent.IsChecked = false;
+                        pending.Enqueue(dependent);
+                    }
+            }
         }
         finally { _updatingChecks = false; }
+        foreach (var c in _components) c.RefreshRequirement();
         UpdateComponentsSummary();
+    }
+
+    /// <summary>
+    /// Selecting Swift selects MSVC Build Tools, Kotlin the JDK, TypeScript Node.js, when they are not on this computer
+    /// yet (also requirements of requirements). They are installed first, then the toolchains that need them.
+    /// </summary>
+    private static void SelectRequirements(ComponentItem item)
+    {
+        foreach (var dep in item.Requirements)
+            if (dep is { CanSelect: true, IsInstalled: false, IsChecked: false })
+            {
+                dep.IsChecked = true;
+                SelectRequirements(dep);
+            }
     }
 
     private void UpdateComponentsSummary()

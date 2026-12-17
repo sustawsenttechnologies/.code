@@ -46,7 +46,7 @@ public partial class SettingsWindow : Window
 
     private void ShowPage(FrameworkElement page)
     {
-        foreach (var p in new FrameworkElement[] { ProductPage, LicensesPage, AboutPage, LanguagePage, ThemesPage, UpdatesPage }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var p in new FrameworkElement[] { ProductPage, LicensesPage, AboutPage, LanguagePage, ThemesPage, UpdatesPage, HistoryPage }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ---------------------------------------------------------------- themes
@@ -78,7 +78,78 @@ public partial class SettingsWindow : Window
         if (sender == NavLanguage) { FillLanguage(); ShowPage(LanguagePage); }
         else if (sender == NavThemes) { FillThemes(); ShowPage(ThemesPage); }
         else if (sender == NavUpdates) { FillUpdates(); ShowPage(UpdatesPage); }
+        else if (sender == NavHistory) { FillHistory(); ShowPage(HistoryPage); }
         else ShowPage(ProductPage);
+    }
+
+    // ---------------------------------------------------------------- Local History
+
+    private bool _fillingHistory;
+
+    private void FillHistory()
+    {
+        var s = (Owner as MainWindow)?.Settings ?? new Services.IdeSettings();
+        _fillingHistory = true;
+        HistEnabled.IsChecked = s.LocalHistory;
+        foreach (RadioButton r in HistDays.Children)
+        {
+            int days = int.Parse(r.Uid);
+            r.Content = days == 365 ? Loc.T("set.hist.year") : Loc.T("set.hist.days", days);
+            r.IsChecked = days == s.HistoryDays;
+        }
+        foreach (RadioButton r in HistSize.Children) r.IsChecked = int.Parse(r.Uid) == s.HistoryMegabytes;
+        _fillingHistory = false;
+        _ = FillHistoryFactsAsync();
+    }
+
+    private async Task FillHistoryFactsAsync()
+    {
+        HistFacts.ItemsSource = new List<Fact> { new(Loc.T("set.hist.fact.folder"), Services.LocalHistory.Root) };
+        var (files, versions, bytes) = await Task.Run(Services.LocalHistory.Stats);
+        HistFacts.ItemsSource = new List<Fact>
+        {
+            new(Loc.T("set.hist.fact.folder"), Services.LocalHistory.Root),
+            new(Loc.T("set.hist.fact.files"), files.ToString("N0", Loc.Culture)),
+            new(Loc.T("set.hist.fact.versions"), versions.ToString("N0", Loc.Culture)),
+            new(Loc.T("set.hist.fact.size"), bytes < 1048576 ? (bytes / 1024.0).ToString("0.#", Loc.Culture) + " KB" : (bytes / 1048576.0).ToString("0.#", Loc.Culture) + " MB"),
+        };
+    }
+
+    private void SaveHistory(Action<Services.IdeSettings> change)
+    {
+        if (_fillingHistory || Owner is not MainWindow main) return;
+        change(main.Settings);
+        main.Settings.Save();
+        main.ApplyHistorySettings();
+    }
+
+    private void HistEnabled_Click(object sender, RoutedEventArgs e) => SaveHistory(s => s.LocalHistory = HistEnabled.IsChecked == true);
+
+    private void HistDays_Checked(object sender, RoutedEventArgs e)
+    {
+        if (sender is RadioButton r) SaveHistory(s => s.HistoryDays = int.Parse(r.Uid));
+    }
+
+    private void HistSize_Checked(object sender, RoutedEventArgs e)
+    {
+        if (sender is RadioButton r) SaveHistory(s => s.HistoryMegabytes = int.Parse(r.Uid));
+    }
+
+    private void HistOpen_Click(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(Services.LocalHistory.Root);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{Services.LocalHistory.Root}\"") { UseShellExecute = true })?.Dispose();
+    }
+
+    private async void HistClear_Click(object sender, RoutedEventArgs e)
+    {
+        if (GlassMessageBox.Show(this, Loc.T("set.hist.clear.ask"), Loc.T("set.nav.history"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        try { await Task.Run(Services.LocalHistory.Clear); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            GlassMessageBox.Show(this, ex.Message, Loc.T("set.nav.history"), MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        await FillHistoryFactsAsync();
     }
 
     // ---------------------------------------------------------------- language

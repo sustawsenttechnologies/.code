@@ -39,14 +39,20 @@ public sealed class ComponentItem : Observable
     public string Description => Loc.T(Definition.DescriptionKey);
     public bool IsInstalled => Installed is not null;
 
-    /// <summary>Toolchains installed by .code 18 cannot be selected again; ones found elsewhere on the system can.</summary>
-    public bool CanSelect => Installed is not { Managed: true };
+    /// <summary>
+    /// An installed toolchain cannot be selected again, also one installed outside .code 18 (MSVC Build Tools always
+    /// come from the Visual Studio Installer): the card shows it as installed, like every other installed toolchain.
+    /// </summary>
+    public bool CanSelect => Installed is null;
 
     private static readonly Brush InstalledBrush = Frozen(Color.FromRgb(0x2E, 0x7D, 0x32));
     private static readonly Brush MutedBrush = Frozen(Color.FromRgb(0x6B, 0x7A, 0x8C));
     public Brush VersionBrush => IsInstalled ? InstalledBrush : MutedBrush;
 
     public System.Windows.Visibility NoteVisibility => Note is null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+
+    private static readonly Brush WarningBrush = Frozen(Color.FromRgb(0x8A, 0x6A, 0x1F));
+    private static readonly Brush OrderBrush = Frozen(Color.FromRgb(0x1C, 0x6F, 0xB5));
 
     private static Brush Frozen(Color c)
     {
@@ -80,21 +86,74 @@ public sealed class ComponentItem : Observable
 
     public string VersionText =>
         Installed is { } i
-            ? Loc.T(i.Managed ? "setup.tools.installed" : "setup.tools.onSystem", i.Version)
+            ? Loc.T("setup.tools.installed", i.Version)
             : Latest is { } l && l.Version is not ("stable" or "") ? Loc.T("setup.tools.latest", l.Version) : "";
 
-    public string? Note =>
-        Definition.Requires.Length > 0 ? Loc.T("setup.tools.requires", string.Join(", ", Definition.Requires.Select(r => ToolchainCatalog.Get(r)?.Name ?? r)))
-        : null;
+    /// <summary>
+    /// The toolchains this one needs and whether each is on this computer or selected, set by the page whenever a
+    /// selection changes. A requirement found on the computer (also one not installed by .code 18) counts as met.
+    /// </summary>
+    public IReadOnlyList<ComponentItem> Requirements { get; set; } = [];
+
+    public RequirementState Requirement
+    {
+        get
+        {
+            if (Requirements.Count == 0) return RequirementState.None;
+            if (Requirements.All(r => r.IsInstalled)) return RequirementState.Met;
+            if (IsChecked && Requirements.All(r => r.IsInstalled || r.IsChecked)) return RequirementState.InstalledFirst;
+            return CanSelect ? RequirementState.SelectToAdd : RequirementState.Missing;
+        }
+    }
+
+    private string RequirementNames(Func<ComponentItem, bool> which) =>
+        string.Join(", ", Requirements.Where(which).Select(r => r.Name));
+
+    public string? Note => Requirement switch
+    {
+        RequirementState.Met => Loc.T("setup.tools.requires.met", RequirementNames(_ => true)),
+        RequirementState.InstalledFirst => Loc.T("setup.tools.requires.first", RequirementNames(r => !r.IsInstalled), Name),
+        RequirementState.SelectToAdd => Loc.T("setup.tools.requires", RequirementNames(r => !r.IsInstalled), Name),
+        RequirementState.Missing => Loc.T("setup.tools.requires.missing", RequirementNames(r => !r.IsInstalled)),
+        _ => null,
+    };
+
+    public Brush NoteBrush => Requirement switch
+    {
+        RequirementState.Met => InstalledBrush,
+        RequirementState.InstalledFirst => OrderBrush,
+        _ => WarningBrush,
+    };
+
+    public void RefreshRequirement()
+    {
+        Raise(nameof(Note));
+        Raise(nameof(NoteBrush));
+        Raise(nameof(NoteVisibility));
+    }
 
     public void Refresh()
     {
         Raise(nameof(Description));
         Raise(nameof(SizeText));
         Raise(nameof(VersionText));
-        Raise(nameof(Note));
-        Raise(nameof(NoteVisibility));
+        RefreshRequirement();
     }
+}
+
+/// <summary>What a toolchain card says about the toolchains it needs.</summary>
+public enum RequirementState
+{
+    /// <summary>Needs nothing else.</summary>
+    None,
+    /// <summary>Everything it needs is on this computer.</summary>
+    Met,
+    /// <summary>Selected together with what it needs; that is installed first.</summary>
+    InstalledFirst,
+    /// <summary>Something it needs is missing; selecting the card selects it too.</summary>
+    SelectToAdd,
+    /// <summary>Installed, but something it needs has been removed from this computer.</summary>
+    Missing,
 }
 
 public sealed class ComponentGroup(string titleKey, IReadOnlyList<ComponentItem> items) : Observable
@@ -172,6 +231,9 @@ public sealed class DownloadRow(ToolchainDef def) : Observable
     public string Detail { get => _detail; set => Set(ref _detail, value); }
 
     public string? Version { get; set; }
+
+    /// <summary>The version for the status line; a channel name ("stable" for Visual Studio) is not a version.</summary>
+    private string ShownVersion => Code18.Toolchains.ToolchainLocator.IsVersion(Version) ? Version! : "";
     public string? Error { get; set; }
 
     public bool IsActive => Phase is ToolchainPhase.Resolving or ToolchainPhase.Downloading or ToolchainPhase.Verifying or ToolchainPhase.Installing;
@@ -210,12 +272,12 @@ public sealed class DownloadRow(ToolchainDef def) : Observable
                 Detail = "";
                 break;
             case ToolchainPhase.Installing:
-                Status = Loc.T("setup.dl.installing", Version ?? "");
+                Status = Loc.T("setup.dl.installing", ShownVersion).TrimEnd().Replace(" ...", "...");
                 if (!string.IsNullOrWhiteSpace(p.Message)) Detail = p.Message.Length > 70 ? p.Message[..70] + "..." : p.Message;
                 break;
             case ToolchainPhase.Done:
                 Fraction = 1;
-                Status = Loc.T("setup.dl.done", Version ?? "");
+                Status = Loc.T("setup.dl.done", ShownVersion).TrimEnd().Replace(" ...", "...");
                 Detail = "";
                 break;
             case ToolchainPhase.Failed:

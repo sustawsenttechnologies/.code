@@ -164,6 +164,18 @@ public static partial class ProjectTemplates
             Tags = ["Console"], OpenFile = "main.zig",
             Files = _ => [("main.zig", ZigMain), (".gitignore", GitIgnore(".zig-cache/", "zig-out/"))],
         },
+        new()
+        {
+            Id = "swift-console", Language = "Swift", Logo = "swift", Group = ToolchainGroup.Native, Toolchains = ["swift"],
+            Tags = ["Console"], OpenFile = "main.swift",
+            Files = _ => [("main.swift", SwiftMain), (".gitignore", GitIgnore())],
+        },
+        new()
+        {
+            Id = "swift-package", Language = "Swift", Logo = "swift", Group = ToolchainGroup.Native, Toolchains = ["swift"],
+            Tags = ["Swift Package Manager", "Console"], OpenFile = @"Sources\$ID$\main.swift",
+            Files = _ => [("Package.swift", SwiftPackage), (@"Sources\$ID$\main.swift", SwiftPackageMain), (".gitignore", GitIgnore(".build/", ".swiftpm/"))],
+        },
 
         // ------------------------------------------------------------- JavaScript and web
         new()
@@ -650,6 +662,43 @@ public static partial class ProjectTemplates
         pub fn main() void {
             std.debug.print("Hello from {s}!\n", .{"$PROJECT$"});
         }
+
+        """;
+
+    // =================================================================== Swift
+
+    private const string SwiftMain = """
+        import Foundation
+
+        print("What is your name? ", terminator: "")
+        let name = readLine()?.trimmingCharacters(in: .whitespaces) ?? ""
+
+        print("Hello, \(name.isEmpty ? "world" : name)!")
+
+        """;
+
+    private const string SwiftPackage = """
+        // swift-tools-version: 6.0
+        import PackageDescription
+
+        let package = Package(
+            name: "$ID$",
+            targets: [
+                .executableTarget(name: "$ID$"),
+            ]
+        )
+
+        """;
+
+    private const string SwiftPackageMain = """
+        import Foundation
+
+        let started = Date()
+        let words = ["Swift", "on", "Windows", "with", ".code 18"]
+
+        print("Hello from $PROJECT$!")
+        print(words.joined(separator: " "))
+        print("Done in \(String(format: "%.3f", Date().timeIntervalSince(started))) s")
 
         """;
 

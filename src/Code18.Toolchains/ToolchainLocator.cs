@@ -26,6 +26,7 @@ public static class ToolchainLocator
     private static InstalledToolchain? FindCore(string id)
     {
         var managed = ToolchainState.Load().FirstOrDefault(e => e.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+        if (managed is not null && !File.Exists(managed.Executable)) managed = Relocate(managed) ?? managed;
         if (managed is not null && File.Exists(managed.Executable))
         {
             string version = managed.Version;
@@ -48,6 +49,7 @@ public static class ToolchainLocator
     {
         string dir = Path.GetDirectoryName(exe)!;
         if (id == "msvc") return Path.GetFullPath(Path.Combine(dir, "..", "..", ".."));
+        if (id == "swift") return SwiftLayout.RootOf(exe) ?? dir;
         return Path.GetFileName(dir).Equals("bin", StringComparison.OrdinalIgnoreCase) ? Path.GetDirectoryName(dir)! : dir;
     }
 
@@ -77,6 +79,9 @@ public static class ToolchainLocator
             case "msvc":
                 if (FindVcVars() is { } vcvars) yield return vcvars;
                 break;
+            case BuildTools.Id:
+                if (BuildTools.Executable is { } dotcode) yield return dotcode;
+                break;
             case "llvm-mingw": foreach (var p in OnPath("clang++.exe").Concat(OnPath("g++.exe"))) yield return p; break;
             case "rust": yield return Path.Combine(user, ".cargo", "bin", "cargo.exe"); foreach (var p in OnPath("cargo.exe")) yield return p; break;
             case "go": foreach (var p in OnPath("go.exe")) yield return p; yield return Path.Combine(pf, "Go", "bin", "go.exe"); break;
@@ -94,8 +99,32 @@ public static class ToolchainLocator
             case "php": foreach (var p in OnPath("php.exe")) yield return p; break;
             case "ruby": foreach (var p in OnPath("ruby.exe")) yield return p; break;
             case "dart": foreach (var p in OnPath("dart.exe")) yield return p; break;
+            case "swift":
+                foreach (var p in SwiftLayout.Installed()) yield return p;
+                foreach (var p in OnPath("swift.exe")) yield return p;
+                break;
         }
     }
+
+    /// <summary>The toolchain's executable found outside .code 18's own folder (system install), or null.</summary>
+    public static string? FindSystemExecutable(string id) => SystemCandidates(id).FirstOrDefault(File.Exists);
+
+    /// <summary>
+    /// A toolchain that runs its own installer (Swift) can be updated outside .code 18: the recorded executable is then
+    /// gone and a newer one is installed. The record follows it. Returns the updated record, or null when nothing moved.
+    /// </summary>
+    public static ToolchainState.Entry? Relocate(ToolchainState.Entry entry)
+    {
+        if (File.Exists(entry.Executable) || ToolchainCatalog.Get(entry.Id)?.Kind != InstallKind.UserBundle) return null;
+        if (FindSystemExecutable(entry.Id) is not { } exe) return null;
+        string home = HomeFromExecutable(entry.Id, exe);
+        var moved = entry with { Executable = exe, Home = home, Version = ProbeVersion(entry.Id, exe, home) ?? entry.Version };
+        ToolchainState.Upsert(moved);
+        return moved;
+    }
+
+    /// <summary>Folder that holds an installed toolchain, from its main executable.</summary>
+    public static string HomeOf(string id, string exe) => HomeFromExecutable(id, exe);
 
     public static IEnumerable<string> OnPath(string fileName)
     {
@@ -109,6 +138,19 @@ public static class ToolchainLocator
             if (File.Exists(candidate) && !(candidate.Contains("WindowsApps", StringComparison.OrdinalIgnoreCase) && new FileInfo(candidate).Length == 0))
                 yield return candidate;
         }
+    }
+
+    /// <summary>
+    /// Folder of an installed Visual Studio Build Tools instance, with or without the C++ tools, or null. Setup updates
+    /// and modifies this instance instead of installing a second copy, which the Visual Studio Installer refuses.
+    /// </summary>
+    public static string? FindBuildToolsInstance()
+    {
+        string vswhere = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft Visual Studio", "Installer", "vswhere.exe");
+        if (!File.Exists(vswhere)) return null;
+        string? path = RunCapture(vswhere, ["-all", "-latest", "-products", "Microsoft.VisualStudio.Product.BuildTools", "-property", "installationPath"], 10000);
+        path = path?.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        return !string.IsNullOrEmpty(path) && Directory.Exists(path) ? path : null;
     }
 
     /// <summary>vcvars64.bat of the newest Visual Studio / Build Tools that has the x64 C++ tools.</summary>
@@ -233,6 +275,8 @@ public static class ToolchainEnvironment
             case "python": yield return Path.Combine(t.Home, "Scripts"); break;
             case "rust": yield return Path.Combine(t.Home, "cargo", "bin"); break;
             case "java" or "java-runtime" or "kotlin" or "dart" or "ruby" or "llvm-mingw" or "go": yield return Path.Combine(t.Home, "bin"); break;
+            // swift.exe and the Swift runtime (swiftCore.dll ...) the compiler itself and every Swift program need.
+            case "swift" when SwiftLayout.RuntimeBin(t.Home, t.Executable) is { } runtime: yield return runtime; break;
         }
     }
 
@@ -249,7 +293,7 @@ public static class ToolchainEnvironment
             // Avoid recursion while the locator itself probes versions.
             var t = ToolchainState.Load().FirstOrDefault(e => e.Id == id) is { } m
                 ? new InstalledToolchain(m.Id, m.Version, m.Home, m.Executable, true)
-                : null;
+                : id == "swift" ? ToolchainLocator.Find(id) : null;   // Swift installed by its own installer is used as it is
             if (t is not null) Add(t, env, paths);
         }
         return Finish(env, paths);
@@ -268,8 +312,14 @@ public static class ToolchainEnvironment
             Add(new InstalledToolchain(id, "", home, exe, true), env, paths);
         var requires = (ToolchainCatalog.Get(id)?.Requires ?? []).Concat(id == "kotlin" ? ["java"] : Array.Empty<string>());
         foreach (string dep in requires.Distinct())
-            if (!env.ContainsKey(dep) && ToolchainState.Load().FirstOrDefault(e => e.Id == dep) is { } m)
+        {
+            if (ToolchainState.Load().FirstOrDefault(e => e.Id == dep) is { } m)
                 Add(new InstalledToolchain(m.Id, m.Version, m.Home, m.Executable, true), env, paths);
+            // A requirement installed outside .code 18 (a JDK in JAVA_HOME, Node.js in Program Files) counts too.
+            // System-wide ones (MSVC Build Tools) set themselves up and add nothing here.
+            else if (ToolchainCatalog.Get(dep) is { SystemWide: false } && ToolchainLocator.Find(dep) is { } found)
+                Add(found, env, paths);
+        }
         return Finish(env, paths);
     }
 
@@ -289,6 +339,9 @@ public static class ToolchainEnvironment
                 env["DOTNET_ROOT"] = t.Home;
                 env["DOTNET_MULTILEVEL_LOOKUP"] = "0";
                 break;
+            case "swift":
+                if (SwiftLayout.SdkRoot(t.Home, t.Executable) is { } sdk) env["SDKROOT"] = sdk;
+                break;
         }
     }
 
@@ -299,5 +352,69 @@ public static class ToolchainEnvironment
             env["PATH"] = string.Join(Path.PathSeparator, paths.Distinct(StringComparer.OrdinalIgnoreCase)) + Path.PathSeparator +
                           (Environment.GetEnvironmentVariable("PATH") ?? "");
         return env;
+    }
+}
+
+/// <summary>
+/// Folders of a Swift for Windows installation: &lt;root&gt;\Toolchains\&lt;version&gt;\usr\bin\swift.exe (compiler),
+/// &lt;root&gt;\Runtimes\&lt;version&gt;\usr\bin (swiftCore.dll and the other runtime libraries) and
+/// &lt;root&gt;\Platforms\&lt;version&gt;\Windows.platform\Developer\SDKs\Windows.sdk (SDKROOT).
+/// </summary>
+public static class SwiftLayout
+{
+    /// <summary>Default folder of Swift's installer (for the current user).</summary>
+    public static string DefaultRoot { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Swift");
+
+    /// <summary>swift.exe of every toolchain in the default folder, newest first.</summary>
+    public static IEnumerable<string> Installed()
+    {
+        string toolchains = Path.Combine(DefaultRoot, "Toolchains");
+        if (!Directory.Exists(toolchains)) return [];
+        return Directory.EnumerateDirectories(toolchains)
+            .OrderByDescending(d => VersionOf(Path.GetFileName(d)))
+            .Select(d => Path.Combine(d, "usr", "bin", "swift.exe"))
+            .Where(File.Exists)
+            .ToList();
+    }
+
+    /// <summary>The folder that holds Toolchains, Runtimes and Platforms, or null for a swift.exe outside such a layout.</summary>
+    public static string? RootOf(string exe)
+    {
+        for (var dir = new DirectoryInfo(Path.GetDirectoryName(exe)!); dir?.Parent is not null; dir = dir.Parent)
+            if (dir.Name.Equals("Toolchains", StringComparison.OrdinalIgnoreCase)) return dir.Parent.FullName;
+        return null;
+    }
+
+    public static string? RuntimeBin(string root, string exe) =>
+        Matching(root, "Runtimes", exe, d => Path.Combine(d, "usr", "bin"), d => File.Exists(Path.Combine(d, "swiftCore.dll")));
+
+    public static string? SdkRoot(string root, string exe) =>
+        Matching(root, "Platforms", exe, d => Path.Combine(d, "Windows.platform", "Developer", "SDKs", "Windows.sdk"), Directory.Exists);
+
+    /// <summary>The version folder of the same release as the toolchain (6.4.3 for 6.4.3+Asserts), else the newest.</summary>
+    private static string? Matching(string root, string kind, string exe, Func<string, string> inner, Func<string, bool> valid)
+    {
+        string parent = Path.Combine(root, kind);
+        if (!Directory.Exists(parent)) return null;
+        string? toolchain = ToolchainFolder(exe);
+        var candidates = Directory.EnumerateDirectories(parent)
+            .OrderByDescending(d => toolchain is not null && toolchain.StartsWith(Path.GetFileName(d), StringComparison.OrdinalIgnoreCase))
+            .ThenByDescending(d => VersionOf(Path.GetFileName(d)))
+            .Select(inner);
+        return candidates.FirstOrDefault(valid);
+    }
+
+    private static string? ToolchainFolder(string exe)
+    {
+        for (var dir = new DirectoryInfo(Path.GetDirectoryName(exe)!); dir?.Parent is not null; dir = dir.Parent)
+            if (dir.Parent.Name.Equals("Toolchains", StringComparison.OrdinalIgnoreCase)) return dir.Name;
+        return null;
+    }
+
+    private static Version VersionOf(string name)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(name, @"^\d+(\.\d+){1,3}");
+        return m.Success && Version.TryParse(m.Value.Contains('.') ? m.Value : m.Value + ".0", out var v) ? v : new Version(0, 0);
     }
 }

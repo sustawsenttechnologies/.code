@@ -17,7 +17,7 @@ and the report is credited in the release notes unless you prefer otherwise.
 
 ## Scope
 
-In scope: Setup (`Code18Setup.exe`), the .code 18 editor, the runtime, the `c18c` compiler and the files they install.
+In scope: Setup (`Code18Setup.exe`), the .code 18 editor, the runtime, the `dotcode` compiler and the files they install.
 Problems in third-party components (listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)) and in the languages
 and tools that Setup downloads from their publishers should be reported to those projects.
 

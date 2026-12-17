@@ -1,12 +1,11 @@
-using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 
-namespace Code18.Installer.Engine;
+namespace Code18.Toolchains;
 
 /// <summary>Creates Windows .lnk shortcuts through the shell's IShellLinkW COM object (no external dependencies).</summary>
-internal static class ShellLink
+public static class ShellLink
 {
     public static void Create(string linkPath, string target, string? arguments = null, string? iconPath = null,
                               string? description = null, string? workingDirectory = null)

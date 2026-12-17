@@ -48,7 +48,7 @@ public sealed class FileNode : Observable
 {
     private static readonly HashSet<string> Hidden = new(StringComparer.OrdinalIgnoreCase)
         { ".git", ".vs", "__pycache__", "node_modules", ".venv", "venv", ".idea", ".mypy_cache", ".pytest_cache",
-          "obj", "target", ".zig-cache", "zig-out", ".dart_tool", ".gradle" };
+          "obj", "target", ".zig-cache", "zig-out", ".dart_tool", ".gradle", ".build", ".swiftpm" };
 
     private bool _isExpanded;
     private bool _loaded;

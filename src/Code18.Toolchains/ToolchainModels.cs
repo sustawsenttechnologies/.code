@@ -15,16 +15,36 @@ public enum InstallKind
     Rustup,
     /// <summary>Visual Studio Build Tools bootstrapper (system-wide, asks for elevation itself).</summary>
     VisualStudio,
+    /// <summary>
+    /// Vendor installer (WiX bundle) that installs for the current user into the vendor's own folder and registers
+    /// itself with Windows; .code 18 records where it went and removes it with the vendor's uninstaller.
+    /// </summary>
+    UserBundle,
+    /// <summary>
+    /// .code 18 Build Tools: the package from GitHub Packages goes into Program Files for all users and registers with
+    /// Windows (<see cref="BuildTools"/>).
+    /// </summary>
+    Code18BuildTools,
 }
 
 /// <summary>Groups shown in the installer, in this order.</summary>
-public enum ToolchainGroup { Desktop, Native, Web, Scripting, Jvm, CrossPlatform }
+public enum ToolchainGroup { Code18, Desktop, Native, Web, Scripting, Jvm, CrossPlatform }
 
 public enum HashKind { None, Sha256Hex, Sha512Hex, Sha512Base64 }
 
 /// <summary>A concrete download produced by a resolver (latest stable release, looked up at install time).</summary>
 public sealed record ResolvedPackage(string Version, Uri Url, string FileName, long? Size = null,
-                                     HashKind HashKind = HashKind.None, string? Hash = null);
+                                     HashKind HashKind = HashKind.None, string? Hash = null)
+{
+    /// <summary>
+    /// Archives extracted into the same folder after this one, for a toolchain the publisher ships in parts (the .NET
+    /// Desktop Runtime needs the .NET Runtime with dotnet.exe next to it).
+    /// </summary>
+    public IReadOnlyList<ResolvedPackage> Extras { get; init; } = [];
+
+    /// <summary>Request headers the download needs (the read token of GitHub Packages).</summary>
+    public IReadOnlyDictionary<string, string> Headers { get; init; } = new Dictionary<string, string>();
+}
 
 /// <summary>Definition of one downloadable language toolchain or runtime.</summary>
 public sealed class ToolchainDef
@@ -57,6 +77,8 @@ public sealed class ToolchainDef
     public bool NeedsElevation { get; init; }
     public string? ArchiveSubfolder { get; init; }
     public string[] InstallerArgs { get; init; } = [];
+    /// <summary>Start of the name under which a <see cref="InstallKind.UserBundle"/> appears in Windows' installed apps.</summary>
+    public string? UninstallDisplayName { get; init; }
     public int[] SuccessExitCodes { get; init; } = [0];
     /// <summary>Main executable relative to the toolchain home (used to verify and report the version).</summary>
     public required string MainExecutable { get; init; }
@@ -83,4 +105,4 @@ public sealed record ToolchainProgress(
 /// <summary>A toolchain that is available on this machine (installed by .code 18 or found on the system).</summary>
 public sealed record InstalledToolchain(string Id, string Version, string Home, string Executable, bool Managed);
 
-public sealed class ToolchainException(string message, Exception? inner = null) : Exception(message, inner);
+public class ToolchainException(string message, Exception? inner = null) : Exception(message, inner);

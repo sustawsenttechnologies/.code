@@ -31,6 +31,7 @@
 | `*.java` | Java | `javac` 和 `jar` |
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
+| `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
 | `*.py` | Python | .code 18 Python 编译器 |
 | `*.php`, `*.rb` | PHP, Ruby | 使用 `php -l` 或 `ruby -wc` 检查语法 |
 
@@ -58,7 +59,7 @@
 
 | 语言 | 另一台计算机所需组件 |
 |---|---|
-| C, C++, Rust, Go, Zig, Dart | 无 |
+| C, C++, Rust, Go, Zig, Swift, Dart | 无 |
 | C#, F#, Visual Basic | .NET Desktop Runtime |
 | JavaScript (Node.js), TypeScript | Node.js |
 | Electron | Electron |
@@ -71,7 +72,7 @@
 每种语言在“说明”中都有一个页面:
 
 * Windows 桌面: [.NET SDK](code18:topic/dotnet), [MSVC Build Tools](code18:topic/msvc)
-* 本机代码: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig)
+* 本机代码: [Rust](code18:topic/rust), [LLVM / Clang](code18:topic/llvm-mingw), [Go](code18:topic/go), [Zig](code18:topic/zig), [Swift](code18:topic/swift)
 * JavaScript 和 Web: [Node.js](code18:topic/node), [Electron](code18:topic/electron), [TypeScript](code18:topic/typescript), [Deno](code18:topic/deno), [Bun](code18:topic/bun)
 * 脚本: [Python](code18:topic/python), [PHP](code18:topic/php), [Ruby](code18:topic/ruby)
 * Java 平台: [Java](code18:topic/java), [Kotlin](code18:topic/kotlin)

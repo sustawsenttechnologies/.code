@@ -13,11 +13,16 @@ public static class Logos
 {
     private static readonly ConcurrentDictionary<string, ImageSource?> Cache = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Logo key of .code 18 Build Tools (no PNG: <see cref="IconFactory"/> draws it).</summary>
+    public const string BuildTools = "code18-buildtools";
+
     public static ImageSource? Get(string? key)
     {
         if (string.IsNullOrEmpty(key)) return null;
         return Cache.GetOrAdd(key, static k =>
         {
+            // .code 18's own products are drawn in code, like the application icons.
+            if (k.Equals(BuildTools, StringComparison.OrdinalIgnoreCase)) return IconFactory.CreateImage(Code18Icon.BuildTools, 128);
             try
             {
                 var image = new BitmapImage();
@@ -61,6 +66,7 @@ public static class Logos
         ".php" => "php",
         ".rb" => "ruby",
         ".dart" => "dart",
+        ".swift" => "swift",
         _ => Path.GetFileName(path).ToLowerInvariant() switch
         {
             "cargo.toml" => "rust",
@@ -70,6 +76,7 @@ public static class Logos
             "deno.json" or "deno.jsonc" => "deno",
             "bunfig.toml" => "bun",
             "pubspec.yaml" => "dart",
+            "package.swift" => "swift",
             _ => null,
         },
     };

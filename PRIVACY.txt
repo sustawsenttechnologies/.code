@@ -19,7 +19,11 @@ Connections made only when you ask for them
    github.com, api.github.com and raw.githubusercontent.com (the .code 18
    repository) to find a newer release, download it and show its release
    notes.
-3. Links in Instructions, Settings or Setup open the linked website in your
+3. Installing .code 18 Build Tools in Setup: Setup contacts ghcr.io (GitHub
+   Packages of the .code 18 repository) to find and download the package.
+   The dotcode command line of Build Tools connects only when you run
+   "dotcode toolchains resolve" or "dotcode toolchains install".
+4. Links in Instructions, Settings or Setup open the linked website in your
    web browser when you click them.
 
 These requests contain only what any download needs: the address of the file,

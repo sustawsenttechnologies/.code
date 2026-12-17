@@ -1,6 +1,8 @@
 # Builds .code 18 and publishes Code18Setup.exe as a GitHub release when the version changes.
 # Version: <Version> in Directory.Build.props (raise the last number for every patch). Release tag: v<Version>.
 # Installed copies of .code 18 find the release through Setup > Update.
+# .code 18 Build Tools are published to GitHub Packages (ghcr.io/<owner>/code18-buildtools), not to the release:
+# Setup > Languages and tools downloads them only when they are selected.
 name: Release
 
 on:
@@ -11,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 jobs:
   release:
@@ -39,6 +42,37 @@ jobs:
         shell: pwsh
         run: dotnet publish src/Code18.Installer/Code18.Installer.csproj -c Release
 
+      - name: Build Tools package
+        if: steps.version.outputs.exists != 'True'
+        shell: pwsh
+        run: ./tools/pack-buildtools.ps1 -OutDir dist
+
+      - uses: oras-project/setup-oras@v1
+        if: steps.version.outputs.exists != 'True'
+
+      - name: Publish Build Tools to GitHub Packages
+        if: steps.version.outputs.exists != 'True'
+        shell: pwsh
+        run: |
+          # Tagged with the version; stable versions also move "latest". Setup asks for its own version first.
+          $v = "${{ steps.version.outputs.version }}"
+          $image = "ghcr.io/$("${{ github.repository_owner }}".ToLowerInvariant())/code18-buildtools"
+          $experimental = (Get-Content CHANGELOG.md -Raw) -match "(?m)^## $([regex]::Escape($v))\b[^\n]*experimental"
+          $tags = if ($experimental) { $v } else { "$v,latest" }
+          $env:GH_TOKEN | oras login ghcr.io --username "${{ github.actor }}" --password-stdin
+          if ($LASTEXITCODE -ne 0) { throw "oras login failed." }
+          Push-Location dist
+          oras push "${image}:$tags" --artifact-type application/vnd.code18.buildtools.v1 `
+            --annotation "org.opencontainers.image.source=https://github.com/${{ github.repository }}" `
+            --annotation "org.opencontainers.image.description=.code 18 Build Tools: the dotcode compiler and a command line for building .code 18 projects without the editor." `
+            --annotation "org.opencontainers.image.version=$v" `
+            --annotation "org.opencontainers.image.licenses=MIT" `
+            "code18-buildtools-$v.zip:application/zip"
+          if ($LASTEXITCODE -ne 0) { throw "oras push failed." }
+          Pop-Location
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Publish release
         if: steps.version.outputs.exists != 'True'
         shell: pwsh
@@ -55,7 +89,7 @@ jobs:
           "$sha  Code18Setup.exe" | Set-Content dist/Code18Setup.exe.sha256 -Encoding ascii -NoNewline
           $install = (Get-Content .github/release-notes.md -Raw).Replace("{{SHA256}}", $sha)
           if ($experimental) {
-            $section = "**Experimental build.** It is published for testing and is not offered by Setup > Update; regular releases stay the recommended version.`n`n$section"
+            $section = "**Pre-release.** It brings new features before they are fully tested and can be unstable. Setup > Update offers it marked as a pre-release; stable releases stay the recommended version for everyday work.`n`n$section"
           }
           "$section`n`n---`n`n$install" | Set-Content notes.md -Encoding utf8NoBOM
           $flags = if ($experimental) { @('--prerelease', '--latest=false') } else { @() }

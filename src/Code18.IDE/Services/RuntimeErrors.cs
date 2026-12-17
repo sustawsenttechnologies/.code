@@ -8,7 +8,7 @@ namespace Code18.IDE.Services;
 /// <summary>
 /// Finds the error message and source location in the standard error output of a program that failed:
 /// Python tracebacks, .NET unhandled exceptions, Rust panics, Go panics, Node.js, Deno and Bun errors,
-/// Java and Kotlin exceptions, PHP fatal errors and Ruby exceptions.
+/// Java and Kotlin exceptions, PHP fatal errors, Ruby exceptions and Swift fatal errors.
 /// </summary>
 public static partial class RuntimeErrors
 {
@@ -143,7 +143,43 @@ public static partial class RuntimeErrors
             var frame = lines.Skip(go).Select(l => GoFrame().Match(l)).FirstOrDefault(m => m.Success && !m.Groups["f"].Value.Contains("/src/runtime/"));
             return new Found(lines[go][7..].Trim(), frame?.Groups["f"].Value, frame is null ? 0 : int.Parse(frame.Groups["l"].Value), 0);
         }
+        // Swift: "Swift/Array.swift:695: Fatal error: Index out of range", then a backtrace whose first frame in a
+        // project file reads "... main + 384 in app.exe at C:\p\main.swift:4:12".
+        int swift = Array.FindIndex(lines, l => SwiftFatal().IsMatch(l));
+        if (swift >= 0)
+        {
+            var m = SwiftFatal().Match(lines[swift]);
+            string message = m.Groups["m"].Value.Trim();
+            var frame = SwiftFrames(lines.Skip(swift)).Select(l => SwiftFrame().Match(l)).FirstOrDefault(f => f.Success);
+            if (frame is not null)
+                return new Found(message, frame.Groups["f"].Value, int.Parse(frame.Groups["l"].Value), int.Parse(frame.Groups["c"].Value));
+            // Without a backtrace the fatal error line itself may name the file ("app/main.swift:1"), but not the
+            // standard library ("Swift/Array.swift").
+            string file = m.Groups["f"].Value;
+            return file.StartsWith("Swift/", StringComparison.Ordinal) ? new Found(message, null, 0, 0)
+                : new Found(message, file, int.Parse(m.Groups["l"].Value), 0);
+        }
         return null;
+    }
+
+    /// <summary>
+    /// The frames of a Swift backtrace, one per item. The backtracer wraps long frames at the console width, so a
+    /// line that does not start a new frame ("12 [ra] 0x...") continues the previous one.
+    /// </summary>
+    private static IEnumerable<string> SwiftFrames(IEnumerable<string> lines)
+    {
+        string? frame = null;
+        foreach (string raw in lines)
+        {
+            string line = raw.TrimEnd('\r');
+            if (SwiftFrameStart().IsMatch(line) || line.Length == 0 || line.StartsWith("***", StringComparison.Ordinal))
+            {
+                if (frame is not null) yield return frame;
+                frame = line;
+            }
+            else frame = frame is null ? line : frame + line;
+        }
+        if (frame is not null) yield return frame;
     }
 
     [GeneratedRegex("File \"(?<f>[^\"]+)\", line (?<l>\\d+)")] private static partial Regex PyFrame();
@@ -157,4 +193,7 @@ public static partial class RuntimeErrors
     [GeneratedRegex(@"(?<f>(?:file:///)?[A-Za-z]:[\\/][^:()]+?\.(?:[cm]?js|[cm]?ts|tsx|jsx)):(?<l>\d+)(?::(?<c>\d+))?")] private static partial Regex JsLocation();
     [GeneratedRegex(@"panicked at (?<f>[^:]+(?::\\[^:]+)?):(?<l>\d+):(?<c>\d+):?\s*(?<m>.*)$")] private static partial Regex RustPanic();
     [GeneratedRegex(@"^\s+(?<f>(?:[A-Za-z]:)?[^\s:]+\.go):(?<l>\d+)")] private static partial Regex GoFrame();
+    [GeneratedRegex(@"^(?<f>[^:]+\.swift):(?<l>\d+): Fatal error: ?(?<m>.*)$")] private static partial Regex SwiftFatal();
+    [GeneratedRegex(@"^\d+\s+(\[\w+\]\s+)?0x[0-9a-fA-F]+\s")] private static partial Regex SwiftFrameStart();
+    [GeneratedRegex(@" at (?<f>(?:[A-Za-z]:)?[^:*?""<>|]+\.swift):(?<l>\d+):(?<c>\d+)\s*$")] private static partial Regex SwiftFrame();
 }

@@ -6,7 +6,7 @@
 
 <p align="center">
   A complete development environment for Windows.<br />
-  Write, build, run and package applications in 16 languages from one IDE.
+  Write, build, run and package applications in 17 languages from one IDE.
 </p>
 
 <p align="center">
@@ -31,18 +31,24 @@ language normally runs. When a single file is more convenient, the same project 
 
 ### Highlights
 
-- **One IDE, 16 languages.** C#, F#, Visual Basic, C, C++, Rust, Go, Zig, JavaScript, TypeScript, Python, Java,
-  Kotlin, PHP, Ruby and Dart, plus Electron, Deno and Bun.
+- **One IDE, 17 languages.** C#, F#, Visual Basic, C, C++, Rust, Go, Zig, Swift, JavaScript, TypeScript, Python,
+  Java, Kotlin, PHP, Ruby and Dart, plus Electron, Deno and Bun.
 - **Native builds.** Every project is compiled by its official toolchain into `bin\<configuration>`; nothing is
   emulated or reinterpreted.
 - **Professional editor.** Monaco, the editor behind Visual Studio Code, with syntax highlighting, code completion
   and a dockable window layout.
+- **Terminal in the editor.** View > Terminal (Ctrl+`) opens real PowerShell, Command Prompt and Git Bash sessions as
+  tabs, in the project folder, with every installed language and the MSVC C++ tools ready on PATH. It follows the
+  window theme (Aero, Aero Dark) and the editor theme.
+- **.code 18 Build Tools.** An optional, separate package for building .code 18 projects without the editor (build
+  servers, CI, scripts): the `dotcode` command line and a Command Prompt and PowerShell with every installed language.
+  Installed only when you select it in Setup > Languages and tools.
 - **Managed toolchains.** Setup downloads compilers and runtimes directly from their publishers, keeps them in one
   place and detects toolchains that are already installed.
 - **Project templates.** Ready-to-run templates for console, desktop (Windows Forms, WPF) and web projects.
 - **Built-in documentation.** Step-by-step instructions for each language and tool, available inside the IDE.
-- **Single-file programs.** Optional `.code` (smallest size) and `.code18` (fastest start-up) packages, built and
-  started with `c18c build` and `c18c run`.
+- **Single-file programs.** Optional `.code` (smallest size) and `.code18` (fastest start-up) packages, built in the
+  editor or, with .code 18 Build Tools, with `dotcode build` and `dotcode run`.
 - **.txt18 text documents.** The .code 18 text format: UTF-8 text with its own icon, opened by .code 18 with a
   double-click, created from New in Explorer, searchable by content and shown in the preview pane.
 - **Window and editor themes.** Aero (Liquid Glass) and Aero Dark for the whole window, including menus, panels,
@@ -52,8 +58,9 @@ language normally runs. When a single file is more convenient, the same project 
   follow the selected theme.
 - **Always up to date.** Setup checks for new releases and installs them in place, and the IDE shows what changed
   after an update.
-- **Localized.** 21 interface languages with regional variants (Swedish, Norwegian and Danish are still incomplete). English, Polish, Spanish and French are complete,
-  including the Instructions pages; more languages are on the way.
+- **Localized.** 21 interface languages with regional variants (Swedish, Norwegian and Danish are still incomplete). English, Polish, Spanish and French are complete.
+  The Instructions pages are complete in 13 languages: English, Polish, German, Spanish, French, Italian, Portuguese,
+  Dutch, Turkish, Russian, Japanese, Chinese and Korean.
 - **Help translate.** Translations are made on GitHub: [TRANSLATING.md](TRANSLATING.md) lists every language with its
   progress and an edit link for each file. Settings > Language > Help Translate opens it.
 
@@ -134,8 +141,34 @@ Setup shows each step while it works, and **Uninstall** removes all of it again.
 | Shortcuts | Start menu (*.code 18* and *.code 18 Setup*) and, unless you choose `/nodesktop`, the desktop |
 | File types | `.code`, `.code18` and `.txt18` open in .code 18. For other developer files .code 18 is added to *Open with* and to the right-click menu (*Open in .code 18*); it becomes their default program only where no other program is set, and never replaces one |
 | Uninstall entry | *Settings > Apps* (Windows) with Modify and Uninstall |
+| .code 18 Build Tools, only when you select them | `Program Files\.code 18 Build Tools`, their `bin` folder on the system PATH, the system variable `DOTCODE_BUILDTOOLS`, a Start menu folder and their own uninstall entry. Removing them takes all of it away |
 
 Setup installs no services, drivers, browser extensions or background tasks, and changes no security settings.
+
+### .code 18 Build Tools and the dotcode command
+
+.code 18 Build Tools are not part of the editor and are never installed with it. Select them in Setup > Languages and
+tools (first card, under *.code 18*); they install for all users with one administrator prompt. Setup downloads them
+from GitHub Packages (`ghcr.io/sustawsenttechnologies/code18-buildtools`), not from the releases.
+
+Once they are installed, the command works in every new PowerShell, Command Prompt, Windows Terminal and Git Bash
+window, and in the terminal of the editor. Before that, none of these names exist on the computer.
+
+| Command | Runs |
+|---|---|
+| `dotcode`, `.code` | The newest .code version installed on the computer |
+| `dotcode18`, `.code18` | Exactly .code 18, also when a later version is installed next to it |
+
+```powershell
+dotcode build <project folder | source file> [-o <out>] [--code] [--debug]
+dotcode run <program.code18>
+dotcode toolchains list
+dotcode --version
+```
+
+The Start menu folder *.code 18 Build Tools* has a Command Prompt and a PowerShell with every installed language
+ready. A script prepares its own window with `call "%ProgramFiles%\.code 18 Build Tools\dotcodevars.cmd"` (or
+`dotcodevars.ps1`). To remove them, use *Settings > Apps* or `dotcode buildtools uninstall`.
 
 ### Option 2: Build from source
 
@@ -147,8 +180,8 @@ cd .code
 dotnet build Code18.sln
 ```
 
-To create your own installer, publish the Setup project. It builds the IDE and the compiler CLI,
-embeds them and writes `dist\Code18Setup.exe`:
+To create your own installer, publish the Setup project. It builds the IDE, embeds it and writes
+`dist\Code18Setup.exe`. `tools\pack-buildtools.ps1` makes the .code 18 Build Tools package:
 
 ```powershell
 dotnet publish src/Code18.Installer -c Release
@@ -156,13 +189,15 @@ dotnet publish src/Code18.Installer -c Release
 
 In Visual Studio, open `Code18.sln`, right-click **Code18.Installer** and choose **Publish**.
 
-`Build.cmd` does the same with a menu (double-click it) and keeps the five newest development builds in `builds`:
+`Build.cmd` does all of it from the current files in one go: it closes .code 18 (the editor asks about unsaved
+files), builds the editor and Setup and the .code 18 Build Tools package, installs the new editor and Setup over the
+installed ones and starts the editor, so every change shows at once. It never installs languages, tools or Build
+Tools; a development Setup installs Build Tools from the package next to it when you select them. Only the newest build
+stays in `builds`:
 
 ```powershell
-.\Build.cmd setup    # Setup of the current version
-.\Build.cmd run      # build and start Setup
-.\Build.cmd repair   # build and open Repair
-.\Build.cmd ide      # build the editor only and start it
+.\Build.cmd          # build, install the editor and Setup, start the editor
+.\Build.cmd setup    # build only: builds\Code18Setup-<version>-dev-<date>.exe and code18-buildtools-<version>.zip
 ```
 
 ## Repository layout
@@ -175,12 +210,14 @@ In Visual Studio, open `Code18.sln`, right-click **Code18.Installer** and choose
 | `src/Code18.Runtime`, `src/Code18.Runtime.Core` | Program execution for `.code` / `.code18` packages |
 | `src/Code18.Format` | The `.code` / `.code18` container format |
 | `src/Code18.Installer` | Setup, updates and repair |
-| `src/Code18.Cli` | `c18c`, the command-line compiler (`build`, `run`, `info`, `toolchains`) |
+| `src/Code18.IDE/Terminal` | The Terminal panel: shells in Windows pseudo consoles (ConPTY), drawn by xterm.js |
+| `src/Code18.Cli` | `dotcode`, the command line of .code 18 Build Tools (`build`, `run`, `info`, `toolchains`, `env`) |
+| `buildtools` | `dotcodevars.cmd` and `dotcodevars.ps1` of .code 18 Build Tools |
 | `src/Code18.Branding` | Liquid Glass theme, icons, logos and localization |
 | `src/Code18.IDE/Themes` | Aero and Aero Dark window themes |
 | `languages` | Interface language packs |
 | `docs` | Language and tool instructions shown in the IDE |
-| `tools` | Build scripts and language-table generators |
+| `tools` | Build scripts, the Build Tools packer and language-table generators |
 
 ## Commit attribution
 
@@ -196,7 +233,8 @@ GitHub reads co-authors from commit messages, not source files. See
 ## Releases
 
 Releases are built and published automatically by GitHub Actions when the version in `Directory.Build.props`
-changes. Every release is tagged `v<version>` and contains `Code18Setup.exe`. Each release is built from the source
+changes. Every release is tagged `v<version>` and contains `Code18Setup.exe`; the same run publishes the .code 18
+Build Tools package of that version to GitHub Packages. Each release is built from the source
 code in this repository at the tagged commit; nothing is added by hand.
 
 ## Code signing policy
@@ -208,7 +246,8 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 published unsigned and Windows may show *Unknown publisher*.
 
 **What is signed.** Only files built from the source code in this repository: `Code18Setup.exe` and the .code 18
-programs and libraries it installs (`Code18.IDE.exe`, `Code18.Runtime.exe`, `c18c.exe` and the `Code18.*.dll` libraries).
+programs and libraries it installs (`Code18.IDE.exe`, `Code18.Runtime.exe` and the `Code18.*.dll` libraries), and in
+.code 18 Build Tools `dotcode.exe` (also as `.code.exe`, `dotcode18.exe` and `.code18.exe`).
 Third-party libraries (AvalonDock, WPF UI, the WebView2 SDK and others listed in
 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)) are included as published by their authors and are never signed
 with the .code 18 certificate. Every signed file carries the product name `.code 18` and the release version.
@@ -238,6 +277,7 @@ following connections are made only when you ask for them:
 | When | Connects to | Purpose |
 |---|---|---|
 | You install or update languages and tools in Setup | The publisher of each tool (for example nodejs.org, python.org, go.dev, static.rust-lang.org) and `api.github.com` for tools published on GitHub | Find the current version and download it |
+| You select .code 18 Build Tools in Setup | `ghcr.io` (GitHub Packages of this repository) | Find and download the package |
 | You choose Update in Setup, Check for updates in .code 18, or open Repair | `github.com`, `api.github.com` and `raw.githubusercontent.com` (this repository) | Find a newer release, download it and show its release notes |
 | You click a link in Instructions or Settings | The linked website, in your browser | Open the page |
 
@@ -247,7 +287,7 @@ privacy policies: [GitHub](https://docs.github.com/site-policy/privacy-policies/
 [Microsoft](https://privacy.microsoft.com/privacystatement) (.NET, Visual Studio Build Tools and the Microsoft Edge
 WebView2 runtime that shows the code editor) and the publishers of the tools you choose to install.
 
-The code editor (Monaco) is included in every release. Only a build from source without the downloaded editor files
+The code editor (Monaco) and the terminal (xterm.js) are included in every release. Only a build from source without the downloaded editor files
 loads Monaco from [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
 
 ## License
@@ -292,9 +332,9 @@ Regional variants (`en-GB`, `de-CH`, `fr-CH`, `es-MX`, `pt-PT`) are small overla
 ### Instructions in other languages
 
 The built-in Instructions pages are in `docs/instructions/<language>`. The complete set is available in English,
-Spanish and French. For Italian, Portuguese, Dutch, Turkish, Japanese, Chinese and Korean the overview page is
-translated; the other pages are shown in English until they are translated. Regional variants use the folder of their
-base language.
+Polish, German, Spanish, French, Italian, Portuguese, Dutch, Turkish, Russian, Japanese, Chinese and Korean. Swedish,
+Norwegian and Danish show the English pages until they are translated. Regional variants use the folder of their base
+language.
 
 ### Adding or translating a language
 

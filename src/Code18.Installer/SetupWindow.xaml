@@ -551,11 +551,11 @@
                                                             <StackPanel>
                                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" Foreground="#FF16324F" Margin="0,0,26,0" TextTrimming="CharacterEllipsis" />
                                                                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="11.5" Foreground="{StaticResource Glass.TextMuted}" Margin="0,2,0,0" />
-                                                                <DockPanel Margin="0,5,0,0">
-                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding VersionText}" FontSize="11" Foreground="{Binding VersionBrush}" Margin="8,0,0,0" />
-                                                                    <TextBlock Text="{Binding SizeText}" FontSize="11" Foreground="#FF1C6FB5" />
-                                                                </DockPanel>
-                                                                <TextBlock Text="{Binding Note}" FontSize="11" Foreground="#FF8A6A1F" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="{Binding NoteVisibility}" />
+                                                                <WrapPanel Margin="0,5,0,0">
+                                                                    <TextBlock Text="{Binding SizeText}" FontSize="11" Foreground="#FF1C6FB5" Margin="0,0,12,0" />
+                                                                    <TextBlock Text="{Binding VersionText}" FontSize="11" Foreground="{Binding VersionBrush}" />
+                                                                </WrapPanel>
+                                                                <TextBlock Text="{Binding Note}" FontSize="11" Foreground="{Binding NoteBrush}" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="{Binding NoteVisibility}" />
                                                             </StackPanel>
                                                         </DockPanel>
                                                     </CheckBox>
@@ -647,11 +647,12 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <StackPanel>
-                        <TextBlock Style="{StaticResource PageTitle}" Text="{b:Tr setup.upd.available.title}" />
+                        <TextBlock x:Name="UpdTitle" Style="{StaticResource PageTitle}" Text="{b:Tr setup.upd.available.title}" />
                         <TextBlock x:Name="UpdSubtitle" Style="{StaticResource PageSubtitle}" />
                     </StackPanel>
                     <Grid Grid.Row="1" Margin="0,16,0,0">
@@ -668,11 +669,30 @@
                         <Path Grid.Column="1" Data="M0,6 H22 M16,0 L22,6 L16,12" Stroke="#FF8A96A5" StrokeThickness="1.4" VerticalAlignment="Bottom" Margin="20,0,20,9" />
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="{b:Tr setup.upd.new}" FontSize="11" Foreground="{StaticResource Glass.TextMuted}" />
-                            <TextBlock x:Name="UpdNew" FontSize="20" FontWeight="SemiBold" Foreground="#FF1C6FB5" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="UpdNew" FontSize="20" FontWeight="SemiBold" Foreground="#FF1C6FB5" />
+                                <Border x:Name="UpdPreBadge" Visibility="Collapsed" Margin="8,0,0,4" Padding="6,1,6,2" VerticalAlignment="Bottom" CornerRadius="3"
+                                        Background="#FFFFF1D6" BorderBrush="#FFE2B65A" BorderThickness="1">
+                                    <TextBlock Text="{b:Tr setup.upd.pre.badge}" FontSize="10.5" FontWeight="SemiBold" Foreground="#FF8A5A00" />
+                                </Border>
+                            </StackPanel>
                         </StackPanel>
                         <TextBlock x:Name="UpdMeta" Grid.Column="3" FontSize="11.5" Foreground="{StaticResource Glass.TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,4" TextAlignment="Right" />
                     </Grid>
-                    <Border Grid.Row="2" Margin="0,16,0,14" BorderBrush="#FFD5E0EC" BorderThickness="1" CornerRadius="4" Background="#F2FFFFFF">
+                    <!-- A pre-release: what it means, and the regular version when there is a newer one. -->
+                    <StackPanel Grid.Row="2">
+                        <Border x:Name="UpdPreNotice" Visibility="Collapsed" Margin="0,14,0,0" Padding="14,10,14,11" CornerRadius="4"
+                                Background="#FFFFF8E8" BorderBrush="#FFE8C877" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="{b:Tr setup.upd.pre.notice.title}" FontSize="12.5" FontWeight="SemiBold" Foreground="#FF6B4700" />
+                                <TextBlock Text="{b:Tr setup.upd.pre.notice}" FontSize="12" Foreground="#FF5C4A26" TextWrapping="Wrap" LineHeight="18" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="UpdSwitchLine" Margin="0,10,0,0" FontSize="12" Visibility="Collapsed">
+                            <Hyperlink x:Name="UpdSwitch" Click="UpdSwitch_Click" Foreground="#FF1C6FB5"><Run x:Name="UpdSwitchText" /></Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                    <Border Grid.Row="3" Margin="0,16,0,14" BorderBrush="#FFD5E0EC" BorderThickness="1" CornerRadius="4" Background="#F2FFFFFF">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Top" Text="{b:Tr setup.upd.whatsNew}" FontSize="12" FontWeight="SemiBold" Foreground="#FF16324F" Margin="14,10,14,4" />
                             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -680,9 +700,9 @@
                             </ScrollViewer>
                         </DockPanel>
                     </Border>
-                    <DockPanel Grid.Row="3" LastChildFill="False">
+                    <DockPanel Grid.Row="4" LastChildFill="False">
                         <TextBlock x:Name="UpdSource" DockPanel.Dock="Left" FontSize="11" Foreground="{StaticResource Glass.TextMuted}" VerticalAlignment="Center" />
-                        <Button DockPanel.Dock="Right" Style="{StaticResource Glass.AccentButton}" Content="{b:Tr setup.upd.now}"
+                        <Button x:Name="UpdNowButton" DockPanel.Dock="Right" Style="{StaticResource Glass.AccentButton}" Content="{b:Tr setup.upd.now}"
                                 MinWidth="150" MinHeight="34" FontSize="14" IsDefault="True" Click="UpdateNow_Click" />
                         <Button DockPanel.Dock="Right" Style="{StaticResource Glass.Button}" Content="{b:Tr setup.upd.later}"
                                 MinWidth="100" MinHeight="34" Margin="0,0,10,0" Click="Secondary_Click" />
