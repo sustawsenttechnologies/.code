@@ -39,11 +39,11 @@ public static class TerminalShells
     public static Task<Dictionary<string, string>> EnvironmentAsync()
     {
         // Build Tools installed or removed since: prepare it again (dotcode comes or goes).
-        if (_builtFor != BuildTools.InstallDirectory) { _environment = null; _builtFor = BuildTools.InstallDirectory; }
+        if (_builtFor != BuildTools.HomeDirectory) { _environment = null; _builtFor = BuildTools.HomeDirectory; }
         return _environment ??= Task.Run(Build);
     }
 
-    private static string? _builtFor = BuildTools.InstallDirectory;
+    private static string? _builtFor = BuildTools.HomeDirectory;
 
     private static Dictionary<string, string> Build()
     {
@@ -85,7 +85,7 @@ public static class TerminalShells
 
         // dotcode, .code, dotcode18 and .code18: only from .code 18 Build Tools, and only when the user installed them.
         // Their bin is on the system PATH too; it is added here for an editor that was open while they were installed.
-        if (BuildTools.Executable is { } exe && File.Exists(exe) && BuildTools.InstallDirectory is { } home)
+        if (BuildTools.Executable is { } exe && File.Exists(exe) && BuildTools.HomeDirectory is { } home)
         {
             env["DOTCODE_BUILDTOOLS"] = home;
             string bin = Path.GetDirectoryName(exe)!;

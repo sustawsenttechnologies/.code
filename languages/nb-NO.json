@@ -263,6 +263,8 @@
     "setup.unin.searching.tools": "Ser etter språk og verktøy...",
     "setup.fix.item.kept": "Språk og verktøy beholdt fra en tidligere installasjon: tatt inn i denne",
     "setup.fix.item.keptGone": "Merknad om beholdte språk og verktøy som ikke finnes lenger: fjernet",
+    "setup.fix.item.buildtoolsVersion": ".code 18 Build Tools: byttet til versjon {0} (versjonen i bruk manglet)",
+    "setup.tools.update": "Installert: {0} · oppdatering: {1}",
     "setup.fix.item.package": "Pakken {0}: filene mangler (kjør: dotcode package install {1} --force)",
     "setup.fix.item.packageCommands": "Kommandoer for fellesskapspakker skrevet på nytt: {0}",
     "setup.fix.item.packagePath": "Kommandoer for fellesskapspakker lagt tilbake i PATH",

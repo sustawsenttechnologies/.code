@@ -364,6 +364,7 @@ public partial class SetupWindow : Window
         _updateTarget = existing;
         _release = null;
         _offer = null;
+        bool buildToolsUpdate = false;
         HeroSubtitle.Text = Loc.T("setup.upd.hero");
         SubStatusText.Text = Loc.T("setup.upd.subtitle", existing.Version);
         var progress = Reporter();
@@ -373,8 +374,25 @@ public partial class SetupWindow : Window
             progress.Report(new(0.3, Loc.T("setup.upd.searching"), Loc.T("setup.upd.source", UpdateFeed.Repository)));
             _offer = UpdateFeed.FindUpdatesAsync(http, existing.Version, CancellationToken.None).GetAwaiter().GetResult();
             _release = _offer.Newest;
+            // .code 18 itself is up to date: installed Build Tools may still have a newer package (published again).
+            buildToolsUpdate = false;
+            if (_release is null && BuildTools.InstalledVersion is not null)
+            {
+                try
+                {
+                    var package = BuildTools.ResolveAsync(new ResolveContext(http, CancellationToken.None)).GetAwaiter().GetResult();
+                    buildToolsUpdate = BuildTools.IsNewPackage(package);
+                }
+                catch (Exception ex) when (ex is ToolchainException or HttpRequestException or TaskCanceledException) { }
+            }
         }, () =>
         {
+            if (_release is null && buildToolsUpdate)
+            {
+                ToolchainPaths.SetRoot(Path.Combine(existing.Directory, "Toolchains"));
+                StartDownloads([BuildTools.Id]);
+                return;
+            }
             if (_release is null) { ShowResult(ResultKind.UpToDate); return; }
             ShowRelease(_release);
             ShowPage(Page.Update);
@@ -721,6 +739,9 @@ public partial class SetupWindow : Window
         {
             if (_options.Relaunch && File.Exists(Path.Combine(_installed.Directory, @"IDE\Code18.IDE.exe")))
                 StartAsUser(Path.Combine(_installed.Directory, @"IDE\Code18.IDE.exe"));
+            // An update (or any passive installation) brings installed .code 18 Build Tools to this version too.
+            if (BuildTools.InstalledVersion is not null && !_options.Components.Contains(BuildTools.Id, StringComparer.OrdinalIgnoreCase))
+                _options.Components.Add(BuildTools.Id);
             if (_options.Components.Count > 0) StartDownloads(_options.Components);
             else ShowResult(ResultKind.Installed);
             return;
@@ -926,7 +947,8 @@ public partial class SetupWindow : Window
     {
         _http ??= ResolveContext.CreateClient();
         var ctx = new ResolveContext(_http, CancellationToken.None);
-        foreach (var item in _components.Where(c => c.CanSelect))
+        // Installed .code 18 Build Tools are looked up too: their card offers an update when the package changed.
+        foreach (var item in _components.Where(c => c.CanSelect || c.Definition.Id == BuildTools.Id))
         {
             var it = item;
             it.Definition.Resolve(ctx).ContinueWith(t =>

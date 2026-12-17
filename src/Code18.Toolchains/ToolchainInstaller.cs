@@ -185,7 +185,7 @@ public sealed class ToolchainInstaller(HttpClient http)
                 break;
 
             case InstallKind.Code18BuildTools:
-                executable = BuildTools.Install(file, package.Version, f => Report(new(def.Id, ToolchainPhase.Installing, 0.1 + 0.8 * f)), ct);
+                executable = BuildTools.Install(file, package.Version, package.Hash, f => Report(new(def.Id, ToolchainPhase.Installing, 0.1 + 0.8 * f)), ct);
                 home = Path.GetDirectoryName(Path.GetDirectoryName(executable)!)!;
                 ToolchainLocator.Refresh();
                 break;

@@ -199,6 +199,13 @@ The Start menu folder *.code 18 Build Tools* has a Command Prompt and a PowerShe
 ready. A script prepares its own window with `call "%ProgramFiles%\.code 18 Build Tools\dotcodevars.cmd"` (or
 `dotcodevars.ps1`). To remove them, use *Settings > Apps* or `dotcode buildtools uninstall`.
 
+**Updates.** Setup > Update brings installed Build Tools to the new version together with the editor, and updates
+them on their own when only a new Build Tools package was published. Without the editor (build servers, CI),
+`dotcode buildtools update` does the same; `--check` only reports. Each version has its own folder
+(`versions\<version>-<package hash>`): an update unpacks the new one next to the one in use and switches to it, so
+open windows keep working with their version and new windows get the new one. The previous version stays:
+`dotcode buildtools versions` lists them and `dotcode buildtools use <version>` switches back.
+
 ### Option 2: Build from source
 
 Requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and Git.
@@ -240,7 +247,7 @@ stays in `builds`:
 | `src/Code18.Format` | The `.code` / `.code18` container format |
 | `src/Code18.Installer` | Setup, updates and repair |
 | `src/Code18.IDE/Terminal` | The Terminal panel: shells in Windows pseudo consoles (ConPTY), drawn by xterm.js |
-| `src/Code18.Cli` | `dotcode`, the command line of .code 18 Build Tools (`build`, `run`, `doctor`, `package` and more) |
+| `src/Code18.Cli` | `dotcode`, the command line of .code 18 Build Tools (`build`, `run`, `doctor`, `package`, `buildtools update` and more) |
 | `packages` | The community package list of `dotcode package` |
 | `buildtools` | `dotcodevars.cmd` and `dotcodevars.ps1` of .code 18 Build Tools |
 | `src/Code18.Branding` | Liquid Glass theme, icons, logos and localization |
@@ -307,7 +314,7 @@ following connections are made only when you ask for them:
 | When | Connects to | Purpose |
 |---|---|---|
 | You install or update languages and tools in Setup | The publisher of each tool (for example nodejs.org, python.org, go.dev, static.rust-lang.org) and `api.github.com` for tools published on GitHub | Find the current version and download it |
-| You select .code 18 Build Tools in Setup | `ghcr.io` (GitHub Packages of this repository) | Find and download the package |
+| You select or update .code 18 Build Tools in Setup, or run `dotcode buildtools update` | `ghcr.io` (GitHub Packages of this repository) | Find and download the package |
 | You run `dotcode package` search, install or upgrade | `raw.githubusercontent.com` (the package list of this repository) and the download address of the package you install | Read the list and download the package |
 | You choose Update in Setup, Check for updates in .code 18, or open Repair | `github.com`, `api.github.com` and `raw.githubusercontent.com` (this repository) | Find a newer release, download it and show its release notes |
 | You click a link in Instructions or Settings | The linked website, in your browser | Open the page |

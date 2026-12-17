@@ -43,11 +43,18 @@ public sealed class ComponentItem : Observable
     /// An installed toolchain cannot be selected again, also one installed outside .code 18 (MSVC Build Tools always
     /// come from the Visual Studio Installer): the card shows it as installed, like every other installed toolchain.
     /// </summary>
-    public bool CanSelect => Installed is null;
+    public bool CanSelect => Installed is null || UpdateAvailable;
+
+    /// <summary>
+    /// .code 18 Build Tools are installed and GitHub Packages has another package for this version of Setup (a newer
+    /// version, or the same one published again): the card can be selected to update them.
+    /// </summary>
+    public bool UpdateAvailable =>
+        Definition.Id == BuildTools.Id && Installed is not null && Latest is { } latest && BuildTools.IsNewPackage(latest);
 
     private static readonly Brush InstalledBrush = Frozen(Color.FromRgb(0x2E, 0x7D, 0x32));
     private static readonly Brush MutedBrush = Frozen(Color.FromRgb(0x6B, 0x7A, 0x8C));
-    public Brush VersionBrush => IsInstalled ? InstalledBrush : MutedBrush;
+    public Brush VersionBrush => UpdateAvailable ? OrderBrush : IsInstalled ? InstalledBrush : MutedBrush;
 
     public System.Windows.Visibility NoteVisibility => Note is null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
 
@@ -74,7 +81,15 @@ public sealed class ComponentItem : Observable
     public ResolvedPackage? Latest
     {
         get => _latest;
-        set { if (Set(ref _latest, value)) { Raise(nameof(SizeText)); Raise(nameof(VersionText)); } }
+        set
+        {
+            if (!Set(ref _latest, value)) return;
+            Raise(nameof(SizeText));
+            Raise(nameof(VersionText));
+            Raise(nameof(CanSelect));
+            Raise(nameof(UpdateAvailable));
+            Raise(nameof(VersionBrush));
+        }
     }
 
     /// <summary>Download size: the real size once the latest package is known, otherwise the catalogue estimate.</summary>
@@ -85,7 +100,9 @@ public sealed class ComponentItem : Observable
     public string SizeText => Loc.T("setup.tools.sizes", Loc.Size(DownloadBytes), Loc.Size(Definition.DiskBytes));
 
     public string VersionText =>
-        Installed is { } i
+        UpdateAvailable
+            ? Loc.T("setup.tools.update", Installed!.Version, Latest!.Version)
+            : Installed is { } i
             ? Loc.T("setup.tools.installed", i.Version)
             : Latest is { } l && l.Version is not ("stable" or "") ? Loc.T("setup.tools.latest", l.Version) : "";
 

@@ -48,13 +48,15 @@ internal static class EnvironmentCommands
         {
             Flags = ["--cmd", "--vcvars", "--banner"],
         },
-        new("buildtools", "Environment", "buildtools uninstall [--quiet]", "Removes .code 18 Build Tools from this computer.", a =>
-        {
-            if (a.Optional(0) != "uninstall") throw new UsageException("the only command is 'uninstall'.");
-            return BuildTools.Uninstall(a.Positional.Skip(1).ToArray(), Console.Out);
-        })
+        new("buildtools", "Environment", "buildtools [status | update [--check] [--version <v>] | versions | use <version> | uninstall [--quiet]]",
+            "Updates .code 18 Build Tools, switches between installed versions or removes them.", a => BuildToolsCommands.Run(a.Positional))
         {
             PassThrough = true,
+            Details = "update downloads the newest version from GitHub Packages (SHA-256 checked) and installs it next to the one in use:\n"
+                    + "open windows keep their version, new windows get the new one. Windows asks once for administrator rights;\n"
+                    + "an administrator command line (CI) updates in place. --check only reports (exit code 1: an update is available).\n"
+                    + "The previous version stays: versions lists them and use <version> switches back.\n\n"
+                    + "  dotcode buildtools update\n  dotcode buildtools update --check\n  dotcode buildtools versions\n  dotcode buildtools use 18.1.22",
         },
     ];
 

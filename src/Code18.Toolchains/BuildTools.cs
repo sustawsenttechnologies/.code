@@ -16,6 +16,14 @@ namespace Code18.Toolchains;
 /// with its own entry in Windows' installed apps and its own uninstaller (dotcode buildtools uninstall).
 /// The package is published to GitHub Packages (ghcr.io/&lt;owner&gt;/code18-buildtools), apart from the releases of
 /// .code 18, so it is only downloaded when Setup installs it.
+/// <para>
+/// Every version has its own folder (versions\&lt;version&gt;-&lt;first 8 hex digits of the package SHA-256&gt;). An update
+/// unpacks the new version next to the current one and then switches to it: PATH, DOTCODE_BUILDTOOLS, the shortcuts and
+/// the uninstall entry point at the new folder. Nothing in use is replaced, so command lines and programs that are open
+/// keep working with the version they started with; new windows get the new one. The previous version stays for
+/// dotcode buildtools use; older ones are removed once nothing uses them. A republished package of the same version has
+/// another digest, so it is found as an update too.
+/// </para>
 /// </summary>
 public static class BuildTools
 {
@@ -58,15 +66,56 @@ public static class BuildTools
         }
     }
 
-    /// <summary>Installation folder recorded in the registry, or null when Build Tools are not installed.</summary>
+    /// <summary>Installation folder recorded in the registry (the one with versions\ in it), or null when not installed.</summary>
     public static string? InstallDirectory => ReadValue("InstallDir") is { } dir && Directory.Exists(dir) ? dir : null;
 
     /// <summary>Installed version from the registry, or null.</summary>
     public static string? InstalledVersion => ReadValue("Version");
 
+    /// <summary>SHA-256 of the installed package (hex), or null for an installation made before versions had folders.</summary>
+    public static string? InstalledDigest => ReadValue("Digest");
+
+    /// <summary>
+    /// Folder of the version in use (with bin\dotcode.exe and dotcodevars): versions\&lt;name&gt;, or the installation
+    /// folder itself for an installation made before versions had folders. Null when Build Tools are not installed.
+    /// </summary>
+    public static string? HomeDirectory
+    {
+        get
+        {
+            if (ReadValue("Current") is { } current && File.Exists(Path.Combine(current, "bin", "dotcode.exe"))) return current;
+            return InstallDirectory is { } dir && File.Exists(Path.Combine(dir, "bin", "dotcode.exe")) ? dir : null;
+        }
+    }
+
     /// <summary>dotcode.exe of the installed Build Tools, or null.</summary>
-    public static string? Executable =>
-        InstallDirectory is { } dir && Path.Combine(dir, "bin", "dotcode.exe") is var exe && File.Exists(exe) ? exe : null;
+    public static string? Executable => HomeDirectory is { } home ? Path.Combine(home, "bin", "dotcode.exe") : null;
+
+    /// <summary>One installed version: its folder name, folder, version, package digest and whether it is in use.</summary>
+    public sealed record InstalledBuild(string Name, string Directory, string Version, string? Digest, bool Current);
+
+    /// <summary>Every version in versions\ of the installation, newest first.</summary>
+    public static List<InstalledBuild> Versions()
+    {
+        var list = new List<InstalledBuild>();
+        if (InstallDirectory is not { } root || !Directory.Exists(Path.Combine(root, "versions"))) return list;
+        string? current = HomeDirectory;
+        foreach (string dir in Directory.EnumerateDirectories(Path.Combine(root, "versions")))
+        {
+            string name = Path.GetFileName(dir);
+            if (name.StartsWith('.') || !File.Exists(Path.Combine(dir, "bin", "dotcode.exe"))) continue;
+            var (version, digest) = ReadStamp(dir);
+            list.Add(new(name, dir, version ?? name.Split('-')[0], digest,
+                         current is not null && Path.TrimEndingDirectorySeparator(current).Equals(dir, StringComparison.OrdinalIgnoreCase)));
+        }
+        return list.OrderByDescending(b => Version.TryParse(b.Version, out var v) ? v : new Version())
+                   .ThenByDescending(b => Directory.GetCreationTimeUtc(b.Directory)).ToList();
+    }
+
+    /// <summary>The package is not the installed one: another version, or the same version published again.</summary>
+    public static bool IsNewPackage(ResolvedPackage package) =>
+        InstalledVersion is null || InstalledDigest is not { } digest || package.Hash is null
+        || !digest.Equals(package.Hash, StringComparison.OrdinalIgnoreCase);
 
     private static string? ReadValue(string name)
     {
@@ -98,8 +147,19 @@ public static class BuildTools
             return new ResolvedPackage(ProductVersion, new Uri(local), Path.GetFileName(local), fs.Length, HashKind.Sha256Hex, sha);
         }
 
+        return await FindAsync(ctx.Http, [ProductVersion, "latest"], ctx.Cancellation);
+    }
+
+    /// <summary>
+    /// The package with the first of <paramref name="tags"/> that exists on ghcr.io ("latest" is the newest regular
+    /// version; a version number is that version), with its size and SHA-256.
+    /// </summary>
+    public static async Task<ResolvedPackage> FindAsync(HttpClient http, IEnumerable<string> tags, CancellationToken ct)
+    {
+        var ctx = new ResolveContext(http, ct);
         string token = await PullTokenAsync(ctx);
-        foreach (string tag in new[] { ProductVersion, "latest" }.Distinct())
+        var tried = tags.Distinct().ToList();
+        foreach (string tag in tried)
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, $"https://ghcr.io/v2/{Image}/manifests/{tag}");
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -122,7 +182,7 @@ public static class BuildTools
                 Headers = new Dictionary<string, string> { ["Authorization"] = $"Bearer {token}" },
             };
         }
-        throw NotAvailable($"no version {ProductVersion} and no \"latest\" tag");
+        throw NotAvailable($"no version {string.Join(" and no ", tried.Select(t => t == "latest" ? "\"latest\" tag" : t))}");
     }
 
     /// <summary>Anonymous read token of ghcr.io for the public package.</summary>
@@ -157,75 +217,154 @@ public static class BuildTools
     // ================================================================== install
 
     /// <summary>
-    /// Puts the package into Program Files (the files get the folder's permissions: only administrators can change
-    /// them), replaces an older version and registers Build Tools with Windows. Needs administrator rights.
+    /// Unpacks the package into its own folder in Program Files (versions\&lt;version&gt;-&lt;digest&gt;; the files get the
+    /// folder's permissions: only administrators can change them), switches to it and registers Build Tools with Windows.
+    /// Files in use are never replaced. Needs administrator rights. Returns bin\dotcode.exe of the new version.
     /// </summary>
-    public static string Install(string package, string version, Action<double>? progress, CancellationToken ct)
+    public static string Install(string package, string version, string? digest, Action<double>? progress, CancellationToken ct)
     {
         if (!IsAdministrator)
             throw new ToolchainException($"{DisplayName} are installed for all users and need administrator rights. Install them in Setup > Languages and tools.");
-        string home = InstallDirectory ?? DefaultDirectory;
-        string parent = Path.GetDirectoryName(home)!;
-        string fresh = Path.Combine(parent, $"{Path.GetFileName(home)}.new-{Guid.NewGuid():N}"[..^24]);
-        string old = Path.Combine(parent, $"{Path.GetFileName(home)}.old-{Guid.NewGuid():N}"[..^24]);
+        string root = InstallDirectory ?? DefaultDirectory;
+        string versions = Path.Combine(root, "versions");
+        string name = string.Concat(version.Split(Path.GetInvalidFileNameChars())) + (digest is { Length: >= 8 } ? "-" + digest[..8].ToLowerInvariant() : "");
+        string target = Path.Combine(versions, name);
+        string fresh = Path.Combine(versions, $".new-{Guid.NewGuid():N}"[..13]);
         try
         {
             Directory.CreateDirectory(fresh);
-            string root = Path.GetFullPath(fresh) + Path.DirectorySeparatorChar;
+            string fullFresh = Path.GetFullPath(fresh) + Path.DirectorySeparatorChar;
             using (var zip = ZipFile.OpenRead(package))
             {
                 int count = zip.Entries.Count, i = 0;
                 foreach (var entry in zip.Entries)
                 {
                     ct.ThrowIfCancellationRequested();
-                    string target = Path.GetFullPath(Path.Combine(fresh, entry.FullName));
-                    if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new ToolchainException("The package contains an unsafe path.");
-                    if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\')) { Directory.CreateDirectory(target); continue; }
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    entry.ExtractToFile(target, overwrite: true);
+                    string file = Path.GetFullPath(Path.Combine(fresh, entry.FullName));
+                    if (!file.StartsWith(fullFresh, StringComparison.OrdinalIgnoreCase)) throw new ToolchainException("The package contains an unsafe path.");
+                    if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\')) { Directory.CreateDirectory(file); continue; }
+                    Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                    entry.ExtractToFile(file, overwrite: true);
                     if (++i % 50 == 0) progress?.Invoke((double)i / count);
                 }
             }
             if (!File.Exists(Path.Combine(fresh, "bin", "dotcode.exe"))) throw new ToolchainException($"{DisplayName}: bin\\dotcode.exe is missing in the package.");
+            File.WriteAllText(Path.Combine(fresh, StampFile), $"{version}\n{digest}\n");
 
-            if (Directory.Exists(home))
-            {
-                try { Directory.Move(home, old); }
-                catch (IOException)
-                {
-                    throw new ToolchainException($"{DisplayName} are in use. Close the command lines and programs that use them, then try again.");
-                }
-            }
-            Directory.Move(fresh, home);
+            // The same version and package again (a reinstall): the folder is replaced when nothing uses it; when it is in
+            // use, it already holds these files and stays.
+            if (Directory.Exists(target) && !DeleteDirectory(target, attempts: 4)) DeleteDirectory(fresh);
+            else Directory.Move(fresh, target);
         }
         catch
         {
             DeleteDirectory(fresh);
             throw;
         }
-        DeleteDirectory(old);
-        Register(home, version);
-        return Path.Combine(home, "bin", "dotcode.exe");
+
+        string? previous = HomeDirectory is { } home && !Path.TrimEndingDirectorySeparator(home).Equals(Path.TrimEndingDirectorySeparator(root), StringComparison.OrdinalIgnoreCase) ? home : null;
+        Register(root, target, version, digest);
+        RemoveOldVersions(root, keep: [target, previous]);
+        return Path.Combine(target, "bin", "dotcode.exe");
     }
 
-    /// <summary>Registry entries (own key and Windows' installed apps) and the Start menu shortcuts.</summary>
-    public static void Register(string home, string version)
+    /// <summary>Switches to another installed version (dotcode buildtools use). Needs administrator rights.</summary>
+    public static void Use(InstalledBuild build)
+    {
+        if (!IsAdministrator) throw new ToolchainException("Switching the version needs administrator rights.");
+        if (InstallDirectory is not { } root) throw new ToolchainException($"{DisplayName} are not installed.");
+        Register(root, build.Directory, build.Version, build.Digest);
+    }
+
+    private const string StampFile = ".package";
+
+    private static (string? Version, string? Digest) ReadStamp(string dir)
+    {
+        try
+        {
+            string[] lines = File.ReadAllLines(Path.Combine(dir, StampFile));
+            return (lines.ElementAtOrDefault(0) is { Length: > 0 } v ? v : null, lines.ElementAtOrDefault(1) is { Length: > 0 } d ? d : null);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return (null, null); }
+    }
+
+    /// <summary>
+    /// Removes versions other than <paramref name="keep"/> and the files of an installation made before versions had
+    /// folders. What a running program still uses is removed when this process has ended, or at the next update.
+    /// </summary>
+    private static void RemoveOldVersions(string root, IEnumerable<string?> keep)
+    {
+        var kept = keep.OfType<string>().Select(Path.TrimEndingDirectorySeparator).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var later = new List<string>();
+        string versions = Path.Combine(root, "versions");
+        foreach (string dir in Directory.EnumerateDirectories(versions))
+        {
+            if (kept.Contains(dir)) continue;
+            if (!DeleteDirectory(dir, attempts: 1)) later.Add(dir);
+        }
+        // Before versions had folders, bin\ and dotcodevars were right in the installation folder: they go once a version
+        // folder is in use (that installation cannot be switched back to).
+        {
+            foreach (string entry in Directory.EnumerateFileSystemEntries(root))
+            {
+                if (Path.GetFileName(entry).Equals("versions", StringComparison.OrdinalIgnoreCase)) continue;
+                try
+                {
+                    if (Directory.Exists(entry)) { if (!DeleteDirectory(entry, attempts: 1)) later.Add(entry); }
+                    else { File.SetAttributes(entry, FileAttributes.Normal); File.Delete(entry); }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { later.Add(entry); }
+            }
+        }
+        if (later.Count > 0) DeleteAfterExit(later);
+    }
+
+    /// <summary>Deletes files and folders a few seconds after this process (and the dotcode that started it) ended.</summary>
+    private static void DeleteAfterExit(IEnumerable<string> paths)
+    {
+        var commands = paths.Select(p => Directory.Exists(p) ? $"rd /s /q \"{p}\"" : $"del /f /q \"{p}\"");
+        var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"))
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Path.GetTempPath(),
+            Arguments = $"/d /c ping -n 6 127.0.0.1 >nul & {string.Join(" & ", commands)}",
+        };
+        try { Process.Start(psi)?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
+
+    /// <summary>Writes the registry entries, the shortcuts and PATH again for the version in use (Repair).</summary>
+    public static void RegisterAgain()
+    {
+        if (InstallDirectory is { } root && HomeDirectory is { } home && InstalledVersion is { } version)
+            Register(root, home, version, InstalledDigest);
+    }
+
+    /// <summary>
+    /// Makes <paramref name="home"/> the version in use: registry entries (own key and Windows' installed apps), the
+    /// Start menu shortcuts and the system PATH.
+    /// </summary>
+    public static void Register(string root, string home, string version, string? digest)
     {
         string exe = Path.Combine(home, "bin", "dotcode.exe");
         var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
         using (var key = hklm.CreateSubKey(KeyPath))
         {
-            key.SetValue("InstallDir", home);
+            key.SetValue("InstallDir", root);
+            key.SetValue("Current", home);
             key.SetValue("Version", version);
+            if (digest is { Length: > 0 }) key.SetValue("Digest", digest.ToLowerInvariant());
+            else key.DeleteValue("Digest", throwOnMissingValue: false);
         }
-        long kb = new DirectoryInfo(home).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length) / 1024;
+        long kb = new DirectoryInfo(root).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length) / 1024;
         using (var key = hklm.CreateSubKey(UninstallKeyPath))
         {
             key.SetValue("DisplayName", DisplayName);
             key.SetValue("DisplayVersion", version);
             key.SetValue("Publisher", Publisher);
             key.SetValue("DisplayIcon", $"\"{exe}\",0");
-            key.SetValue("InstallLocation", home);
+            key.SetValue("InstallLocation", root);
             key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
             key.SetValue("URLInfoAbout", $"https://github.com/{Repository}");
             key.SetValue("UninstallString", $"\"{exe}\" buildtools uninstall");
@@ -276,14 +415,16 @@ public static class BuildTools
             .Any(p => Path.TrimEndingDirectorySeparator(p.Trim()).Equals(bin, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>A PATH entry of Build Tools: bin in a ".code 18 Build Tools" folder or in the registered installation.</summary>
+    /// <summary>
+    /// A PATH entry of Build Tools: a bin folder inside a ".code 18 Build Tools" folder or inside the registered
+    /// installation (bin of the installation itself, or of one of its versions).
+    /// </summary>
     private static bool IsBuildToolsBin(string entry)
     {
         string p = Path.TrimEndingDirectorySeparator(entry.Trim().Trim('"'));
         if (!Path.GetFileName(p).Equals("bin", StringComparison.OrdinalIgnoreCase)) return false;
-        string parent = Path.GetDirectoryName(p) ?? "";
-        return Path.GetFileName(parent).Equals(DisplayName, StringComparison.OrdinalIgnoreCase)
-            || (ReadValue("InstallDir") is { } dir && Path.TrimEndingDirectorySeparator(dir).Equals(parent, StringComparison.OrdinalIgnoreCase));
+        if (p.Contains(Path.DirectorySeparatorChar + DisplayName + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) return true;
+        return ReadValue("InstallDir") is { } dir && p.StartsWith(Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -328,9 +469,9 @@ public static class BuildTools
     public static List<string> Check()
     {
         var problems = new List<string>();
-        string? dir = ReadValue("InstallDir");
-        if (dir is null) return problems;
-        if (!File.Exists(Path.Combine(dir, "bin", "dotcode.exe"))) { problems.Add("files"); return problems; }
+        if (ReadValue("InstallDir") is null) return problems;
+        // The version in use is gone but another one is installed: Repair switches to it.
+        if (HomeDirectory is not { } dir) { problems.Add(Versions().Count > 0 ? "current" : "files"); return problems; }
         using (var key = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64).OpenSubKey(UninstallKeyPath))
             if (key?.GetValue("UninstallString") is not string) problems.Add("uninstall");
         if (!Directory.Exists(StartMenuFolder) || !Directory.EnumerateFiles(StartMenuFolder, "*.lnk").Any()) problems.Add("shortcuts");
@@ -339,9 +480,9 @@ public static class BuildTools
     }
 
     /// <summary>Deletes a folder with read-only files, retrying while a program still holds a file.</summary>
-    public static bool DeleteDirectory(string dir)
+    public static bool DeleteDirectory(string dir, int attempts = 20)
     {
-        for (int attempt = 0; attempt < 20 && Directory.Exists(dir); attempt++)
+        for (int attempt = 0; attempt < attempts && Directory.Exists(dir); attempt++)
         {
             try
             {
@@ -351,7 +492,7 @@ public static class BuildTools
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Thread.Sleep(500);
+                if (attempt + 1 < attempts) Thread.Sleep(500);
             }
         }
         return !Directory.Exists(dir);

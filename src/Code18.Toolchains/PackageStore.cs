@@ -113,7 +113,7 @@ public static class PackageStore
     }
 
     /// <summary>The program dotcode18 that runs .code18 packages: Build Tools when installed.</summary>
-    public static string? Runner => BuildTools.InstallDirectory is { } home && File.Exists(Path.Combine(home, "bin", "dotcode18.exe"))
+    public static string? Runner => BuildTools.HomeDirectory is { } home && File.Exists(Path.Combine(home, "bin", "dotcode18.exe"))
         ? Path.Combine(home, "bin", "dotcode18.exe")
         : null;
 

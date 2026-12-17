@@ -214,15 +214,22 @@ public static class Repair
 
         // .code 18 Build Tools (Program Files, for all users): with their files in place, the Apps & features entry and
         // the Start menu shortcuts are written again; files that are gone are reported (reinstall in Languages and tools).
-        if (Code18.Toolchains.BuildTools.InstalledVersion is { } buildToolsVersion)
+        if (Code18.Toolchains.BuildTools.InstalledVersion is not null)
         {
             checkedCount++;
             var buildTools = Code18.Toolchains.BuildTools.Check();
             if (buildTools.Contains("files"))
                 problems.Add(Loc.T("setup.fix.item.tool", Code18.Toolchains.BuildTools.DisplayName));
-            else if (buildTools.Count > 0 && Code18.Toolchains.BuildTools.InstallDirectory is { } buildToolsDir)
+            else if (buildTools.Contains("current"))
             {
-                Code18.Toolchains.BuildTools.Register(buildToolsDir, buildToolsVersion);
+                // The version in use was deleted: the newest one still installed takes over.
+                var newest = Code18.Toolchains.BuildTools.Versions()[0];
+                Code18.Toolchains.BuildTools.Use(newest);
+                fixedItems.Add(Loc.T("setup.fix.item.buildtoolsVersion", newest.Version));
+            }
+            else if (buildTools.Count > 0)
+            {
+                Code18.Toolchains.BuildTools.RegisterAgain();
                 fixedItems.Add(Loc.T("setup.fix.item.buildtools"));
             }
         }
