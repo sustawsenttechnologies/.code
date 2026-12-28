@@ -116,6 +116,8 @@ public partial class App : Application
                     InstallerEngine.CloseRunning(options.InstallDirectory);
                     result = engine.Install(payload, progress, CancellationToken.None);
                     lines.Add($"Installed {result.Mode} {result.Version} to {result.Directory}");
+                    if (BuildToolsRefresh.Needed && !options.Components.Contains(BuildTools.Id, StringComparer.OrdinalIgnoreCase))
+                        BuildToolsRefresh.Run(result.Directory, (_, _) => { }, CancellationToken.None);
                 }
                 if (options.Components.Count > 0)
                 {

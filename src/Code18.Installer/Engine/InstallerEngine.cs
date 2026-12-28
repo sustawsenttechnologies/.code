@@ -300,7 +300,7 @@ public sealed class InstallerEngine(InstallOptions options)
         progress.Report(new(0.95, Loc.T("setup.status.shortcuts"), StartMenuFolder));
         CreateShortcuts(dir, ide);
         RemoveRetiredApps(dir);
-        RetiredPackages.Remove();
+        RetiredPackages.RemoveEverywhere();
         RefreshIconCache(dir);
 
         progress.Report(new(1.0, "", ""));
@@ -822,7 +822,7 @@ public sealed class InstallerEngine(InstallOptions options)
         if (!Remove(StartMenuFolder)) Leftovers.Add(StartMenuFolder);
         foreach (var name in ShortcutNames) TryDeleteFile(Path.Combine(DesktopFolder, name));
         Step("retired apps", () => RemoveRetiredApps(dir));
-        Step("retired packages", () => RetiredPackages.Remove());
+        Step("retired packages", () => RetiredPackages.RemoveEverywhere());
 
         progress.Report(new(0.86, Loc.T("setup.status.unregister"), null));
         Step("file types", () =>

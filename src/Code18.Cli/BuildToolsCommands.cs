@@ -25,6 +25,7 @@ internal static class BuildToolsCommands
             "use" or "switch" => Use(rest),
             "uninstall" or "remove" => BuildTools.Uninstall(rest, Console.Out),
             "apply" => Apply(rest),
+            "clean" => Clean(),
             _ => throw new UsageException($"unknown command '{args[0]}': use status, update, versions, use or uninstall."),
         };
     }
@@ -103,7 +104,7 @@ internal static class BuildToolsCommands
         if (!BuildTools.IsNewPackage(package, requested: Option(args, "--version") is not null))
         {
             Out.Mark(Mark.Ok, $"{BuildTools.DisplayName} {BuildTools.InstalledVersion} are up to date.");
-            return 0;
+            return check || !BuildTools.Versions().Any(v => RetiredPackages.HasCommand(v.Directory)) ? 0 : CleanElevated();
         }
         bool sameVersion = package.Version == BuildTools.InstalledVersion;
         Out.Line(sameVersion
@@ -170,6 +171,35 @@ internal static class BuildToolsCommands
         {
             Published = File.GetLastWriteTimeUtc(file),
         };
+    }
+
+    /// <summary>Hidden: removes the versions that still have the retired package command (needs administrator rights).</summary>
+    private static int Clean()
+    {
+        var (_, versions) = RetiredPackages.RemoveEverywhere();
+        Out.Line($"Removed {versions} version(s) with the retired package command.");
+        return 0;
+    }
+
+    private static int CleanElevated()
+    {
+        if (BuildTools.IsAdministrator) return Clean();
+        Out.Line("An older version still has the retired package command. Windows asks for administrator rights to remove it.");
+        var psi = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
+        psi.ArgumentList.Add("buildtools");
+        psi.ArgumentList.Add("clean");
+        try
+        {
+            using var p = Process.Start(psi)!;
+            p.WaitForExit();
+            if (p.ExitCode == 0) Out.Mark(Mark.Ok, "The older version was removed.");
+            return p.ExitCode;
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            Out.Line("Administrator rights were not granted: it stays until the next update or Setup.");
+            return 0;
+        }
     }
 
     private static void Updated(string version)

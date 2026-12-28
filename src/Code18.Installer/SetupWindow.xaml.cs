@@ -376,12 +376,14 @@ public partial class SetupWindow : Window
             _release = _offer.Newest;
             // .code 18 itself is up to date: installed Build Tools may still have a newer package (published again).
             buildToolsUpdate = false;
+            if (_release is null) RetiredPackages.RemoveEverywhere();
             if (_release is null && BuildTools.InstalledVersion is not null)
             {
+                buildToolsUpdate = BuildToolsRefresh.Needed;
                 try
                 {
                     var package = BuildTools.ResolveAsync(new ResolveContext(http, CancellationToken.None)).GetAwaiter().GetResult();
-                    buildToolsUpdate = BuildTools.IsNewPackage(package);
+                    buildToolsUpdate |= BuildTools.IsNewPackage(package);
                 }
                 catch (Exception ex) when (ex is ToolchainException or HttpRequestException or TaskCanceledException) { }
             }
@@ -728,7 +730,12 @@ public partial class SetupWindow : Window
         RunWork(() =>
         {
             if (closeRunning) InstallerEngine.CloseRunning(dir);
-            _installed = engine.Install(payload, Reporter(), CancellationToken.None);
+            // Build Tools with the retired package command are updated in the same go (a passive update always does it).
+            bool refresh = !_options.Passive && BuildToolsRefresh.Needed;
+            var reporter = Reporter();
+            double share = refresh ? 0.6 : 1;
+            _installed = engine.Install(payload, new SyncProgress(p => reporter.Report(p with { Fraction = p.Fraction * share })), CancellationToken.None);
+            if (refresh) BuildToolsRefresh.Run(_installed.Directory, (f, status) => reporter.Report(new(share + (1 - share) * f, status, null)), CancellationToken.None);
         }, AfterInstall);
     }
 

@@ -4,7 +4,7 @@ Each release of .code 18 is listed here. The section of a version is published w
 
 ## 18.1.23
 
-This release fixes uninstalling .code 18 and brings everyone the extensions for the editor, which 18.1.22 got after it was first published.
+This release fixes uninstalling .code 18, clears the computer of the retired `dotcode package` command and brings everyone the extensions for the editor, which 18.1.22 got after it was first published.
 
 ### Setup
 
@@ -18,9 +18,11 @@ This release fixes uninstalling .code 18 and brings everyone the extensions for 
 - New extensions appear in every .code 18 that has extensions, without an update of .code 18. Each version of an extension names the oldest .code 18 it works with: an older .code 18 gets the last version made for it and is not shown extensions it does not support.
 - An entry of the list that this .code 18 cannot read no longer hides the others.
 
-### Removed
+### dotcode package is gone
 
-- The `package` command of dotcode, which the first builds of 18.1.22 had. Setup deletes the programs it installed and their PATH entry.
+- The `package` command of dotcode, which the first builds of 18.1.22 had, disappears from the whole computer by itself. Installing, updating and repairing .code 18 also clears .code 18 Build Tools of it, without a choice: Build Tools that still have the command are updated in the same go, and older versions kept next to the new one that have it are deleted, also while one of them is running.
+- The programs it installed go with their commands, shortcuts and PATH entries, for every user of the computer. dotcode and the editor also remove what they find for the user who starts them, so Build Tools without the editor are cleaned too.
+- When there is no connection to download the new Build Tools, Repair says so and the next installation, update or repair tries again.
 
 ## 18.1.22
 

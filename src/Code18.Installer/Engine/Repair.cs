@@ -245,8 +245,17 @@ public static class Repair
             }
         }
 
-        // Programs of "dotcode package", which .code 18 no longer has: removed with their PATH entry.
-        if (Code18.Toolchains.RetiredPackages.Remove()) fixedItems.Add(Loc.T("setup.fix.item.retiredPackages"));
+        // "dotcode package", which .code 18 no longer has: its programs with their PATH entry, and the Build Tools versions
+        // that still have the command (updated first when the one in use is such a version).
+        if (BuildToolsRefresh.Needed)
+        {
+            string? failed = BuildToolsRefresh.Run(dir, (f, status) => progress.Report(new(0.98, status, null)), ct);
+            if (failed is null) fixedItems.Add(Loc.T("setup.fix.item.retiredBuildTools"));
+            else problems.Add(Loc.T("setup.fix.item.retiredBuildToolsFailed", failed));
+        }
+        var retired = Code18.Toolchains.RetiredPackages.RemoveEverywhere();
+        if (retired.Packages) fixedItems.Add(Loc.T("setup.fix.item.retiredPackages"));
+        if (retired.Versions > 0 && !fixedItems.Contains(Loc.T("setup.fix.item.retiredBuildTools"))) fixedItems.Add(Loc.T("setup.fix.item.retiredBuildTools"));
 
         // Extensions of the editor (%LOCALAPPDATA%\code18\Extensions): a damaged list is written again from the installed
         // folders (switched off, so what they may do is accepted again), leftovers of unfinished installs are removed,

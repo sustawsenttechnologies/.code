@@ -398,7 +398,8 @@ public static class BuildTools
             throw;
         }
 
-        string? previous = HomeDirectory is { } home && !Path.TrimEndingDirectorySeparator(home).Equals(Path.TrimEndingDirectorySeparator(root), StringComparison.OrdinalIgnoreCase) ? home : null;
+        // The previous version stays to switch back to, unless its dotcode still has the retired package command.
+        string? previous = HomeDirectory is { } home && !RetiredPackages.HasCommand(home) && !Path.TrimEndingDirectorySeparator(home).Equals(Path.TrimEndingDirectorySeparator(root), StringComparison.OrdinalIgnoreCase) ? home : null;
         Register(root, target, version, digest);
         RemoveOldVersions(root, keep: [target, previous]);
         return Path.Combine(target, "bin", "dotcode.exe");
@@ -411,6 +412,58 @@ public static class BuildTools
         if (InstallDirectory is not { } root) throw new ToolchainException($"{DisplayName} are not installed.");
         Register(root, build.Directory, build.Version, build.Digest);
     }
+
+    /// <summary>
+    /// Removes the versions whose dotcode still has the retired package command. When the version in use is one of them,
+    /// the newest one without it takes over first; it stays only when there is no other (then Build Tools need an update).
+    /// </summary>
+    public static int RemoveRetiredVersions()
+    {
+        var versions = Versions();
+        var retired = versions.Where(v => RetiredPackages.HasCommand(v.Directory)).ToList();
+        if (retired.Count == 0) return 0;
+        try
+        {
+            if (retired.Any(v => v.Current))
+            {
+                if (versions.Except(retired).FirstOrDefault() is not { } clean) retired.RemoveAll(v => v.Current);
+                else Use(clean);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ToolchainException or System.Runtime.InteropServices.COMException) { retired.RemoveAll(v => v.Current); }
+        foreach (var v in retired) RemoveVersion(v.Directory);
+        return retired.Count;
+    }
+
+    /// <summary>
+    /// Deletes a version folder also while its dotcode runs: Windows lets a running program be renamed, so its commands
+    /// are gone at once, and what is still in use is deleted later, at the latest when Windows starts again.
+    /// </summary>
+    internal static void RemoveVersion(string dir)
+    {
+        if (DeleteDirectory(dir, attempts: 2)) return;
+        string bin = Path.Combine(dir, "bin");
+        if (Directory.Exists(bin))
+            foreach (string exe in Directory.EnumerateFiles(bin, "*.exe").ToList())
+            {
+                try { File.Delete(exe); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    try { File.Move(exe, exe + "." + Guid.NewGuid().ToString("N")[..8] + ".removed"); }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                }
+            }
+        DeleteDirectory(dir, attempts: 1);
+        if (!Directory.Exists(dir)) return;
+        DeleteAfterExit([dir]);
+        // Needs administrator rights; without them the next update or repair deletes the rest.
+        foreach (string file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories)) MoveFileEx(file, null, 4);
+        foreach (string sub in Directory.EnumerateDirectories(dir, "*", SearchOption.AllDirectories).OrderByDescending(d => d.Length)) MoveFileEx(sub, null, 4);
+        MoveFileEx(dir, null, 4);
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool MoveFileEx(string existing, string? replacement, uint flags);
 
     private const string StampFile = ".package";
 

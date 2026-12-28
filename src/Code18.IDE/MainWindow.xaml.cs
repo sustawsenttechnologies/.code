@@ -172,6 +172,8 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         RefreshRecentMenu();
         LoadExtensions();
         RestoreSession();
+        // Programs of the retired "dotcode package" command (first builds of 18.1.22) go from the account of every user.
+        _ = Task.Run(() => { if (RetiredPackages.Present) RetiredPackages.Remove(); });
         _ = UpdateProjectStatusAsync();
     }
 
