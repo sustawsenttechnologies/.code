@@ -9,9 +9,9 @@ Electron は HTML、CSS、JavaScript でデスクトップ アプリケーショ
 
 ## インストール
 
-このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **Electron** を選びます。.code 18 は GitHub から Windows x64 向けの最新の安定版 Electron (約 115 MB) をダウンロードします。プロジェクトのビルドには `npm` 用の [Node.js](code18:topic/node) も必要なので、一緒に選んでください。
+このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **Electron** を選びます。.code 18 LTS は GitHub から Windows x64 向けの最新の安定版 Electron (約 115 MB) をダウンロードします。プロジェクトのビルドには `npm` 用の [Node.js](code18:topic/node) も必要なので、一緒に選んでください。
 
-プロジェクトが Electron のコピーを個別にダウンロードすることはありません。ビルド中、.code 18 は `ELECTRON_SKIP_BINARY_DOWNLOAD=1` を設定し、プログラムはここにインストールされた Electron で実行されます。
+プロジェクトが Electron のコピーを個別にダウンロードすることはありません。ビルド中、.code 18 LTS は `ELECTRON_SKIP_BINARY_DOWNLOAD=1` を設定し、プログラムはここにインストールされた Electron で実行されます。
 
 ## プロジェクトの作成
 
@@ -28,7 +28,7 @@ Electron は HTML、CSS、JavaScript でデスクトップ アプリケーショ
 
 ## ビルドと実行
 
-<kbd>F5</kbd> キーを押します。`package.json` の `dependencies` または `devDependencies` に `electron` が記載されているフォルダーは、Electron プロジェクトとしてビルドされます。.code 18 は次のように動作します。
+<kbd>F5</kbd> キーを押します。`package.json` の `dependencies` または `devDependencies` に `electron` が記載されているフォルダーは、Electron プロジェクトとしてビルドされます。.code 18 LTS は次のように動作します。
 
 1. `package.json` に `build` スクリプトがあれば `npm run build` を実行します。
 2. すべての JavaScript ファイルの構文を `node --check` で検査します。

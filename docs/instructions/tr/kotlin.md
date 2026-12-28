@@ -9,7 +9,7 @@ Kotlin, JetBrains'in Java Sanal Makinesi üzerinde çalışan ve Java koduyla bi
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Kotlin** öğesini seçin. .code 18, Kotlin komut satırı derleyicisini GitHub'daki resmi sürümlerden (yaklaşık 92 MB) indirir ve yayımlanan SHA-256 sağlama toplamıyla doğrular. Derleyici Java üzerinde çalıştığından [Java (Eclipse Temurin JDK)](code18:topic/java) de birlikte yüklenir.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Kotlin** öğesini seçin. .code 18 LTS, Kotlin komut satırı derleyicisini GitHub'daki resmi sürümlerden (yaklaşık 92 MB) indirir ve yayımlanan SHA-256 sağlama toplamıyla doğrular. Derleyici Java üzerinde çalıştığından [Java (Eclipse Temurin JDK)](code18:topic/java) de birlikte yüklenir.
 
 ## Proje oluşturma
 
@@ -17,7 +17,7 @@ Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçla
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. .code 18, proje klasöründeki her `.kt` dosyasını Kotlin çalışma zamanını içeren tek bir jar'a derler:
+<kbd>F5</kbd> tuşuna basın. .code 18 LTS, proje klasöründeki her `.kt` dosyasını Kotlin çalışma zamanını içeren tek bir jar'a derler:
 
 ```
 kotlinc <sources> -include-runtime -d <Name>.jar

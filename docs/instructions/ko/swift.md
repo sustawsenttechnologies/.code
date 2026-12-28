@@ -9,9 +9,9 @@ Swift는 Apple의 범용 언어로, swift.org에서 오픈 소스로 개발됩�
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Swift**를 선택합니다. .code 18은 swift.org에서 최신 릴리스(약 2GB)를 다운로드하고, 그 설치 관리자를 사용자 계정용으로 `%LocalAppData%\Programs\Swift`에 실행합니다. 설치 후 Swift는 약 5GB를 사용합니다.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Swift**를 선택합니다. .code 18 LTS은 swift.org에서 최신 릴리스(약 2GB)를 다운로드하고, 그 설치 관리자를 사용자 계정용으로 `%LocalAppData%\Programs\Swift`에 실행합니다. 설치 후 Swift는 약 5GB를 사용합니다.
 
-Swift는 Microsoft 링커로 프로그램을 링크하므로 **MSVC Build Tools**와 Windows SDK가 필요합니다. 없으면 .code 18이 먼저 설치합니다.
+Swift는 Microsoft 링커로 프로그램을 링크하므로 **MSVC Build Tools**와 Windows SDK가 필요합니다. 없으면 .code 18 LTS이 먼저 설치합니다.
 
 이미 설치된 Swift(swift.org, winget 또는 Swift 설치 관리자로 설치한 것)는 검색되어 그대로 사용됩니다.
 
@@ -32,7 +32,7 @@ Sources\<이름>\main.swift
 
 ## 빌드 및 실행
 
-<kbd>F5</kbd> 키를 누릅니다. .code 18은 다음과 같이 동작합니다.
+<kbd>F5</kbd> 키를 누릅니다. .code 18 LTS은 다음과 같이 동작합니다.
 
 1. 폴더에 `Package.swift`가 있으면 `swift build`를 실행하고 그 안에 지정된 실행 파일 제품을 사용합니다.
 2. 그렇지 않으면 폴더의 모든 `.swift` 파일을 `swiftc`로 하나의 프로그램으로 컴파일합니다. 프로그램은 `main.swift` 또는 `@main`이 붙은 형식에서 시작합니다.

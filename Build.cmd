@@ -1,26 +1,26 @@
 @echo off
 rem ===========================================================================
-rem  .code 18 development build
+rem  .code 18 LTS development build
 rem
 rem  Build.cmd          everything from the current files, in one go:
-rem                       closes .code 18, builds the editor and Setup and the
-rem                       .code 18 Build Tools package (dotcode), and makes the
-rem                       extensions the source "dev" of the Extensions window.
-rem                       Then:
-rem                       - .code 18 is installed: the new editor and Setup go
-rem                         over it (same folder), installed Build Tools get
-rem                         this build (Windows asks for administrator rights)
-rem                         and the editor starts again;
-rem                       - .code 18 is not installed: the new Setup opens and
-rem                         you go through it and choose what to install.
+rem                       closes .code 18 LTS, builds the editor and Setup, and
+rem                       makes the extensions the source "dev" of the
+rem                       Extensions window. Then:
+rem                       - .code 18 LTS is installed: the new editor and Setup
+rem                         go over it (same folder) and the editor starts again;
+rem                       - it is not installed: the new Setup opens and you go
+rem                         through it and choose what to install.
 rem  Build.cmd setup    the same build without opening Setup
-rem                       (Setup and the Build Tools package in the builds folder)
+rem                       (Setup in the builds folder)
+rem
+rem  The regular .code 18 and its builds are not touched. .code 18 Build Tools
+rem  have no LTS edition: they are built in the branch main.
 rem
 rem  Nothing is published: a version reaches GitHub only when it is pushed.
 rem ===========================================================================
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
-title .code 18 - development build
+title .code 18 LTS - development build
 
 for /f %%a in ('echo prompt $E ^| cmd') do set "E=%%a"
 set "DIM=%E%[90m" & set "HEAD=%E%[96m" & set "OK=%E%[92m" & set "BAD=%E%[91m" & set "B=%E%[1m" & set "R=%E%[0m"
@@ -48,19 +48,19 @@ if defined INSTALL (
 call :header
 set "STEPS=6"
 if defined INSTALL set "STEPS=8"
-if defined UPDATE set "STEPS=10"
+if defined UPDATE set "STEPS=9"
 set "STEP=0"
 set "T0=%time%"
 
 call :step "Checking the tools"
-where dotnet >nul 2>nul || (call :fail "The .NET 8 SDK is not installed: https://dotnet.microsoft.com/download/dotnet/8.0" & goto :end)
+where dotnet >nul 2>nul || (call :fail "The .NET 11 SDK is not installed: https://dotnet.microsoft.com/download/dotnet/11.0" & goto :end)
 where git >nul 2>nul && git config core.hooksPath tools/git-hooks >nul 2>nul
 call :done "dotnet ok, commit guard on"
 
 if defined INSTALL (
-    call :step "Closing .code 18 (save open files when asked)"
+    call :step "Closing .code 18 LTS (save open files when asked)"
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Close >"%MSGFILE%" 2>&1
-    if errorlevel 1 (call :message & call :fail "Close .code 18 and run Build.cmd again: !MSG!" & goto :end)
+    if errorlevel 1 (call :message & call :fail "Close .code 18 LTS and run Build.cmd again: !MSG!" & goto :end)
     call :message
     call :done "!MSG!"
 )
@@ -78,38 +78,33 @@ dotnet publish src\Code18.Installer\Code18.Installer.csproj -c Release -nologo -
 if errorlevel 1 (call :fail "The build failed." & call :tail & goto :end)
 call :done ""
 
-call :step "Packing .code 18 Build Tools (dotcode, not installed)"
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\pack-buildtools.ps1 -OutDir builds >>"%LOG%" 2>&1
-if errorlevel 1 (call :fail "The Build Tools package failed." & call :tail & goto :end)
-for /f "delims=" %%f in ('dir /b "builds\code18-buildtools-*.zip" 2^>nul ^| findstr /v /i /c:"code18-buildtools-%VERSION%.zip"') do del /q "builds\%%f"
+rem dotcode is only needed here, to pack and check the extensions: Build Tools have no LTS edition.
+call :step "Building dotcode (to pack the extensions)"
+dotnet build src\Code18.Cli\Code18.Cli.csproj -c Release -nologo -v q -o artifacts\dotcode >>"%LOG%" 2>&1
+if errorlevel 1 (call :fail "Building dotcode failed." & call :tail & goto :end)
 call :done ""
 
 rem The extensions of this repository, listed in the Extensions window before a release.
 call :step "Packing the extensions (source dev, not installed)"
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\pack-extensions.ps1 -Source builds\extensions >>"%LOG%" 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\pack-extensions.ps1 -Source builds\extensions-lts >>"%LOG%" 2>&1
 if errorlevel 1 (call :fail "Packing the extensions failed." & call :tail & goto :end)
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Extensions builds\extensions -Dotcode artifacts\buildtools\bin\dotcode.exe >"%MSGFILE%" 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Extensions builds\extensions-lts -Dotcode artifacts\dotcode\dotcode.exe >"%MSGFILE%" 2>&1
 if errorlevel 1 (call :message & call :done "skipped: !MSG!") else (call :message & call :done "!MSG!")
 
 call :step "Saving the build (older builds removed)"
 for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmm"') do set "STAMP=%%t"
-set "OUT=%~dp0builds\Code18Setup-%VERSION%-dev-%STAMP%.exe"
-copy /y "dist\Code18Setup.exe" "%OUT%" >nul || (call :fail "dist\Code18Setup.exe was not written." & goto :end)
-for /f "skip=1 delims=" %%f in ('dir /b /o-d "builds\Code18Setup-*.exe" 2^>nul') do del /q "builds\%%f"
+set "OUT=%~dp0builds\Code18LTSSetup-%VERSION%-dev-%STAMP%.exe"
+copy /y "dist\Code18LTSSetup.exe" "%OUT%" >nul || (call :fail "dist\Code18LTSSetup.exe was not written." & goto :end)
+for /f "skip=1 delims=" %%f in ('dir /b /o-d "builds\Code18LTSSetup-*.exe" 2^>nul') do del /q "builds\%%f"
 call :done ""
 
-rem .code 18 is installed: the new editor and Setup go over it (no languages or tools), installed Build Tools get this
-rem build (Windows asks for administrator rights) and the editor starts again. Not installed: Setup opens as it does for a user, nothing is installed until you go through it.
+rem .code 18 LTS is installed: the new editor and Setup go over it (no languages or tools) and the editor starts again. Not installed: Setup opens as it does for a user, nothing is installed until you go through it.
 if defined UPDATE (
-    call :step "Updating the installed .code 18 (editor and Setup)"
+    call :step "Updating the installed .code 18 LTS (editor, Setup)"
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Install "%OUT%" >"%MSGFILE%" 2>&1
     if errorlevel 1 (call :message & call :fail "Updating failed: !MSG!" & type "%MSGFILE%" & goto :end)
     call :message
     call :done "!MSG!"
-
-    call :step "Updating the installed Build Tools to this build"
-    powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -BuildTools "builds\code18-buildtools-%VERSION%.zip" -Dotcode artifacts\buildtools\bin\dotcode.exe >"%MSGFILE%" 2>&1
-    if errorlevel 1 (call :message & call :done "skipped: !MSG!") else (call :message & call :done "!MSG!")
 
     call :step "Starting the editor"
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Start >nul 2>&1 && call :done "" || call :done "not started"
@@ -120,9 +115,8 @@ if defined INSTALL if not defined UPDATE (
 )
 
 call :finish
-echo   Setup        %B%builds\Code18Setup-%VERSION%-dev-%STAMP%.exe%R%
-echo   Build Tools  builds\code18-buildtools-%VERSION%.zip %DIM%(install from Languages and tools)%R%
-echo   Extensions   builds\extensions %DIM%(source "dev": menu Extensions in the editor)%R%
+echo   Setup        %B%builds\Code18LTSSetup-%VERSION%-dev-%STAMP%.exe%R%
+echo   Extensions   builds\extensions-lts %DIM%(source "dev": menu Extensions in the editor)%R%
 if defined UPDATE echo   Updated      the installed editor and Setup to %VERSION%
 if defined INSTALL if not defined UPDATE echo   Opened       Setup %VERSION% %DIM%(nothing is installed until you finish it)%R%
 echo.
@@ -131,11 +125,11 @@ goto :end
 rem ---------------------------------------------------------------------------
 :header
 echo.
-echo   %HEAD%%B%.code 18%R%  development build
+echo   %HEAD%%B%.code 18 LTS%R%  development build
 echo   %DIM%-----------------------------------------------------------%R%
 echo   Version   %B%%VERSION%%R%  %DIM%(not published)%R%
 echo   Folder    %~dp0
-if defined INSTALLED echo   Installed %B%.code 18 !INSTALLED!%R%  %DIM%(updated with this build)%R%
+if defined INSTALLED echo   Installed %B%.code 18 LTS !INSTALLED!%R%  %DIM%(updated with this build)%R%
 echo   %DIM%-----------------------------------------------------------%R%
 echo.
 exit /b

@@ -1,6 +1,6 @@
 # MSVC Build Tools
 
-MSVC is de C- en C++-compiler van Microsoft, met linker en Windows SDK. .code 18 gebruikt hem om C- en C++-programma's te bouwen, inclusief Win32-bureaubladtoepassingen. Rust gebruikt ook de MSVC-linker wanneer die is geïnstalleerd, en [Swift](code18:topic/swift) heeft hem nodig om zijn programma's te linken.
+MSVC is de C- en C++-compiler van Microsoft, met linker en Windows SDK. .code 18 LTS gebruikt hem om C- en C++-programma's te bouwen, inclusief Win32-bureaubladtoepassingen. Rust gebruikt ook de MSVC-linker wanneer die is geïnstalleerd, en [Swift](code18:topic/swift) heeft hem nodig om zijn programma's te linken.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ MSVC is de C- en C++-compiler van Microsoft, met linker en Windows SDK. .code 18
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **MSVC Build Tools**. .code 18 start het Visual Studio-installatieprogramma met de workload **Desktopontwikkeling met C++** en de aanbevolen onderdelen.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **MSVC Build Tools**. .code 18 LTS start het Visual Studio-installatieprogramma met de workload **Desktopontwikkeling met C++** en de aanbevolen onderdelen.
 
 * De download is ongeveer 2,6 GB en neemt ongeveer 7 GB op schijf in beslag.
 * De Build Tools worden voor alle gebruikers geïnstalleerd. Windows vraagt om beheerdersmachtiging.
@@ -29,7 +29,7 @@ Als Visual Studio 2017 of later met de C++-workload al is geïnstalleerd, wordt 
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. .code 18 compileert alle `.c`- en `.cpp`-bestanden in de projectmap en de submappen tot één programma:
+Druk op <kbd>F5</kbd>. .code 18 LTS compileert alle `.c`- en `.cpp`-bestanden in de projectmap en de submappen tot één programma:
 
 ```
 cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOLE
@@ -43,7 +43,7 @@ cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOL
 
 Compilerfouten zoals `C2065` en linkerfouten zoals `LNK2019` verschijnen in de **Foutenlijst**.
 
-Wanneer meerdere C- en C++-compilers zijn geïnstalleerd, gebruikt .code 18 eerst MSVC, dan Clang, dan Zig.
+Wanneer meerdere C- en C++-compilers zijn geïnstalleerd, gebruikt .code 18 LTS eerst MSVC, dan Clang, dan Zig.
 
 ## Uitvoeren op andere computers
 
@@ -58,7 +58,7 @@ De functie is gedeclareerd maar in geen enkel bronbestand gedefinieerd, of staat
 Headerbestanden moeten in de projectmap of in de Windows SDK staan. Gebruik in `#include "..."` een pad ten opzichte van het bronbestand.
 
 **Het programma toont onleesbare tekens.**
-Sla bronbestanden op als UTF-8 (de standaard in .code 18) en roep `SetConsoleOutputCP(CP_UTF8)` aan voordat je niet-ASCII-tekst afdrukt.
+Sla bronbestanden op als UTF-8 (de standaard in .code 18 LTS) en roep `SetConsoleOutputCP(CP_UTF8)` aan voordat je niet-ASCII-tekst afdrukt.
 
 ## Meer informatie
 

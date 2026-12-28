@@ -9,7 +9,7 @@ Dart es un lenguaje de Google optimizado para clientes, que también usa Flutter
 
 ## Instalar
 
-Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Dart SDK**. .code 18 descarga el último SDK estable para Windows x64 (unos 215 MB) y lo extrae en la carpeta indicada arriba.
+Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Dart SDK**. .code 18 LTS descarga el último SDK estable para Windows x64 (unos 215 MB) y lo extrae en la carpeta indicada arriba.
 
 Un `dart.exe` en el `PATH` se detecta y se usa.
 
@@ -27,7 +27,7 @@ Añada paquetes de pub.dev en `dependencies` de `pubspec.yaml`.
 
 ## Compilar y ejecutar
 
-Pulse <kbd>F5</kbd>. .code 18:
+Pulse <kbd>F5</kbd>. .code 18 LTS:
 
 1. Ejecuta `dart pub get` si la carpeta tiene `pubspec.yaml`.
 2. Compila el archivo de entrada en un ejecutable nativo con `dart compile exe`.

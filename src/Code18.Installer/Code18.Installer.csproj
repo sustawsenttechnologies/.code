@@ -1,14 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <AssemblyName>Code18Setup</AssemblyName>
+    <AssemblyName>Code18LTSSetup</AssemblyName>
     <RootNamespace>Code18.Installer</RootNamespace>
     <ApplicationIcon>..\..\assets\icons\setup.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Description>.code 18 Setup</Description>
-    <Product>.code 18 Setup</Product>
+    <Description>.code 18 LTS Setup</Description>
+    <Product>.code 18 LTS Setup</Product>
     <Code18PayloadZip Condition="'$(Code18PayloadZip)' == ''">$(Code18Root)artifacts\payload.zip</Code18PayloadZip>
   </PropertyGroup>
 
@@ -32,7 +32,7 @@
   <!--
     Distribution build: `dotnet publish src\Code18.Installer -c Release` (or Publish in Visual Studio).
     The IDE and the Redistributable are published into artifacts\stage, packed into payload.zip and embedded
-    in Setup; dist\ receives Code18Setup.exe with the legal files.
+    in Setup; dist\ receives Code18LTSSetup.exe with the legal files.
   -->
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -61,7 +61,7 @@
     <PropertyGroup>
       <_Code18Publish>-c $(Configuration) -r win-x64 --self-contained false -p:PublishReadyToRun=true --nologo -v q</_Code18Publish>
     </PropertyGroup>
-    <Message Importance="high" Text=".code 18 $(Version): publishing the payload (update source: $(UpdateRepository))" />
+    <Message Importance="high" Text=".code 18 LTS $(Version): publishing the payload (update source: $(UpdateRepository))" />
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(Code18Root)tools\fetch-monaco.ps1&quot;"
           Condition="!Exists('$(Code18Root)src\Code18.IDE\wwwroot\monaco\vs\loader.js')" />
     <RemoveDir Directories="$(Code18Stage)" />
@@ -82,6 +82,6 @@
 
   <Target Name="Code18Dist" AfterTargets="Publish" Condition="'$(_IsPublishing)' == 'true'">
     <RemoveDir Directories="$(Code18Root)dist" />
-    <Copy SourceFiles="$(PublishDir)Code18Setup.exe;$(Code18Root)LICENSE.txt;$(Code18Root)THIRD-PARTY-NOTICES.txt;$(Code18Root)PRIVACY.txt" DestinationFolder="$(Code18Root)dist" />
-    <Message Importance="high" Text=".code 18 $(Version) installer: $(Code18Root)dist\Code18Setup.exe" />
+    <Copy SourceFiles="$(PublishDir)Code18LTSSetup.exe;$(Code18Root)LICENSE.txt;$(Code18Root)THIRD-PARTY-NOTICES.txt;$(Code18Root)PRIVACY.txt" DestinationFolder="$(Code18Root)dist" />
+    <Message Importance="high" Text=".code 18 LTS $(Version) installer: $(Code18Root)dist\Code18LTSSetup.exe" />
   </Target></Project>

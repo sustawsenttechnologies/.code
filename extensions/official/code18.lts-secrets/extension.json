@@ -1,0 +1,39 @@
+{
+  "id": "code18.lts-secrets",
+  "name": "Secret Scan",
+  "version": "1.0.0",
+  "publisher": ".code 18 Authors",
+  "description": "Finds passwords, private keys and access tokens in the files of a project before they reach a repository. Works without the internet and looks again at every file you save.",
+  "category": "Security",
+  "tags": [
+    "passwords",
+    "keys",
+    "tokens"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/sustawsenttechnologies/.code/tree/lts",
+  "logo": "logo.png",
+  "icon": "Find",
+  "minVersion": "18.1.23",
+  "main": "main.js",
+  "startup": "project",
+  "permissions": [
+    "edition:lts",
+    "editor",
+    "project.read"
+  ],
+  "l10n": "l10n",
+  "contributes": {
+    "panel": {
+      "title": "%name%",
+      "place": "bottom"
+    },
+    "commands": [
+      {
+        "id": "scan",
+        "title": "%scan.full%",
+        "icon": "Find"
+      }
+    ]
+  }
+}

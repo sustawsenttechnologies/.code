@@ -53,9 +53,8 @@ public static class BuildTools
     /// <summary>The image on ghcr.io: owner in lower case (registry names are lower case) and the package name.</summary>
     public static string Image => $"{Repository.Split('/')[0].ToLowerInvariant()}/{PackageName}";
 
-    /// <summary>Version of this build of .code 18 (three parts): the Build Tools of the same version are installed.</summary>
-    public static string ProductVersion =>
-        (typeof(BuildTools).Assembly.GetName().Version ?? new Version(18, 0, 0)).ToString(3);
+    /// <summary>Version of this build of .code 18 LTS.</summary>
+    public static string ProductVersion => Edition.TextOf(typeof(BuildTools).Assembly);
 
     public static bool IsAdministrator
     {
@@ -264,22 +263,12 @@ public static class BuildTools
     // ================================================================== package
 
     /// <summary>
-    /// The package of this version on ghcr.io (the "latest" tag when this version has none), with the SHA-256 digest
-    /// the registry gives for it. A development build of Setup takes the package Build.cmd put next to it instead.
+    /// The newest package on ghcr.io (the "latest" tag), with the SHA-256 digest the registry gives for it. Build Tools
+    /// have no LTS edition: the regular and the LTS .code 18 install and update the same ones.
     /// </summary>
     public static async Task<ResolvedPackage> ResolveAsync(ResolveContext ctx)
     {
-        if (LocalPackage() is { } local)
-        {
-            await using var fs = File.OpenRead(local);
-            string sha = Convert.ToHexString(await SHA256.HashDataAsync(fs, ctx.Cancellation));
-            return new ResolvedPackage(ProductVersion, new Uri(local), Path.GetFileName(local), fs.Length, HashKind.Sha256Hex, sha)
-            {
-                Published = File.GetLastWriteTimeUtc(local),
-            };
-        }
-
-        return await FindAsync(ctx.Http, [ProductVersion, "latest"], ctx.Cancellation);
+        return await FindAsync(ctx.Http, ["latest"], ctx.Cancellation);
     }
 
     /// <summary>
@@ -337,18 +326,6 @@ public static class BuildTools
 
     private static string? Annotation(JsonElement e, string name) =>
         e.TryGetProperty("annotations", out var a) && a.ValueKind == JsonValueKind.Object && a.TryGetProperty(name, out var v) ? v.GetString() : null;
-
-    /// <summary>
-    /// code18-buildtools-&lt;version&gt;.zip next to a development build of Setup (builds\Code18Setup-*-dev-*.exe), so a
-    /// change can be tested before it is published. Never used by a released Setup.
-    /// </summary>
-    private static string? LocalPackage()
-    {
-        string? setup = Environment.ProcessPath;
-        if (setup is null || !Path.GetFileName(setup).Contains("-dev-", StringComparison.OrdinalIgnoreCase)) return null;
-        string file = Path.Combine(Path.GetDirectoryName(setup)!, $"{PackageName}-{ProductVersion}.zip");
-        return File.Exists(file) ? file : null;
-    }
 
     // ================================================================== install
 

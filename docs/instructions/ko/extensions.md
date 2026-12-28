@@ -1,6 +1,6 @@
 # 확장
 
-확장은 .code 18 편집기에 도구, 언어, 색 테마, 코드 조각을 추가합니다. **확장 > 확장 관리** 또는 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>로 엽니다.
+확장은 .code 18 LTS 편집기에 도구, 언어, 색 테마, 코드 조각을 추가합니다. **확장 > 확장 관리** 또는 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>로 엽니다.
 
 ## 확장 설치
 
@@ -8,7 +8,7 @@
 2. 검색 상자와 두 개의 필터(설치됨, 업데이트, 범주)로 확장을 찾습니다.
 3. **설치**를 선택하고 확장이 무엇을 할 수 있는지 읽습니다.
 
-.code 18을 다시 시작하지 않아도 바로 작동합니다. 새 버전이 게시되면 단추가 **업데이트**로 바뀝니다.
+.code 18 LTS을 다시 시작하지 않아도 바로 작동합니다. 새 버전이 게시되면 단추가 **업데이트**로 바뀝니다.
 
 **파일에서 설치**는 다른 사람에게 받은 `.code18ext` 파일을 설치합니다. 이 파일은 확장 목록에서 확인하지 않으므로 만든 사람을 신뢰하는 경우에만 설치하세요.
 
@@ -32,15 +32,25 @@
 
 ## 끄기 및 제거
 
-**끄기**는 확장을 실행하지 않고 남겨 둡니다. **제거**는 저장한 모든 내용과 함께 삭제합니다. 확장이 손상된 경우 .code 18 Setup에서 **복구**를 실행하세요.
+**끄기**는 확장을 실행하지 않고 남겨 둡니다. **제거**는 저장한 모든 내용과 함께 삭제합니다. 확장이 손상된 경우 .code 18 LTS Setup에서 **복구**를 실행하세요.
 
-## .code 18의 확장
+## .code 18 LTS의 확장
 
 | 확장 | 추가하는 기능 |
 |---|---|
 | **Git** | 변경 내용, 스테이징, 커밋, 브랜치, 풀과 푸시, 기록, 비교. Git for Windows가 필요합니다. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> |
 | **HTTP 클라이언트** | 패널이나 `.http` 파일에서 API에 요청을 보냅니다. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>은 커서 위치의 요청을 보냅니다. |
 | **Markdown 미리 보기** | 입력하는 동안 `.md` 파일의 완성된 모습을 보여 줍니다. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> |
+
+## LTS 전용 확장
+
+.code 18 LTS의 확장 창에는 일반 .code 18에서 제공하지 않는 확장도 있습니다. **LTS 전용** 필터로 볼 수 있습니다. 일반 .code 18의 다른 새 확장은 LTS에 나타나지 않습니다.
+
+| 확장 | 추가하는 기능 |
+|---|---|
+| **종속성 보안** | 프로젝트 패키지(npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub)의 알려진 취약점을 찾고, 수정된 버전을 보여 주며, CycloneDX 형식의 SBOM을 작성합니다. |
+| **지원 기한** | 프로젝트의 언어, 런타임, 프레임워크, 컨테이너 이미지가 언제까지 보안 수정을 받는지와 옮겨 갈 버전을 보여 줍니다. |
+| **비밀 정보 검사** | 프로젝트 파일의 암호, 개인 키, 액세스 토큰을 리포지토리에 들어가기 전에 찾습니다. 인터넷 없이 작동하며 저장하는 파일을 매번 다시 확인합니다. |
 
 ## 직접 만들기
 
@@ -51,4 +61,4 @@ dotcode extension new me.my-extension
 dotcode extension pack my-extension
 ```
 
-`.code18ext` 파일은 **파일에서 설치**로 설치합니다. 형식, API, 목록에 확장을 추가하는 방법은 [.code 18 리포지토리](https://github.com/sustawsenttechnologies/.code/tree/main/extensions)의 `extensions/README.md`에 있습니다.
+`.code18ext` 파일은 **파일에서 설치**로 설치합니다. 형식, API, 목록에 확장을 추가하는 방법은 [.code 18 LTS 리포지토리](https://github.com/sustawsenttechnologies/.code/tree/lts/extensions)의 `extensions/README.md`에 있습니다.

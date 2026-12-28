@@ -9,7 +9,7 @@ Go to kompilowany język firmy Google o prostej składni, szybkiej kompilacji i 
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Go**. .code 18 pobiera oficjalne archiwum dla Windows x64 z go.dev (około 80 MB) i rozpakowuje je do powyższego folderu. Zmienne `GOROOT` i `PATH` w systemie pozostają bez zmian.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Go**. .code 18 LTS pobiera oficjalne archiwum dla Windows x64 z go.dev (około 80 MB) i rozpakowuje je do powyższego folderu. Zmienne `GOROOT` i `PATH` w systemie pozostają bez zmian.
 
 Instalacja Go w `C:\Program Files\Go` lub dostępna w `PATH` jest wykrywana i używana.
 
@@ -27,7 +27,7 @@ Nazwa modułu w `go.mod` staje się nazwą programu. Zależności dodaje się wi
 
 ## Kompilacja i uruchamianie
 
-Naciśnij <kbd>F5</kbd>. .code 18 uruchamia:
+Naciśnij <kbd>F5</kbd>. .code 18 LTS uruchamia:
 
 ```
 go build -trimpath -ldflags="-s -w" -o <nazwa>.exe .

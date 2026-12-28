@@ -1,6 +1,6 @@
 # PHP
 
-PHP to język skryptowy znany przede wszystkim z tworzenia stron internetowych. Uruchamia także programy wiersza poleceń i w ten sposób używa go .code 18.
+PHP to język skryptowy znany przede wszystkim z tworzenia stron internetowych. Uruchamia także programy wiersza poleceń i w ten sposób używa go .code 18 LTS.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ PHP to język skryptowy znany przede wszystkim z tworzenia stron internetowych. 
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **PHP**. .code 18 pobiera bieżącą wersję x64 z windows.php.net (około 32 MB) i rozpakowuje ją do powyższego folderu.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **PHP**. .code 18 LTS pobiera bieżącą wersję x64 z windows.php.net (około 32 MB) i rozpakowuje ją do powyższego folderu.
 
 `php.exe` dostępny w `PATH` jest wykrywany i używany.
 
@@ -19,7 +19,7 @@ Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędz
 
 ## Kompilacja i uruchamianie
 
-Naciśnij <kbd>F5</kbd>. .code 18:
+Naciśnij <kbd>F5</kbd>. .code 18 LTS:
 
 1. Sprawdza składnię każdego pliku `.php` w projekcie poleceniem `php -l`.
 2. Kopiuje pliki projektu do kontenera.

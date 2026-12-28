@@ -1,6 +1,6 @@
 # Zig
 
-Zig is a general-purpose systems language and toolchain. Its compiler builds Zig code and can also compile C and C++ for any target, so .code 18 uses it as a third choice for C and C++ projects.
+Zig is a general-purpose systems language and toolchain. Its compiler builds Zig code and can also compile C and C++ for any target, so .code 18 LTS uses it as a third choice for C and C++ projects.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Zig is a general-purpose systems language and toolchain. Its compiler builds Zig
 
 ## Install
 
-Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Zig**. .code 18 downloads the latest stable release for Windows x64 from ziglang.org (about 95 MB) and extracts it into the folder above.
+Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Zig**. .code 18 LTS downloads the latest stable release for Windows x64 from ziglang.org (about 95 MB) and extracts it into the folder above.
 
 ## Create a project
 
@@ -21,13 +21,13 @@ Zig is still before version 1.0, and the standard library changes between releas
 
 Press <kbd>F5</kbd>.
 
-* **Without `build.zig`**, .code 18 compiles `main.zig` (or `src\main.zig`, or the file you have open):
+* **Without `build.zig`**, .code 18 LTS compiles `main.zig` (or `src\main.zig`, or the file you have open):
 
   ```
   zig build-exe main.zig -O ReleaseSmall -femit-bin=<name>.exe
   ```
 
-* **With `build.zig`**, .code 18 runs `zig build -Doptimize=ReleaseSmall` and packs the executable that the build script installs. The build script must call `b.installArtifact(exe)`.
+* **With `build.zig`**, .code 18 LTS runs `zig build -Doptimize=ReleaseSmall` and packs the executable that the build script installs. The build script must call `b.installArtifact(exe)`.
 
 The Debug configuration uses `-O Debug`, which keeps safety checks and debug information.
 

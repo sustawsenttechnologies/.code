@@ -1,6 +1,6 @@
 # .code 18 Build Tools
 
-.code 18 Build Tools собирают и запускают проекты .code 18 без редактора. В них входят компилятор `dotcode` и две командные строки, в которых готовы все установленные языки. Build Tools устанавливаются для всех пользователей в `C:\Program Files\.code 18 Build Tools`.
+.code 18 Build Tools собирают и запускают проекты .code 18 LTS без редактора. В них входят компилятор `dotcode` и две командные строки, в которых готовы все установленные языки. Build Tools устанавливаются для всех пользователей в `C:\Program Files\.code 18 Build Tools`.
 
 | | |
 |---|---|
@@ -43,6 +43,6 @@ dotcode buildtools update
 
 ## Удаление Build Tools
 
-Удалите **.code 18 Build Tools** в разделе **Приложения и возможности** параметров Windows или введите `dotcode buildtools uninstall`. Языки, установленные .code 18, остаются.
+Удалите **.code 18 Build Tools** в разделе **Приложения и возможности** параметров Windows или введите `dotcode buildtools uninstall`. Языки, установленные .code 18 LTS, остаются.
 
-Если в меню «Пуск» нет ярлыка Build Tools, запустите **Восстановить** в .code 18 Setup.
+Если в меню «Пуск» нет ярлыка Build Tools, запустите **Восстановить** в .code 18 LTS Setup.

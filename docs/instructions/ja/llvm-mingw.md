@@ -1,6 +1,6 @@
 # LLVM / Clang (MinGW)
 
-llvm-mingw は、Clang、LLD、MinGW-w64 のヘッダーとライブラリに基づく Windows 用の完全な C/C++ ツールチェーンです。Visual Studio のコンポーネントを必要としないため、.code 18 で C/C++ プログラムをビルドするいちばん手軽な方法です。
+llvm-mingw は、Clang、LLD、MinGW-w64 のヘッダーとライブラリに基づく Windows 用の完全な C/C++ ツールチェーンです。Visual Studio のコンポーネントを必要としないため、.code 18 LTS で C/C++ プログラムをビルドするいちばん手軽な方法です。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ llvm-mingw は、Clang、LLD、MinGW-w64 のヘッダーとライブラリに基
 
 ## インストール
 
-このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **LLVM / Clang (MinGW)** を選びます。.code 18 は最新の x86-64 リリース (約 175 MB) をダウンロードし、上記のフォルダーに展開します。システム全体には何もインストールしません。
+このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **LLVM / Clang (MinGW)** を選びます。.code 18 LTS は最新の x86-64 リリース (約 175 MB) をダウンロードし、上記のフォルダーに展開します。システム全体には何もインストールしません。
 
 ## プロジェクトの作成
 
@@ -21,7 +21,7 @@ llvm-mingw は、Clang、LLD、MinGW-w64 のヘッダーとライブラリに基
 
 ## ビルドと実行
 
-<kbd>F5</kbd> キーを押します。[MSVC Build Tools](code18:topic/msvc) がインストールされていない場合、.code 18 はプロジェクト フォルダーのすべての `.c` と `.cpp` ファイルを Clang でコンパイルします。
+<kbd>F5</kbd> キーを押します。[MSVC Build Tools](code18:topic/msvc) がインストールされていない場合、.code 18 LTS はプロジェクト フォルダーのすべての `.c` と `.cpp` ファイルを Clang でコンパイルします。
 
 ```
 clang++ -std=c++20 -O2 -Wall -static <sources> -o <name>.exe
@@ -35,7 +35,7 @@ clang++ -std=c++20 -O2 -Wall -static <sources> -o <name>.exe
 
 警告とエラーは、ファイル、行、列付きで **エラー一覧** に表示されます。
 
-MSVC もインストールされている場合、.code 18 は MSVC を使います。Clang でビルドしたい場合は、**ツール > 言語とツール** から MSVC を削除してください。
+MSVC もインストールされている場合、.code 18 LTS は MSVC を使います。Clang でビルドしたい場合は、**ツール > 言語とツール** から MSVC を削除してください。
 
 ## 他のコンピューターでの実行
 

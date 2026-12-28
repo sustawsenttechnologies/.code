@@ -1,6 +1,6 @@
-# Introdução ao .code 18
+# Introdução ao .code 18 LTS
 
-O .code 18 compila um projeto com o compilador do próprio idioma e grava arquivos de programa normais em `bin\<configuração>` (Python é executado a partir dos seus arquivos `.py`). Se na barra de ferramentas você escolher **.code18** ou **.code** em vez de **Nativo**, o resultado também é empacotado em um único arquivo que abre com um clique duplo em qualquer computador que tenha o .code 18 Redistributable.
+O .code 18 LTS compila um projeto com o compilador do próprio idioma e grava arquivos de programa normais em `bin\<configuração>` (Python é executado a partir dos seus arquivos `.py`). Se na barra de ferramentas você escolher **.code18** ou **.code** em vez de **Nativo**, o resultado também é empacotado em um único arquivo que abre com um clique duplo em qualquer computador que tenha o .code 18 Redistributable.
 
 ## Crie o primeiro projeto
 
@@ -15,9 +15,9 @@ O programa é executado na janela **Saída**. Digite na linha de entrada na part
 
 ## Como funciona uma compilação
 
-Ao compilar, o .code 18 examina os arquivos da pasta do projeto e escolhe um compilador:
+Ao compilar, o .code 18 LTS examina os arquivos da pasta do projeto e escolhe um compilador:
 
-| Arquivos na pasta | Compilador do .code 18 | Ferramenta executada |
+| Arquivos na pasta | Compilador do .code 18 LTS | Ferramenta executada |
 |---|---|---|
 | `*.csproj`, `*.fsproj`, `*.vbproj` | .NET | `dotnet publish` |
 | `Cargo.toml` | Rust | `cargo build` |
@@ -32,7 +32,7 @@ Ao compilar, o .code 18 examina os arquivos da pasta do projeto e escolhe um com
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
 | `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
-| `*.py` | Python | compilador Python do .code 18 |
+| `*.py` | Python | compilador Python do .code 18 LTS |
 | `*.php`, `*.rb` | PHP, Ruby | verificação de sintaxe com `php -l` ou `ruby -wc` |
 
 Erros e avisos do compilador aparecem na **Lista de erros**. Clique duas vezes em uma entrada para ir à linha.
@@ -80,13 +80,13 @@ Cada linguagem tem uma página em Instruções:
 
 Para adicionar ou remover linguagens, selecione **Ferramentas > Linguagens e ferramentas**. [Abrir Linguagens e ferramentas](code18:tools)
 
-As ferramentas baixadas pelo .code 18 ficam em:
+As ferramentas baixadas pelo .code 18 LTS ficam em:
 
 ```
 {{toolchains}}
 ```
 
-Ferramentas já instaladas são detectadas e usadas onde estão. Depois de instalar uma ferramenta fora do .code 18, selecione **Ferramentas > Detectar novamente as ferramentas instaladas**.
+Ferramentas já instaladas são detectadas e usadas onde estão. Depois de instalar uma ferramenta fora do .code 18 LTS, selecione **Ferramentas > Detectar novamente as ferramentas instaladas**.
 
 ## Atalhos de teclado
 

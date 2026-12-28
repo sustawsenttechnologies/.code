@@ -1,34 +1,34 @@
-# Builds .code 18 and publishes Code18Setup.exe as a GitHub release when the version changes.
-# Version: <Version> in Directory.Build.props (raise the last number for every patch). Release tag: v<Version>.
-# Installed copies of .code 18 find the release through Setup > Update.
-# .code 18 Build Tools are published to GitHub Packages (ghcr.io/<owner>/code18-buildtools), not to the release:
-# Setup > Languages and tools downloads them only when they are selected.
+# Builds .code 18 LTS (Long-Term Support) and publishes Code18LTSSetup.exe as a GitHub release when the version changes.
+# Runs only for the branch "lts". Version: <Version> in Directory.Build.props (18.1.23, then 18.1.23.1, 18.1.23.2 ... for
+# security fixes). Release tag: lts-<Version>. The release never becomes "latest": that is the regular .code 18.
+# Installed copies of .code 18 LTS find the release through Setup > Update; the regular .code 18 does not read lts-* tags.
+# .code 18 Build Tools have no LTS edition and are published by the branch "main" only.
 name: Release
 
 on:
   push:
-    branches: [main, master]
+    branches: [lts]
     paths: [Directory.Build.props]
   workflow_dispatch:
     inputs:
       republish:
-        description: Build this version again and replace the files of its existing release and Build Tools package
+        description: Build this version again and replace the files of its existing release
         type: boolean
         default: false
 
 permissions:
   contents: write
-  packages: write
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/lts'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 11.0.x
 
       - name: Version
         id: version
@@ -36,9 +36,9 @@ jobs:
         run: |
           $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
           "version=$v" >> $env:GITHUB_OUTPUT
-          gh release view "v$v" *> $null
-          # A republish (manual run with "republish") treats an existing release as missing: everything is built again,
-          # the Build Tools package tag is pushed again and the release gets the new files, notes and tag.
+          gh release view "lts-$v" *> $null
+          # A republish (manual run with "republish") treats an existing release as missing: everything is built again
+          # and the release gets the new files, notes and tag.
           $exists = $LASTEXITCODE -eq 0
           "republish=$($exists -and '${{ inputs.republish }}' -eq 'true')" >> $env:GITHUB_OUTPUT
           if ('${{ inputs.republish }}' -eq 'true') { $exists = $false }
@@ -52,37 +52,6 @@ jobs:
         shell: pwsh
         run: dotnet publish src/Code18.Installer/Code18.Installer.csproj -c Release
 
-      - name: Build Tools package
-        if: steps.version.outputs.exists != 'True'
-        shell: pwsh
-        run: ./tools/pack-buildtools.ps1 -OutDir dist
-
-      - uses: oras-project/setup-oras@v1
-        if: steps.version.outputs.exists != 'True'
-
-      - name: Publish Build Tools to GitHub Packages
-        if: steps.version.outputs.exists != 'True'
-        shell: pwsh
-        run: |
-          # Tagged with the version; stable versions also move "latest". Setup asks for its own version first.
-          $v = "${{ steps.version.outputs.version }}"
-          $image = "ghcr.io/$("${{ github.repository_owner }}".ToLowerInvariant())/code18-buildtools"
-          $experimental = (Get-Content CHANGELOG.md -Raw) -match "(?m)^## $([regex]::Escape($v))\b[^\n]*experimental"
-          $tags = if ($experimental) { $v } else { "$v,latest" }
-          $env:GH_TOKEN | oras login ghcr.io --username "${{ github.actor }}" --password-stdin
-          if ($LASTEXITCODE -ne 0) { throw "oras login failed." }
-          Push-Location dist
-          oras push "${image}:$tags" --artifact-type application/vnd.code18.buildtools.v1 `
-            --annotation "org.opencontainers.image.source=https://github.com/${{ github.repository }}" `
-            --annotation "org.opencontainers.image.description=.code 18 Build Tools: the dotcode compiler and a command line for building .code 18 projects without the editor." `
-            --annotation "org.opencontainers.image.version=$v" `
-            --annotation "org.opencontainers.image.licenses=MIT" `
-            "code18-buildtools-$v.zip:application/zip"
-          if ($LASTEXITCODE -ne 0) { throw "oras push failed." }
-          Pop-Location
-        env:
-          GH_TOKEN: ${{ github.token }}
-
       - name: Publish release
         if: steps.version.outputs.exists != 'True'
         shell: pwsh
@@ -92,32 +61,26 @@ jobs:
           # Sustaw's Ent.), so every release lists both accounts.
           # Setup shows the part above "---" as "What's new".
           $v = "${{ steps.version.outputs.version }}"
-          $match = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## $([regex]::Escape($v))\b([^\n]*)\n(.*?)(?=^## |\z)")
-          $section = $match.Groups[2].Value.Trim()
-          # "## <version> (experimental)" in CHANGELOG.md publishes a pre-release: Setup > Update (releases/latest) skips it.
-          $experimental = $match.Groups[1].Value -match 'experimental'
-          if (-not $section) { $section = "Maintenance release." }
+          $match = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## $([regex]::Escape($v)) LTS\b[^\n]*\n(.*?)(?=^## |\z)")
+          $section = $match.Groups[1].Value.Trim()
+          if (-not $section) { throw "CHANGELOG.md has no section '## $v LTS'." }
           # GitHub turns @word into a link to that user and lists them as a contributor of the release:
           # attributes and package names (@main, @types/node) must be written as code, `@main`.
           $mentions = [regex]::Matches(($section -replace '`[^`]*`', ''), '(?<![\w./-])@[A-Za-z0-9][A-Za-z0-9-]*') | ForEach-Object Value
           if ($mentions) { throw "CHANGELOG.md mentions $($mentions -join ', '): write it as code (`@...`) so GitHub does not credit a user." }
-          $sha = (Get-FileHash dist/Code18Setup.exe -Algorithm SHA256).Hash
-          "$sha  Code18Setup.exe" | Set-Content dist/Code18Setup.exe.sha256 -Encoding ascii -NoNewline
+          $sha = (Get-FileHash dist/Code18LTSSetup.exe -Algorithm SHA256).Hash
+          "$sha  Code18LTSSetup.exe" | Set-Content dist/Code18LTSSetup.exe.sha256 -Encoding ascii -NoNewline
           $install = (Get-Content .github/release-notes.md -Raw).Replace("{{SHA256}}", $sha)
-          if ($experimental) {
-            $section = "**Pre-release.** It brings new features before they are fully tested and can be unstable. Setup > Update offers it marked as a pre-release; stable releases stay the recommended version for everyday work.`n`n$section"
-          }
           "$section`n`n---`n`n$install" | Set-Content notes.md -Encoding utf8NoBOM
-          $flags = if ($experimental) { @('--prerelease', '--latest=false') } else { @() }
-          $title = if ($experimental) { ".code 18 $v (experimental)" } else { ".code 18 $v" }
+          $title = ".code 18 LTS (Long-Term Support) $v"
           if ('${{ steps.version.outputs.republish }}' -eq 'True') {
-            git push --force origin "HEAD:refs/tags/v$v"
-            if ($LASTEXITCODE -ne 0) { throw "Moving the tag v$v failed." }
-            gh release upload "v$v" dist/Code18Setup.exe dist/Code18Setup.exe.sha256 --clobber
+            git push --force origin "HEAD:refs/tags/lts-$v"
+            if ($LASTEXITCODE -ne 0) { throw "Moving the tag lts-$v failed." }
+            gh release upload "lts-$v" dist/Code18LTSSetup.exe dist/Code18LTSSetup.exe.sha256 --clobber
             if ($LASTEXITCODE -ne 0) { throw "Uploading the files failed." }
-            gh release edit "v$v" --title $title --notes-file notes.md
+            gh release edit "lts-$v" --title $title --notes-file notes.md --latest=false
           } else {
-            gh release create "v$v" dist/Code18Setup.exe dist/Code18Setup.exe.sha256 --title $title --notes-file notes.md @flags
+            gh release create "lts-$v" --target $env:GITHUB_SHA --latest=false dist/Code18LTSSetup.exe dist/Code18LTSSetup.exe.sha256 --title $title --notes-file notes.md
           }
         env:
           GH_TOKEN: ${{ github.token }}

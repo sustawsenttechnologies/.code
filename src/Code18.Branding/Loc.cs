@@ -191,9 +191,9 @@ public sealed class Loc : INotifyPropertyChanged
 
     // ---------------------------------------------------------------- persistence
 
-    private const string SettingsKey = @"Software\code18";
+    private const string SettingsKey = Code18.Toolchains.Edition.RegistryPath;
 
-    /// <summary>Language chosen in Setup or in the IDE settings (HKCU\Software\code18\Language), or null.</summary>
+    /// <summary>Language chosen in Setup or in the IDE settings (HKCU\Software\code18-lts\Language), or null.</summary>
     public static string? SavedLanguage
     {
         get
@@ -305,7 +305,7 @@ public sealed class Loc : INotifyPropertyChanged
         {
             try
             {
-                using var key = hive.OpenSubKey(@"Software\code18\Setup");
+                using var key = hive.OpenSubKey(Code18.Toolchains.Edition.SetupStatePath);
                 if (key?.GetValue("InstallDir") is string dir) dirs.Add(Path.Combine(dir, "Languages"));
             }
             catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException) { }

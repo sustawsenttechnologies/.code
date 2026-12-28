@@ -1,12 +1,12 @@
-# Extensions for .code 18
+# Extensions for .code 18 LTS
 
-The list behind **Extensions > Manage Extensions** in the .code 18 editor, the extensions made by .code 18 and how to
-write your own.
+The list behind **Extensions > Manage Extensions** in the .code 18 LTS editor (branch `lts`), its extensions and how to write
+your own. The regular .code 18 reads the list of the branch `main` instead.
 
 | Folder | Content |
 |---|---|
 | `index.json` | The list the editor reads; written by `dotcode extension index extensions` |
-| `official` | Source of the extensions of .code 18: Git, HTTP Client, Markdown Preview |
+| `official` | Source of the extensions of .code 18: Git, HTTP Client, Markdown Preview, and only for LTS (`code18.lts-*`): Dependency Security, Support Dates, Secret Scan |
 | `files`, `logos` | Their packages and logos (`tools/pack-extensions.ps1`) |
 | `manifests` | One file per extension made by others |
 
@@ -54,7 +54,7 @@ file**; installing it again replaces it, without restarting the editor.
 |---|---|
 | `id` | `publisher.name` in lower-case letters, digits and `-`; it never changes |
 | `minVersion` | The oldest .code 18 it works with. Older ones are offered the last version made for them, or do not list the extension |
-| `category` | Source control, Tools, Languages, Themes, Snippets, Formatting, Web, Documents or Other |
+| `category` | Source control, Security (only in LTS), Tools, Languages, Themes, Snippets, Formatting, Web, Documents or Other |
 | `logo` | Your own PNG (128 x 128) for the Extensions window |
 | `icon` | An icon of the editor for the menu and the panel tab: `NewFile`, `TextFile`, `CodeFile`, `Folder`, `OpenFolder`, `Save`, `SaveAll`, `Undo`, `Redo`, `Cut`, `Copy`, `Paste`, `Run`, `Build`, `Stop`, `Find`, `Output`, `Terminal`, `Error`, `Warning`, `Info`, `ErrorList`, `SolutionExplorer`, `Inspector`, `Settings`, `Help`, `Refresh`, `Close` |
 | `startup` | `editor`: runs from the start; `project`: when a folder is open; left out: on first use |
@@ -80,6 +80,7 @@ The user sees the permissions before installing; ask only for what you use.
 | `network:api.example.com`, `network:*.example.com`, `network:*` | `code18.http.request` to these hosts |
 | `run:git` | Run this program; it is looked for on PATH and in the installed languages, never in the project |
 | `clipboard` | Copy text |
+| `edition:lts` | Not a right but a mark: the extension is only for .code 18 LTS. The regular .code 18 refuses to install it, and the list shows it as *Only for LTS* |
 
 ### The API
 
@@ -130,9 +131,10 @@ Every call returns a promise and fails with an error when a permission is missin
 
 3. Run `dotcode extension index extensions` and open a pull request. `dotcode extension pack` prints the SHA-256.
 
-The list is read from here by every .code 18 with extensions (18.1.22 and newer), so an extension reaches all of them as
-soon as it is added; no new .code 18 is needed. Keep `minVersion` as low as the extension really works with, and raise it
-only when it uses something newer.
+LTS gets no other new extensions than the ones made for it, so this list takes only extensions with `edition:lts` and
+security fixes of the ones that are in it. Everything else belongs in the
+[list of the regular .code 18](https://github.com/sustawsenttechnologies/.code/tree/main/extensions). An extension reaches every
+.code 18 LTS as soon as it is in this list; no new release is needed. Keep `minVersion` at the oldest LTS version it works with.
 
 A new version is a new entry in `versions` with its own file. Older entries and their files stay: an older .code 18 keeps
 using the newest one it supports. Extensions that hide what they do, ask for access they do

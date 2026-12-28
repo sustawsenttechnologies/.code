@@ -9,9 +9,9 @@ Electron은 HTML, CSS, JavaScript로 데스크톱 애플리케이션을 만듭�
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Electron**을 선택합니다. .code 18은 GitHub에서 Windows x64용 최신 안정 Electron(약 115MB)을 다운로드합니다. 프로젝트를 빌드하려면 `npm`용 [Node.js](code18:topic/node)도 필요하므로 함께 선택하세요.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Electron**을 선택합니다. .code 18 LTS은 GitHub에서 Windows x64용 최신 안정 Electron(약 115MB)을 다운로드합니다. 프로젝트를 빌드하려면 `npm`용 [Node.js](code18:topic/node)도 필요하므로 함께 선택하세요.
 
-프로젝트는 Electron 사본을 따로 다운로드하지 않습니다. 빌드하는 동안 .code 18은 `ELECTRON_SKIP_BINARY_DOWNLOAD=1`을 설정하며, 프로그램은 여기에 설치된 Electron으로 실행됩니다.
+프로젝트는 Electron 사본을 따로 다운로드하지 않습니다. 빌드하는 동안 .code 18 LTS은 `ELECTRON_SKIP_BINARY_DOWNLOAD=1`을 설정하며, 프로그램은 여기에 설치된 Electron으로 실행됩니다.
 
 ## 프로젝트 만들기
 
@@ -28,7 +28,7 @@ Electron은 HTML, CSS, JavaScript로 데스크톱 애플리케이션을 만듭�
 
 ## 빌드 및 실행
 
-<kbd>F5</kbd> 키를 누릅니다. `package.json`의 `dependencies` 또는 `devDependencies`에 `electron`이 나열된 폴더는 Electron 프로젝트로 빌드됩니다. .code 18은 다음과 같이 동작합니다.
+<kbd>F5</kbd> 키를 누릅니다. `package.json`의 `dependencies` 또는 `devDependencies`에 `electron`이 나열된 폴더는 Electron 프로젝트로 빌드됩니다. .code 18 LTS은 다음과 같이 동작합니다.
 
 1. `package.json`에 `build` 스크립트가 있으면 `npm run build`를 실행합니다.
 2. 모든 JavaScript 파일의 구문을 `node --check`로 검사합니다.

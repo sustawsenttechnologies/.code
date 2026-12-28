@@ -9,7 +9,7 @@ Dart, Google'ın istemci uygulamaları için iyileştirilmiş ve Flutter tarafı
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Dart SDK** öğesini seçin. .code 18, Windows x64 için en son kararlı SDK'yı (yaklaşık 215 MB) indirir ve yukarıdaki klasöre çıkarır.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Dart SDK** öğesini seçin. .code 18 LTS, Windows x64 için en son kararlı SDK'yı (yaklaşık 215 MB) indirir ve yukarıdaki klasöre çıkarır.
 
 `PATH` üzerindeki bir `dart.exe` algılanır ve kullanılır.
 
@@ -27,7 +27,7 @@ pub.dev paketlerini `pubspec.yaml` içindeki `dependencies` altına ekleyin.
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. .code 18:
+<kbd>F5</kbd> tuşuna basın. .code 18 LTS:
 
 1. Klasör `pubspec.yaml` içeriyorsa `dart pub get` çalıştırır.
 2. Giriş dosyasını `dart compile exe` ile yerel bir yürütülebilir dosyaya derler.

@@ -1,6 +1,6 @@
 # Python
 
-Python é uma linguagem de uso geral com uma biblioteca padrão ampla. O .code 18 tem um compilador Python próprio: ele remove comentários e código não usado e coloca os módulos do projeto em um contêiner que inicia diretamente a partir do arquivo.
+Python é uma linguagem de uso geral com uma biblioteca padrão ampla. O .code 18 LTS tem um compilador Python próprio: ele remove comentários e código não usado e coloca os módulos do projeto em um contêiner que inicia diretamente a partir do arquivo.
 
 | | |
 |---|---|
@@ -9,12 +9,12 @@ Python é uma linguagem de uso geral com uma biblioteca padrão ampla. O .code 1
 
 ## Instalação
 
-Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **Python**. O .code 18 baixa do nuget.org o pacote oficial do CPython para Windows x64 (cerca de 22 MB) e o extrai na pasta mostrada acima. O Python não é registrado no Windows e o `PATH` não é alterado.
+Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **Python**. O .code 18 LTS baixa do nuget.org o pacote oficial do CPython para Windows x64 (cerca de 22 MB) e o extrai na pasta mostrada acima. O Python não é registrado no Windows e o `PATH` não é alterado.
 
-Um Python 3.8 ou posterior já existente é detectado e usado. O .code 18 procura nesta ordem:
+Um Python 3.8 ou posterior já existente é detectado e usado. O .code 18 LTS procura nesta ordem:
 
 1. A variável de ambiente `CODE18_PYTHON`, definida com o caminho completo do `python.exe`.
-2. O Python instalado pelo .code 18.
+2. O Python instalado pelo .code 18 LTS.
 3. Instalações registradas no Windows (PEP 514), incluindo as do python.org.
 4. O inicializador `py` e o `PATH`.
 
@@ -57,7 +57,7 @@ O contêiner precisa do **Python 3.8 ou posterior** no computador que o executa.
 ## Solução de problemas
 
 **ModuleNotFoundError para um pacote instalado com pip.**
-O pacote está instalado para um Python diferente do que o .code 18 usa. Confira a versão no topo desta página e execute `"{{exe}}" -m pip install <package>`.
+O pacote está instalado para um Python diferente do que o .code 18 LTS usa. Confira a versão no topo desta página e execute `"{{exe}}" -m pip install <package>`.
 
 **Uma função está faltando em tempo de execução.**
 O compilador a removeu porque não encontrou referências a ela. Adicione `# c18: keep` à linha que a define.

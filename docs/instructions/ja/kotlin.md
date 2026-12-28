@@ -9,7 +9,7 @@ Kotlin は JetBrains の簡潔な静的型付け言語で、Java 仮想マシン
 
 ## インストール
 
-このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **Kotlin** を選びます。.code 18 は GitHub の公式リリースから Kotlin のコマンド ライン コンパイラ (約 92 MB) をダウンロードし、公開されている SHA-256 チェックサムで検証します。コンパイラは Java 上で動作するため、[Java (Eclipse Temurin JDK)](code18:topic/java) も一緒にインストールされます。
+このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **Kotlin** を選びます。.code 18 LTS は GitHub の公式リリースから Kotlin のコマンド ライン コンパイラ (約 92 MB) をダウンロードし、公開されている SHA-256 チェックサムで検証します。コンパイラは Java 上で動作するため、[Java (Eclipse Temurin JDK)](code18:topic/java) も一緒にインストールされます。
 
 ## プロジェクトの作成
 
@@ -17,7 +17,7 @@ Kotlin は JetBrains の簡潔な静的型付け言語で、Java 仮想マシン
 
 ## ビルドと実行
 
-<kbd>F5</kbd> キーを押します。.code 18 は、プロジェクト フォルダーのすべての `.kt` ファイルを、Kotlin ランタイムを含む 1 つの jar にコンパイルします。
+<kbd>F5</kbd> キーを押します。.code 18 LTS は、プロジェクト フォルダーのすべての `.kt` ファイルを、Kotlin ランタイムを含む 1 つの jar にコンパイルします。
 
 ```
 kotlinc <sources> -include-runtime -d <Name>.jar

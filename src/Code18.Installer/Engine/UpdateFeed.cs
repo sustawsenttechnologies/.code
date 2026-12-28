@@ -8,10 +8,10 @@ using Code18.Toolchains;
 
 namespace Code18.Installer.Engine;
 
-/// <summary>A newer .code 18 Setup published as a GitHub release; <paramref name="PreRelease"/> for releases marked as pre-release.</summary>
+/// <summary>A newer .code 18 LTS Setup published as a GitHub release; <paramref name="PreRelease"/> for releases marked as pre-release.</summary>
 public sealed record UpdateRelease(Version Version, string Url, long Size, string? Sha256, string Notes, DateTimeOffset? Published, bool PreRelease = false);
 
-/// <summary>What can be installed over the current version: the newest regular release and a newer pre-release, each when there is one.</summary>
+/// <summary>What can be installed over the current version. LTS has no pre-releases, so only <paramref name="Stable"/> is ever set.</summary>
 public sealed record UpdateOffer(UpdateRelease? Stable, UpdateRelease? PreRelease)
 {
     /// <summary>The newest of the two.</summary>
@@ -19,79 +19,65 @@ public sealed record UpdateOffer(UpdateRelease? Stable, UpdateRelease? PreReleas
 }
 
 /// <summary>
-/// Updates come from the GitHub releases of the repository set in Directory.Build.props (UpdateRepository): the tag is
-/// the version (v18.0.1) and Code18Setup.exe is attached. Releases marked as pre-release on GitHub (the experimental
-/// versions of the changelog) are offered too, as such, when they are newer than the latest regular release.
+/// Updates of .code 18 LTS (Long-Term Support) come only from its own releases in the GitHub repository set in
+/// Directory.Build.props (UpdateRepository): the tag is lts-&lt;version&gt; (lts-18.1.23, lts-18.1.23.1) and
+/// Code18LTSSetup.exe is attached. The releases of the regular .code 18 (v&lt;version&gt;) and "latest" are never read.
 /// </summary>
 public static class UpdateFeed
 {
-    public const string AssetName = "Code18Setup.exe";
+    public const string AssetName = Edition.SetupFile;
 
     public static string Repository =>
         typeof(UpdateFeed).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "UpdateRepository")?.Value ?? "";
 
-    public static Version Parse(string? text) =>
-        Version.TryParse((text ?? "").Trim().TrimStart('v', 'V').Split('-', '+')[0], out var v) ? v : new Version(0, 0);
+    /// <summary>Where updates come from, as Setup shows it.</summary>
+    public static string Source => $"{Repository}, {Edition.ShortName}";
 
-    /// <summary>The latest regular release when it is newer than <paramref name="installed"/>, else null.</summary>
-    public static async Task<UpdateRelease?> FindNewerAsync(HttpClient http, string installed, CancellationToken ct) =>
-        await GetAsync(http, "latest", Parse(installed), ct);
+    public static Version Parse(string? text) => Edition.Parse(text);
 
-    /// <summary>
-    /// The newest regular release and the newest pre-release that are newer than <paramref name="installed"/>. A pre-release
-    /// is only offered when it is newer than the regular release too.
-    /// </summary>
-    public static async Task<UpdateOffer> FindUpdatesAsync(HttpClient http, string installed, CancellationToken ct)
-    {
-        var current = Parse(installed);
-        try
-        {
-            return await FindUpdatesFromApiAsync(http, current, ct);
-        }
-        catch (HttpRequestException ex) when (ex.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests)
-        {
-            // Without the API: the regular release from releases/latest, pre-releases from the release feed.
-            var stable = await GetFromWebAsync(http, "latest", current, ct);
-            var floor = stable?.Version ?? current;
-            Version? newest = null;
-            try
-            {
-                string atom = await http.GetStringAsync($"https://github.com/{Repository}/releases.atom", ct);
-                newest = System.Text.RegularExpressions.Regex.Matches(atom, @"/releases/tag/v(\d+\.\d+\.\d+)")
-                    .Select(m => Parse(m.Groups[1].Value)).DefaultIfEmpty(new Version(0, 0)).Max();
-            }
-            catch (HttpRequestException) { }
-            UpdateRelease? pre = null;
-            if (newest is not null && newest > floor && await GetFromWebAsync(http, "tags/v" + newest.ToString(3), null, ct) is { } found)
-                pre = found with { PreRelease = true };
-            return new UpdateOffer(stable, pre);
-        }
-    }
-
-    private static async Task<UpdateOffer> FindUpdatesFromApiAsync(HttpClient http, Version current, CancellationToken ct)
+    /// <summary>The newest LTS release when it is newer than <paramref name="installed"/>, else null.</summary>
+    public static async Task<UpdateRelease?> FindNewerAsync(HttpClient http, string installed, CancellationToken ct)
     {
         if (Repository.Length == 0) throw new InstallerException(Loc.T("setup.upd.notConfigured"));
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repository}/releases?per_page=30");
-        request.Headers.Accept.ParseAdd("application/vnd.github+json");
-        using var response = await http.SendAsync(request, ct);
-        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return new UpdateOffer(null, null);
-        response.EnsureSuccessStatusCode();
-        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-        UpdateRelease? stable = null, pre = null;
-        foreach (var release in doc.RootElement.EnumerateArray())
-        {
-            if (release.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) continue;
-            var version = Parse(release.GetProperty("tag_name").GetString());
-            if (version <= current) continue;
-            bool isPre = release.TryGetProperty("prerelease", out var p) && p.ValueKind == JsonValueKind.True;
-            if (isPre ? pre is not null && pre.Version >= version : stable is not null && stable.Version >= version) continue;
-            if (FromJson(release, version) is not { } found) continue;   // a release without Code18Setup.exe
-            if (isPre) pre = found with { PreRelease = true };
-            else stable = found;
-        }
-        if (pre is not null && stable is not null && pre.Version <= stable.Version) pre = null;
-        return new UpdateOffer(stable, pre);
+        var current = Parse(installed);
+        foreach (var version in (await VersionsAsync(http, ct)).Where(v => v > current).Distinct().OrderDescending())
+            if (await GetAsync(http, version, ct) is { } release) return release;
+        return null;
     }
+
+    public static async Task<UpdateOffer> FindUpdatesAsync(HttpClient http, string installed, CancellationToken ct) =>
+        new(await FindNewerAsync(http, installed, ct), null);
+
+    /// <summary>
+    /// Every published LTS version, from the tags of the repository that start with lts-. The list of releases is not
+    /// used: the many regular releases would push the LTS ones off its first page. Without the API (its limit of requests is
+    /// used up) the versions come from the changelog of the LTS branch; one that has no release yet is skipped later.
+    /// </summary>
+    private static async Task<List<Version>> VersionsAsync(HttpClient http, CancellationToken ct)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repository}/git/matching-refs/tags/{Edition.TagPrefix}");
+            request.Headers.Accept.ParseAdd("application/vnd.github+json");
+            using var response = await http.SendAsync(request, ct);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return [];
+            response.EnsureSuccessStatusCode();
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+            return doc.RootElement.EnumerateArray().Select(r => Parse(r.GetProperty("ref").GetString()?.Split('/')[^1])).Where(v => v.Major > 0).ToList();
+        }
+        catch (HttpRequestException ex) when (LimitReached(ex))
+        {
+            using var response = await http.GetAsync($"https://raw.githubusercontent.com/{Repository}/{Edition.Branch}/CHANGELOG.md", ct);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return [];
+            response.EnsureSuccessStatusCode();
+            string changelog = await response.Content.ReadAsStringAsync(ct);
+            return System.Text.RegularExpressions.Regex.Matches(changelog, $@"(?m)^## (\d+\.\d+\.\d+(?:\.\d+)?) {Edition.ShortName}\b")
+                .Select(m => Parse(m.Groups[1].Value)).Where(v => v.Major > 0).ToList();
+        }
+    }
+
+    private static bool LimitReached(HttpRequestException ex) =>
+        ex.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests;
 
     private static UpdateRelease? FromJson(JsonElement root, Version version)
     {
@@ -106,81 +92,61 @@ public static class UpdateFeed
         return null;
     }
 
-    /// <summary>The release of exactly this version (used to repair an installation), or null when there is none.</summary>
-    public static Task<UpdateRelease?> FindVersionAsync(HttpClient http, string version, CancellationToken ct) =>
-        GetAsync(http, "tags/v" + Parse(version).ToString(3), null, ct);
+    /// <summary>The LTS release of exactly this version (used to repair an installation), or null when there is none.</summary>
+    public static Task<UpdateRelease?> FindVersionAsync(HttpClient http, string version, CancellationToken ct) => GetAsync(http, Parse(version), ct);
 
     /// <summary>
     /// The GitHub API answers 403 when too many requests came from one address (60 an hour without signing in).
     /// The release pages and downloads have no such limit, so the release is then read from them instead.
     /// </summary>
-    private static async Task<UpdateRelease?> GetAsync(HttpClient http, string which, Version? newerThan, CancellationToken ct)
+    private static async Task<UpdateRelease?> GetAsync(HttpClient http, Version version, CancellationToken ct)
     {
+        if (Repository.Length == 0) throw new InstallerException(Loc.T("setup.upd.notConfigured"));
         try
         {
-            return await GetFromApiAsync(http, which, newerThan, ct);
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repository}/releases/tags/{Edition.Tag(version)}");
+            request.Headers.Accept.ParseAdd("application/vnd.github+json");
+            using var response = await http.SendAsync(request, ct);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;   // a tag without a release
+            response.EnsureSuccessStatusCode();
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+            return FromJson(doc.RootElement, version);
         }
-        catch (HttpRequestException ex) when (ex.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests)
+        catch (HttpRequestException ex) when (LimitReached(ex))
         {
-            return await GetFromWebAsync(http, which, newerThan, ct);
+            return await GetFromWebAsync(http, version, ct);
         }
     }
 
-    private static async Task<UpdateRelease?> GetFromWebAsync(HttpClient http, string which, Version? newerThan, CancellationToken ct)
+    private static async Task<UpdateRelease?> GetFromWebAsync(HttpClient http, Version version, CancellationToken ct)
     {
-        Version version;
-        if (which == "latest")
-        {
-            // github.com/<repo>/releases/latest redirects to .../releases/tag/v<version>.
-            using var page = await http.GetAsync($"https://github.com/{Repository}/releases/latest", HttpCompletionOption.ResponseHeadersRead, ct);
-            if (page.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
-            page.EnsureSuccessStatusCode();
-            version = Parse(page.RequestMessage?.RequestUri?.Segments.LastOrDefault());
-            if (version.Major == 0) return null;
-        }
-        else version = Parse(which["tags/".Length..]);
-        if (newerThan is not null && version <= newerThan) return null;
-
-        string tag = "v" + version.ToString(3);
+        string tag = Edition.Tag(version), text = Edition.Text(version);
         string url = $"https://github.com/{Repository}/releases/download/{tag}/{AssetName}";
         using var head = new HttpRequestMessage(HttpMethod.Head, url);
         using var asset = await http.SendAsync(head, ct);
         if (asset.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
         asset.EnsureSuccessStatusCode();
+        // The checksum file of the release: the download is checked on this way too.
+        string? sha = null;
+        using (var sums = await http.GetAsync(url + ".sha256", ct))
+            if (sums.IsSuccessStatusCode && System.Text.RegularExpressions.Regex.Match(await sums.Content.ReadAsStringAsync(ct), "[0-9A-Fa-f]{64}") is { Success: true } hash) sha = hash.Value;
         string notes = "";
         try
         {
             string changelog = await http.GetStringAsync($"https://raw.githubusercontent.com/{Repository}/{tag}/CHANGELOG.md", ct);
             notes = System.Text.RegularExpressions.Regex.Match(changelog.Replace("\r", ""),
-                $@"(?ms)^## {System.Text.RegularExpressions.Regex.Escape(version.ToString(3))}\b[^\n]*\n(.*?)(?=^## |\z)").Groups[1].Value.Trim();
+                $@"(?ms)^## {System.Text.RegularExpressions.Regex.Escape(text)} {Edition.ShortName}\b[^\n]*\n(.*?)(?=^## |\z)").Groups[1].Value.Trim();
         }
         catch (HttpRequestException) { }
-        return new UpdateRelease(version, url, asset.Content.Headers.ContentLength ?? 0, null, CleanNotes(notes), null);
+        return new UpdateRelease(version, url, asset.Content.Headers.ContentLength ?? 0, sha, CleanNotes(notes), null);
     }
 
-    private static async Task<UpdateRelease?> GetFromApiAsync(HttpClient http, string which, Version? newerThan, CancellationToken ct)
-    {
-        if (Repository.Length == 0) throw new InstallerException(Loc.T("setup.upd.notConfigured"));
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repository}/releases/{which}");
-        request.Headers.Accept.ParseAdd("application/vnd.github+json");
-        using var response = await http.SendAsync(request, ct);
-        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;   // nothing published yet
-        response.EnsureSuccessStatusCode();
-        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-        var root = doc.RootElement;
-        var version = Parse(root.GetProperty("tag_name").GetString());
-        if (newerThan is not null && version <= newerThan) return null;
-        bool isPre = root.TryGetProperty("prerelease", out var pre) && pre.ValueKind == JsonValueKind.True;
-        return FromJson(root, version) is { } found ? found with { PreRelease = isPre }
-            : throw new InstallerException(Loc.T("setup.upd.noAsset", version.ToString(3)));
-    }
-
-    /// <summary>Downloads the new Setup to %TEMP%\code18-update and checks its size and SHA-256.</summary>
+    /// <summary>Downloads the new Setup to %TEMP%\code18-lts-update and checks its size and SHA-256.</summary>
     public static async Task<string> DownloadAsync(HttpClient http, UpdateRelease release, Action<long, long> progress, CancellationToken ct)
     {
-        string dir = Path.Combine(Path.GetTempPath(), "code18-update");
+        string dir = Path.Combine(Path.GetTempPath(), Edition.Id + "-update");
         Directory.CreateDirectory(dir);
-        string path = Path.Combine(dir, $"Code18Setup-{release.Version.ToString(3)}.exe");
+        string path = Path.Combine(dir, $"Code18LTSSetup-{Edition.Text(release.Version)}.exe");
         using (var response = await http.GetAsync(release.Url, HttpCompletionOption.ResponseHeadersRead, ct))
         {
             response.EnsureSuccessStatusCode();

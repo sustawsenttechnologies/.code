@@ -1,6 +1,6 @@
 # PHP
 
-PHP is a scripting language best known for web development. It also runs command-line programs, which is how .code 18 uses it.
+PHP is a scripting language best known for web development. It also runs command-line programs, which is how .code 18 LTS uses it.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ PHP is a scripting language best known for web development. It also runs command
 
 ## Install
 
-Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **PHP**. .code 18 downloads the current x64 build from windows.php.net (about 32 MB) and extracts it into the folder above.
+Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **PHP**. .code 18 LTS downloads the current x64 build from windows.php.net (about 32 MB) and extracts it into the folder above.
 
 A `php.exe` on the `PATH` is detected and used.
 
@@ -19,7 +19,7 @@ A `php.exe` on the `PATH` is detected and used.
 
 ## Build and run
 
-Press <kbd>F5</kbd>. .code 18:
+Press <kbd>F5</kbd>. .code 18 LTS:
 
 1. Checks the syntax of every `.php` file in the project with `php -l`.
 2. Copies the project files into the container.

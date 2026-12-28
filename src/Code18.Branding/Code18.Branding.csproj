@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <RootNamespace>Code18.Branding</RootNamespace>
     <Description>.code 18 Liquid Glass theme, icons, language logos, localization engine, Aero/Acrylic window glass and .ico generator.</Description>
@@ -12,5 +12,9 @@
     <Resource Include="..\..\assets\fonts\JetBrainsMono-Bold.ttf" LinkBase="Fonts" />
     <!-- English (United States) is the master string table and the fallback for every other language. -->
     <EmbeddedResource Include="..\..\languages\en-US.json" LogicalName="Code18.Strings.en-US.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Edition: the names, folders and registry entries of .code 18 LTS. -->
+    <ProjectReference Include="..\Code18.Toolchains\Code18.Toolchains.csproj" />
   </ItemGroup>
 </Project>

@@ -9,7 +9,7 @@ Kotlin is een beknopte, statisch getypeerde taal van JetBrains die op de Java Vi
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Kotlin**. .code 18 downloadt de Kotlin-opdrachtregelcompiler uit de officiële releases op GitHub (ongeveer 92 MB) en controleert die met de gepubliceerde SHA-256-controlesom. De compiler draait op Java, dus [Java (Eclipse Temurin JDK)](code18:topic/java) wordt erbij geïnstalleerd.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Kotlin**. .code 18 LTS downloadt de Kotlin-opdrachtregelcompiler uit de officiële releases op GitHub (ongeveer 92 MB) en controleert die met de gepubliceerde SHA-256-controlesom. De compiler draait op Java, dus [Java (Eclipse Temurin JDK)](code18:topic/java) wordt erbij geïnstalleerd.
 
 ## Een project maken
 
@@ -17,7 +17,7 @@ Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogr
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. .code 18 compileert elk `.kt`-bestand in de projectmap tot één jar die de Kotlin-runtime bevat:
+Druk op <kbd>F5</kbd>. .code 18 LTS compileert elk `.kt`-bestand in de projectmap tot één jar die de Kotlin-runtime bevat:
 
 ```
 kotlinc <sources> -include-runtime -d <Name>.jar

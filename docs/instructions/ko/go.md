@@ -9,7 +9,7 @@ Go는 간단한 구문, 빠른 빌드, 풍부한 표준 라이브러리를 갖�
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Go**를 선택합니다. .code 18은 go.dev에서 공식 Windows x64 아카이브(약 80MB)를 다운로드하여 위 폴더에 압축을 풉니다. 시스템의 나머지 부분에 대한 `GOROOT`와 `PATH`는 변경하지 않습니다.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Go**를 선택합니다. .code 18 LTS은 go.dev에서 공식 Windows x64 아카이브(약 80MB)를 다운로드하여 위 폴더에 압축을 풉니다. 시스템의 나머지 부분에 대한 `GOROOT`와 `PATH`는 변경하지 않습니다.
 
 `C:\Program Files\Go` 또는 `PATH`에 있는 Go는 검색되어 그대로 사용됩니다.
 
@@ -27,7 +27,7 @@ main.go
 
 ## 빌드 및 실행
 
-<kbd>F5</kbd> 키를 누릅니다. .code 18은 `CGO_ENABLED=0`으로 다음 명령을 실행합니다.
+<kbd>F5</kbd> 키를 누릅니다. .code 18 LTS은 `CGO_ENABLED=0`으로 다음 명령을 실행합니다.
 
 ```
 go build -trimpath -ldflags="-s -w" -o <name>.exe .

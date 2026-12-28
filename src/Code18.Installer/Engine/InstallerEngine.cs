@@ -20,15 +20,16 @@ public sealed class InstallerException(string message, Exception? inner = null) 
 /// </summary>
 public sealed class InstallerEngine(InstallOptions options)
 {
-    public const string ProductName = ".code 18";
+    public const string ProductName = Edition.Product;
     public const string RedistName = ".code 18 Redistributable";
-    private const string UninstallKeyName = "code18";
-    private const string StateKey = @"Software\code18\Setup";
+    private const string UninstallKeyName = Edition.Id;
+    private const string StateKey = Edition.SetupStatePath;
     /// <summary>Set in the state while an uninstall runs; it stays when the uninstall is cut off.</summary>
     private const string UninstallingValue = "Uninstalling";
-    private const string IdeExe = @"IDE\Code18.IDE.exe";
+    public const string IdeExe = @"IDE\" + Edition.IdeFile;
+    private const string AppPath = @"Software\Microsoft\Windows\CurrentVersion\App Paths\" + Edition.IdeFile;
     private const string RuntimeExe = @"Runtime\Code18.Runtime.exe";
-    public const string SetupExe = @"Setup\Code18Setup.exe";
+    public const string SetupExe = @"Setup\" + Edition.SetupFile;
 
     private static readonly (string Ext, string ProgId, string Description, Code18Icon Icon)[] FileTypes =
     [
@@ -65,7 +66,7 @@ public sealed class InstallerEngine(InstallOptions options)
     {
         var result = new List<Process>();
         string prefix = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)) + Path.DirectorySeparatorChar;
-        foreach (var name in new[] { "Code18.IDE", "Code18.Runtime", "Collate", "Vision" })
+        foreach (var name in new[] { Path.GetFileNameWithoutExtension(Edition.IdeFile), "Code18.Runtime" })
         foreach (var p in Process.GetProcessesByName(name))
         {
             try
@@ -99,6 +100,9 @@ public sealed class InstallerEngine(InstallOptions options)
     public InstalledProduct Install(Payload payload, IProgress<InstallProgress> progress, CancellationToken ct)
     {
         string dir = options.InstallDirectory;
+        // LTS is a product of its own: it neither replaces the regular .code 18 nor is installed next to it.
+        if (Edition.FindRegular() is { } other)
+            throw new InstallerException(Loc.T("setup.lts.other.text", $".code 18 {other.Version}", other.Directory));
         var previous = FindInstalled(options.AllUsers);
         // Installing the Redistributable over a full install keeps the IDE (it is just refreshed).
         // Only the full product is installed; the Redistributable comes with it (InstallRuntime).
@@ -390,7 +394,7 @@ public sealed class InstallerEngine(InstallOptions options)
     /// </summary>
     public static string SetupBackupPath(bool allUsers) => Path.Combine(
         Environment.GetFolderPath(allUsers ? Environment.SpecialFolder.CommonApplicationData : Environment.SpecialFolder.LocalApplicationData),
-        "code18", "Setup", "Code18Setup.exe");
+        Edition.Id, "Setup", Edition.SetupFile);
 
     public static void BackupSetup(string setup, bool allUsers)
     {
@@ -442,7 +446,7 @@ public sealed class InstallerEngine(InstallOptions options)
                 RegisterFileTypes(dir, ide);
                 done.Add(Loc.T("setup.fix.item.types"));
             }
-            if (!Has(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe", "", PointsToIde))
+            if (!Has(AppPath, "", PointsToIde))
             {
                 RegisterApplication(dir, ide);
                 RegisterShell(dir, ide);
@@ -471,6 +475,8 @@ public sealed class InstallerEngine(InstallOptions options)
             CreateSetupShortcut(dir);
             done.Add(Loc.T("setup.fix.item.setupShortcut"));
         }
+        // The folder of the installed languages as Build Tools (dotcode) look for it.
+        if (Edition.LinkBuildTools(Root, dir)) done.Add(Loc.T("setup.lts.fix.link"));
         if (done.Count > 0) SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
         return done;
     }
@@ -484,7 +490,7 @@ public sealed class InstallerEngine(InstallOptions options)
         File.Copy(self, target, overwrite: true);
         // Framework-dependent (non single-file) builds need their companion files too.
         string selfDir = Path.GetDirectoryName(self)!;
-        foreach (var companion in Directory.EnumerateFiles(selfDir, "Code18Setup.*").Concat(Directory.EnumerateFiles(selfDir, "Code18.*.dll")))
+        foreach (var companion in Directory.EnumerateFiles(selfDir, "Code18LTSSetup.*").Concat(Directory.EnumerateFiles(selfDir, "Code18.*.dll")))
         {
             if (string.Equals(companion, self, StringComparison.OrdinalIgnoreCase)) continue;
             File.Copy(companion, Path.Combine(Path.GetDirectoryName(target)!, Path.GetFileName(companion)), overwrite: true);
@@ -637,14 +643,14 @@ public sealed class InstallerEngine(InstallOptions options)
         classes.DeleteSubKeyTree("Code18.Runtime.exe", false);
         Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.Runtime.exe", false);
         if (!ide) return;
-        classes.DeleteSubKeyTree("Code18.IDE.exe", false);
-        using (var app = classes.CreateSubKey("Code18.IDE.exe"))
+        classes.DeleteSubKeyTree(Edition.IdeFile, false);
+        using (var app = classes.CreateSubKey(Edition.IdeFile))
         {
             app.SetValue("FriendlyAppName", ProductName);
             using var st = app.CreateSubKey("SupportedTypes");
             foreach (var t in SourceExtensions) st.SetValue(t, "");
         }
-        using (var paths = Root.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe"))
+        using (var paths = Root.CreateSubKey(AppPath))
         {
             paths.SetValue("", Path.Combine(dir, IdeExe));
             paths.SetValue("Path", Path.Combine(dir, "IDE"));
@@ -684,7 +690,9 @@ public sealed class InstallerEngine(InstallOptions options)
         key.SetValue("InstallDir", dir);
         key.SetValue("Mode", mode.ToString());
         key.SetValue("Version", Version);
+        key.SetValue("Edition", Edition.Name);
         key.DeleteValue(UninstallingValue, false);
+        Edition.LinkBuildTools(Root, dir);
     }
 
     // ================================================================== shortcuts
@@ -741,8 +749,6 @@ public sealed class InstallerEngine(InstallOptions options)
 
     // ================================================================== uninstall
 
-    // ================================================================== retired applications
-
     /// <summary>Earlier versions installed Collate and .vision; an update removes them (user data stays).</summary>
     private void RemoveRetiredApps(string dir)
     {
@@ -759,7 +765,7 @@ public sealed class InstallerEngine(InstallOptions options)
 
     /// <summary>
     /// Removes .code 18. Nothing stops it halfway: a file or folder another program holds for a moment is deleted later,
-    /// a registry key that cannot be changed is skipped, and both are written to %TEMP%\code18-setup.log. The program
+    /// a registry key that cannot be changed is skipped, and both are written to %TEMP%\code18-lts-setup.log. The program
     /// files go first and the entry in the installed apps last, so an uninstall that is cut off (power, Task Manager) can
     /// be started again; until then Setup does not take what is left for an installed .code 18.
     /// </summary>
@@ -834,13 +840,13 @@ public sealed class InstallerEngine(InstallOptions options)
             Step("source types", () => RemoveSourceAssociation(classes, SourceProgId, SourceExtensions));
             Step("language types", () => RemoveLanguageTypes(classes));
             Step("applications", () => classes.DeleteSubKeyTree(@"Applications\Code18.Runtime.exe", false));
-            Step("applications", () => classes.DeleteSubKeyTree(@"Applications\Code18.IDE.exe", false));
+            Step("applications", () => classes.DeleteSubKeyTree(@"Applications\" + Edition.IdeFile, false));
         });
         Step("shell", () => ShellIntegration.Unregister(Root));
         // The IDE keeps the command text in the display language for this user, also for an installation for all users.
         if (Root != Registry.CurrentUser) Step("shell of the user", () => ShellIntegration.Unregister(Registry.CurrentUser));
         Step("app paths", () => Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.Runtime.exe", false));
-        Step("app paths", () => Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe", false));
+        Step("app paths", () => Root.DeleteSubKeyTree(AppPath, false));
         string backup = Path.GetDirectoryName(SetupBackupPath(options.AllUsers))!;
         if (!Remove(backup)) Leftovers.Add(backup);
 
@@ -848,7 +854,8 @@ public sealed class InstallerEngine(InstallOptions options)
         else if (ToolchainPaths.KeptRoot is { } kept && kept.StartsWith(root, StringComparison.OrdinalIgnoreCase)) Step("forget", ToolchainPaths.ForgetKept);
 
         // The state and the entry in the installed apps: from here on .code 18 is not installed any more.
-        Step("state", () => Root.DeleteSubKeyTree(@"Software\code18", false));
+        Step("state", () => Root.DeleteSubKeyTree(Edition.RegistryPath, false));
+        Step("build tools link", () => Edition.UnlinkBuildTools(Root));
         Step("installed apps", () => Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName, false));
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
 
@@ -888,8 +895,9 @@ public sealed class InstallerEngine(InstallOptions options)
     }
 
     /// <summary>
-    /// .code 18 Setup files outside the installation: downloads, copies and older versions in the usual places
-    /// (Downloads, Desktop, Documents and the update cache). Only files that really are .code 18 Setup are listed.
+    /// LTS Setup files outside the installation: downloads, copies and older versions in the usual places (Downloads,
+    /// Desktop, Documents and the update cache). Only files that really are .code 18 LTS Setup are listed; the Setup of the
+    /// regular .code 18 belongs to another product and stays.
     /// </summary>
     public static List<string> FindSetupCopies()
     {
@@ -899,7 +907,7 @@ public sealed class InstallerEngine(InstallOptions options)
             (Path.Combine(profile, "Downloads"), 3),
             (Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), 3),
             (Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), 3),
-            (Path.Combine(Path.GetTempPath(), "code18-update"), 1),
+            (Path.Combine(Path.GetTempPath(), Edition.Id + "-update"), 1),
             (Path.GetTempPath(), 1),
         };
         var found = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -909,7 +917,7 @@ public sealed class InstallerEngine(InstallOptions options)
             var options = new EnumerationOptions { RecurseSubdirectories = depth > 1, MaxRecursionDepth = depth - 1, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.System };
             try
             {
-                foreach (string file in Directory.EnumerateFiles(folder, "Code18Setup*.exe", options))
+                foreach (string file in Directory.EnumerateFiles(folder, "Code18LTSSetup*.exe", options))
                     if (IsCode18Setup(file)) found.Add(Path.GetFullPath(file));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
@@ -922,8 +930,8 @@ public sealed class InstallerEngine(InstallOptions options)
         try
         {
             var info = FileVersionInfo.GetVersionInfo(file);
-            return (info.ProductName ?? "").Contains(".code 18", StringComparison.OrdinalIgnoreCase)
-                   || (info.OriginalFilename ?? "").StartsWith("Code18Setup", StringComparison.OrdinalIgnoreCase);
+            return (info.ProductName ?? "").Contains(Edition.Product, StringComparison.OrdinalIgnoreCase)
+                   || (info.OriginalFilename ?? "").StartsWith("Code18LTSSetup", StringComparison.OrdinalIgnoreCase);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
@@ -935,7 +943,7 @@ public sealed class InstallerEngine(InstallOptions options)
     private static void RefreshIconCache(string dir)
     {
         // Windows 10/11 search keeps its own PNG copy of every app icon, named after the program path
-        // (C:\Users\...\Code18.IDE.exe -> C__Users_..._Code18_IDE_exe). It is never refreshed, so remove ours.
+        // (C:\Users\...\Code18LTS.IDE.exe -> C__Users_..._Code18LTS_IDE_exe). It is never refreshed, so remove ours.
         try
         {
             string prefix = dir.TrimEnd('\\').Replace(':', '_').Replace('\\', '_').Replace('.', '_').Replace(' ', '_');
@@ -966,7 +974,7 @@ public sealed class InstallerEngine(InstallOptions options)
     }
 
     /// <summary>Present while something of an uninstall is still to be deleted; a new installation removes it first.</summary>
-    private static string LaterMark => Path.Combine(Path.GetTempPath(), "code18-uninstall.pending");
+    private static string LaterMark => Path.Combine(Path.GetTempPath(), Edition.Id + "-uninstall.pending");
 
     /// <summary>
     /// Deletes files and folders after this process has ended (the uninstaller lives in the folder it deletes) and when

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "community",
-  "generated": "2026-12-27T15:38:17.4944451Z",
+  "generated": "2026-12-28T23:29:41.4342275Z",
   "extensions": [
     {
       "id": "code18.git",
@@ -136,6 +136,231 @@
           "sha256": "c7af7577492af5a73c3bd395b2cf6a5469cc7b580df0e098dfc18a85e231b529",
           "size": 20420,
           "minVersion": "18.1.22"
+        }
+      ]
+    },
+    {
+      "id": "code18.lts-secrets",
+      "name": "Secret Scan",
+      "publisher": ".code 18 Authors",
+      "description": "Finds passwords, private keys and access tokens in the files of a project before they reach a repository. Works without the internet and looks again at every file you save.",
+      "category": "Security",
+      "tags": [
+        "passwords",
+        "keys",
+        "tokens"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/sustawsenttechnologies/.code/tree/lts",
+      "logo": "logos/code18.lts-secrets.png",
+      "edition": "LTS",
+      "texts": {
+        "de": {
+          "name": "Suche nach Geheimnissen",
+          "description": "Findet Passwörter, private Schlüssel und Zugriffstoken in den Dateien eines Projekts, bevor sie in ein Repository gelangen. Arbeitet ohne Internet und prüft jede gespeicherte Datei erneut."
+        },
+        "es": {
+          "name": "Búsqueda de secretos",
+          "description": "Encuentra contraseñas, claves privadas y tokens en los archivos de un proyecto antes de que lleguen a un repositorio. Funciona sin internet y revisa de nuevo cada archivo que guarda."
+        },
+        "fr": {
+          "name": "Recherche de secrets",
+          "description": "Trouve les mots de passe, clés privées et jetons dans les fichiers d'un projet avant qu'ils n'atteignent un dépôt. Fonctionne sans internet et revérifie chaque fichier enregistré."
+        },
+        "it": {
+          "name": "Ricerca di segreti",
+          "description": "Trova password, chiavi private e token nei file di un progetto prima che arrivino in un repository. Funziona senza internet e ricontrolla ogni file salvato."
+        },
+        "ja": {
+          "name": "シークレット スキャン",
+          "description": "プロジェクトのファイルにあるパスワード、秘密鍵、アクセス トークンを、リポジトリに入る前に見つけます。インターネットなしで動作し、保存したファイルを毎回確認します。"
+        },
+        "ko": {
+          "name": "비밀 정보 검사",
+          "description": "프로젝트 파일의 암호, 개인 키, 액세스 토큰을 리포지토리에 들어가기 전에 찾습니다. 인터넷 없이 작동하며 저장하는 파일을 매번 다시 확인합니다."
+        },
+        "nl": {
+          "name": "Geheimen zoeken",
+          "description": "Vindt wachtwoorden, privésleutels en tokens in de bestanden van een project voordat ze in een repository komen. Werkt zonder internet en kijkt elk opgeslagen bestand opnieuw na."
+        },
+        "pl": {
+          "name": "Wykrywanie haseł i kluczy",
+          "description": "Znajduje hasła, klucze prywatne i tokeny w plikach projektu, zanim trafią do repozytorium. Działa bez internetu i sprawdza ponownie każdy zapisany plik."
+        },
+        "pt": {
+          "name": "Busca de segredos",
+          "description": "Encontra senhas, chaves privadas e tokens nos arquivos de um projeto antes que cheguem a um repositório. Funciona sem internet e verifica de novo cada arquivo salvo."
+        },
+        "ru": {
+          "name": "Поиск секретов",
+          "description": "Находит пароли, закрытые ключи и токены в файлах проекта до того, как они попадут в репозиторий. Работает без интернета и снова проверяет каждый сохранённый файл."
+        },
+        "tr": {
+          "name": "Gizli Bilgi Taraması",
+          "description": "Bir projenin dosyalarındaki parolaları, özel anahtarları ve erişim belirteçlerini depoya ulaşmadan bulur. İnternetsiz çalışır ve kaydettiğiniz her dosyaya yeniden bakar."
+        },
+        "zh": {
+          "name": "机密扫描",
+          "description": "在密码、私钥和访问令牌进入仓库之前，在项目文件中找到它们。无需联网，并会重新检查您保存的每个文件。"
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "files/code18.lts-secrets-1.0.0.code18ext",
+          "sha256": "c8b623d0dfe3a3f99392073747d4159ce3389d450cff6574f5e73aa15bc4d16e",
+          "size": 24211,
+          "minVersion": "18.1.23"
+        }
+      ]
+    },
+    {
+      "id": "code18.lts-security",
+      "name": "Dependency Security",
+      "publisher": ".code 18 Authors",
+      "description": "Finds known vulnerabilities in the packages of a project (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), shows the version that fixes them and writes an SBOM in CycloneDX.",
+      "category": "Security",
+      "tags": [
+        "security",
+        "vulnerabilities",
+        "sbom"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/sustawsenttechnologies/.code/tree/lts",
+      "logo": "logos/code18.lts-security.png",
+      "edition": "LTS",
+      "texts": {
+        "de": {
+          "name": "Sicherheit der Abhängigkeiten",
+          "description": "Findet bekannte Schwachstellen in den Paketen eines Projekts (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), zeigt die Version mit der Korrektur und schreibt eine SBOM in CycloneDX."
+        },
+        "es": {
+          "name": "Seguridad de dependencias",
+          "description": "Encuentra vulnerabilidades conocidas en los paquetes de un proyecto (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), muestra la versión que las corrige y escribe un SBOM en CycloneDX."
+        },
+        "fr": {
+          "name": "Sécurité des dépendances",
+          "description": "Trouve les failles connues dans les paquets d'un projet (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), indique la version qui les corrige et écrit un SBOM au format CycloneDX."
+        },
+        "it": {
+          "name": "Sicurezza delle dipendenze",
+          "description": "Trova le vulnerabilità note nei pacchetti di un progetto (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), mostra la versione che le corregge e scrive un SBOM in CycloneDX."
+        },
+        "ja": {
+          "name": "依存関係のセキュリティ",
+          "description": "プロジェクトのパッケージ (npm、NuGet、PyPI、Cargo、Go、Maven、Composer、RubyGems、Pub) の既知の脆弱性を見つけ、修正版を示し、CycloneDX 形式の SBOM を書き出します。"
+        },
+        "ko": {
+          "name": "종속성 보안",
+          "description": "프로젝트 패키지(npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub)의 알려진 취약점을 찾고, 수정된 버전을 보여 주며, CycloneDX 형식의 SBOM을 작성합니다."
+        },
+        "nl": {
+          "name": "Beveiliging van afhankelijkheden",
+          "description": "Vindt bekende kwetsbaarheden in de pakketten van een project (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), toont de versie met de oplossing en schrijft een SBOM in CycloneDX."
+        },
+        "pl": {
+          "name": "Bezpieczeństwo zależności",
+          "description": "Znajduje znane luki w pakietach projektu (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), pokazuje wersję, która je naprawia, i zapisuje listę SBOM w formacie CycloneDX."
+        },
+        "pt": {
+          "name": "Segurança das dependências",
+          "description": "Encontra vulnerabilidades conhecidas nos pacotes de um projeto (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), mostra a versão que as corrige e grava um SBOM em CycloneDX."
+        },
+        "ru": {
+          "name": "Безопасность зависимостей",
+          "description": "Находит известные уязвимости в пакетах проекта (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), показывает версию с исправлением и записывает SBOM в формате CycloneDX."
+        },
+        "tr": {
+          "name": "Bağımlılık Güvenliği",
+          "description": "Bir projenin paketlerindeki bilinen açıkları bulur (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), düzelten sürümü gösterir ve CycloneDX biçiminde SBOM yazar."
+        },
+        "zh": {
+          "name": "依赖项安全",
+          "description": "查找项目软件包（npm、NuGet、PyPI、Cargo、Go、Maven、Composer、RubyGems、Pub）中的已知漏洞，显示修复版本，并生成 CycloneDX 格式的 SBOM。"
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "files/code18.lts-security-1.0.0.code18ext",
+          "sha256": "6b551efafebac8991d1e5c4e97f94bf1c1c60309f59e772c4f7dd5f0d6aa5709",
+          "size": 27721,
+          "minVersion": "18.1.23"
+        }
+      ]
+    },
+    {
+      "id": "code18.lts-support",
+      "name": "Support Dates",
+      "publisher": ".code 18 Authors",
+      "description": "Shows until when the languages, runtimes, frameworks and container images of a project get security fixes, and which version to move to.",
+      "category": "Tools",
+      "tags": [
+        "support",
+        "end of life",
+        "runtimes"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/sustawsenttechnologies/.code/tree/lts",
+      "logo": "logos/code18.lts-support.png",
+      "edition": "LTS",
+      "texts": {
+        "de": {
+          "name": "Supportzeiträume",
+          "description": "Zeigt, bis wann Sprachen, Laufzeiten, Frameworks und Container-Images eines Projekts Sicherheitskorrekturen erhalten und auf welche Version Sie wechseln sollten."
+        },
+        "es": {
+          "name": "Fechas de soporte",
+          "description": "Muestra hasta cuándo reciben correcciones de seguridad los lenguajes, entornos, frameworks e imágenes de contenedor de un proyecto, y a qué versión pasar."
+        },
+        "fr": {
+          "name": "Dates de support",
+          "description": "Montre jusqu'à quand les langages, environnements, frameworks et images de conteneur d'un projet reçoivent des correctifs de sécurité, et vers quelle version passer."
+        },
+        "it": {
+          "name": "Date di supporto",
+          "description": "Mostra fino a quando linguaggi, runtime, framework e immagini di container di un progetto ricevono correzioni di sicurezza e a quale versione passare."
+        },
+        "ja": {
+          "name": "サポート期限",
+          "description": "プロジェクトの言語、ランタイム、フレームワーク、コンテナー イメージがいつまでセキュリティ修正を受けるか、どのバージョンに移行すべきかを表示します。"
+        },
+        "ko": {
+          "name": "지원 기한",
+          "description": "프로젝트의 언어, 런타임, 프레임워크, 컨테이너 이미지가 언제까지 보안 수정을 받는지와 옮겨 갈 버전을 보여 줍니다."
+        },
+        "nl": {
+          "name": "Ondersteuningsdatums",
+          "description": "Toont tot wanneer talen, runtimes, frameworks en containerimages van een project beveiligingsoplossingen krijgen en naar welke versie je kunt overstappen."
+        },
+        "pl": {
+          "name": "Terminy wsparcia",
+          "description": "Pokazuje, do kiedy języki, środowiska, frameworki i obrazy kontenerów projektu dostają poprawki bezpieczeństwa i na którą wersję przejść."
+        },
+        "pt": {
+          "name": "Datas de suporte",
+          "description": "Mostra até quando as linguagens, runtimes, frameworks e imagens de contêiner de um projeto recebem correções de segurança e para qual versão mudar."
+        },
+        "ru": {
+          "name": "Сроки поддержки",
+          "description": "Показывает, до какого срока языки, среды, фреймворки и образы контейнеров проекта получают исправления безопасности и на какую версию перейти."
+        },
+        "tr": {
+          "name": "Destek Tarihleri",
+          "description": "Bir projenin dillerinin, çalışma ortamlarının, çatılarının ve kapsayıcı görüntülerinin güvenlik düzeltmelerini ne zamana kadar alacağını ve hangi sürüme geçileceğini gösterir."
+        },
+        "zh": {
+          "name": "支持期限",
+          "description": "显示项目的语言、运行时、框架和容器映像的安全修复截止时间，以及应迁移到的版本。"
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "files/code18.lts-support-1.0.0.code18ext",
+          "sha256": "e2fd943586c04d64954a92c2fb233a13b82224372df5bbffaa3ce87b355f1d3c",
+          "size": 22702,
+          "minVersion": "18.1.23"
         }
       ]
     },

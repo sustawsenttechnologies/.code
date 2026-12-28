@@ -1,6 +1,6 @@
 # PHP
 
-PHP, en çok web geliştirmeyle bilinen bir betik dilidir. Komut satırı programlarını da çalıştırır ve .code 18 onu bu şekilde kullanır.
+PHP, en çok web geliştirmeyle bilinen bir betik dilidir. Komut satırı programlarını da çalıştırır ve .code 18 LTS onu bu şekilde kullanır.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ PHP, en çok web geliştirmeyle bilinen bir betik dilidir. Komut satırı progra
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **PHP** öğesini seçin. .code 18, geçerli x64 derlemesini windows.php.net'ten (yaklaşık 32 MB) indirir ve yukarıdaki klasöre çıkarır.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **PHP** öğesini seçin. .code 18 LTS, geçerli x64 derlemesini windows.php.net'ten (yaklaşık 32 MB) indirir ve yukarıdaki klasöre çıkarır.
 
 `PATH` üzerindeki bir `php.exe` algılanır ve kullanılır.
 
@@ -19,7 +19,7 @@ Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçla
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. .code 18:
+<kbd>F5</kbd> tuşuna basın. .code 18 LTS:
 
 1. Projedeki her `.php` dosyasının sözdizimini `php -l` ile denetler.
 2. Proje dosyalarını kapsayıcıya kopyalar.

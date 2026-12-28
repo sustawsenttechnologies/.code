@@ -1,6 +1,6 @@
 # Ruby
 
-Ruby is een dynamische taal die draait om eenvoudige, leesbare code. .code 18 installeert Ruby voor Windows via RubyInstaller.
+Ruby is een dynamische taal die draait om eenvoudige, leesbare code. .code 18 LTS installeert Ruby voor Windows via RubyInstaller.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Ruby is een dynamische taal die draait om eenvoudige, leesbare code. .code 18 in
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Ruby**. .code 18 downloadt de huidige RubyInstaller voor Windows x64 zonder Devkit (ongeveer 20 MB) en voert die op de achtergrond uit voor de huidige gebruiker, in de map hierboven.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Ruby**. .code 18 LTS downloadt de huidige RubyInstaller voor Windows x64 zonder Devkit (ongeveer 20 MB) en voert die op de achtergrond uit voor de huidige gebruiker, in de map hierboven.
 
 Een Ruby-installatie in `PATH` wordt gedetecteerd en gebruikt.
 
@@ -19,7 +19,7 @@ Een Ruby-installatie in `PATH` wordt gedetecteerd en gebruikt.
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. .code 18:
+Druk op <kbd>F5</kbd>. .code 18 LTS:
 
 1. Controleert elk `.rb`-bestand in het project met `ruby -wc`, dat syntaxisfouten en waarschuwingen meldt.
 2. Kopieert de projectbestanden naar de container.
@@ -30,7 +30,7 @@ Syntaxisfouten verschijnen in de **Foutenlijst**. Een uitzondering tijdens uitvo
 
 ### Gems
 
-Gems worden niet in de container opgenomen. Gems die met `gem install` zijn geïnstalleerd, worden tijdens uitvoering uit de Ruby-installatie geladen, dus de computer die het programma uitvoert, moet dezelfde gems hebben. Gems met systeemeigen extensies hebben de MSYS2 Devkit nodig, die .code 18 niet installeert.
+Gems worden niet in de container opgenomen. Gems die met `gem install` zijn geïnstalleerd, worden tijdens uitvoering uit de Ruby-installatie geladen, dus de computer die het programma uitvoert, moet dezelfde gems hebben. Gems met systeemeigen extensies hebben de MSYS2 Devkit nodig, die .code 18 LTS niet installeert.
 
 ## Uitvoeren op andere computers
 

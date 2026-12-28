@@ -1,6 +1,6 @@
 # Node.js
 
-Node.js, JavaScript'i tarayıcı dışında çalıştırır. .code 18 onu JavaScript programlarını denetlemek ve çalıştırmak, `npm` çalıştırmak ve TypeScript programlarının çalışma zamanı olarak kullanır.
+Node.js, JavaScript'i tarayıcı dışında çalıştırır. .code 18 LTS onu JavaScript programlarını denetlemek ve çalıştırmak, `npm` çalıştırmak ve TypeScript programlarının çalışma zamanı olarak kullanır.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Node.js, JavaScript'i tarayıcı dışında çalıştırır. .code 18 onu JavaSc
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Node.js** öğesini seçin. .code 18, Windows x64 için geçerli LTS sürümünü nodejs.org'dan (yaklaşık 34 MB) indirir ve yukarıdaki klasöre çıkarır. `npm` dahildir.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Node.js** öğesini seçin. .code 18 LTS, Windows x64 için geçerli LTS sürümünü nodejs.org'dan (yaklaşık 34 MB) indirir ve yukarıdaki klasöre çıkarır. `npm` dahildir.
 
 `PATH` üzerindeki bir Node.js yüklemesi algılanır ve kullanılır.
 
@@ -27,7 +27,7 @@ index.js
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. `package.json` içeren bir klasör için .code 18:
+<kbd>F5</kbd> tuşuna basın. `package.json` içeren bir klasör için .code 18 LTS:
 
 1. `package.json` bir `build` betiği içeriyorsa `npm install` ve `npm run build` çalıştırır.
 2. Her `.js`, `.mjs` ve `.cjs` dosyasının sözdizimini `node --check` ile denetler.

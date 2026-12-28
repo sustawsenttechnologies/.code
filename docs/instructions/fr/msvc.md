@@ -1,6 +1,6 @@
 # MSVC Build Tools
 
-MSVC est le compilateur C et C++, l'éditeur de liens et le Windows SDK de Microsoft. .code 18 l'utilise pour compiler les programmes C et C++, y compris les applications de bureau Win32. Rust utilise aussi l'éditeur de liens MSVC lorsqu'il est installé, et [Swift](code18:topic/swift) en a besoin pour lier ses programmes.
+MSVC est le compilateur C et C++, l'éditeur de liens et le Windows SDK de Microsoft. .code 18 LTS l'utilise pour compiler les programmes C et C++, y compris les applications de bureau Win32. Rust utilise aussi l'éditeur de liens MSVC lorsqu'il est installé, et [Swift](code18:topic/swift) en a besoin pour lier ses programmes.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ MSVC est le compilateur C et C++, l'éditeur de liens et le Windows SDK de Micro
 
 ## Installer
 
-Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **MSVC Build Tools**. .code 18 lance Visual Studio Installer avec la charge de travail **Développement Desktop en C++** et ses composants recommandés.
+Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **MSVC Build Tools**. .code 18 LTS lance Visual Studio Installer avec la charge de travail **Développement Desktop en C++** et ses composants recommandés.
 
 * Le téléchargement fait environ 2,6 Go et occupe environ 7 Go sur le disque.
 * Les Build Tools sont installés pour tous les utilisateurs. Windows demande une autorisation d'administrateur.
@@ -29,7 +29,7 @@ Si Visual Studio 2017 ou ultérieur est déjà installé avec la charge de trava
 
 ## Compiler et exécuter
 
-Appuyez sur <kbd>F5</kbd>. .code 18 compile tous les fichiers `.c` et `.cpp` du dossier du projet et de ses sous-dossiers en un seul programme :
+Appuyez sur <kbd>F5</kbd>. .code 18 LTS compile tous les fichiers `.c` et `.cpp` du dossier du projet et de ses sous-dossiers en un seul programme :
 
 ```
 cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOLE
@@ -43,7 +43,7 @@ cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOL
 
 Les erreurs du compilateur, comme `C2065`, et de l'éditeur de liens, comme `LNK2019`, s'affichent dans la Liste d'erreurs.
 
-Si plusieurs compilateurs C et C++ sont installés, .code 18 utilise d'abord MSVC, puis Clang, puis Zig.
+Si plusieurs compilateurs C et C++ sont installés, .code 18 LTS utilise d'abord MSVC, puis Clang, puis Zig.
 
 ## Exécuter sur d'autres ordinateurs
 
@@ -58,7 +58,7 @@ La fonction est déclarée mais n'est définie dans aucun fichier source, ou ell
 Les fichiers d'en-tête doivent se trouver dans le dossier du projet ou dans le Windows SDK. Utilisez un chemin relatif au fichier source dans `#include "..."`.
 
 **Le programme affiche des caractères illisibles.**
-Enregistrez les fichiers sources en UTF-8 (valeur par défaut dans .code 18) et appelez `SetConsoleOutputCP(CP_UTF8)` avant d'afficher du texte non ASCII.
+Enregistrez les fichiers sources en UTF-8 (valeur par défaut dans .code 18 LTS) et appelez `SetConsoleOutputCP(CP_UTF8)` avant d'afficher du texte non ASCII.
 
 ## En savoir plus
 

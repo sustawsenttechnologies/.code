@@ -1,6 +1,6 @@
 # .code 18 Build Tools
 
-.code 18 Build Tools 无需编辑器即可构建和运行 .code 18 项目。其中包含 `dotcode` 编译器，以及两个已准备好所有已安装语言的命令行。Build Tools 为所有用户安装在 `C:\Program Files\.code 18 Build Tools`。
+.code 18 Build Tools 无需编辑器即可构建和运行 .code 18 LTS 项目。其中包含 `dotcode` 编译器，以及两个已准备好所有已安装语言的命令行。Build Tools 为所有用户安装在 `C:\Program Files\.code 18 Build Tools`。
 
 | | |
 |---|---|
@@ -43,6 +43,6 @@ dotcode buildtools update
 
 ## 删除 Build Tools
 
-在 Windows 设置的 **应用和功能** 中删除 **.code 18 Build Tools**，或输入 `dotcode buildtools uninstall`。.code 18 安装的语言会保留。
+在 Windows 设置的 **应用和功能** 中删除 **.code 18 Build Tools**，或输入 `dotcode buildtools uninstall`。.code 18 LTS 安装的语言会保留。
 
-如果开始菜单中缺少 Build Tools 的快捷方式，请在 .code 18 Setup 中运行 **修复**。
+如果开始菜单中缺少 Build Tools 的快捷方式，请在 .code 18 LTS Setup 中运行 **修复**。

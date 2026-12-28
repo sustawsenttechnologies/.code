@@ -1,6 +1,6 @@
 # Node.js
 
-Node.js はブラウザーの外で JavaScript を実行します。.code 18 はこれを使って JavaScript プログラムを検査・実行し、`npm` を実行し、TypeScript プログラムのランタイムとしても使います。
+Node.js はブラウザーの外で JavaScript を実行します。.code 18 LTS はこれを使って JavaScript プログラムを検査・実行し、`npm` を実行し、TypeScript プログラムのランタイムとしても使います。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Node.js はブラウザーの外で JavaScript を実行します。.code 18 は
 
 ## インストール
 
-このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **Node.js** を選びます。.code 18 は nodejs.org から Windows x64 向けの現在の LTS リリース (約 34 MB) をダウンロードし、上記のフォルダーに展開します。`npm` も含まれます。
+このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **Node.js** を選びます。.code 18 LTS は nodejs.org から Windows x64 向けの現在の LTS リリース (約 34 MB) をダウンロードし、上記のフォルダーに展開します。`npm` も含まれます。
 
 `PATH` にある Node.js は検出され、そのまま使われます。
 
@@ -27,7 +27,7 @@ index.js
 
 ## ビルドと実行
 
-<kbd>F5</kbd> キーを押します。`package.json` のあるフォルダーでは、.code 18 は次のように動作します。
+<kbd>F5</kbd> キーを押します。`package.json` のあるフォルダーでは、.code 18 LTS は次のように動作します。
 
 1. `package.json` に `build` スクリプトがあれば、`npm install` と `npm run build` を実行します。
 2. すべての `.js`、`.mjs`、`.cjs` ファイルの構文を `node --check` で検査します。

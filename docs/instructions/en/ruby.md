@@ -1,6 +1,6 @@
 # Ruby
 
-Ruby is a dynamic language focused on simple, readable code. .code 18 installs Ruby for Windows from RubyInstaller.
+Ruby is a dynamic language focused on simple, readable code. .code 18 LTS installs Ruby for Windows from RubyInstaller.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Ruby is a dynamic language focused on simple, readable code. .code 18 installs R
 
 ## Install
 
-Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Ruby**. .code 18 downloads the current RubyInstaller for Windows x64 without the Devkit (about 20 MB) and runs it silently for the current user, into the folder above.
+Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Ruby**. .code 18 LTS downloads the current RubyInstaller for Windows x64 without the Devkit (about 20 MB) and runs it silently for the current user, into the folder above.
 
 A Ruby installation on the `PATH` is detected and used.
 
@@ -19,7 +19,7 @@ A Ruby installation on the `PATH` is detected and used.
 
 ## Build and run
 
-Press <kbd>F5</kbd>. .code 18:
+Press <kbd>F5</kbd>. .code 18 LTS:
 
 1. Checks every `.rb` file in the project with `ruby -wc`, which reports syntax errors and warnings.
 2. Copies the project files into the container.
@@ -30,7 +30,7 @@ Syntax errors appear in the Error List. An exception at run time is linked to th
 
 ### Gems
 
-Gems are not packed into the container. Gems that you install with `gem install` are loaded from the Ruby installation at run time, so the computer that runs the program needs the same gems. Gems with native extensions need the MSYS2 Devkit, which is not installed by .code 18.
+Gems are not packed into the container. Gems that you install with `gem install` are loaded from the Ruby installation at run time, so the computer that runs the program needs the same gems. Gems with native extensions need the MSYS2 Devkit, which is not installed by .code 18 LTS.
 
 ## Run on other computers
 

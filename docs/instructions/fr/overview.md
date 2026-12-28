@@ -1,6 +1,6 @@
-# Bien démarrer avec .code 18
+# Bien démarrer avec .code 18 LTS
 
-.code 18 compile un projet avec le compilateur propre au langage et écrit des fichiers de programme ordinaires dans `bin\<configuration>` (Python s'exécute à partir de ses fichiers `.py`). Si vous choisissez **.code18** ou **.code** au lieu de **Natif** dans la barre d'outils, le résultat est en plus empaqueté dans un seul fichier qui s'exécute par un double-clic sur tout ordinateur où le .code 18 Redistributable est installé.
+.code 18 LTS compile un projet avec le compilateur propre au langage et écrit des fichiers de programme ordinaires dans `bin\<configuration>` (Python s'exécute à partir de ses fichiers `.py`). Si vous choisissez **.code18** ou **.code** au lieu de **Natif** dans la barre d'outils, le résultat est en plus empaqueté dans un seul fichier qui s'exécute par un double-clic sur tout ordinateur où le .code 18 Redistributable est installé.
 
 Cette page explique le déroulement d'une compilation, l'usage des deux formats de conteneur et où trouver les instructions de chaque langage.
 
@@ -17,9 +17,9 @@ Le programme s'exécute dans la fenêtre **Sortie**. Tapez dans la ligne de sais
 
 ## Déroulement d'une compilation
 
-Lors de la compilation, .code 18 examine les fichiers du dossier du projet et choisit un compilateur :
+Lors de la compilation, .code 18 LTS examine les fichiers du dossier du projet et choisit un compilateur :
 
-| Fichiers dans le dossier | Compilateur .code 18 | Outil exécuté |
+| Fichiers dans le dossier | Compilateur .code 18 LTS | Outil exécuté |
 |---|---|---|
 | `*.csproj`, `*.fsproj`, `*.vbproj` | .NET | `dotnet publish` |
 | `Cargo.toml` | Rust | `cargo build` |
@@ -34,14 +34,14 @@ Lors de la compilation, .code 18 examine les fichiers du dossier du projet et ch
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
 | `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
-| `*.py` | Python | compilateur Python de .code 18 |
+| `*.py` | Python | compilateur Python de .code 18 LTS |
 | `*.php`, `*.rb` | PHP, Ruby | vérification de la syntaxe avec `php -l` ou `ruby -wc` |
 
 Les erreurs et avertissements du compilateur s'affichent dans la **Liste d'erreurs**. Double-cliquez sur une entrée pour accéder à la ligne.
 
 Le conteneur est écrit dans `bin\Release` ou `bin\Debug` dans le dossier du projet, selon la configuration choisie dans la barre d'outils.
 
-> **Remarque** Si la barre d'état affiche un langage inattendu, ouvrez le dossier du projet lui-même plutôt qu'un dossier parent. .code 18 compile le dossier qui contient le fichier de projet.
+> **Remarque** Si la barre d'état affiche un langage inattendu, ouvrez le dossier du projet lui-même plutôt qu'un dossier parent. .code 18 LTS compile le dossier qui contient le fichier de projet.
 
 ## Choisir un format de conteneur
 
@@ -90,13 +90,13 @@ Chaque langage a sa propre page dans Instructions. Sélectionnez un langage dans
 
 Pour ajouter ou supprimer des langages, sélectionnez **Outils > Langages et outils**. [Ouvrir Langages et outils](code18:tools)
 
-Les outils téléchargés par .code 18 sont enregistrés dans :
+Les outils téléchargés par .code 18 LTS sont enregistrés dans :
 
 ```
 {{toolchains}}
 ```
 
-Les outils déjà installés sur cet ordinateur sont détectés et utilisés là où ils se trouvent. Après avoir installé un outil en dehors de .code 18, sélectionnez **Outils > Détecter à nouveau les outils installés**.
+Les outils déjà installés sur cet ordinateur sont détectés et utilisés là où ils se trouvent. Après avoir installé un outil en dehors de .code 18 LTS, sélectionnez **Outils > Détecter à nouveau les outils installés**.
 
 ## Raccourcis clavier
 

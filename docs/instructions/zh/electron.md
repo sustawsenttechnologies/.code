@@ -9,9 +9,9 @@ Electron 使用 HTML、CSS 和 JavaScript 构建桌面应用程序。每个应�
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Electron**。.code 18 会从 GitHub 下载适用于 Windows x64 的最新稳定版 Electron（约 115 MB）。生成项目还需要用于 `npm` 的 [Node.js](code18:topic/node)，请一并选择。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Electron**。.code 18 LTS 会从 GitHub 下载适用于 Windows x64 的最新稳定版 Electron（约 115 MB）。生成项目还需要用于 `npm` 的 [Node.js](code18:topic/node)，请一并选择。
 
-项目不会下载自己的 Electron 副本。生成期间 .code 18 会设置 `ELECTRON_SKIP_BINARY_DOWNLOAD=1`，程序使用此处安装的 Electron 运行。
+项目不会下载自己的 Electron 副本。生成期间 .code 18 LTS 会设置 `ELECTRON_SKIP_BINARY_DOWNLOAD=1`，程序使用此处安装的 Electron 运行。
 
 ## 创建项目
 
@@ -28,7 +28,7 @@ Electron 使用 HTML、CSS 和 JavaScript 构建桌面应用程序。每个应�
 
 ## 生成和运行
 
-按 <kbd>F5</kbd>。当 `package.json` 在 `dependencies` 或 `devDependencies` 中列出 `electron` 时，文件夹会作为 Electron 项目生成。.code 18 会：
+按 <kbd>F5</kbd>。当 `package.json` 在 `dependencies` 或 `devDependencies` 中列出 `electron` 时，文件夹会作为 Electron 项目生成。.code 18 LTS 会：
 
 1. 如果 `package.json` 有 `build` 脚本，则运行 `npm run build`。
 2. 使用 `node --check` 检查每个 JavaScript 文件的语法。

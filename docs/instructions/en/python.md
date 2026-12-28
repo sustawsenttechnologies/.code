@@ -1,6 +1,6 @@
 # Python
 
-Python is a general-purpose language with a large standard library. .code 18 has its own Python compiler: it removes comments and unused code, and packs the modules of your project into a container that starts straight from the file.
+Python is a general-purpose language with a large standard library. .code 18 LTS has its own Python compiler: it removes comments and unused code, and packs the modules of your project into a container that starts straight from the file.
 
 | | |
 |---|---|
@@ -9,12 +9,12 @@ Python is a general-purpose language with a large standard library. .code 18 has
 
 ## Install
 
-Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Python**. .code 18 downloads the official CPython package for Windows x64 from nuget.org (about 22 MB) and extracts it into the folder above. It does not register Python with Windows or change `PATH`.
+Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Python**. .code 18 LTS downloads the official CPython package for Windows x64 from nuget.org (about 22 MB) and extracts it into the folder above. It does not register Python with Windows or change `PATH`.
 
-An existing Python 3.8 or later is detected and used. .code 18 looks for it in this order:
+An existing Python 3.8 or later is detected and used. .code 18 LTS looks for it in this order:
 
 1. The `CODE18_PYTHON` environment variable, set to the full path of `python.exe`.
-2. Python installed by .code 18.
+2. Python installed by .code 18 LTS.
 3. Installations registered in Windows (PEP 514), including those from python.org.
 4. The `py` launcher and `PATH`.
 
@@ -57,7 +57,7 @@ The container needs **Python 3.8 or later** on the computer that runs it. The Re
 ## Troubleshooting
 
 **ModuleNotFoundError for a package installed with pip.**
-The package is installed for a different Python than the one .code 18 uses. Check the version at the top of this page, then run `"{{exe}}" -m pip install <package>`.
+The package is installed for a different Python than the one .code 18 LTS uses. Check the version at the top of this page, then run `"{{exe}}" -m pip install <package>`.
 
 **A function is missing at run time.**
 The compiler removed it because it found no reference to it. Add `# c18: keep` to the line that defines it.

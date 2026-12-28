@@ -9,7 +9,7 @@ Bun es un entorno de ejecución, gestor de paquetes y empaquetador de JavaScript
 
 ## Instalar
 
-Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Bun**. .code 18 descarga la última versión para Windows x64 desde GitHub (unos 45 MB) y la comprueba con la suma SHA-256 publicada.
+Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Bun**. .code 18 LTS descarga la última versión para Windows x64 desde GitHub (unos 45 MB) y la comprueba con la suma SHA-256 publicada.
 
 ## Crear un proyecto
 
@@ -26,7 +26,7 @@ index.ts
 
 ## Compilar y ejecutar
 
-Pulse <kbd>F5</kbd>. Una carpeta con `bunfig.toml`, `bun.lock` o `bun.lockb` se compila como proyecto de Bun. .code 18:
+Pulse <kbd>F5</kbd>. Una carpeta con `bunfig.toml`, `bun.lock` o `bun.lockb` se compila como proyecto de Bun. .code 18 LTS:
 
 1. Ejecuta `bun build <entry> --target=bun` para informar de errores de sintaxis e importación. El paquete resultante se descarta.
 2. Copia los archivos del proyecto en el contenedor.

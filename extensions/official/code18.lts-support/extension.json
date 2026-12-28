@@ -1,0 +1,38 @@
+{
+  "id": "code18.lts-support",
+  "name": "Support Dates",
+  "version": "1.0.0",
+  "publisher": ".code 18 Authors",
+  "description": "Shows until when the languages, runtimes, frameworks and container images of a project get security fixes, and which version to move to.",
+  "category": "Tools",
+  "tags": [
+    "support",
+    "end of life",
+    "runtimes"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/sustawsenttechnologies/.code/tree/lts",
+  "logo": "logo.png",
+  "icon": "Info",
+  "minVersion": "18.1.23",
+  "main": "main.js",
+  "permissions": [
+    "edition:lts",
+    "project.read",
+    "network:endoflife.date"
+  ],
+  "l10n": "l10n",
+  "contributes": {
+    "panel": {
+      "title": "%name%",
+      "place": "bottom"
+    },
+    "commands": [
+      {
+        "id": "check",
+        "title": "%check.full%",
+        "icon": "Find"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Node.js
 
-Node.js uruchamia JavaScript poza przeglądarką. .code 18 używa go do sprawdzania i uruchamiania programów w JavaScript, do uruchamiania `npm` oraz jako środowiska uruchomieniowego programów w TypeScript.
+Node.js uruchamia JavaScript poza przeglądarką. .code 18 LTS używa go do sprawdzania i uruchamiania programów w JavaScript, do uruchamiania `npm` oraz jako środowiska uruchomieniowego programów w TypeScript.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Node.js uruchamia JavaScript poza przeglądarką. .code 18 używa go do sprawdza
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Node.js**. .code 18 pobiera bieżące wydanie LTS dla Windows x64 z nodejs.org (około 34 MB) i rozpakowuje je do powyższego folderu. `npm` jest dołączony.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Node.js**. .code 18 LTS pobiera bieżące wydanie LTS dla Windows x64 z nodejs.org (około 34 MB) i rozpakowuje je do powyższego folderu. `npm` jest dołączony.
 
 Instalacja Node.js dostępna w `PATH` jest wykrywana i używana.
 
@@ -27,7 +27,7 @@ index.js
 
 ## Kompilacja i uruchamianie
 
-Naciśnij <kbd>F5</kbd>. Dla folderu z `package.json` .code 18:
+Naciśnij <kbd>F5</kbd>. Dla folderu z `package.json` .code 18 LTS:
 
 1. Uruchamia `npm install` i `npm run build`, jeśli `package.json` zawiera skrypt `build`.
 2. Sprawdza składnię każdego pliku `.js`, `.mjs` i `.cjs` poleceniem `node --check`.

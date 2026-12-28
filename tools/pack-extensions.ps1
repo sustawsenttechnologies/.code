@@ -4,10 +4,10 @@
 #       extensions\files\<id>-<version>.code18ext, extensions\logos and extensions\index.json: what the repository
 #       publishes. A package is the same byte for byte for the same files; raise the version in extension.json for
 #       every published change.
-#   tools\pack-extensions.ps1 -Source builds\extensions
+#   tools\pack-extensions.ps1 -Source builds\extensions-lts
 #       the same list in a folder of its own, for testing before anything is published (Build.cmd makes it the source
 #       "dev" of the installed editor)
-#   -Dotcode <dotcode.exe>   the dotcode to use (default: the one packed in artifacts\buildtools)
+#   -Dotcode <dotcode.exe>   the dotcode to use (default: the one Build.cmd builds in artifacts\dotcode)
 param(
     [string] $Source = '',
     [string] $Dotcode = ''
@@ -15,8 +15,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 function Full([string] $path) { if ([IO.Path]::IsPathRooted($path)) { [IO.Path]::GetFullPath($path) } else { [IO.Path]::GetFullPath((Join-Path $root $path)) } }
-$exe = if ($Dotcode) { Full $Dotcode } else { Join-Path $root 'artifacts\buildtools\bin\dotcode.exe' }
-if (-not (Test-Path -LiteralPath $exe)) { throw "dotcode was not found ($exe): pack Build Tools first or give -Dotcode." }
+$exe = if ($Dotcode) { Full $Dotcode } else { Join-Path $root 'artifacts\dotcode\dotcode.exe' }
+if (-not (Test-Path -LiteralPath $exe)) { throw "dotcode was not found ($exe): run Build.cmd first or give -Dotcode." }
 
 $folder = Join-Path $root 'extensions'
 $name = 'community'

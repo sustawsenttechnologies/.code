@@ -1,6 +1,6 @@
 # Ruby
 
-Ruby est un langage dynamique axé sur un code simple et lisible. .code 18 installe Ruby pour Windows depuis RubyInstaller.
+Ruby est un langage dynamique axé sur un code simple et lisible. .code 18 LTS installe Ruby pour Windows depuis RubyInstaller.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Ruby est un langage dynamique axé sur un code simple et lisible. .code 18 insta
 
 ## Installer
 
-Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Ruby**. .code 18 télécharge le RubyInstaller actuel pour Windows x64 sans le Devkit (environ 20 Mo) et l'exécute en mode silencieux pour l'utilisateur actuel, dans le dossier indiqué ci-dessus.
+Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Ruby**. .code 18 LTS télécharge le RubyInstaller actuel pour Windows x64 sans le Devkit (environ 20 Mo) et l'exécute en mode silencieux pour l'utilisateur actuel, dans le dossier indiqué ci-dessus.
 
 Une installation de Ruby dans le `PATH` est détectée et utilisée.
 
@@ -19,7 +19,7 @@ Une installation de Ruby dans le `PATH` est détectée et utilisée.
 
 ## Compiler et exécuter
 
-Appuyez sur <kbd>F5</kbd>. .code 18 :
+Appuyez sur <kbd>F5</kbd>. .code 18 LTS :
 
 1. Vérifie chaque fichier `.rb` du projet avec `ruby -wc`, qui signale les erreurs de syntaxe et les avertissements.
 2. Copie les fichiers du projet dans le conteneur.
@@ -30,7 +30,7 @@ Les erreurs de syntaxe s'affichent dans la Liste d'erreurs. Une exception à l'e
 
 ### Gems
 
-Les gems ne sont pas empaquetées dans le conteneur. Les gems installées avec `gem install` sont chargées depuis l'installation de Ruby à l'exécution ; l'ordinateur qui exécute le programme a donc besoin des mêmes gems. Les gems avec extensions natives nécessitent le Devkit MSYS2, que .code 18 n'installe pas.
+Les gems ne sont pas empaquetées dans le conteneur. Les gems installées avec `gem install` sont chargées depuis l'installation de Ruby à l'exécution ; l'ordinateur qui exécute le programme a donc besoin des mêmes gems. Les gems avec extensions natives nécessitent le Devkit MSYS2, que .code 18 LTS n'installe pas.
 
 ## Exécuter sur d'autres ordinateurs
 

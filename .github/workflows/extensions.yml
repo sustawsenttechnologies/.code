@@ -1,12 +1,12 @@
-# Checks the extension list of the editor (extensions/): every extension must be valid and index.json must list exactly
-# what is there. Runs for pull requests that change it, and for pushes to main.
+# Checks the extension list of .code 18 LTS (extensions/): every extension must be valid and index.json must list exactly
+# what is there. Runs for pull requests that change it, and for pushes to lts.
 name: Extensions
 
 on:
   pull_request:
     paths: [extensions/**]
   push:
-    branches: [main, master]
+    branches: [lts]
     paths: [extensions/**]
   workflow_dispatch:
 
@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 11.0.x
 
       - name: Build dotcode
         run: dotnet build src/Code18.Cli/Code18.Cli.csproj -c Release --nologo -v q -o "${{ runner.temp }}/dotcode"

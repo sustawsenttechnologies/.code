@@ -9,7 +9,7 @@ Bun è un runtime JavaScript e TypeScript, un gestore di pacchetti e un bundler 
 
 ## Installazione
 
-Seleziona **Installa** in alto in questa pagina, oppure **Strumenti > Linguaggi e strumenti** e seleziona **Bun**. .code 18 scarica da GitHub l'ultima versione per Windows x64 (circa 45 MB) e la verifica con il checksum SHA-256 pubblicato.
+Seleziona **Installa** in alto in questa pagina, oppure **Strumenti > Linguaggi e strumenti** e seleziona **Bun**. .code 18 LTS scarica da GitHub l'ultima versione per Windows x64 (circa 45 MB) e la verifica con il checksum SHA-256 pubblicato.
 
 ## Creare un progetto
 
@@ -26,7 +26,7 @@ index.ts
 
 ## Compilare ed eseguire
 
-Premi <kbd>F5</kbd>. Una cartella con `bunfig.toml`, `bun.lock` o `bun.lockb` viene compilata come progetto Bun. .code 18:
+Premi <kbd>F5</kbd>. Una cartella con `bunfig.toml`, `bun.lock` o `bun.lockb` viene compilata come progetto Bun. .code 18 LTS:
 
 1. Esegue `bun build <entry> --target=bun` per segnalare errori di sintassi e di importazione. Il bundle viene scartato.
 2. Copia i file del progetto nel contenitore.

@@ -1,6 +1,6 @@
 # .code 18 Build Tools
 
-.code 18 Build Tools는 편집기 없이 .code 18 프로젝트를 빌드하고 실행합니다. `dotcode` 컴파일러와 설치된 모든 언어가 준비된 명령줄 두 개가 들어 있습니다. Build Tools는 모든 사용자용으로 `C:\Program Files\.code 18 Build Tools`에 설치됩니다.
+.code 18 Build Tools는 편집기 없이 .code 18 LTS 프로젝트를 빌드하고 실행합니다. `dotcode` 컴파일러와 설치된 모든 언어가 준비된 명령줄 두 개가 들어 있습니다. Build Tools는 모든 사용자용으로 `C:\Program Files\.code 18 Build Tools`에 설치됩니다.
 
 | | |
 |---|---|
@@ -43,6 +43,6 @@ dotcode buildtools update
 
 ## Build Tools 제거
 
-Windows 설정의 **앱 및 기능**에서 **.code 18 Build Tools**를 제거하거나 `dotcode buildtools uninstall`을 입력합니다. .code 18이 설치한 언어는 남습니다.
+Windows 설정의 **앱 및 기능**에서 **.code 18 Build Tools**를 제거하거나 `dotcode buildtools uninstall`을 입력합니다. .code 18 LTS이 설치한 언어는 남습니다.
 
-시작 메뉴에 Build Tools의 바로 가기가 없으면 .code 18 Setup에서 **복구**를 실행하세요.
+시작 메뉴에 Build Tools의 바로 가기가 없으면 .code 18 LTS Setup에서 **복구**를 실행하세요.

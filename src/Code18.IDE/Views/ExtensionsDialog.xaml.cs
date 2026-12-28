@@ -9,6 +9,7 @@ using System.Windows.Media.Imaging;
 using Code18.Branding;
 using Code18.IDE.Extensions;
 using Code18.IDE.Models;
+using Code18.Toolchains;
 using Code18.Toolchains.Extensions;
 using Microsoft.Win32;
 
@@ -27,6 +28,8 @@ public sealed class ExtensionItem : Observable
     public required string Publisher { get; init; }
     public required string Category { get; init; }
     public required IReadOnlyList<string> Tags { get; init; }
+    /// <summary>Made only for .code 18 LTS.</summary>
+    public bool LtsOnly { get; init; }
     public ExtensionEntry? Entry { get; init; }
     public ExtensionStore.Installed? Installed { get; init; }
     public ExtensionRelease? Update { get; init; }
@@ -57,7 +60,7 @@ public partial class ExtensionsDialog : Window
         InitializeComponent();
         GlassChrome.Apply(this);
         _filling = true;
-        Filter.ItemsSource = new[] { "all", "installed", "updates", "available" }.Select(k => Loc.T("ide.extensions." + k)).ToList();
+        Filter.ItemsSource = new[] { "all", "installed", "updates", "available" }.Select(k => Loc.T("ide.extensions." + k)).Append(Loc.T("ide.lts.ext.only")).ToList();
         Filter.SelectedIndex = 0;
         CategoryFilter.ItemsSource = new[] { Loc.T("ide.ext.allCategories") };
         CategoryFilter.SelectedIndex = 0;
@@ -109,6 +112,11 @@ public partial class ExtensionsDialog : Window
     private static string CategoryText(string category) =>
         ExtensionRules.Categories.Contains(category) ? Loc.T("ide.ext.category." + category.ToLowerInvariant().Replace(' ', '-')) : Loc.T("ide.ext.category.other");
 
+    private static bool IsLtsOnly(ExtensionManifest? m) => m?.Permissions?.Contains(ExtensionRules.LtsOnly) == true;
+
+    private static List<string> TagsOf(bool ltsOnly, string category, string[]? tags) =>
+        [.. ltsOnly ? new[] { Loc.T("ide.lts.ext.only") } : [], CategoryText(category), .. tags ?? []];
+
     private void Rebuild(string? select)
     {
         var installed = ExtensionStore.Load();
@@ -126,7 +134,7 @@ public partial class ExtensionsDialog : Window
                 {
                     Id = id, Entry = entry, Installed = record, Update = record is null ? null : ExtensionStore.UpdateFor(record, entry),
                     Name = Localized(entry, "name", entry.Name), Description = Localized(entry, "description", entry.Description), Publisher = entry.Publisher,
-                    Category = entry.Category, Tags = [CategoryText(entry.Category), .. entry.Tags ?? []],
+                    Category = entry.Category, LtsOnly = entry.Edition == Edition.ShortName, Tags = TagsOf(entry.Edition == Edition.ShortName, entry.Category, entry.Tags),
                 };
             }
             else
@@ -136,7 +144,7 @@ public partial class ExtensionsDialog : Window
                 {
                     Id = id, Installed = record, Name = texts.All.GetValueOrDefault("name", manifest?.Name ?? record!.Name), Publisher = manifest?.Publisher ?? "",
                     Description = manifest is null ? Loc.T("ide.ext.broken", record!.Name) : texts.All.GetValueOrDefault("description", manifest.Description),
-                    Category = manifest?.Category ?? "Other", Tags = [CategoryText(manifest?.Category ?? "Other"), .. manifest?.Tags ?? []],
+                    Category = manifest?.Category ?? "Other", LtsOnly = IsLtsOnly(manifest), Tags = TagsOf(IsLtsOnly(manifest), manifest?.Category ?? "Other", manifest?.Tags),
                 };
             }
             (item.Status, item.StatusBrush) = record is null ? (Loc.T("ide.ext.notInstalled"), Quiet)
@@ -201,7 +209,7 @@ public partial class ExtensionsDialog : Window
         string? category = CategoryFilter.SelectedIndex > 0 ? _categories.ElementAtOrDefault(CategoryFilter.SelectedIndex - 1) : null;
         var visible = _items.Where(i =>
             (category is null || i.Category == category)
-            && Filter.SelectedIndex switch { 1 => i.Installed is not null, 2 => i.Update is not null, 3 => i.Installed is null, _ => true }
+            && Filter.SelectedIndex switch { 1 => i.Installed is not null, 2 => i.Update is not null, 3 => i.Installed is null, 4 => i.LtsOnly, _ => true }
             && words.All(w => i.Name.Contains(w, StringComparison.CurrentCultureIgnoreCase) || i.Description.Contains(w, StringComparison.CurrentCultureIgnoreCase)
                               || i.Publisher.Contains(w, StringComparison.CurrentCultureIgnoreCase) || i.Tags.Any(t => t.Contains(w, StringComparison.CurrentCultureIgnoreCase)))).ToList();
         ExtensionList.ItemsSource = visible;

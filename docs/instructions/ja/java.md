@@ -1,6 +1,6 @@
 # Java
 
-Java は、Java 仮想マシン用のバイトコードにコンパイルされるオブジェクト指向言語です。.code 18 は、Eclipse Adoptium プロジェクトによる OpenJDK ビルドの Eclipse Temurin をインストールします。
+Java は、Java 仮想マシン用のバイトコードにコンパイルされるオブジェクト指向言語です。.code 18 LTS は、Eclipse Adoptium プロジェクトによる OpenJDK ビルドの Eclipse Temurin をインストールします。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Java は、Java 仮想マシン用のバイトコードにコンパイルされ�
 
 ## インストール
 
-このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **Java (Eclipse Temurin JDK)** を選びます。.code 18 は adoptium.net から Windows x64 向けの最新の長期サポート リリースの JDK (約 200 MB) をダウンロードし、上記のフォルダーに展開します。システムのほかの部分の `JAVA_HOME` は設定しません。
+このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **Java (Eclipse Temurin JDK)** を選びます。.code 18 LTS は adoptium.net から Windows x64 向けの最新の長期サポート リリースの JDK (約 200 MB) をダウンロードし、上記のフォルダーに展開します。システムのほかの部分の `JAVA_HOME` は設定しません。
 
 `PATH` または `JAVA_HOME` にある JDK は検出され、そのまま使われます。
 
@@ -22,7 +22,7 @@ Java は、Java 仮想マシン用のバイトコードにコンパイルされ�
 
 ## ビルドと実行
 
-<kbd>F5</kbd> キーを押します。.code 18 は次のように動作します。
+<kbd>F5</kbd> キーを押します。.code 18 LTS は次のように動作します。
 
 1. プロジェクト フォルダーのすべての `.java` ファイルを `javac -encoding UTF-8` でコンパイルします。
 2. `main` メソッドを持つクラスを探します。複数のクラスにある場合は、開いているファイルが使われます。

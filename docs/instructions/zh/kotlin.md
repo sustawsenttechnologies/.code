@@ -9,7 +9,7 @@ Kotlin 是 JetBrains 推出的简洁的静态类型语言，运行在 Java 虚�
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Kotlin**。.code 18 会从 GitHub 上的官方版本下载 Kotlin 命令行编译器（约 92 MB），并使用发布的 SHA-256 校验和进行验证。编译器运行在 Java 上，因此会同时安装 [Java (Eclipse Temurin JDK)](code18:topic/java)。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Kotlin**。.code 18 LTS 会从 GitHub 上的官方版本下载 Kotlin 命令行编译器（约 92 MB），并使用发布的 SHA-256 校验和进行验证。编译器运行在 Java 上，因此会同时安装 [Java (Eclipse Temurin JDK)](code18:topic/java)。
 
 ## 创建项目
 
@@ -17,7 +17,7 @@ Kotlin 是 JetBrains 推出的简洁的静态类型语言，运行在 Java 虚�
 
 ## 生成和运行
 
-按 <kbd>F5</kbd>。.code 18 会将项目文件夹中的每个 `.kt` 文件编译为一个包含 Kotlin 运行时的 jar：
+按 <kbd>F5</kbd>。.code 18 LTS 会将项目文件夹中的每个 `.kt` 文件编译为一个包含 Kotlin 运行时的 jar：
 
 ```
 kotlinc <sources> -include-runtime -d <Name>.jar

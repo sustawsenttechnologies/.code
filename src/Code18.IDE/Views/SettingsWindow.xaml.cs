@@ -29,7 +29,8 @@ public partial class SettingsWindow : Window
         LicenseLine.Text = Loc.T("set.license", "MIT");
         FactsList.ItemsSource = new List<Fact>
         {
-            new(Loc.T("set.fact.version"), $"{AppVersion.ToString(3)} ({BuildDate.ToString("d", Loc.Culture)})"),
+            new(Loc.T("set.fact.version"), $"{Edition.Text(AppVersion)} ({BuildDate.ToString("d", Loc.Culture)})"),
+            new(Loc.T("set.lts.fact.receives"), Loc.T("set.lts.receives")),
         };
     }
 
@@ -187,11 +188,12 @@ public partial class SettingsWindow : Window
 
     private void FillUpdates()
     {
-        UpdVersion.Text = Loc.T("set.version", AppVersion.ToString(3), BuildDate.ToString("d", Loc.Culture));
+        UpdVersion.Text = Loc.T("set.version", Edition.Text(AppVersion), BuildDate.ToString("d", Loc.Culture));
         UpdFacts.ItemsSource = new List<Fact>
         {
-            new(Loc.T("set.upd.fact.installed"), AppVersion.ToString(3)),
-            new(Loc.T("set.upd.fact.source"), "github.com/" + Repository),
+            new(Loc.T("set.upd.fact.installed"), Edition.Text(AppVersion)),
+            new(Loc.T("set.lts.fact.receives"), Loc.T("set.lts.receives")),
+            new(Loc.T("set.upd.fact.source"), $"github.com/{Repository}, {Edition.ShortName}"),
             new(Loc.T("set.upd.fact.setup"), SetupLauncher.FindSetup() is { } s ? s : Loc.T("set.upd.setupMissing")),
         };
     }
@@ -254,7 +256,7 @@ public partial class SettingsWindow : Window
     private void OpenSetup(bool languages = false, bool update = false, bool repair = false)
     {
         if (!SetupLauncher.Open(languages: languages, update: update, repair: repair))
-            GlassMessageBox.Show(this, Loc.T("ide.setup.missing"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
+            GlassMessageBox.Show(this, Loc.T("ide.setup.missing"), Edition.Product, MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private static void OpenUrl(string url)
@@ -270,8 +272,8 @@ public partial class SettingsWindow : Window
         if (LicenseList.Items.Count == 0)
         {
             var list = new List<LicenseEntry>();
-            if (ReadLegal("LICENSE.txt") is { } mit) list.Add(new LicenseEntry(".code 18 (2018)", "MIT License", mit));
-            if (ReadLegal("PRIVACY.txt") is { } privacy) list.Add(new LicenseEntry(Loc.T("set.lic.privacy"), ".code 18 (2018)", privacy));
+            if (ReadLegal("LICENSE.txt") is { } mit) list.Add(new LicenseEntry(".code 18 (2018)", Edition.ShortName + ", MIT", mit));
+            if (ReadLegal("PRIVACY.txt") is { } privacy) list.Add(new LicenseEntry(Loc.T("set.lic.privacy"), Edition.Product, privacy));
             if (ReadLegal("THIRD-PARTY-NOTICES.txt") is { } notices) list.AddRange(ParseNotices(notices));
             LicenseList.ItemsSource = list;
             LicenseList.SelectedIndex = 0;
@@ -315,7 +317,7 @@ public partial class SettingsWindow : Window
     {
         if (AboutFacts.Items.Count == 0)
         {
-            AboutVersion.Text = Loc.T("set.version", AppVersion.ToString(3), BuildDate.ToString("d", Loc.Culture));
+            AboutVersion.Text = Loc.T("set.version", Edition.Text(AppVersion), BuildDate.ToString("d", Loc.Culture));
             AboutFacts.ItemsSource = new List<Fact>
             {
                 new(Loc.T("set.fact.version"), typeof(SettingsWindow).Assembly.GetName().Version?.ToString() ?? ""),

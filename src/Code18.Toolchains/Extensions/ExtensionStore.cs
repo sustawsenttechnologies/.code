@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace Code18.Toolchains.Extensions;
 
 /// <summary>
-/// Extensions of the editor, installed for this user: %LOCALAPPDATA%\code18\Extensions.
+/// Extensions of the LTS editor, installed for this user: %LOCALAPPDATA%\code18-lts\Extensions.
 /// <code>
 ///   installed\&lt;id&gt;\&lt;version&gt;\   the unpacked files
 ///   installed.json              what is installed, whether it is on, and the permissions that were accepted
@@ -18,7 +18,7 @@ namespace Code18.Toolchains.Extensions;
 /// </summary>
 public static class ExtensionStore
 {
-    public static string Root { get; } = Path.Combine(ToolchainPaths.DataDirectory, "Extensions");
+    public static string Root { get; } = Path.Combine(Edition.LocalData, "Extensions");
     public static string InstalledDirectory => Path.Combine(Root, "installed");
     public static string DataDirectory => Path.Combine(Root, "data");
     public static string CacheDirectory => Path.Combine(Root, "cache");
@@ -36,8 +36,9 @@ public static class ExtensionStore
         public bool IsFolder => !Location.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>The list of the LTS branch: the extensions of .code 18 in the versions checked for LTS, and the ones only LTS has.</summary>
     public static Source Community { get; } =
-        new("community", "https://raw.githubusercontent.com/sustawsenttechnologies/.code/main/extensions/index.json");
+        new("community", $"https://raw.githubusercontent.com/sustawsenttechnologies/.code/{Edition.Branch}/extensions/index.json");
 
     private static readonly TimeSpan MaxAge = TimeSpan.FromHours(6);
     private static readonly object Gate = new();
@@ -112,7 +113,7 @@ public static class ExtensionStore
     {
         var m = package.Manifest;
         if (!ExtensionRules.Supports(m.MinVersion))
-            throw new InvalidDataException($"{m.Name} needs .code 18 {m.MinVersion} or newer");
+            throw new InvalidDataException($"{m.Name} needs {Edition.Product} {m.MinVersion} or newer");
         var record = new Installed(m.Id, m.Name, m.Version, true, source, package.Sha256, m.Permissions ?? [], DateTime.UtcNow);
         string staging = record.Directory + ".installing";
         if (Directory.Exists(staging)) Directory.Delete(staging, true);

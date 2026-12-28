@@ -1,6 +1,6 @@
 # MSVC Build Tools
 
-MSVC is the Microsoft C and C++ compiler, linker and Windows SDK. .code 18 uses it to build C and C++ programs, including Win32 desktop applications. Rust also uses the MSVC linker when it is installed, and [Swift](code18:topic/swift) needs it to link its programs.
+MSVC is the Microsoft C and C++ compiler, linker and Windows SDK. .code 18 LTS uses it to build C and C++ programs, including Win32 desktop applications. Rust also uses the MSVC linker when it is installed, and [Swift](code18:topic/swift) needs it to link its programs.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ MSVC is the Microsoft C and C++ compiler, linker and Windows SDK. .code 18 uses 
 
 ## Install
 
-Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **MSVC Build Tools**. .code 18 starts the Visual Studio Installer with the **Desktop development with C++** workload and its recommended components.
+Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **MSVC Build Tools**. .code 18 LTS starts the Visual Studio Installer with the **Desktop development with C++** workload and its recommended components.
 
 * The download is about 2.6 GB, and about 7 GB of disk space is used.
 * The Build Tools are installed for all users. Windows asks for administrator permission.
@@ -29,7 +29,7 @@ If Visual Studio 2017 or later with the C++ workload is already installed, its c
 
 ## Build and run
 
-Press <kbd>F5</kbd>. .code 18 compiles every `.c` and `.cpp` file in the project folder and its subfolders into one program:
+Press <kbd>F5</kbd>. .code 18 LTS compiles every `.c` and `.cpp` file in the project folder and its subfolders into one program:
 
 ```
 cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOLE
@@ -43,7 +43,7 @@ cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOL
 
 Compiler errors such as `C2065` and linker errors such as `LNK2019` appear in the Error List.
 
-When several C and C++ compilers are installed, .code 18 uses MSVC first, then Clang, then Zig.
+When several C and C++ compilers are installed, .code 18 LTS uses MSVC first, then Clang, then Zig.
 
 ## Run on other computers
 
@@ -58,7 +58,7 @@ The function is declared but not defined in any source file, or it is in a libra
 Header files must be in the project folder or in the Windows SDK. Use a path relative to the source file in `#include "..."`.
 
 **The program prints unreadable characters.**
-Save source files as UTF-8 (the default in .code 18) and call `SetConsoleOutputCP(CP_UTF8)` before printing text outside ASCII.
+Save source files as UTF-8 (the default in .code 18 LTS) and call `SetConsoleOutputCP(CP_UTF8)` before printing text outside ASCII.
 
 ## Learn more
 

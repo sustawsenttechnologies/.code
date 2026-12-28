@@ -1,6 +1,6 @@
-# .code 18 ile başlarken
+# .code 18 LTS ile başlarken
 
-.code 18, bir projeyi dilin kendi derleyicisiyle derler ve olağan program dosyalarını `bin\<yapılandırma>` içine yazar (Python, `.py` dosyalarından çalışır). Araç çubuğunda **Yerel** yerine **.code18** veya **.code** seçerseniz sonuç ayrıca tek bir dosyada paketlenir; bu dosya .code 18 Redistributable yüklü her bilgisayarda çift tıklamayla çalışır.
+.code 18 LTS, bir projeyi dilin kendi derleyicisiyle derler ve olağan program dosyalarını `bin\<yapılandırma>` içine yazar (Python, `.py` dosyalarından çalışır). Araç çubuğunda **Yerel** yerine **.code18** veya **.code** seçerseniz sonuç ayrıca tek bir dosyada paketlenir; bu dosya .code 18 Redistributable yüklü her bilgisayarda çift tıklamayla çalışır.
 
 ## İlk projenizi oluşturun
 
@@ -15,9 +15,9 @@ Program **Çıktı** penceresinde çalışır. Programa metin göndermek için a
 
 ## Derleme nasıl çalışır
 
-Derleme sırasında .code 18 proje klasöründeki dosyalara bakar ve bir derleyici seçer:
+Derleme sırasında .code 18 LTS proje klasöründeki dosyalara bakar ve bir derleyici seçer:
 
-| Klasördeki dosyalar | .code 18 derleyicisi | Çalışan araç |
+| Klasördeki dosyalar | .code 18 LTS derleyicisi | Çalışan araç |
 |---|---|---|
 | `*.csproj`, `*.fsproj`, `*.vbproj` | .NET | `dotnet publish` |
 | `Cargo.toml` | Rust | `cargo build` |
@@ -32,7 +32,7 @@ Derleme sırasında .code 18 proje klasöründeki dosyalara bakar ve bir derleyi
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
 | `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
-| `*.py` | Python | .code 18 Python derleyicisi |
+| `*.py` | Python | .code 18 LTS Python derleyicisi |
 | `*.php`, `*.rb` | PHP, Ruby | `php -l` veya `ruby -wc` ile sözdizimi denetimi |
 
 Derleyici hataları ve uyarıları **Hata Listesi**'nde görünür. Satıra gitmek için bir girişe çift tıklayın.
@@ -80,13 +80,13 @@ Her dilin Yönergeler içinde bir sayfası vardır:
 
 Dil eklemek veya kaldırmak için **Araçlar > Diller ve Araçlar** seçeneğini seçin. [Diller ve Araçlar'ı aç](code18:tools)
 
-.code 18'in indirdiği araçlar şuraya kaydedilir:
+.code 18 LTS'in indirdiği araçlar şuraya kaydedilir:
 
 ```
 {{toolchains}}
 ```
 
-Zaten yüklü araçlar algılanır ve bulundukları yerden kullanılır. .code 18 dışında bir araç yükledikten sonra **Araçlar > Yüklü Araçları Yeniden Algıla** seçeneğini seçin.
+Zaten yüklü araçlar algılanır ve bulundukları yerden kullanılır. .code 18 LTS dışında bir araç yükledikten sonra **Araçlar > Yüklü Araçları Yeniden Algıla** seçeneğini seçin.
 
 ## Klavye kısayolları
 

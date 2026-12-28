@@ -1,6 +1,6 @@
 # LLVM / Clang (MinGW)
 
-llvm-mingw 是适用于 Windows 的完整 C 和 C++ 工具链，基于 Clang、LLD 以及 MinGW-w64 的头文件和库。它不需要 Visual Studio 组件，因此是在 .code 18 中生成 C 和 C++ 程序的最快方式。
+llvm-mingw 是适用于 Windows 的完整 C 和 C++ 工具链，基于 Clang、LLD 以及 MinGW-w64 的头文件和库。它不需要 Visual Studio 组件，因此是在 .code 18 LTS 中生成 C 和 C++ 程序的最快方式。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ llvm-mingw 是适用于 Windows 的完整 C 和 C++ 工具链，基于 Clang、L
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **LLVM / Clang (MinGW)**。.code 18 会下载最新的 x86-64 版本（约 175 MB）并解压到上面显示的文件夹中。不会在系统范围内安装任何内容。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **LLVM / Clang (MinGW)**。.code 18 LTS 会下载最新的 x86-64 版本（约 175 MB）并解压到上面显示的文件夹中。不会在系统范围内安装任何内容。
 
 ## 创建项目
 
@@ -21,7 +21,7 @@ llvm-mingw 是适用于 Windows 的完整 C 和 C++ 工具链，基于 Clang、L
 
 ## 生成和运行
 
-按 <kbd>F5</kbd>。未安装 [MSVC Build Tools](code18:topic/msvc) 时，.code 18 会用 Clang 编译项目文件夹中的所有 `.c` 和 `.cpp` 文件：
+按 <kbd>F5</kbd>。未安装 [MSVC Build Tools](code18:topic/msvc) 时，.code 18 LTS 会用 Clang 编译项目文件夹中的所有 `.c` 和 `.cpp` 文件：
 
 ```
 clang++ -std=c++20 -O2 -Wall -static <sources> -o <name>.exe
@@ -35,7 +35,7 @@ clang++ -std=c++20 -O2 -Wall -static <sources> -o <name>.exe
 
 警告和错误会连同文件、行和列显示在 **错误列表** 中。
 
-如果同时安装了 MSVC，.code 18 会使用 MSVC。如果希望由 Clang 生成项目，请在 **工具 > 语言和工具** 中删除 MSVC。
+如果同时安装了 MSVC，.code 18 LTS 会使用 MSVC。如果希望由 Clang 生成项目，请在 **工具 > 语言和工具** 中删除 MSVC。
 
 ## 在其他计算机上运行
 

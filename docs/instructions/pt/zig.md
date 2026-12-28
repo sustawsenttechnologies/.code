@@ -1,6 +1,6 @@
 # Zig
 
-Zig é uma linguagem de sistemas e uma toolchain de uso geral. O compilador compila código Zig e também pode compilar C e C++ para qualquer destino, por isso o .code 18 o usa como terceira opção para projetos C e C++.
+Zig é uma linguagem de sistemas e uma toolchain de uso geral. O compilador compila código Zig e também pode compilar C e C++ para qualquer destino, por isso o .code 18 LTS o usa como terceira opção para projetos C e C++.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Zig é uma linguagem de sistemas e uma toolchain de uso geral. O compilador comp
 
 ## Instalação
 
-Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **Zig**. O .code 18 baixa a versão estável mais recente para Windows x64 do ziglang.org (cerca de 95 MB) e a extrai na pasta mostrada acima.
+Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **Zig**. O .code 18 LTS baixa a versão estável mais recente para Windows x64 do ziglang.org (cerca de 95 MB) e a extrai na pasta mostrada acima.
 
 ## Criar um projeto
 
@@ -21,13 +21,13 @@ O Zig ainda não chegou à versão 1.0 e a biblioteca padrão muda entre as vers
 
 Pressione <kbd>F5</kbd>.
 
-* **Sem `build.zig`**, o .code 18 compila `main.zig` (ou `src\main.zig`, ou o arquivo aberto):
+* **Sem `build.zig`**, o .code 18 LTS compila `main.zig` (ou `src\main.zig`, ou o arquivo aberto):
 
   ```
   zig build-exe main.zig -O ReleaseSmall -femit-bin=<name>.exe
   ```
 
-* **Com `build.zig`**, o .code 18 executa `zig build -Doptimize=ReleaseSmall` e coloca no contêiner o executável que o script de compilação instala. O script de compilação deve chamar `b.installArtifact(exe)`.
+* **Com `build.zig`**, o .code 18 LTS executa `zig build -Doptimize=ReleaseSmall` e coloca no contêiner o executável que o script de compilação instala. O script de compilação deve chamar `b.installArtifact(exe)`.
 
 A configuração Debug usa `-O Debug`, que mantém as verificações de segurança e as informações de depuração.
 

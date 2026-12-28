@@ -1,6 +1,6 @@
-# Wprowadzenie do .code 18
+# Wprowadzenie do .code 18 LTS
 
-.code 18 kompiluje projekt kompilatorem danego języka i zapisuje zwykłe pliki programu w `bin\<konfiguracja>` (Python działa ze swoich plików `.py`). Gdy na pasku narzędzi zamiast **Natywnie** wybrano **.code18** lub **.code**, wynik jest dodatkowo pakowany do jednego pliku, który uruchamia się dwukrotnym kliknięciem na każdym komputerze z pakietem .code 18 Redistributable.
+.code 18 LTS kompiluje projekt kompilatorem danego języka i zapisuje zwykłe pliki programu w `bin\<konfiguracja>` (Python działa ze swoich plików `.py`). Gdy na pasku narzędzi zamiast **Natywnie** wybrano **.code18** lub **.code**, wynik jest dodatkowo pakowany do jednego pliku, który uruchamia się dwukrotnym kliknięciem na każdym komputerze z pakietem .code 18 Redistributable.
 
 Ta strona opisuje przebieg kompilacji, przeznaczenie obu formatów kontenera i miejsce, w którym znajdziesz instrukcje dla poszczególnych języków.
 
@@ -17,7 +17,7 @@ Program działa w oknie **Dane wyjściowe**. Tekst wpisany w wierszu wejścia u 
 
 ## Jak przebiega kompilacja
 
-Przy kompilacji .code 18 sprawdza pliki w folderze projektu i wybiera kompilator:
+Przy kompilacji .code 18 LTS sprawdza pliki w folderze projektu i wybiera kompilator:
 
 | Pliki w folderze | Typ projektu | Uruchamiany kompilator |
 |---|---|---|
@@ -34,14 +34,14 @@ Przy kompilacji .code 18 sprawdza pliki w folderze projektu i wybiera kompilator
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
 | `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
-| `*.py` | Python | kompilator Pythona .code 18 |
+| `*.py` | Python | kompilator Pythona .code 18 LTS |
 | `*.php`, `*.rb` | PHP, Ruby | kontrola składni przez `php -l` lub `ruby -wc` |
 
 Błędy i ostrzeżenia kompilatora pojawiają się w oknie **Lista błędów**. Kliknij pozycję dwukrotnie, aby przejść do wiersza.
 
 Kontener jest zapisywany w folderze `bin\Release` lub `bin\Debug` wewnątrz projektu, zależnie od konfiguracji wybranej na pasku narzędzi.
 
-> **Uwaga** Jeśli pasek stanu pokazuje inny język, niż oczekujesz, otwórz sam folder projektu, a nie folder nadrzędny. .code 18 kompiluje folder, w którym leży plik projektu.
+> **Uwaga** Jeśli pasek stanu pokazuje inny język, niż oczekujesz, otwórz sam folder projektu, a nie folder nadrzędny. .code 18 LTS kompiluje folder, w którym leży plik projektu.
 
 ## Wybierz format kontenera
 
@@ -90,13 +90,13 @@ Każdy język ma własną stronę w Instrukcjach. Wybierz język z listy po lewe
 
 Aby dodać lub usunąć języki, wybierz **Narzędzia > Języki i narzędzia**. [Otwórz Języki i narzędzia](code18:tools)
 
-Narzędzia pobrane przez .code 18 są przechowywane w folderze:
+Narzędzia pobrane przez .code 18 LTS są przechowywane w folderze:
 
 ```
 {{toolchains}}
 ```
 
-Narzędzia zainstalowane wcześniej na tym komputerze są wykrywane i używane z ich obecnej lokalizacji. Po zainstalowaniu narzędzia poza .code 18 wybierz **Narzędzia > Wykryj ponownie zainstalowane narzędzia**.
+Narzędzia zainstalowane wcześniej na tym komputerze są wykrywane i używane z ich obecnej lokalizacji. Po zainstalowaniu narzędzia poza .code 18 LTS wybierz **Narzędzia > Wykryj ponownie zainstalowane narzędzia**.
 
 ## Skróty klawiaturowe
 

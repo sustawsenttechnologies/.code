@@ -9,9 +9,9 @@ Swift es un lenguaje de uso general de Apple, desarrollado como código abierto 
 
 ## Instalar
 
-Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Swift**. .code 18 descarga la última versión de swift.org (unos 2 GB) y ejecuta su instalador para su cuenta de usuario, en `%LocalAppData%\Programs\Swift`. Una vez instalado, Swift ocupa unos 5 GB.
+Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Swift**. .code 18 LTS descarga la última versión de swift.org (unos 2 GB) y ejecuta su instalador para su cuenta de usuario, en `%LocalAppData%\Programs\Swift`. Una vez instalado, Swift ocupa unos 5 GB.
 
-Swift enlaza los programas con el enlazador de Microsoft, por lo que necesita **MSVC Build Tools** y el Windows SDK. .code 18 los instala primero si faltan.
+Swift enlaza los programas con el enlazador de Microsoft, por lo que necesita **MSVC Build Tools** y el Windows SDK. .code 18 LTS los instala primero si faltan.
 
 Un Swift ya instalado (desde swift.org, winget o el instalador de Swift) se detecta y se usa.
 
@@ -32,7 +32,7 @@ Agregue paquetes en `dependencies` de `Package.swift`. Swift Package Manager los
 
 ## Compilar y ejecutar
 
-Presione <kbd>F5</kbd>. .code 18:
+Presione <kbd>F5</kbd>. .code 18 LTS:
 
 1. Ejecuta `swift build` cuando la carpeta tiene `Package.swift` y toma el producto ejecutable indicado en él.
 2. En otro caso, compila todos los archivos `.swift` de la carpeta con `swiftc` en un solo programa. El programa empieza en `main.swift` o en el tipo marcado con `@main`.

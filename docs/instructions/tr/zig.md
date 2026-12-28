@@ -1,6 +1,6 @@
 # Zig
 
-Zig, genel amaçlı bir sistem dili ve araç zinciridir. Derleyicisi Zig kodunu derler ve her hedef için C ve C++ da derleyebilir; bu yüzden .code 18 onu C ve C++ projeleri için üçüncü seçenek olarak kullanır.
+Zig, genel amaçlı bir sistem dili ve araç zinciridir. Derleyicisi Zig kodunu derler ve her hedef için C ve C++ da derleyebilir; bu yüzden .code 18 LTS onu C ve C++ projeleri için üçüncü seçenek olarak kullanır.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Zig, genel amaçlı bir sistem dili ve araç zinciridir. Derleyicisi Zig kodunu 
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Zig** öğesini seçin. .code 18, Windows x64 için en son kararlı sürümü ziglang.org'dan (yaklaşık 95 MB) indirir ve yukarıdaki klasöre çıkarır.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Zig** öğesini seçin. .code 18 LTS, Windows x64 için en son kararlı sürümü ziglang.org'dan (yaklaşık 95 MB) indirir ve yukarıdaki klasöre çıkarır.
 
 ## Proje oluşturma
 
@@ -21,13 +21,13 @@ Zig henüz 1.0 sürümüne ulaşmadı ve standart kitaplık sürümler arasında
 
 <kbd>F5</kbd> tuşuna basın.
 
-* **`build.zig` yoksa** .code 18, `main.zig` dosyasını (veya `src\main.zig` ya da açık dosyayı) derler:
+* **`build.zig` yoksa** .code 18 LTS, `main.zig` dosyasını (veya `src\main.zig` ya da açık dosyayı) derler:
 
   ```
   zig build-exe main.zig -O ReleaseSmall -femit-bin=<name>.exe
   ```
 
-* **`build.zig` varsa** .code 18, `zig build -Doptimize=ReleaseSmall` çalıştırır ve derleme betiğinin yüklediği yürütülebilir dosyayı paketler. Derleme betiği `b.installArtifact(exe)` çağırmalıdır.
+* **`build.zig` varsa** .code 18 LTS, `zig build -Doptimize=ReleaseSmall` çalıştırır ve derleme betiğinin yüklediği yürütülebilir dosyayı paketler. Derleme betiği `b.installArtifact(exe)` çağırmalıdır.
 
 Debug yapılandırması, güvenlik denetimlerini ve hata ayıklama bilgilerini koruyan `-O Debug` kullanır.
 

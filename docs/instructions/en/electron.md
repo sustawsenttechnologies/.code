@@ -9,9 +9,9 @@ Electron builds desktop applications with HTML, CSS and JavaScript. Each applica
 
 ## Install
 
-Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Electron**. .code 18 downloads the latest stable Electron release for Windows x64 from GitHub (about 115 MB). Building a project also needs [Node.js](code18:topic/node) for `npm`, so select it as well.
+Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Electron**. .code 18 LTS downloads the latest stable Electron release for Windows x64 from GitHub (about 115 MB). Building a project also needs [Node.js](code18:topic/node) for `npm`, so select it as well.
 
-Projects do not download their own copy of Electron. During builds, .code 18 sets `ELECTRON_SKIP_BINARY_DOWNLOAD=1`, and programs run with the Electron installed here.
+Projects do not download their own copy of Electron. During builds, .code 18 LTS sets `ELECTRON_SKIP_BINARY_DOWNLOAD=1`, and programs run with the Electron installed here.
 
 ## Create a project
 
@@ -28,7 +28,7 @@ The window keeps the Electron defaults: context isolation is on and Node.js inte
 
 ## Build and run
 
-Press <kbd>F5</kbd>. A folder is built as an Electron project when `package.json` lists `electron` in `dependencies` or `devDependencies`. .code 18:
+Press <kbd>F5</kbd>. A folder is built as an Electron project when `package.json` lists `electron` in `dependencies` or `devDependencies`. .code 18 LTS:
 
 1. Runs `npm run build` if `package.json` has a `build` script.
 2. Checks the syntax of every JavaScript file with `node --check`.

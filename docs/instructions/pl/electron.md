@@ -9,9 +9,9 @@ Electron służy do tworzenia aplikacji klasycznych w HTML, CSS i JavaScript. Ka
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Electron**. .code 18 pobiera najnowsze stabilne wydanie Electron dla Windows x64 z GitHub (około 115 MB). Do kompilacji projektu potrzebny jest też [Node.js](code18:topic/node) (dla `npm`), więc zaznacz również jego.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Electron**. .code 18 LTS pobiera najnowsze stabilne wydanie Electron dla Windows x64 z GitHub (około 115 MB). Do kompilacji projektu potrzebny jest też [Node.js](code18:topic/node) (dla `npm`), więc zaznacz również jego.
 
-Projekty nie pobierają własnej kopii Electron. Podczas kompilacji .code 18 ustawia `ELECTRON_SKIP_BINARY_DOWNLOAD=1`, a programy działają na Electronie zainstalowanym tutaj.
+Projekty nie pobierają własnej kopii Electron. Podczas kompilacji .code 18 LTS ustawia `ELECTRON_SKIP_BINARY_DOWNLOAD=1`, a programy działają na Electronie zainstalowanym tutaj.
 
 ## Tworzenie projektu
 
@@ -28,7 +28,7 @@ Okno zachowuje domyślne ustawienia Electron: izolacja kontekstu jest włączona
 
 ## Kompilacja i uruchamianie
 
-Naciśnij <kbd>F5</kbd>. Folder jest kompilowany jako projekt Electron, gdy `package.json` wymienia `electron` w sekcji `dependencies` lub `devDependencies`. .code 18:
+Naciśnij <kbd>F5</kbd>. Folder jest kompilowany jako projekt Electron, gdy `package.json` wymienia `electron` w sekcji `dependencies` lub `devDependencies`. .code 18 LTS:
 
 1. Uruchamia `npm run build`, jeśli `package.json` zawiera skrypt `build`.
 2. Sprawdza składnię każdego pliku JavaScript poleceniem `node --check`.

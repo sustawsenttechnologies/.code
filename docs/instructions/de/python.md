@@ -1,6 +1,6 @@
 # Python
 
-Python ist eine universelle Sprache mit einer umfangreichen Standardbibliothek. .code 18 hat einen eigenen Python-Compiler: Er entfernt Kommentare und ungenutzten Code und packt die Module des Projekts in einen Container, der direkt aus der Datei startet.
+Python ist eine universelle Sprache mit einer umfangreichen Standardbibliothek. .code 18 LTS hat einen eigenen Python-Compiler: Er entfernt Kommentare und ungenutzten Code und packt die Module des Projekts in einen Container, der direkt aus der Datei startet.
 
 | | |
 |---|---|
@@ -9,12 +9,12 @@ Python ist eine universelle Sprache mit einer umfangreichen Standardbibliothek. 
 
 ## Installieren
 
-Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **Python**. .code 18 lädt das offizielle CPython-Paket für Windows x64 von nuget.org (etwa 22 MB) herunter und entpackt es in den oben angezeigten Ordner. Python wird nicht in Windows registriert, und `PATH` wird nicht geändert.
+Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **Python**. .code 18 LTS lädt das offizielle CPython-Paket für Windows x64 von nuget.org (etwa 22 MB) herunter und entpackt es in den oben angezeigten Ordner. Python wird nicht in Windows registriert, und `PATH` wird nicht geändert.
 
-Ein vorhandenes Python 3.8 oder höher wird erkannt und verwendet. .code 18 sucht in dieser Reihenfolge:
+Ein vorhandenes Python 3.8 oder höher wird erkannt und verwendet. .code 18 LTS sucht in dieser Reihenfolge:
 
 1. Die Umgebungsvariable `CODE18_PYTHON`, gesetzt auf den vollständigen Pfad von `python.exe`.
-2. Das von .code 18 installierte Python.
+2. Das von .code 18 LTS installierte Python.
 3. In Windows registrierte Installationen (PEP 514), einschließlich derer von python.org.
 4. Der Starter `py` und der `PATH`.
 
@@ -57,7 +57,7 @@ Der Container braucht **Python 3.8 oder höher** auf dem ausführenden Computer.
 ## Problembehandlung
 
 **ModuleNotFoundError für ein mit pip installiertes Paket.**
-Das Paket ist für ein anderes Python installiert als das, welches .code 18 verwendet. Prüfen Sie die Version oben auf dieser Seite und führen Sie dann `"{{exe}}" -m pip install <package>` aus.
+Das Paket ist für ein anderes Python installiert als das, welches .code 18 LTS verwendet. Prüfen Sie die Version oben auf dieser Seite und führen Sie dann `"{{exe}}" -m pip install <package>` aus.
 
 **Eine Funktion fehlt zur Laufzeit.**
 Der Compiler hat sie entfernt, weil er keinen Verweis darauf gefunden hat. Fügen Sie `# c18: keep` zur Zeile hinzu, die sie definiert.

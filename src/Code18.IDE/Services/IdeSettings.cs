@@ -3,11 +3,11 @@ using System.Text.Json;
 
 namespace Code18.IDE.Services;
 
-/// <summary>Per-user IDE preferences (%APPDATA%\code18\ide.json).</summary>
+/// <summary>Per-user IDE preferences (%APPDATA%\code18-lts\ide.json).</summary>
 public sealed class IdeSettings
 {
     private static readonly string FilePath =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "code18", "ide.json");
+        Path.Combine(Code18.Toolchains.Edition.RoamingData, "ide.json");
 
     public List<string> RecentFolders { get; set; } = [];
     public List<string> RecentFiles { get; set; } = [];

@@ -9,9 +9,9 @@ Electron permet de créer des applications de bureau avec HTML, CSS et JavaScrip
 
 ## Installer
 
-Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Electron**. .code 18 télécharge la dernière version stable d'Electron pour Windows x64 depuis GitHub (environ 115 Mo). La compilation d'un projet nécessite aussi [Node.js](code18:topic/node) pour `npm` ; sélectionnez-le également.
+Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Electron**. .code 18 LTS télécharge la dernière version stable d'Electron pour Windows x64 depuis GitHub (environ 115 Mo). La compilation d'un projet nécessite aussi [Node.js](code18:topic/node) pour `npm` ; sélectionnez-le également.
 
-Les projets ne téléchargent pas leur propre copie d'Electron. Pendant les compilations, .code 18 définit `ELECTRON_SKIP_BINARY_DOWNLOAD=1`, et les programmes s'exécutent avec l'Electron installé ici.
+Les projets ne téléchargent pas leur propre copie d'Electron. Pendant les compilations, .code 18 LTS définit `ELECTRON_SKIP_BINARY_DOWNLOAD=1`, et les programmes s'exécutent avec l'Electron installé ici.
 
 ## Créer un projet
 
@@ -28,7 +28,7 @@ La fenêtre conserve les valeurs par défaut d'Electron : l'isolation du context
 
 ## Compiler et exécuter
 
-Appuyez sur <kbd>F5</kbd>. Un dossier est compilé comme projet Electron lorsque `package.json` indique `electron` dans `dependencies` ou `devDependencies`. .code 18 :
+Appuyez sur <kbd>F5</kbd>. Un dossier est compilé comme projet Electron lorsque `package.json` indique `electron` dans `dependencies` ou `devDependencies`. .code 18 LTS :
 
 1. Exécute `npm run build` si `package.json` a un script `build`.
 2. Vérifie la syntaxe de chaque fichier JavaScript avec `node --check`.

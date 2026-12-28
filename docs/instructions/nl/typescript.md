@@ -1,6 +1,6 @@
 # TypeScript
 
-TypeScript voegt statische typen toe aan JavaScript. .code 18 compileert TypeScript naar JavaScript met de systeemeigen TypeScript-compiler en voert het resultaat uit met Node.js.
+TypeScript voegt statische typen toe aan JavaScript. .code 18 LTS compileert TypeScript naar JavaScript met de systeemeigen TypeScript-compiler en voert het resultaat uit met Node.js.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ TypeScript voegt statische typen toe aan JavaScript. .code 18 compileert TypeScr
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **TypeScript**. .code 18 downloadt de systeemeigen Windows-build van de compiler van npm (ongeveer 12 MB) en installeert ook [Node.js](code18:topic/node) om de programma's uit te voeren.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **TypeScript**. .code 18 LTS downloadt de systeemeigen Windows-build van de compiler van npm (ongeveer 12 MB) en installeert ook [Node.js](code18:topic/node) om de programma's uit te voeren.
 
 ## Een project maken
 
@@ -27,7 +27,7 @@ src\main.ts
 
 Druk op <kbd>F5</kbd>.
 
-* **Met `tsconfig.json`** voert .code 18 `tsc -p tsconfig.json` uit en schrijft het JavaScript naar de container. Het programma begint bij `src\main.ts`, `src\index.ts`, `main.ts` of `index.ts`, of bij het geopende bestand.
+* **Met `tsconfig.json`** voert .code 18 LTS `tsc -p tsconfig.json` uit en schrijft het JavaScript naar de container. Het programma begint bij `src\main.ts`, `src\index.ts`, `main.ts` of `index.ts`, of bij het geopende bestand.
 * **Zonder `tsconfig.json`** wordt het geopende bestand gecompileerd met `--strict --target es2022 --module nodenext`.
 
 Typefouten verschijnen in de **Foutenlijst** met hun code, bijvoorbeeld `TS2322`, en stoppen de build.

@@ -9,15 +9,16 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Code18Root>$(MSBuildThisFileDirectory)</Code18Root>
 
-    <!-- Every released patch raises the last number (18.0.1, 18.0.2, ...). The GitHub release tag is v<Version>. -->
+    <!-- .code 18 LTS (Long-Term Support), branch "lts": based on 18.1.23. A security update adds a fourth number that
+         counts up (18.1.23.1, 18.1.23.2, ...); the first three never change. The GitHub release tag is lts-<Version>. -->
     <Version>18.1.23</Version>
     <FileVersion>18.1.23.0</FileVersion>
-    <!-- Setup looks for updates in the latest release of this GitHub repository (owner/name). Detected automatically:
+    <!-- Setup looks for updates in the LTS releases (lts-*) of this GitHub repository (owner/name). Detected automatically:
          GitHub Actions sets GITHUB_REPOSITORY; local builds read the git remote "origin" (Code18.Installer.csproj). -->
     <UpdateRepository Condition="'$(UpdateRepository)' == ''">$(GITHUB_REPOSITORY)</UpdateRepository>
     <UpdateRepository Condition="'$(UpdateRepository)' == ''">sustawsenttechnologies/.code</UpdateRepository>
     <Company>.code 18</Company>
-    <Product>.code 18</Product>
+    <Product>.code 18 LTS</Product>
     <Authors>.code 18 Authors</Authors>
     <Copyright>Copyright (c) 2026 .code 18 Authors</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

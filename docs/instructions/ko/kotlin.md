@@ -9,7 +9,7 @@ Kotlin은 JetBrains의 간결한 정적 형식 언어로, Java 가상 머신에�
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Kotlin**을 선택합니다. .code 18은 GitHub의 공식 릴리스에서 Kotlin 명령줄 컴파일러(약 92MB)를 다운로드하고 게시된 SHA-256 체크섬으로 확인합니다. 컴파일러는 Java에서 실행되므로 [Java (Eclipse Temurin JDK)](code18:topic/java)도 함께 설치됩니다.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Kotlin**을 선택합니다. .code 18 LTS은 GitHub의 공식 릴리스에서 Kotlin 명령줄 컴파일러(약 92MB)를 다운로드하고 게시된 SHA-256 체크섬으로 확인합니다. 컴파일러는 Java에서 실행되므로 [Java (Eclipse Temurin JDK)](code18:topic/java)도 함께 설치됩니다.
 
 ## 프로젝트 만들기
 
@@ -17,7 +17,7 @@ Kotlin은 JetBrains의 간결한 정적 형식 언어로, Java 가상 머신에�
 
 ## 빌드 및 실행
 
-<kbd>F5</kbd> 키를 누릅니다. .code 18은 프로젝트 폴더의 모든 `.kt` 파일을 Kotlin 런타임이 포함된 하나의 jar로 컴파일합니다.
+<kbd>F5</kbd> 키를 누릅니다. .code 18 LTS은 프로젝트 폴더의 모든 `.kt` 파일을 Kotlin 런타임이 포함된 하나의 jar로 컴파일합니다.
 
 ```
 kotlinc <sources> -include-runtime -d <Name>.jar

@@ -9,7 +9,7 @@ Deno; yerleşik tür denetimi, biçimlendirme ve testler içeren bir JavaScript 
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Deno** öğesini seçin. .code 18, Windows x64 için en son sürümü GitHub'dan (yaklaşık 45 MB) indirir ve yayımlanan SHA-256 sağlama toplamıyla doğrular.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Deno** öğesini seçin. .code 18 LTS, Windows x64 için en son sürümü GitHub'dan (yaklaşık 45 MB) indirir ve yayımlanan SHA-256 sağlama toplamıyla doğrular.
 
 ## Proje oluşturma
 
@@ -23,7 +23,7 @@ import { assertEquals } from "jsr:@std/assert";
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. `deno.json` veya `deno.jsonc` içeren bir klasör Deno projesi olarak derlenir. .code 18:
+<kbd>F5</kbd> tuşuna basın. `deno.json` veya `deno.jsonc` içeren bir klasör Deno projesi olarak derlenir. .code 18 LTS:
 
 1. Tür hatalarını bildirmek için giriş dosyasında `deno check` çalıştırır.
 2. Proje dosyalarını kapsayıcıya kopyalar.

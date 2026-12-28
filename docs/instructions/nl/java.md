@@ -1,6 +1,6 @@
 # Java
 
-Java is een objectgeoriënteerde taal die wordt gecompileerd naar bytecode voor de Java Virtual Machine. .code 18 installeert Eclipse Temurin, de OpenJDK-build van het Eclipse Adoptium-project.
+Java is een objectgeoriënteerde taal die wordt gecompileerd naar bytecode voor de Java Virtual Machine. .code 18 LTS installeert Eclipse Temurin, de OpenJDK-build van het Eclipse Adoptium-project.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Java is een objectgeoriënteerde taal die wordt gecompileerd naar bytecode voor 
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Java (Eclipse Temurin JDK)**. .code 18 downloadt de JDK van de nieuwste release met langetermijnondersteuning voor Windows x64 van adoptium.net (ongeveer 200 MB) en pakt die uit in de map hierboven. `JAVA_HOME` wordt voor de rest van het systeem niet ingesteld.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Java (Eclipse Temurin JDK)**. .code 18 LTS downloadt de JDK van de nieuwste release met langetermijnondersteuning voor Windows x64 van adoptium.net (ongeveer 200 MB) en pakt die uit in de map hierboven. `JAVA_HOME` wordt voor de rest van het systeem niet ingesteld.
 
 Een JDK in `PATH` of `JAVA_HOME` wordt gedetecteerd en gebruikt.
 
@@ -22,7 +22,7 @@ Een JDK in `PATH` of `JAVA_HOME` wordt gedetecteerd en gebruikt.
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. .code 18:
+Druk op <kbd>F5</kbd>. .code 18 LTS:
 
 1. Compileert elk `.java`-bestand in de projectmap met `javac -encoding UTF-8`.
 2. Zoekt de klasse met een `main`-methode. Als meerdere klassen er een hebben, wordt het geopende bestand gebruikt.

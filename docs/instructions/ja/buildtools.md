@@ -1,6 +1,6 @@
 # .code 18 Build Tools
 
-.code 18 Build Tools は、エディターを使わずに .code 18 のプロジェクトをビルドして実行します。`dotcode` コンパイラーと、インストール済みのすべての言語を使える 2 つのコマンド ラインが含まれます。Build Tools はすべてのユーザー向けに `C:\Program Files\.code 18 Build Tools` にインストールされます。
+.code 18 Build Tools は、エディターを使わずに .code 18 LTS のプロジェクトをビルドして実行します。`dotcode` コンパイラーと、インストール済みのすべての言語を使える 2 つのコマンド ラインが含まれます。Build Tools はすべてのユーザー向けに `C:\Program Files\.code 18 Build Tools` にインストールされます。
 
 | | |
 |---|---|
@@ -43,6 +43,6 @@ dotcode buildtools update
 
 ## Build Tools の削除
 
-Windows の設定の **アプリと機能** で **.code 18 Build Tools** を削除するか、`dotcode buildtools uninstall` と入力します。.code 18 がインストールした言語は残ります。
+Windows の設定の **アプリと機能** で **.code 18 Build Tools** を削除するか、`dotcode buildtools uninstall` と入力します。.code 18 LTS がインストールした言語は残ります。
 
-スタート メニューに Build Tools のショートカットがない場合は、.code 18 Setup で **修復** を実行してください。
+スタート メニューに Build Tools のショートカットがない場合は、.code 18 LTS Setup で **修復** を実行してください。

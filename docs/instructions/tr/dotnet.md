@@ -1,6 +1,6 @@
 # .NET SDK
 
-.NET SDK; C#, F# ve Visual Basic projelerini (konsol uygulamaları, Windows Forms uygulamaları ve WPF uygulamaları) derler. .code 18 `dotnet publish` komutunu çalıştırır ve yayımlanan uygulamayı bir kapsayıcıya paketler.
+.NET SDK; C#, F# ve Visual Basic projelerini (konsol uygulamaları, Windows Forms uygulamaları ve WPF uygulamaları) derler. .code 18 LTS `dotnet publish` komutunu çalıştırır ve yayımlanan uygulamayı bir kapsayıcıya paketler.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **.NET SDK** öğesini seçin. .code 18 geçerli uzun süreli destek sürümünü yükler (yaklaşık 290 MB indirme, diskte 850 MB). Sistem genelindeki .NET yüklemesi değiştirilmez.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **.NET SDK** öğesini seçin. .code 18 LTS geçerli uzun süreli destek sürümünü yükler (yaklaşık 290 MB indirme, diskte 850 MB). Sistem genelindeki .NET yüklemesi değiştirilmez.
 
 Örneğin Visual Studio ile `C:\Program Files\dotnet` konumuna önceden yüklenmiş bir .NET SDK algılanır ve kullanılır.
 
@@ -29,7 +29,7 @@ Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçla
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. .code 18 şunu çalıştırır:
+<kbd>F5</kbd> tuşuna basın. .code 18 LTS şunu çalıştırır:
 
 ```
 dotnet publish <project> -c Release --self-contained false -p:UseAppHost=true -p:RollForward=LatestMajor
@@ -44,7 +44,7 @@ Proje dosyasında listelenen paketler (`<PackageReference>`) ilk derlemede NuGet
 
 > **Not** Sınıf kitaplıkları (`<OutputType>Library</OutputType>`) tek başına kapsayıcıya paketlenemez. Kitaplığa bir uygulama projesinden başvurun ve uygulamayı derleyin.
 
-Klasörde birden fazla proje dosyası varsa .code 18 alfabetik sıradaki ilk dosyayı derler. Çözüm dosyaları (`.sln`) kullanılmaz.
+Klasörde birden fazla proje dosyası varsa .code 18 LTS alfabetik sıradaki ilk dosyayı derler. Çözüm dosyaları (`.sln`) kullanılmaz.
 
 ## Başka bilgisayarlarda çalıştırma
 
@@ -56,7 +56,7 @@ Kapsayıcı çerçeveye bağımlıdır: onu çalıştıran bilgisayarda **.NET M
 Proje, yüklü SDK'dan daha yeni bir .NET sürümünü hedefliyor. En yeni SDK'yı yükleyin veya proje dosyasındaki `<TargetFramework>` değerini elinizdeki bir sürüme, örneğin `net8.0-windows` olarak değiştirin.
 
 **Windows Forms tasarımcısı yok.**
-.code 18 formları kod olarak düzenler. Şablonda olduğu gibi denetimleri formun oluşturucusunda oluşturup yerleştirin.
+.code 18 LTS formları kod olarak düzenler. Şablonda olduğu gibi denetimleri formun oluşturucusunda oluşturup yerleştirin.
 
 **Bir WPF veya Windows Forms uygulaması başlamıyor ve hiçbir şey görünmüyor.**
 **Çıktı** penceresine bakın. İlk pencere açılmadan önce oluşan bir özel durum orada yazdırılır ve yığın izlemesi satırı içeriyorsa **Hata Listesi** o satıra götürür.

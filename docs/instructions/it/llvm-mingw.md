@@ -1,6 +1,6 @@
 # LLVM / Clang (MinGW)
 
-llvm-mingw è una toolchain C e C++ completa per Windows basata su Clang, LLD e sulle intestazioni e librerie MinGW-w64. Non richiede componenti di Visual Studio, quindi è il modo più rapido per compilare programmi C e C++ in .code 18.
+llvm-mingw è una toolchain C e C++ completa per Windows basata su Clang, LLD e sulle intestazioni e librerie MinGW-w64. Non richiede componenti di Visual Studio, quindi è il modo più rapido per compilare programmi C e C++ in .code 18 LTS.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ llvm-mingw è una toolchain C e C++ completa per Windows basata su Clang, LLD e 
 
 ## Installazione
 
-Seleziona **Installa** in alto in questa pagina, oppure **Strumenti > Linguaggi e strumenti** e seleziona **LLVM / Clang (MinGW)**. .code 18 scarica la versione x86-64 più recente (circa 175 MB) e la estrae nella cartella indicata sopra. Non viene installato nulla a livello di sistema.
+Seleziona **Installa** in alto in questa pagina, oppure **Strumenti > Linguaggi e strumenti** e seleziona **LLVM / Clang (MinGW)**. .code 18 LTS scarica la versione x86-64 più recente (circa 175 MB) e la estrae nella cartella indicata sopra. Non viene installato nulla a livello di sistema.
 
 ## Creare un progetto
 
@@ -21,7 +21,7 @@ Seleziona **Installa** in alto in questa pagina, oppure **Strumenti > Linguaggi 
 
 ## Compilare ed eseguire
 
-Premi <kbd>F5</kbd>. Quando gli [MSVC Build Tools](code18:topic/msvc) non sono installati, .code 18 compila con Clang tutti i file `.c` e `.cpp` della cartella del progetto:
+Premi <kbd>F5</kbd>. Quando gli [MSVC Build Tools](code18:topic/msvc) non sono installati, .code 18 LTS compila con Clang tutti i file `.c` e `.cpp` della cartella del progetto:
 
 ```
 clang++ -std=c++20 -O2 -Wall -static <sources> -o <name>.exe
@@ -35,7 +35,7 @@ clang++ -std=c++20 -O2 -Wall -static <sources> -o <name>.exe
 
 Avvisi ed errori compaiono nell'**Elenco errori** con file, riga e colonna.
 
-Se è installato anche MSVC, .code 18 usa MSVC. Rimuovi MSVC da **Strumenti > Linguaggi e strumenti** se vuoi che sia Clang a compilare i tuoi progetti.
+Se è installato anche MSVC, .code 18 LTS usa MSVC. Rimuovi MSVC da **Strumenti > Linguaggi e strumenti** se vuoi che sia Clang a compilare i tuoi progetti.
 
 ## Esecuzione su altri computer
 

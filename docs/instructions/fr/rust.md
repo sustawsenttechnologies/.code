@@ -1,6 +1,6 @@
 # Rust
 
-Rust est un langage de programmation système qui produit du code natif rapide, sans ramasse-miettes. .code 18 installe la chaîne d'outils stable avec rustup et compile les projets avec Cargo.
+Rust est un langage de programmation système qui produit du code natif rapide, sans ramasse-miettes. .code 18 LTS installe la chaîne d'outils stable avec rustup et compile les projets avec Cargo.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Rust est un langage de programmation système qui produit du code natif rapide, 
 
 ## Installer
 
-Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Rust**. .code 18 exécute le `rustup-init.exe` officiel et installe la chaîne d'outils stable dans le dossier indiqué ci-dessus (environ 260 Mo à télécharger). Votre `PATH` et votre profil utilisateur ne sont pas modifiés.
+Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Rust**. .code 18 LTS exécute le `rustup-init.exe` officiel et installe la chaîne d'outils stable dans le dossier indiqué ci-dessus (environ 260 Mo à télécharger). Votre `PATH` et votre profil utilisateur ne sont pas modifiés.
 
 * Si [MSVC Build Tools](code18:topic/msvc) est installé, Rust utilise la chaîne d'outils `x86_64-pc-windows-msvc` et l'éditeur de liens Microsoft.
 * Sinon, il utilise la chaîne d'outils autonome `x86_64-pc-windows-gnu`, qui n'a besoin de rien d'autre.
@@ -37,7 +37,7 @@ Cargo les télécharge depuis crates.io lors de la compilation suivante.
 
 ## Compiler et exécuter
 
-Appuyez sur <kbd>F5</kbd>. .code 18 exécute :
+Appuyez sur <kbd>F5</kbd>. .code 18 LTS exécute :
 
 ```
 cargo build --release --message-format=short
@@ -57,7 +57,7 @@ Pour compiler un programme sans fenêtre de console, par exemple avec une crate 
 #![windows_subsystem = "windows"]
 ```
 
-.code 18 la détecte et exécute le programme comme application fenêtrée.
+.code 18 LTS la détecte et exécute le programme comme application fenêtrée.
 
 ## Exécuter sur d'autres ordinateurs
 

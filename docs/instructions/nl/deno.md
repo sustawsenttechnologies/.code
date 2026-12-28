@@ -9,7 +9,7 @@ Deno is een runtime voor JavaScript en TypeScript met ingebouwde typecontrole, o
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Deno**. .code 18 downloadt de nieuwste release voor Windows x64 van GitHub (ongeveer 45 MB) en controleert die met de gepubliceerde SHA-256-controlesom.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Deno**. .code 18 LTS downloadt de nieuwste release voor Windows x64 van GitHub (ongeveer 45 MB) en controleert die met de gepubliceerde SHA-256-controlesom.
 
 ## Een project maken
 
@@ -23,7 +23,7 @@ import { assertEquals } from "jsr:@std/assert";
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. Een map met `deno.json` of `deno.jsonc` wordt gebouwd als Deno-project. .code 18:
+Druk op <kbd>F5</kbd>. Een map met `deno.json` of `deno.jsonc` wordt gebouwd als Deno-project. .code 18 LTS:
 
 1. Voert `deno check` uit op het startbestand om typefouten te melden.
 2. Kopieert de projectbestanden naar de container.

@@ -1,6 +1,6 @@
-# Primeros pasos con .code 18
+# Primeros pasos con .code 18 LTS
 
-.code 18 compila un proyecto con el compilador propio del lenguaje y escribe archivos de programa normales en `bin\<configuración>` (Python se ejecuta desde sus archivos `.py`). Si en la barra de herramientas selecciona **.code18** o **.code** en lugar de **Nativo**, el resultado se empaqueta además en un solo archivo que se ejecuta con un doble clic en cualquier equipo que tenga el .code 18 Redistributable.
+.code 18 LTS compila un proyecto con el compilador propio del lenguaje y escribe archivos de programa normales en `bin\<configuración>` (Python se ejecuta desde sus archivos `.py`). Si en la barra de herramientas selecciona **.code18** o **.code** en lugar de **Nativo**, el resultado se empaqueta además en un solo archivo que se ejecuta con un doble clic en cualquier equipo que tenga el .code 18 Redistributable.
 
 Esta página explica cómo funciona una compilación, para qué sirven los dos formatos de contenedor y dónde encontrar las instrucciones de cada lenguaje.
 
@@ -17,9 +17,9 @@ El programa se ejecuta en la ventana **Salida**. Escriba en la línea de entrada
 
 ## Cómo funciona una compilación
 
-Al compilar, .code 18 examina los archivos de la carpeta del proyecto y elige un compilador:
+Al compilar, .code 18 LTS examina los archivos de la carpeta del proyecto y elige un compilador:
 
-| Archivos en la carpeta | Compilador de .code 18 | Herramienta que se ejecuta |
+| Archivos en la carpeta | Compilador de .code 18 LTS | Herramienta que se ejecuta |
 |---|---|---|
 | `*.csproj`, `*.fsproj`, `*.vbproj` | .NET | `dotnet publish` |
 | `Cargo.toml` | Rust | `cargo build` |
@@ -34,14 +34,14 @@ Al compilar, .code 18 examina los archivos de la carpeta del proyecto y elige un
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
 | `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
-| `*.py` | Python | compilador de Python de .code 18 |
+| `*.py` | Python | compilador de Python de .code 18 LTS |
 | `*.php`, `*.rb` | PHP, Ruby | comprobación de sintaxis con `php -l` o `ruby -wc` |
 
 Los errores y advertencias del compilador aparecen en la **Lista de errores**. Haga doble clic en una entrada para ir a la línea.
 
 El contenedor se escribe en `bin\Release` o `bin\Debug` dentro de la carpeta del proyecto, según la configuración seleccionada en la barra de herramientas.
 
-> **Nota** Si la barra de estado muestra un lenguaje que no esperaba, abra la propia carpeta del proyecto en lugar de una carpeta superior. .code 18 compila la carpeta que contiene el archivo de proyecto.
+> **Nota** Si la barra de estado muestra un lenguaje que no esperaba, abra la propia carpeta del proyecto en lugar de una carpeta superior. .code 18 LTS compila la carpeta que contiene el archivo de proyecto.
 
 ## Elija un formato de contenedor
 
@@ -90,13 +90,13 @@ Cada lenguaje tiene su propia página en Instrucciones. Seleccione un lenguaje e
 
 Para añadir o quitar lenguajes, seleccione **Herramientas > Lenguajes y herramientas**. [Abrir Lenguajes y herramientas](code18:tools)
 
-Las herramientas que descarga .code 18 se guardan en:
+Las herramientas que descarga .code 18 LTS se guardan en:
 
 ```
 {{toolchains}}
 ```
 
-Las herramientas que ya estaban instaladas en este equipo se detectan y se usan donde están. Después de instalar una herramienta fuera de .code 18, seleccione **Herramientas > Volver a detectar las herramientas instaladas**.
+Las herramientas que ya estaban instaladas en este equipo se detectan y se usan donde están. Después de instalar una herramienta fuera de .code 18 LTS, seleccione **Herramientas > Volver a detectar las herramientas instaladas**.
 
 ## Métodos abreviados de teclado
 

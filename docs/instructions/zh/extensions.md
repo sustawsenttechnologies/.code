@@ -1,6 +1,6 @@
 # 扩展
 
-扩展为 .code 18 编辑器添加工具、语言、颜色主题和代码片段。通过 **扩展 > 管理扩展** 或 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> 打开。
+扩展为 .code 18 LTS 编辑器添加工具、语言、颜色主题和代码片段。通过 **扩展 > 管理扩展** 或 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> 打开。
 
 ## 安装扩展
 
@@ -8,7 +8,7 @@
 2. 使用搜索框和两个筛选器（已安装、有更新、类别）查找扩展。
 3. 选择 **安装**，并阅读该扩展将能够做什么。
 
-扩展立即生效，无需重新启动 .code 18。发布新版本后，按钮会变为 **更新**。
+扩展立即生效，无需重新启动 .code 18 LTS。发布新版本后，按钮会变为 **更新**。
 
 **从文件安装** 会安装你从他人处获得的 `.code18ext` 文件。扩展列表不会检查此类文件，因此仅在信任其作者时安装。
 
@@ -32,15 +32,25 @@
 
 ## 停用和移除
 
-**停用** 会保留扩展但不运行它。**移除** 会将其连同保存的所有内容一起删除。如果扩展已损坏，请在 .code 18 Setup 中运行 **修复**。
+**停用** 会保留扩展但不运行它。**移除** 会将其连同保存的所有内容一起删除。如果扩展已损坏，请在 .code 18 LTS Setup 中运行 **修复**。
 
-## .code 18 的扩展
+## .code 18 LTS 的扩展
 
 | 扩展 | 添加的功能 |
 |---|---|
 | **Git** | 更改、暂存、提交、分支、拉取和推送、历史和比较。需要 Git for Windows。<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> |
 | **HTTP 客户端** | 从面板或 `.http` 文件向 API 发送请求。<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> 发送光标处的请求。 |
 | **Markdown 预览** | 在你输入时显示 `.md` 文件的最终效果。<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> |
+
+## 仅限 LTS 的扩展
+
+.code 18 LTS 的扩展窗口还包含普通 .code 18 不提供的扩展。选择筛选器 **仅限 LTS** 即可查看。普通 .code 18 的其他新扩展不会出现在 LTS 中。
+
+| 扩展 | 添加的功能 |
+|---|---|
+| **依赖项安全** | 查找项目软件包（npm、NuGet、PyPI、Cargo、Go、Maven、Composer、RubyGems、Pub）中的已知漏洞，显示修复版本，并生成 CycloneDX 格式的 SBOM。 |
+| **支持期限** | 显示项目的语言、运行时、框架和容器映像的安全修复截止时间，以及应迁移到的版本。 |
+| **机密扫描** | 在密码、私钥和访问令牌进入仓库之前，在项目文件中找到它们。无需联网，并会重新检查您保存的每个文件。 |
 
 ## 制作自己的扩展
 
@@ -51,4 +61,4 @@ dotcode extension new me.my-extension
 dotcode extension pack my-extension
 ```
 
-使用 **从文件安装** 安装 `.code18ext` 文件。格式、API 以及如何将扩展添加到列表，请参阅 [.code 18 仓库](https://github.com/sustawsenttechnologies/.code/tree/main/extensions) 中的 `extensions/README.md`。
+使用 **从文件安装** 安装 `.code18ext` 文件。格式、API 以及如何将扩展添加到列表，请参阅 [.code 18 LTS 仓库](https://github.com/sustawsenttechnologies/.code/tree/lts/extensions) 中的 `extensions/README.md`。

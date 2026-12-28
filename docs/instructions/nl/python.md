@@ -1,6 +1,6 @@
 # Python
 
-Python is een taal voor algemeen gebruik met een uitgebreide standaardbibliotheek. .code 18 heeft een eigen Python-compiler: die verwijdert commentaar en ongebruikte code en verpakt de modules van het project in een container die rechtstreeks vanuit het bestand start.
+Python is een taal voor algemeen gebruik met een uitgebreide standaardbibliotheek. .code 18 LTS heeft een eigen Python-compiler: die verwijdert commentaar en ongebruikte code en verpakt de modules van het project in een container die rechtstreeks vanuit het bestand start.
 
 | | |
 |---|---|
@@ -9,12 +9,12 @@ Python is een taal voor algemeen gebruik met een uitgebreide standaardbibliothee
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Python**. .code 18 downloadt het officiële CPython-pakket voor Windows x64 van nuget.org (ongeveer 22 MB) en pakt het uit in de map hierboven. Python wordt niet in Windows geregistreerd en `PATH` wordt niet gewijzigd.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Python**. .code 18 LTS downloadt het officiële CPython-pakket voor Windows x64 van nuget.org (ongeveer 22 MB) en pakt het uit in de map hierboven. Python wordt niet in Windows geregistreerd en `PATH` wordt niet gewijzigd.
 
-Een bestaande Python 3.8 of later wordt gedetecteerd en gebruikt. .code 18 zoekt in deze volgorde:
+Een bestaande Python 3.8 of later wordt gedetecteerd en gebruikt. .code 18 LTS zoekt in deze volgorde:
 
 1. De omgevingsvariabele `CODE18_PYTHON`, ingesteld op het volledige pad van `python.exe`.
-2. De Python die door .code 18 is geïnstalleerd.
+2. De Python die door .code 18 LTS is geïnstalleerd.
 3. Installaties die in Windows zijn geregistreerd (PEP 514), inclusief die van python.org.
 4. Het startprogramma `py` en `PATH`.
 
@@ -57,7 +57,7 @@ De container heeft **Python 3.8 of later** nodig op de computer die hem uitvoert
 ## Problemen oplossen
 
 **ModuleNotFoundError voor een pakket dat met pip is geïnstalleerd.**
-Het pakket is geïnstalleerd voor een andere Python dan de Python die .code 18 gebruikt. Controleer de versie boven aan deze pagina en voer daarna `"{{exe}}" -m pip install <package>` uit.
+Het pakket is geïnstalleerd voor een andere Python dan de Python die .code 18 LTS gebruikt. Controleer de versie boven aan deze pagina en voer daarna `"{{exe}}" -m pip install <package>` uit.
 
 **Een functie ontbreekt tijdens uitvoering.**
 De compiler heeft hem verwijderd omdat er geen verwijzing naar werd gevonden. Voeg `# c18: keep` toe aan de regel die hem definieert.

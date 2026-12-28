@@ -9,7 +9,7 @@ Go 是 Google 推出的编译型语言，语法简洁、生成快速，并拥有
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Go**。.code 18 会从 go.dev 下载官方 Windows x64 压缩包（约 80 MB）并解压到上面显示的文件夹中。系统其余部分的 `GOROOT` 和 `PATH` 不会被更改。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Go**。.code 18 LTS 会从 go.dev 下载官方 Windows x64 压缩包（约 80 MB）并解压到上面显示的文件夹中。系统其余部分的 `GOROOT` 和 `PATH` 不会被更改。
 
 位于 `C:\Program Files\Go` 或 `PATH` 中的 Go 安装会被检测到并使用。
 
@@ -27,7 +27,7 @@ main.go
 
 ## 生成和运行
 
-按 <kbd>F5</kbd>。.code 18 会以 `CGO_ENABLED=0` 运行：
+按 <kbd>F5</kbd>。.code 18 LTS 会以 `CGO_ENABLED=0` 运行：
 
 ```
 go build -trimpath -ldflags="-s -w" -o <name>.exe .

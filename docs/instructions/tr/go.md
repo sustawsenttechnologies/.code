@@ -9,7 +9,7 @@ Go, Google'ın basit sözdizimi, hızlı derlemeleri ve kapsamlı standart kitap
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Go** öğesini seçin. .code 18 resmi Windows x64 arşivini go.dev'den (yaklaşık 80 MB) indirir ve yukarıdaki klasöre çıkarır. Sistemin geri kalanı için `GOROOT` ve `PATH` değiştirilmez.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Go** öğesini seçin. .code 18 LTS resmi Windows x64 arşivini go.dev'den (yaklaşık 80 MB) indirir ve yukarıdaki klasöre çıkarır. Sistemin geri kalanı için `GOROOT` ve `PATH` değiştirilmez.
 
 `C:\Program Files\Go` içindeki veya `PATH` üzerindeki bir Go yüklemesi algılanır ve kullanılır.
 
@@ -27,7 +27,7 @@ main.go
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. .code 18 şunu çalıştırır:
+<kbd>F5</kbd> tuşuna basın. .code 18 LTS şunu çalıştırır:
 
 ```
 go build -trimpath -ldflags="-s -w" -o <name>.exe .

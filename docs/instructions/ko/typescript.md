@@ -1,6 +1,6 @@
 # TypeScript
 
-TypeScript는 JavaScript에 정적 형식을 추가합니다. .code 18은 네이티브 TypeScript 컴파일러로 TypeScript를 JavaScript로 컴파일하고 결과를 Node.js로 실행합니다.
+TypeScript는 JavaScript에 정적 형식을 추가합니다. .code 18 LTS은 네이티브 TypeScript 컴파일러로 TypeScript를 JavaScript로 컴파일하고 결과를 Node.js로 실행합니다.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ TypeScript는 JavaScript에 정적 형식을 추가합니다. .code 18은 네이
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **TypeScript**를 선택합니다. .code 18은 npm에서 컴파일러의 네이티브 Windows 빌드(약 12MB)를 다운로드하고, 프로그램 실행을 위해 [Node.js](code18:topic/node)도 설치합니다.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **TypeScript**를 선택합니다. .code 18 LTS은 npm에서 컴파일러의 네이티브 Windows 빌드(약 12MB)를 다운로드하고, 프로그램 실행을 위해 [Node.js](code18:topic/node)도 설치합니다.
 
 ## 프로젝트 만들기
 
@@ -27,7 +27,7 @@ src\main.ts
 
 <kbd>F5</kbd> 키를 누릅니다.
 
-* **`tsconfig.json`이 있으면** .code 18은 `tsc -p tsconfig.json`을 실행하고 JavaScript를 컨테이너에 씁니다. 프로그램은 `src\main.ts`, `src\index.ts`, `main.ts`, `index.ts` 또는 열려 있는 파일에서 시작합니다.
+* **`tsconfig.json`이 있으면** .code 18 LTS은 `tsc -p tsconfig.json`을 실행하고 JavaScript를 컨테이너에 씁니다. 프로그램은 `src\main.ts`, `src\index.ts`, `main.ts`, `index.ts` 또는 열려 있는 파일에서 시작합니다.
 * **`tsconfig.json`이 없으면** 열려 있는 파일이 `--strict --target es2022 --module nodenext`로 컴파일됩니다.
 
 형식 오류는 `TS2322`와 같은 코드와 함께 **오류 목록**에 표시되며 빌드가 중지됩니다.

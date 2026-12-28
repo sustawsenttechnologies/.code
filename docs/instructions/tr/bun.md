@@ -9,7 +9,7 @@ Bun; tek bir yürütülebilir dosyada JavaScript ve TypeScript çalışma zaman�
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Bun** öğesini seçin. .code 18, Windows x64 için en son sürümü GitHub'dan (yaklaşık 45 MB) indirir ve yayımlanan SHA-256 sağlama toplamıyla doğrular.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Bun** öğesini seçin. .code 18 LTS, Windows x64 için en son sürümü GitHub'dan (yaklaşık 45 MB) indirir ve yayımlanan SHA-256 sağlama toplamıyla doğrular.
 
 ## Proje oluşturma
 
@@ -26,7 +26,7 @@ index.ts
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. `bunfig.toml`, `bun.lock` veya `bun.lockb` içeren bir klasör Bun projesi olarak derlenir. .code 18:
+<kbd>F5</kbd> tuşuna basın. `bunfig.toml`, `bun.lock` veya `bun.lockb` içeren bir klasör Bun projesi olarak derlenir. .code 18 LTS:
 
 1. Sözdizimi ve içe aktarma hatalarını bildirmek için `bun build <entry> --target=bun` çalıştırır. Paket atılır.
 2. Proje dosyalarını kapsayıcıya kopyalar.

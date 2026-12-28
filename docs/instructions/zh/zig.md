@@ -1,6 +1,6 @@
 # Zig
 
-Zig 是一种通用的系统语言和工具链。它的编译器可以生成 Zig 代码，也能为任意目标编译 C 和 C++，因此 .code 18 将它作为 C 和 C++ 项目的第三选择。
+Zig 是一种通用的系统语言和工具链。它的编译器可以生成 Zig 代码，也能为任意目标编译 C 和 C++，因此 .code 18 LTS 将它作为 C 和 C++ 项目的第三选择。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Zig 是一种通用的系统语言和工具链。它的编译器可以生成 Zig
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Zig**。.code 18 会从 ziglang.org 下载适用于 Windows x64 的最新稳定版（约 95 MB）并解压到上面显示的文件夹中。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Zig**。.code 18 LTS 会从 ziglang.org 下载适用于 Windows x64 的最新稳定版（约 95 MB）并解压到上面显示的文件夹中。
 
 ## 创建项目
 
@@ -21,13 +21,13 @@ Zig 尚未达到 1.0 版本，标准库会随版本变化。模板只使用多�
 
 按 <kbd>F5</kbd>。
 
-* **没有 `build.zig` 时**，.code 18 会编译 `main.zig`（或 `src\main.zig`，或当前打开的文件）：
+* **没有 `build.zig` 时**，.code 18 LTS 会编译 `main.zig`（或 `src\main.zig`，或当前打开的文件）：
 
   ```
   zig build-exe main.zig -O ReleaseSmall -femit-bin=<name>.exe
   ```
 
-* **有 `build.zig` 时**，.code 18 会运行 `zig build -Doptimize=ReleaseSmall`，并打包生成脚本安装的可执行文件。生成脚本必须调用 `b.installArtifact(exe)`。
+* **有 `build.zig` 时**，.code 18 LTS 会运行 `zig build -Doptimize=ReleaseSmall`，并打包生成脚本安装的可执行文件。生成脚本必须调用 `b.installArtifact(exe)`。
 
 Debug 配置使用 `-O Debug`，保留安全检查和调试信息。
 

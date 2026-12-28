@@ -1,6 +1,6 @@
 # Rust
 
-Rust is een programmeertaal voor systemen die snelle systeemeigen code oplevert zonder garbage collector. .code 18 installeert de stabiele toolchain met rustup en bouwt projecten met Cargo.
+Rust is een programmeertaal voor systemen die snelle systeemeigen code oplevert zonder garbage collector. .code 18 LTS installeert de stabiele toolchain met rustup en bouwt projecten met Cargo.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Rust is een programmeertaal voor systemen die snelle systeemeigen code oplevert 
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Rust**. .code 18 voert de officiële `rustup-init.exe` uit en installeert de stabiele toolchain in de map hierboven (ongeveer 260 MB downloaden). Je `PATH` en gebruikersprofiel worden niet gewijzigd.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Rust**. .code 18 LTS voert de officiële `rustup-init.exe` uit en installeert de stabiele toolchain in de map hierboven (ongeveer 260 MB downloaden). Je `PATH` en gebruikersprofiel worden niet gewijzigd.
 
 * Wanneer de [MSVC Build Tools](code18:topic/msvc) zijn geïnstalleerd, gebruikt Rust de toolchain `x86_64-pc-windows-msvc` en de Microsoft-linker.
 * Anders gebruikt het de zelfstandige toolchain `x86_64-pc-windows-gnu`, die niets anders nodig heeft.
@@ -37,7 +37,7 @@ Cargo downloadt ze bij de volgende build van crates.io.
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. .code 18 voert uit:
+Druk op <kbd>F5</kbd>. .code 18 LTS voert uit:
 
 ```
 cargo build --release --message-format=short
@@ -57,7 +57,7 @@ Als je een programma zonder consolevenster wilt bouwen, bijvoorbeeld met een GUI
 #![windows_subsystem = "windows"]
 ```
 
-.code 18 detecteert dit en voert het programma uit als venstertoepassing.
+.code 18 LTS detecteert dit en voert het programma uit als venstertoepassing.
 
 ## Uitvoeren op andere computers
 

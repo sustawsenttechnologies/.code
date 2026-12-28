@@ -1,6 +1,6 @@
 # MSVC Build Tools
 
-MSVC, Microsoft'un bağlayıcı ve Windows SDK ile birlikte gelen C ve C++ derleyicisidir. .code 18 bunu, Win32 masaüstü uygulamaları dahil C ve C++ programlarını derlemek için kullanır. Rust da yüklüyse MSVC bağlayıcısını kullanır ve [Swift](code18:topic/swift) programlarını bağlamak için ona ihtiyaç duyar.
+MSVC, Microsoft'un bağlayıcı ve Windows SDK ile birlikte gelen C ve C++ derleyicisidir. .code 18 LTS bunu, Win32 masaüstü uygulamaları dahil C ve C++ programlarını derlemek için kullanır. Rust da yüklüyse MSVC bağlayıcısını kullanır ve [Swift](code18:topic/swift) programlarını bağlamak için ona ihtiyaç duyar.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ MSVC, Microsoft'un bağlayıcı ve Windows SDK ile birlikte gelen C ve C++ derle
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **MSVC Build Tools** öğesini seçin. .code 18, Visual Studio Yükleyicisi'ni **C++ ile masaüstü geliştirme** iş yükü ve önerilen bileşenlerle başlatır.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **MSVC Build Tools** öğesini seçin. .code 18 LTS, Visual Studio Yükleyicisi'ni **C++ ile masaüstü geliştirme** iş yükü ve önerilen bileşenlerle başlatır.
 
 * İndirme yaklaşık 2,6 GB'tır ve diskte yaklaşık 7 GB yer kaplar.
 * Build Tools tüm kullanıcılar için yüklenir. Windows yönetici izni ister.
@@ -29,7 +29,7 @@ C++ iş yüküne sahip Visual Studio 2017 veya üzeri zaten yüklüyse onun derl
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. .code 18, proje klasöründeki ve alt klasörlerindeki tüm `.c` ve `.cpp` dosyalarını tek bir programa derler:
+<kbd>F5</kbd> tuşuna basın. .code 18 LTS, proje klasöründeki ve alt klasörlerindeki tüm `.c` ve `.cpp` dosyalarını tek bir programa derler:
 
 ```
 cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOLE
@@ -43,7 +43,7 @@ cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOL
 
 `C2065` gibi derleyici hataları ve `LNK2019` gibi bağlayıcı hataları **Hata Listesi**'nde görünür.
 
-Birden fazla C ve C++ derleyicisi yüklüyse .code 18 önce MSVC'yi, sonra Clang'i, sonra Zig'i kullanır.
+Birden fazla C ve C++ derleyicisi yüklüyse .code 18 LTS önce MSVC'yi, sonra Clang'i, sonra Zig'i kullanır.
 
 ## Başka bilgisayarlarda çalıştırma
 
@@ -58,7 +58,7 @@ Program, C çalışma zamanını içeren yerel bir Windows yürütülebilir dosy
 Üst bilgi dosyaları proje klasöründe veya Windows SDK'da olmalıdır. `#include "..."` içinde kaynak dosyaya göre göreli bir yol kullanın.
 
 **Program anlaşılmaz karakterler yazdırıyor.**
-Kaynak dosyaları UTF-8 olarak kaydedin (.code 18 varsayılanı) ve ASCII olmayan metin yazdırmadan önce `SetConsoleOutputCP(CP_UTF8)` çağrısı yapın.
+Kaynak dosyaları UTF-8 olarak kaydedin (.code 18 LTS varsayılanı) ve ASCII olmayan metin yazdırmadan önce `SetConsoleOutputCP(CP_UTF8)` çağrısı yapın.
 
 ## Daha fazla bilgi
 

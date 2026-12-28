@@ -1,13 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <AssemblyName>Code18.IDE</AssemblyName>
+    <!-- The file name of the LTS editor (Edition.IdeFile); the namespaces stay the ones of the regular edition. -->
+    <AssemblyName>Code18LTS.IDE</AssemblyName>
     <RootNamespace>Code18.IDE</RootNamespace>
     <ApplicationIcon>..\..\assets\icons\ide.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Description>.code 18 IDE</Description>
+    <Description>.code 18 LTS</Description>
     <TieredCompilationQuickStartForLoops>true</TieredCompilationQuickStartForLoops>
     <!-- AvalonDock's own translations (tool tips of the docking panels) for the languages it has. -->
     <SatelliteResourceLanguages>en;pl;de;fr;it;es;pt;ru;ja;ko;zh-Hans;zh-Hant;cs;hu;ro;sv;nl-BE;ca-ES</SatelliteResourceLanguages>

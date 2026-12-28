@@ -1,6 +1,6 @@
 # Java
 
-Java è un linguaggio orientato agli oggetti che viene compilato in bytecode per la Java Virtual Machine. .code 18 installa Eclipse Temurin, la build di OpenJDK del progetto Eclipse Adoptium.
+Java è un linguaggio orientato agli oggetti che viene compilato in bytecode per la Java Virtual Machine. .code 18 LTS installa Eclipse Temurin, la build di OpenJDK del progetto Eclipse Adoptium.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Java è un linguaggio orientato agli oggetti che viene compilato in bytecode per
 
 ## Installazione
 
-Seleziona **Installa** in alto in questa pagina, oppure **Strumenti > Linguaggi e strumenti** e seleziona **Java (Eclipse Temurin JDK)**. .code 18 scarica da adoptium.net il JDK dell'ultima versione con supporto a lungo termine per Windows x64 (circa 200 MB) e lo estrae nella cartella indicata sopra. `JAVA_HOME` non viene impostato per il resto del sistema.
+Seleziona **Installa** in alto in questa pagina, oppure **Strumenti > Linguaggi e strumenti** e seleziona **Java (Eclipse Temurin JDK)**. .code 18 LTS scarica da adoptium.net il JDK dell'ultima versione con supporto a lungo termine per Windows x64 (circa 200 MB) e lo estrae nella cartella indicata sopra. `JAVA_HOME` non viene impostato per il resto del sistema.
 
 Un JDK nel `PATH` o in `JAVA_HOME` viene rilevato e usato.
 
@@ -22,7 +22,7 @@ Un JDK nel `PATH` o in `JAVA_HOME` viene rilevato e usato.
 
 ## Compilare ed eseguire
 
-Premi <kbd>F5</kbd>. .code 18:
+Premi <kbd>F5</kbd>. .code 18 LTS:
 
 1. Compila ogni file `.java` della cartella del progetto con `javac -encoding UTF-8`.
 2. Trova la classe con un metodo `main`. Se più classi ne hanno uno, viene usato il file aperto.

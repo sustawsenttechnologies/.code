@@ -9,7 +9,7 @@ Deno est un runtime JavaScript et TypeScript qui intègre la vérification des t
 
 ## Installer
 
-Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Deno**. .code 18 télécharge la dernière version pour Windows x64 depuis GitHub (environ 45 Mo) et la vérifie avec la somme SHA-256 publiée.
+Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Deno**. .code 18 LTS télécharge la dernière version pour Windows x64 depuis GitHub (environ 45 Mo) et la vérifie avec la somme SHA-256 publiée.
 
 ## Créer un projet
 
@@ -23,7 +23,7 @@ import { assertEquals } from "jsr:@std/assert";
 
 ## Compiler et exécuter
 
-Appuyez sur <kbd>F5</kbd>. Un dossier avec `deno.json` ou `deno.jsonc` est compilé comme projet Deno. .code 18 :
+Appuyez sur <kbd>F5</kbd>. Un dossier avec `deno.json` ou `deno.jsonc` est compilé comme projet Deno. .code 18 LTS :
 
 1. Exécute `deno check` sur le fichier d'entrée pour signaler les erreurs de type.
 2. Copie les fichiers du projet dans le conteneur.

@@ -9,7 +9,7 @@ Deno는 형식 검사, 서식 지정, 테스트가 기본 제공되는 JavaScrip
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Deno**를 선택합니다. .code 18은 GitHub에서 Windows x64용 최신 릴리스(약 45MB)를 다운로드하고 게시된 SHA-256 체크섬으로 확인합니다.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Deno**를 선택합니다. .code 18 LTS은 GitHub에서 Windows x64용 최신 릴리스(약 45MB)를 다운로드하고 게시된 SHA-256 체크섬으로 확인합니다.
 
 ## 프로젝트 만들기
 
@@ -23,7 +23,7 @@ import { assertEquals } from "jsr:@std/assert";
 
 ## 빌드 및 실행
 
-<kbd>F5</kbd> 키를 누릅니다. `deno.json` 또는 `deno.jsonc`가 있는 폴더는 Deno 프로젝트로 빌드됩니다. .code 18은 다음과 같이 동작합니다.
+<kbd>F5</kbd> 키를 누릅니다. `deno.json` 또는 `deno.jsonc`가 있는 폴더는 Deno 프로젝트로 빌드됩니다. .code 18 LTS은 다음과 같이 동작합니다.
 
 1. 진입 파일에 `deno check`를 실행하여 형식 오류를 보고합니다.
 2. 프로젝트 파일을 컨테이너에 복사합니다.

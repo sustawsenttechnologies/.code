@@ -1,6 +1,6 @@
 # Zig
 
-Zig is een systeemtaal en toolchain voor algemeen gebruik. De compiler bouwt Zig-code en kan ook C en C++ compileren voor elk doel, dus .code 18 gebruikt hem als derde keus voor C- en C++-projecten.
+Zig is een systeemtaal en toolchain voor algemeen gebruik. De compiler bouwt Zig-code en kan ook C en C++ compileren voor elk doel, dus .code 18 LTS gebruikt hem als derde keus voor C- en C++-projecten.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Zig is een systeemtaal en toolchain voor algemeen gebruik. De compiler bouwt Zig
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Zig**. .code 18 downloadt de nieuwste stabiele release voor Windows x64 van ziglang.org (ongeveer 95 MB) en pakt die uit in de map hierboven.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Zig**. .code 18 LTS downloadt de nieuwste stabiele release voor Windows x64 van ziglang.org (ongeveer 95 MB) en pakt die uit in de map hierboven.
 
 ## Een project maken
 
@@ -21,13 +21,13 @@ Zig heeft versie 1.0 nog niet bereikt en de standaardbibliotheek verandert tusse
 
 Druk op <kbd>F5</kbd>.
 
-* **Zonder `build.zig`** compileert .code 18 `main.zig` (of `src\main.zig`, of het geopende bestand):
+* **Zonder `build.zig`** compileert .code 18 LTS `main.zig` (of `src\main.zig`, of het geopende bestand):
 
   ```
   zig build-exe main.zig -O ReleaseSmall -femit-bin=<name>.exe
   ```
 
-* **Met `build.zig`** voert .code 18 `zig build -Doptimize=ReleaseSmall` uit en verpakt het uitvoerbare bestand dat het buildscript installeert. Het buildscript moet `b.installArtifact(exe)` aanroepen.
+* **Met `build.zig`** voert .code 18 LTS `zig build -Doptimize=ReleaseSmall` uit en verpakt het uitvoerbare bestand dat het buildscript installeert. Het buildscript moet `b.installArtifact(exe)` aanroepen.
 
 De configuratie Debug gebruikt `-O Debug`, waarmee veiligheidscontroles en foutopsporingsgegevens behouden blijven.
 

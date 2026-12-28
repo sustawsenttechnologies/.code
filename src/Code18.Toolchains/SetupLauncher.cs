@@ -13,16 +13,16 @@ public static class SetupLauncher
     public static string? FindSetup()
     {
         var candidates = new List<string>();
-        if (ToolchainPaths.InstallDirectory is { } install) candidates.Add(Path.Combine(install, "Setup", "Code18Setup.exe"));
+        if (ToolchainPaths.InstallDirectory is { } install) candidates.Add(Path.Combine(install, "Setup", Edition.SetupFile));
         string baseDir = AppContext.BaseDirectory;
-        candidates.Add(Path.GetFullPath(Path.Combine(baseDir, "..", "Setup", "Code18Setup.exe")));
+        candidates.Add(Path.GetFullPath(Path.Combine(baseDir, "..", "Setup", Edition.SetupFile)));
         // The second copy Setup keeps outside the installation (Setup repairs .code 18, so it must not get lost).
         candidates.Add(BackupPath(false));
         candidates.Add(BackupPath(true));
         // Development layout: src\<app>\bin\<cfg>\<tfm> -> src\Code18.Installer\bin\<cfg>\<tfm>
         var dir = new DirectoryInfo(baseDir.TrimEnd('\\'));
         if (dir.Parent?.Parent?.Parent?.Parent is { } src)
-            candidates.Add(Path.Combine(src.FullName, "Code18.Installer", "bin", dir.Parent!.Name, dir.Name, "Code18Setup.exe"));
+            candidates.Add(Path.Combine(src.FullName, "Code18.Installer", "bin", dir.Parent!.Name, dir.Name, Edition.SetupFile));
         return candidates.FirstOrDefault(File.Exists);
     }
 
@@ -55,20 +55,20 @@ public static class SetupLauncher
 
     private static string BackupPath(bool allUsers) => Path.Combine(
         Environment.GetFolderPath(allUsers ? Environment.SpecialFolder.CommonApplicationData : Environment.SpecialFolder.LocalApplicationData),
-        "code18", "Setup", "Code18Setup.exe");
+        Edition.Id, "Setup", Edition.SetupFile);
 
     private static string Repository =>
         System.Reflection.Assembly.GetEntryAssembly()?.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
             .OfType<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "UpdateRepository")?.Value is { Length: > 0 } r
             ? r : "sustawsenttechnologies/.code";
 
-    /// <summary>Downloads Code18Setup.exe of the running version into the backup place; null when it is not available.</summary>
+    /// <summary>Downloads the LTS Setup of the running version into the backup place; null when it is not available.</summary>
     private static async Task<string?> DownloadAsync()
     {
         try
         {
             var version = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(18, 0, 0);
-            string url = $"https://github.com/{Repository}/releases/download/v{version.ToString(3)}/Code18Setup.exe";
+            string url = $"https://github.com/{Repository}/releases/download/{Edition.Tag(version)}/{Edition.SetupFile}";
             string target = BackupPath(false);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             using var http = ResolveContext.CreateClient();
@@ -87,7 +87,7 @@ public static class SetupLauncher
 
     private static void OpenReleases()
     {
-        try { Process.Start(new ProcessStartInfo($"https://github.com/{Repository}/releases") { UseShellExecute = true })?.Dispose(); }
+        try { Process.Start(new ProcessStartInfo($"https://github.com/{Repository}/releases?q=LTS") { UseShellExecute = true })?.Dispose(); }
         catch (Win32Exception) { }
     }
 

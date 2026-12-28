@@ -1,6 +1,6 @@
 # Rust
 
-Rust to język programowania systemowego, który kompiluje się do szybkiego kodu natywnego bez odśmiecania pamięci. .code 18 instaluje stabilny zestaw narzędzi przez rustup i kompiluje projekty za pomocą Cargo.
+Rust to język programowania systemowego, który kompiluje się do szybkiego kodu natywnego bez odśmiecania pamięci. .code 18 LTS instaluje stabilny zestaw narzędzi przez rustup i kompiluje projekty za pomocą Cargo.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Rust to język programowania systemowego, który kompiluje się do szybkiego kod
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Rust**. .code 18 uruchamia oficjalny `rustup-init.exe` i instaluje stabilny zestaw narzędzi w powyższym folderze (około 260 MB do pobrania). Zmienna `PATH` i profil użytkownika pozostają bez zmian.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Rust**. .code 18 LTS uruchamia oficjalny `rustup-init.exe` i instaluje stabilny zestaw narzędzi w powyższym folderze (około 260 MB do pobrania). Zmienna `PATH` i profil użytkownika pozostają bez zmian.
 
 * Gdy zainstalowano [MSVC Build Tools](code18:topic/msvc), Rust używa zestawu `x86_64-pc-windows-msvc` i konsolidatora Microsoft.
 * W przeciwnym razie używa samodzielnego zestawu `x86_64-pc-windows-gnu`, który nie wymaga niczego więcej.
@@ -37,7 +37,7 @@ Cargo pobierze je z crates.io przy następnej kompilacji.
 
 ## Kompilacja i uruchamianie
 
-Naciśnij <kbd>F5</kbd>. .code 18 uruchamia:
+Naciśnij <kbd>F5</kbd>. .code 18 LTS uruchamia:
 
 ```
 cargo build --release --message-format=short
@@ -57,7 +57,7 @@ Aby zbudować program bez okna konsoli, na przykład z biblioteką GUI, dodaj na
 #![windows_subsystem = "windows"]
 ```
 
-.code 18 go wykryje i uruchomi program jako aplikację okienkową.
+.code 18 LTS go wykryje i uruchomi program jako aplikację okienkową.
 
 ## Uruchamianie na innych komputerach
 

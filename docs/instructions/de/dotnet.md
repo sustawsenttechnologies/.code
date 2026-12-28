@@ -1,6 +1,6 @@
 # .NET SDK
 
-Das .NET SDK erstellt C#-, F#- und Visual Basic-Projekte: Konsolen-Apps, Windows Forms-Apps und WPF-Apps. .code 18 führt `dotnet publish` aus und packt die veröffentlichte Anwendung in einen Container.
+Das .NET SDK erstellt C#-, F#- und Visual Basic-Projekte: Konsolen-Apps, Windows Forms-Apps und WPF-Apps. .code 18 LTS führt `dotnet publish` aus und packt die veröffentlichte Anwendung in einen Container.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Das .NET SDK erstellt C#-, F#- und Visual Basic-Projekte: Konsolen-Apps, Windows
 
 ## Installieren
 
-Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **.NET SDK**. .code 18 installiert die aktuelle Version mit Langzeitsupport (etwa 290 MB Download, 850 MB auf dem Datenträger). Die systemweite .NET-Installation wird nicht geändert.
+Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **.NET SDK**. .code 18 LTS installiert die aktuelle Version mit Langzeitsupport (etwa 290 MB Download, 850 MB auf dem Datenträger). Die systemweite .NET-Installation wird nicht geändert.
 
 Ein bereits in `C:\Program Files\dotnet` installiertes .NET SDK, etwa durch Visual Studio, wird erkannt und verwendet.
 
@@ -29,7 +29,7 @@ Sie können auch jeden vorhandenen Ordner öffnen, der eine `.csproj`-, `.fsproj
 
 ## Erstellen und ausführen
 
-Drücken Sie <kbd>F5</kbd>. .code 18 führt Folgendes aus:
+Drücken Sie <kbd>F5</kbd>. .code 18 LTS führt Folgendes aus:
 
 ```
 dotnet publish <project> -c Release --self-contained false -p:UseAppHost=true -p:RollForward=LatestMajor
@@ -44,7 +44,7 @@ In der Projektdatei aufgeführte Pakete (`<PackageReference>`) werden beim erste
 
 > **Hinweis** Klassenbibliotheken (`<OutputType>Library</OutputType>`) lassen sich nicht allein in einen Container packen. Verweisen Sie aus einem Anwendungsprojekt auf die Bibliothek und erstellen Sie die Anwendung.
 
-Enthält der Ordner mehrere Projektdateien, erstellt .code 18 die alphabetisch erste. Projektmappendateien (`.sln`) werden nicht verwendet.
+Enthält der Ordner mehrere Projektdateien, erstellt .code 18 LTS die alphabetisch erste. Projektmappendateien (`.sln`) werden nicht verwendet.
 
 ## Auf anderen Computern ausführen
 
@@ -56,7 +56,7 @@ Der Container ist frameworkabhängig: Der ausführende Computer braucht die **.N
 Das Projekt zielt auf eine neuere .NET-Version als das installierte SDK. Installieren Sie das neueste SDK oder ändern Sie `<TargetFramework>` in der Projektdatei auf eine vorhandene Version, etwa `net8.0-windows`.
 
 **Der Windows Forms-Designer fehlt.**
-.code 18 bearbeitet Formulare als Code. Erstellen und platzieren Sie Steuerelemente im Konstruktor des Formulars, wie es die Vorlage tut.
+.code 18 LTS bearbeitet Formulare als Code. Erstellen und platzieren Sie Steuerelemente im Konstruktor des Formulars, wie es die Vorlage tut.
 
 **Eine WPF- oder Windows Forms-App startet nicht und es erscheint nichts.**
 Sehen Sie im Fenster **Ausgabe** nach. Eine Ausnahme, die vor dem Öffnen des ersten Fensters auftritt, wird dort ausgegeben, und die **Fehlerliste** verweist auf die Zeile, wenn die Stapelüberwachung sie enthält.

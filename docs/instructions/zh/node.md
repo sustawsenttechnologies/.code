@@ -1,6 +1,6 @@
 # Node.js
 
-Node.js 在浏览器之外运行 JavaScript。.code 18 用它检查和运行 JavaScript 程序、运行 `npm`，并将其作为 TypeScript 程序的运行时。
+Node.js 在浏览器之外运行 JavaScript。.code 18 LTS 用它检查和运行 JavaScript 程序、运行 `npm`，并将其作为 TypeScript 程序的运行时。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Node.js 在浏览器之外运行 JavaScript。.code 18 用它检查和运行 Jav
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Node.js**。.code 18 会从 nodejs.org 下载适用于 Windows x64 的当前 LTS 版本（约 34 MB）并解压到上面显示的文件夹中。包含 `npm`。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Node.js**。.code 18 LTS 会从 nodejs.org 下载适用于 Windows x64 的当前 LTS 版本（约 34 MB）并解压到上面显示的文件夹中。包含 `npm`。
 
 `PATH` 中的 Node.js 安装会被检测到并使用。
 
@@ -27,7 +27,7 @@ index.js
 
 ## 生成和运行
 
-按 <kbd>F5</kbd>。对于包含 `package.json` 的文件夹，.code 18 会：
+按 <kbd>F5</kbd>。对于包含 `package.json` 的文件夹，.code 18 LTS 会：
 
 1. 如果 `package.json` 有 `build` 脚本，则运行 `npm install` 和 `npm run build`。
 2. 使用 `node --check` 检查每个 `.js`、`.mjs` 和 `.cjs` 文件的语法。

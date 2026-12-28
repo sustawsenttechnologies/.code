@@ -1,6 +1,6 @@
-# Introduzione a .code 18
+# Introduzione a .code 18 LTS
 
-.code 18 compila un progetto con il compilatore del linguaggio e scrive normali file di programma in `bin\<configurazione>` (Python viene eseguito dai suoi file `.py`). Se nella barra degli strumenti scegli **.code18** o **.code** invece di **Nativo**, il risultato viene inoltre impacchettato in un unico file che si avvia con un doppio clic su qualsiasi computer con il .code 18 Redistributable.
+.code 18 LTS compila un progetto con il compilatore del linguaggio e scrive normali file di programma in `bin\<configurazione>` (Python viene eseguito dai suoi file `.py`). Se nella barra degli strumenti scegli **.code18** o **.code** invece di **Nativo**, il risultato viene inoltre impacchettato in un unico file che si avvia con un doppio clic su qualsiasi computer con il .code 18 Redistributable.
 
 ## Crea il primo progetto
 
@@ -15,9 +15,9 @@ Il programma viene eseguito nella finestra **Output**. Scrivi nella riga di inpu
 
 ## Come funziona una compilazione
 
-Durante la compilazione .code 18 esamina i file nella cartella del progetto e sceglie un compilatore:
+Durante la compilazione .code 18 LTS esamina i file nella cartella del progetto e sceglie un compilatore:
 
-| File nella cartella | Compilatore .code 18 | Strumento eseguito |
+| File nella cartella | Compilatore .code 18 LTS | Strumento eseguito |
 |---|---|---|
 | `*.csproj`, `*.fsproj`, `*.vbproj` | .NET | `dotnet publish` |
 | `Cargo.toml` | Rust | `cargo build` |
@@ -32,7 +32,7 @@ Durante la compilazione .code 18 esamina i file nella cartella del progetto e sc
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
 | `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
-| `*.py` | Python | compilatore Python di .code 18 |
+| `*.py` | Python | compilatore Python di .code 18 LTS |
 | `*.php`, `*.rb` | PHP, Ruby | controllo della sintassi con `php -l` o `ruby -wc` |
 
 Errori e avvisi del compilatore compaiono in **Elenco errori**. Fai doppio clic su una voce per andare alla riga.
@@ -80,13 +80,13 @@ Ogni linguaggio ha una pagina in Istruzioni:
 
 Per aggiungere o rimuovere linguaggi seleziona **Strumenti > Linguaggi e strumenti**. [Apri Linguaggi e strumenti](code18:tools)
 
-Gli strumenti scaricati da .code 18 sono salvati in:
+Gli strumenti scaricati da .code 18 LTS sono salvati in:
 
 ```
 {{toolchains}}
 ```
 
-Gli strumenti già installati vengono rilevati e usati dove si trovano. Dopo aver installato uno strumento fuori da .code 18 seleziona **Strumenti > Rileva di nuovo gli strumenti installati**.
+Gli strumenti già installati vengono rilevati e usati dove si trovano. Dopo aver installato uno strumento fuori da .code 18 LTS seleziona **Strumenti > Rileva di nuovo gli strumenti installati**.
 
 ## Scorciatoie da tastiera
 

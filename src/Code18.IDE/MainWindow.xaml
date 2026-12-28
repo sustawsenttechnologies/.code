@@ -3,10 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ad="https://github.com/Dirkster99/AvalonDock"
         xmlns:b="clr-namespace:Code18.Branding;assembly=Code18.Branding"
+        xmlns:t="clr-namespace:Code18.Toolchains;assembly=Code18.Toolchains"
         xmlns:local="clr-namespace:Code18.IDE"
         xmlns:m="clr-namespace:Code18.IDE.Models"
         xmlns:term="clr-namespace:Code18.IDE.Terminal"
-        Title=".code 18" Width="1400" Height="880" MinWidth="760" MinHeight="440"
+        Title="{x:Static t:Edition.Product}" Width="1400" Height="880" MinWidth="760" MinHeight="440"
         WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource Glass.UiFont}" FontSize="12"
         Background="#FF17375C"
@@ -201,7 +202,7 @@
                             </Grid>
                         </Border>
 
-                        <TextBlock x:Name="TitleText" Text=".code 18" Foreground="White" FontSize="12.5" VerticalAlignment="Center"
+                        <TextBlock x:Name="TitleText" Text="{x:Static t:Edition.Product}" Foreground="White" FontSize="12.5" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" Effect="{StaticResource Glass.TextGlow}" />
                     </DockPanel>
                 </Grid>

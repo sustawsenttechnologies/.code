@@ -1,6 +1,6 @@
 # LLVM / Clang (MinGW)
 
-llvm-mingw; Clang, LLD ve MinGW-w64 üst bilgileri ile kitaplıklarına dayanan, Windows için eksiksiz bir C ve C++ araç zinciridir. Visual Studio bileşenleri gerektirmez, bu yüzden .code 18'de C ve C++ programları derlemenin en hızlı yoludur.
+llvm-mingw; Clang, LLD ve MinGW-w64 üst bilgileri ile kitaplıklarına dayanan, Windows için eksiksiz bir C ve C++ araç zinciridir. Visual Studio bileşenleri gerektirmez, bu yüzden .code 18 LTS'de C ve C++ programları derlemenin en hızlı yoludur.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ llvm-mingw; Clang, LLD ve MinGW-w64 üst bilgileri ile kitaplıklarına dayanan,
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **LLVM / Clang (MinGW)** öğesini seçin. .code 18 en son x86-64 sürümünü (yaklaşık 175 MB) indirir ve yukarıdaki klasöre çıkarır. Sistem geneline hiçbir şey yüklenmez.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **LLVM / Clang (MinGW)** öğesini seçin. .code 18 LTS en son x86-64 sürümünü (yaklaşık 175 MB) indirir ve yukarıdaki klasöre çıkarır. Sistem geneline hiçbir şey yüklenmez.
 
 ## Proje oluşturma
 
@@ -21,7 +21,7 @@ Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçla
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. [MSVC Build Tools](code18:topic/msvc) yüklü değilse .code 18, proje klasöründeki tüm `.c` ve `.cpp` dosyalarını Clang ile derler:
+<kbd>F5</kbd> tuşuna basın. [MSVC Build Tools](code18:topic/msvc) yüklü değilse .code 18 LTS, proje klasöründeki tüm `.c` ve `.cpp` dosyalarını Clang ile derler:
 
 ```
 clang++ -std=c++20 -O2 -Wall -static <sources> -o <name>.exe
@@ -35,7 +35,7 @@ clang++ -std=c++20 -O2 -Wall -static <sources> -o <name>.exe
 
 Uyarılar ve hatalar dosya, satır ve sütunla birlikte **Hata Listesi**'nde görünür.
 
-MSVC de yüklüyse .code 18 MSVC'yi kullanır. Projelerinizi Clang'in derlemesini istiyorsanız MSVC'yi **Araçlar > Diller ve Araçlar** üzerinden kaldırın.
+MSVC de yüklüyse .code 18 LTS MSVC'yi kullanır. Projelerinizi Clang'in derlemesini istiyorsanız MSVC'yi **Araçlar > Diller ve Araçlar** üzerinden kaldırın.
 
 ## Başka bilgisayarlarda çalıştırma
 

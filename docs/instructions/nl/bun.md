@@ -9,7 +9,7 @@ Bun is een runtime voor JavaScript en TypeScript, een pakketbeheerder en een bun
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Bun**. .code 18 downloadt de nieuwste release voor Windows x64 van GitHub (ongeveer 45 MB) en controleert die met de gepubliceerde SHA-256-controlesom.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Bun**. .code 18 LTS downloadt de nieuwste release voor Windows x64 van GitHub (ongeveer 45 MB) en controleert die met de gepubliceerde SHA-256-controlesom.
 
 ## Een project maken
 
@@ -26,7 +26,7 @@ index.ts
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. Een map met `bunfig.toml`, `bun.lock` of `bun.lockb` wordt gebouwd als Bun-project. .code 18:
+Druk op <kbd>F5</kbd>. Een map met `bunfig.toml`, `bun.lock` of `bun.lockb` wordt gebouwd als Bun-project. .code 18 LTS:
 
 1. Voert `bun build <entry> --target=bun` uit om syntaxis- en importfouten te melden. De bundel wordt weggegooid.
 2. Kopieert de projectbestanden naar de container.

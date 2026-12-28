@@ -9,9 +9,9 @@ Electron maakt bureaubladtoepassingen met HTML, CSS en JavaScript. Elke toepassi
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Electron**. .code 18 downloadt de nieuwste stabiele Electron voor Windows x64 van GitHub (ongeveer 115 MB). Voor het bouwen van een project is ook [Node.js](code18:topic/node) nodig voor `npm`, dus selecteer dat erbij.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Electron**. .code 18 LTS downloadt de nieuwste stabiele Electron voor Windows x64 van GitHub (ongeveer 115 MB). Voor het bouwen van een project is ook [Node.js](code18:topic/node) nodig voor `npm`, dus selecteer dat erbij.
 
-Projecten downloaden geen eigen kopie van Electron. Tijdens builds stelt .code 18 `ELECTRON_SKIP_BINARY_DOWNLOAD=1` in, en programma's draaien met de Electron die hier is geïnstalleerd.
+Projecten downloaden geen eigen kopie van Electron. Tijdens builds stelt .code 18 LTS `ELECTRON_SKIP_BINARY_DOWNLOAD=1` in, en programma's draaien met de Electron die hier is geïnstalleerd.
 
 ## Een project maken
 
@@ -28,7 +28,7 @@ Het venster houdt de standaardinstellingen van Electron aan: contextisolatie sta
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. Een map wordt gebouwd als Electron-project wanneer `package.json` `electron` noemt onder `dependencies` of `devDependencies`. .code 18:
+Druk op <kbd>F5</kbd>. Een map wordt gebouwd als Electron-project wanneer `package.json` `electron` noemt onder `dependencies` of `devDependencies`. .code 18 LTS:
 
 1. Voert `npm run build` uit als `package.json` een `build`-script heeft.
 2. Controleert de syntaxis van elk JavaScript-bestand met `node --check`.

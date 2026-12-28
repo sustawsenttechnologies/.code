@@ -1,6 +1,6 @@
 # .code 18 Build Tools
 
-.code 18 Build Tools build and run .code 18 projects without the editor. They contain the `dotcode` compiler and two command lines that have every installed language ready. Build Tools are installed for all users in `C:\Program Files\.code 18 Build Tools`.
+.code 18 Build Tools build and run .code 18 LTS projects without the editor. They contain the `dotcode` compiler and two command lines that have every installed language ready. Build Tools are installed for all users in `C:\Program Files\.code 18 Build Tools`.
 
 | | |
 |---|---|
@@ -43,6 +43,6 @@ The **.code 18 Build Tools** folder in the Start menu has two shortcuts:
 
 ## Removing Build Tools
 
-Remove **.code 18 Build Tools** in **Apps & features** in Windows Settings, or type `dotcode buildtools uninstall`. The languages installed by .code 18 stay.
+Remove **.code 18 Build Tools** in **Apps & features** in Windows Settings, or type `dotcode buildtools uninstall`. The languages installed by .code 18 LTS stay.
 
-If a Start menu shortcut of Build Tools is missing, run **Repair** in .code 18 Setup.
+If a Start menu shortcut of Build Tools is missing, run **Repair** in .code 18 LTS Setup.

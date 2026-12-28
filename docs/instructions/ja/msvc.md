@@ -1,6 +1,6 @@
 # MSVC Build Tools
 
-MSVC は Microsoft の C/C++ コンパイラ、リンカー、Windows SDK です。.code 18 はこれを使って、Win32 デスクトップ アプリケーションを含む C および C++ プログラムをビルドします。Rust もインストールされていれば MSVC リンカーを使い、[Swift](code18:topic/swift) はプログラムのリンクに MSVC を必要とします。
+MSVC は Microsoft の C/C++ コンパイラ、リンカー、Windows SDK です。.code 18 LTS はこれを使って、Win32 デスクトップ アプリケーションを含む C および C++ プログラムをビルドします。Rust もインストールされていれば MSVC リンカーを使い、[Swift](code18:topic/swift) はプログラムのリンクに MSVC を必要とします。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ MSVC は Microsoft の C/C++ コンパイラ、リンカー、Windows SDK です
 
 ## インストール
 
-このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **MSVC Build Tools** を選びます。.code 18 は Visual Studio インストーラーを起動し、**C++ によるデスクトップ開発** ワークロードと推奨コンポーネントをインストールします。
+このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **MSVC Build Tools** を選びます。.code 18 LTS は Visual Studio インストーラーを起動し、**C++ によるデスクトップ開発** ワークロードと推奨コンポーネントをインストールします。
 
 * ダウンロードは約 2.6 GB で、ディスクを約 7 GB 使います。
 * Build Tools はすべてのユーザーにインストールされます。Windows が管理者のアクセス許可を求めます。
@@ -29,7 +29,7 @@ C++ ワークロード付きの Visual Studio 2017 以降が既にインスト�
 
 ## ビルドと実行
 
-<kbd>F5</kbd> キーを押します。.code 18 は、プロジェクト フォルダーとそのサブフォルダーにあるすべての `.c` と `.cpp` ファイルを 1 つのプログラムにコンパイルします。
+<kbd>F5</kbd> キーを押します。.code 18 LTS は、プロジェクト フォルダーとそのサブフォルダーにあるすべての `.c` と `.cpp` ファイルを 1 つのプログラムにコンパイルします。
 
 ```
 cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOLE
@@ -43,7 +43,7 @@ cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOL
 
 `C2065` などのコンパイラ エラーや `LNK2019` などのリンカー エラーは **エラー一覧** に表示されます。
 
-複数の C/C++ コンパイラがインストールされている場合、.code 18 は MSVC、Clang、Zig の順に使います。
+複数の C/C++ コンパイラがインストールされている場合、.code 18 LTS は MSVC、Clang、Zig の順に使います。
 
 ## 他のコンピューターでの実行
 
@@ -58,7 +58,7 @@ cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOL
 ヘッダー ファイルはプロジェクト フォルダーか Windows SDK に置く必要があります。`#include "..."` ではソース ファイルからの相対パスを使ってください。
 
 **プログラムが読めない文字を出力する。**
-ソース ファイルを UTF-8 (.code 18 の既定) で保存し、ASCII 以外のテキストを出力する前に `SetConsoleOutputCP(CP_UTF8)` を呼び出してください。
+ソース ファイルを UTF-8 (.code 18 LTS の既定) で保存し、ASCII 以外のテキストを出力する前に `SetConsoleOutputCP(CP_UTF8)` を呼び出してください。
 
 ## 詳細情報
 

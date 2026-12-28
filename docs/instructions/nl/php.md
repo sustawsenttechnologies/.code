@@ -1,6 +1,6 @@
 # PHP
 
-PHP is een scripttaal die vooral bekend is van webontwikkeling. Het voert ook opdrachtregelprogramma's uit, en zo gebruikt .code 18 het.
+PHP is een scripttaal die vooral bekend is van webontwikkeling. Het voert ook opdrachtregelprogramma's uit, en zo gebruikt .code 18 LTS het.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ PHP is een scripttaal die vooral bekend is van webontwikkeling. Het voert ook op
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **PHP**. .code 18 downloadt de huidige x64-build van windows.php.net (ongeveer 32 MB) en pakt die uit in de map hierboven.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **PHP**. .code 18 LTS downloadt de huidige x64-build van windows.php.net (ongeveer 32 MB) en pakt die uit in de map hierboven.
 
 Een `php.exe` in `PATH` wordt gedetecteerd en gebruikt.
 
@@ -19,7 +19,7 @@ Een `php.exe` in `PATH` wordt gedetecteerd en gebruikt.
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. .code 18:
+Druk op <kbd>F5</kbd>. .code 18 LTS:
 
 1. Controleert de syntaxis van elk `.php`-bestand in het project met `php -l`.
 2. Kopieert de projectbestanden naar de container.

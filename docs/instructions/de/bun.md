@@ -9,7 +9,7 @@ Bun vereint eine Laufzeit für JavaScript und TypeScript, einen Paketmanager und
 
 ## Installieren
 
-Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **Bun**. .code 18 lädt die neueste Version für Windows x64 von GitHub (etwa 45 MB) herunter und prüft sie mit der veröffentlichten SHA-256-Prüfsumme.
+Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **Bun**. .code 18 LTS lädt die neueste Version für Windows x64 von GitHub (etwa 45 MB) herunter und prüft sie mit der veröffentlichten SHA-256-Prüfsumme.
 
 ## Projekt erstellen
 
@@ -26,7 +26,7 @@ index.ts
 
 ## Erstellen und ausführen
 
-Drücken Sie <kbd>F5</kbd>. Ein Ordner mit `bunfig.toml`, `bun.lock` oder `bun.lockb` wird als Bun-Projekt erstellt. .code 18:
+Drücken Sie <kbd>F5</kbd>. Ein Ordner mit `bunfig.toml`, `bun.lock` oder `bun.lockb` wird als Bun-Projekt erstellt. .code 18 LTS:
 
 1. Führt `bun build <entry> --target=bun` aus, um Syntax- und Importfehler zu melden. Das Bundle wird verworfen.
 2. Kopiert die Projektdateien in den Container.

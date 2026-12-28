@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using Code18.Toolchains;
 using Code18.Toolchains.Extensions;
 
 namespace Code18.Cli;
@@ -233,6 +234,7 @@ internal static class ExtensionCommands
             {
                 Id = m.Id, Name = m.Name, Publisher = m.Publisher, Description = m.Description, Category = m.Category, Tags = m.Tags, License = m.License, Homepage = m.Homepage,
                 Logo = logo, Texts = texts.Count > 0 ? texts : null,
+                Edition = m.Permissions?.Contains(ExtensionRules.LtsOnly) == true ? Edition.ShortName : null,
                 Versions = [.. group.OrderByDescending(p => ExtensionRules.Parse(p.Manifest.Version)).Select(p => new ExtensionRelease
                 {
                     Version = p.Manifest.Version, Url = "files/" + Path.GetFileName(p.File), Sha256 = p.Sha256, Size = p.Size, MinVersion = p.Manifest.MinVersion,

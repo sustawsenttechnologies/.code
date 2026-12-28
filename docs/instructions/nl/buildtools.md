@@ -1,6 +1,6 @@
 # .code 18 Build Tools
 
-.code 18 Build Tools bouwen en starten .code 18-projecten zonder de editor. Ze bevatten de compiler `dotcode` en twee opdrachtregels waarin alle geïnstalleerde talen klaarstaan. Build Tools worden voor alle gebruikers geïnstalleerd in `C:\Program Files\.code 18 Build Tools`.
+.code 18 Build Tools bouwen en starten .code 18 LTS-projecten zonder de editor. Ze bevatten de compiler `dotcode` en twee opdrachtregels waarin alle geïnstalleerde talen klaarstaan. Build Tools worden voor alle gebruikers geïnstalleerd in `C:\Program Files\.code 18 Build Tools`.
 
 | | |
 |---|---|
@@ -43,6 +43,6 @@ De map **.code 18 Build Tools** in het Startmenu heeft twee snelkoppelingen:
 
 ## Build Tools verwijderen
 
-Verwijder **.code 18 Build Tools** via **Apps en onderdelen** in Windows-instellingen, of typ `dotcode buildtools uninstall`. De talen die .code 18 heeft geïnstalleerd, blijven.
+Verwijder **.code 18 Build Tools** via **Apps en onderdelen** in Windows-instellingen, of typ `dotcode buildtools uninstall`. De talen die .code 18 LTS heeft geïnstalleerd, blijven.
 
-Ontbreekt in het Startmenu een snelkoppeling van Build Tools, voer dan **Herstellen** uit in .code 18 Setup.
+Ontbreekt in het Startmenu een snelkoppeling van Build Tools, voer dan **Herstellen** uit in .code 18 LTS Setup.

@@ -1,6 +1,6 @@
 # TypeScript
 
-TypeScript dodaje do JavaScript typy statyczne. .code 18 kompiluje TypeScript do JavaScript natywnym kompilatorem TypeScript i uruchamia wynik w Node.js.
+TypeScript dodaje do JavaScript typy statyczne. .code 18 LTS kompiluje TypeScript do JavaScript natywnym kompilatorem TypeScript i uruchamia wynik w Node.js.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ TypeScript dodaje do JavaScript typy statyczne. .code 18 kompiluje TypeScript do
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **TypeScript**. .code 18 pobiera natywną wersję kompilatora dla Windows z npm (około 12 MB) i instaluje także [Node.js](code18:topic/node) do uruchamiania programów.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **TypeScript**. .code 18 LTS pobiera natywną wersję kompilatora dla Windows z npm (około 12 MB) i instaluje także [Node.js](code18:topic/node) do uruchamiania programów.
 
 ## Tworzenie projektu
 
@@ -27,7 +27,7 @@ src\main.ts
 
 Naciśnij <kbd>F5</kbd>.
 
-* **Z `tsconfig.json`** .code 18 uruchamia `tsc -p tsconfig.json` i zapisuje JavaScript w kontenerze. Program startuje z `src\main.ts`, `src\index.ts`, `main.ts` lub `index.ts` albo z otwartego pliku.
+* **Z `tsconfig.json`** .code 18 LTS uruchamia `tsc -p tsconfig.json` i zapisuje JavaScript w kontenerze. Program startuje z `src\main.ts`, `src\index.ts`, `main.ts` lub `index.ts` albo z otwartego pliku.
 * **Bez `tsconfig.json`** otwarty plik jest kompilowany z opcjami `--strict --target es2022 --module nodenext`.
 
 Błędy typów pojawiają się na liście błędów razem z kodem, na przykład `TS2322`, i przerywają kompilację.

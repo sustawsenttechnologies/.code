@@ -9,7 +9,7 @@ Deno 是内置类型检查、格式化和测试功能的 JavaScript 和 TypeScri
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Deno**。.code 18 会从 GitHub 下载适用于 Windows x64 的最新版本（约 45 MB），并使用发布的 SHA-256 校验和进行验证。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Deno**。.code 18 LTS 会从 GitHub 下载适用于 Windows x64 的最新版本（约 45 MB），并使用发布的 SHA-256 校验和进行验证。
 
 ## 创建项目
 
@@ -23,7 +23,7 @@ import { assertEquals } from "jsr:@std/assert";
 
 ## 生成和运行
 
-按 <kbd>F5</kbd>。包含 `deno.json` 或 `deno.jsonc` 的文件夹会作为 Deno 项目生成。.code 18 会：
+按 <kbd>F5</kbd>。包含 `deno.json` 或 `deno.jsonc` 的文件夹会作为 Deno 项目生成。.code 18 LTS 会：
 
 1. 对入口文件运行 `deno check`，报告类型错误。
 2. 将项目文件复制到容器中。

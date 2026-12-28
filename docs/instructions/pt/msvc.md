@@ -1,6 +1,6 @@
 # MSVC Build Tools
 
-O MSVC é o compilador C e C++ da Microsoft, com vinculador e Windows SDK. O .code 18 o usa para compilar programas C e C++, incluindo aplicativos de área de trabalho Win32. O Rust também usa o vinculador do MSVC quando ele está instalado, e o [Swift](code18:topic/swift) precisa dele para vincular seus programas.
+O MSVC é o compilador C e C++ da Microsoft, com vinculador e Windows SDK. O .code 18 LTS o usa para compilar programas C e C++, incluindo aplicativos de área de trabalho Win32. O Rust também usa o vinculador do MSVC quando ele está instalado, e o [Swift](code18:topic/swift) precisa dele para vincular seus programas.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ O MSVC é o compilador C e C++ da Microsoft, com vinculador e Windows SDK. O .co
 
 ## Instalação
 
-Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **MSVC Build Tools**. O .code 18 inicia o Instalador do Visual Studio com a carga de trabalho **Desenvolvimento para desktop com C++** e os componentes recomendados.
+Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **MSVC Build Tools**. O .code 18 LTS inicia o Instalador do Visual Studio com a carga de trabalho **Desenvolvimento para desktop com C++** e os componentes recomendados.
 
 * O download tem cerca de 2,6 GB e ocupa cerca de 7 GB em disco.
 * As Build Tools são instaladas para todos os usuários. O Windows pede permissão de administrador.
@@ -29,7 +29,7 @@ Se o Visual Studio 2017 ou posterior com a carga de trabalho C++ já estiver ins
 
 ## Compilar e executar
 
-Pressione <kbd>F5</kbd>. O .code 18 compila todos os arquivos `.c` e `.cpp` da pasta do projeto e das subpastas em um único programa:
+Pressione <kbd>F5</kbd>. O .code 18 LTS compila todos os arquivos `.c` e `.cpp` da pasta do projeto e das subpastas em um único programa:
 
 ```
 cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOLE
@@ -43,7 +43,7 @@ cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOL
 
 Erros do compilador como `C2065` e do vinculador como `LNK2019` aparecem na **Lista de erros**.
 
-Quando há vários compiladores C e C++ instalados, o .code 18 usa primeiro o MSVC, depois o Clang e depois o Zig.
+Quando há vários compiladores C e C++ instalados, o .code 18 LTS usa primeiro o MSVC, depois o Clang e depois o Zig.
 
 ## Executar em outros computadores
 
@@ -58,7 +58,7 @@ A função está declarada, mas não está definida em nenhum arquivo de origem,
 Os arquivos de cabeçalho devem estar na pasta do projeto ou no Windows SDK. Use um caminho relativo ao arquivo de origem em `#include "..."`.
 
 **O programa mostra caracteres ilegíveis.**
-Salve os arquivos de origem em UTF-8 (o padrão do .code 18) e chame `SetConsoleOutputCP(CP_UTF8)` antes de imprimir texto que não seja ASCII.
+Salve os arquivos de origem em UTF-8 (o padrão do .code 18 LTS) e chame `SetConsoleOutputCP(CP_UTF8)` antes de imprimir texto que não seja ASCII.
 
 ## Saiba mais
 

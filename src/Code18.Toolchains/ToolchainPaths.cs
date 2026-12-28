@@ -3,9 +3,13 @@ using Microsoft.Win32;
 
 namespace Code18.Toolchains;
 
-/// <summary>Where .code 18 keeps its data and the toolchains it installed.</summary>
+/// <summary>Where .code 18 keeps its data and the toolchains it installed. What only LTS uses is in <see cref="Edition"/>.</summary>
 public static class ToolchainPaths
 {
+    /// <summary>
+    /// %LOCALAPPDATA%\code18: shared with .code 18 Build Tools and the regular edition (Local History, the program cache,
+    /// the note about kept languages).
+    /// </summary>
     public static string DataDirectory { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "code18");
 
@@ -43,7 +47,7 @@ public static class ToolchainPaths
             {
                 try
                 {
-                    using var key = hive.OpenSubKey(@"Software\code18\Setup");
+                    using var key = hive.OpenSubKey(Edition.SetupStatePath);
                     if (key?.GetValue("InstallDir") is string dir && Directory.Exists(dir)) return dir;
                 }
                 catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException) { }

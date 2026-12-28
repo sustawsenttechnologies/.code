@@ -9,7 +9,7 @@ Deno es un entorno de ejecución de JavaScript y TypeScript con comprobación de
 
 ## Instalar
 
-Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Deno**. .code 18 descarga la última versión para Windows x64 desde GitHub (unos 45 MB) y la comprueba con la suma SHA-256 publicada.
+Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Deno**. .code 18 LTS descarga la última versión para Windows x64 desde GitHub (unos 45 MB) y la comprueba con la suma SHA-256 publicada.
 
 ## Crear un proyecto
 
@@ -23,7 +23,7 @@ import { assertEquals } from "jsr:@std/assert";
 
 ## Compilar y ejecutar
 
-Pulse <kbd>F5</kbd>. Una carpeta con `deno.json` o `deno.jsonc` se compila como proyecto de Deno. .code 18:
+Pulse <kbd>F5</kbd>. Una carpeta con `deno.json` o `deno.jsonc` se compila como proyecto de Deno. .code 18 LTS:
 
 1. Ejecuta `deno check` en el archivo de entrada para informar de errores de tipo.
 2. Copia los archivos del proyecto en el contenedor.

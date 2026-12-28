@@ -1,6 +1,6 @@
 # Extensions
 
-Extensions add tools, languages, colour themes and snippets to the .code 18 editor. Open them with **Extensions > Manage Extensions** or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>.
+Extensions add tools, languages, colour themes and snippets to the .code 18 LTS editor. Open them with **Extensions > Manage Extensions** or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>.
 
 ## Installing an extension
 
@@ -8,7 +8,7 @@ Extensions add tools, languages, colour themes and snippets to the .code 18 edit
 2. Find the extension with the search box and the two filters (installed, updates, category).
 3. Select **Install** and read what the extension will be able to do.
 
-It works at once; .code 18 does not have to start again. When a newer version is published, the button becomes **Update**.
+It works at once; .code 18 LTS does not have to start again. When a newer version is published, the button becomes **Update**.
 
 **Install from file** installs a `.code18ext` file you got from someone else. Such a file is not checked by the extension list, so install it only when you trust its author.
 
@@ -32,15 +32,25 @@ Every extension has its own entry in the **Extensions** menu with its commands a
 
 ## Turning off and removing
 
-**Turn off** keeps the extension without running it. **Remove** deletes it with everything it saved. If an extension is damaged, run **Repair** in .code 18 Setup.
+**Turn off** keeps the extension without running it. **Remove** deletes it with everything it saved. If an extension is damaged, run **Repair** in .code 18 LTS Setup.
 
-## Extensions of .code 18
+## Extensions of .code 18 LTS
 
 | Extension | What it adds |
 |---|---|
 | **Git** | Changes, staging, commits, branches, pull and push, history and comparison. Needs Git for Windows. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> |
 | **HTTP Client** | Sends requests to an API from a panel or from `.http` files. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> sends the request at the cursor. |
 | **Markdown Preview** | Shows a `.md` file as it will look while you type. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> |
+
+## Extensions only for LTS
+
+The Extensions window of .code 18 LTS also has extensions that the regular .code 18 does not offer. Select the filter **Only for LTS** to see them. Other new extensions of the regular .code 18 do not appear in LTS.
+
+| Extension | What it adds |
+|---|---|
+| **Dependency Security** | Finds known vulnerabilities in the packages of a project (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), shows the version that fixes them and writes an SBOM in CycloneDX. |
+| **Support Dates** | Shows until when the languages, runtimes, frameworks and container images of a project get security fixes, and which version to move to. |
+| **Secret Scan** | Finds passwords, private keys and access tokens in the files of a project before they reach a repository. Works without the internet and looks again at every file you save. |
 
 ## Making your own
 
@@ -51,4 +61,4 @@ dotcode extension new me.my-extension
 dotcode extension pack my-extension
 ```
 
-Install the `.code18ext` file with **Install from file**. The format, the API and how to add an extension to the list are described in `extensions/README.md` of the [.code 18 repository](https://github.com/sustawsenttechnologies/.code/tree/main/extensions).
+Install the `.code18ext` file with **Install from file**. The format, the API and how to add an extension to the list are described in `extensions/README.md` of the [.code 18 repository](https://github.com/sustawsenttechnologies/.code/tree/lts/extensions).

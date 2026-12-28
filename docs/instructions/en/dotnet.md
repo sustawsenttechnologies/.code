@@ -1,6 +1,6 @@
 # .NET SDK
 
-The .NET SDK builds C#, F# and Visual Basic projects: console apps, Windows Forms apps and WPF apps. .code 18 runs `dotnet publish` and packs the published application into a container.
+The .NET SDK builds C#, F# and Visual Basic projects: console apps, Windows Forms apps and WPF apps. .code 18 LTS runs `dotnet publish` and packs the published application into a container.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ The .NET SDK builds C#, F# and Visual Basic projects: console apps, Windows Form
 
 ## Install
 
-Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **.NET SDK**. .code 18 installs the current long-term support release (about 290 MB to download, 850 MB on disk). It does not change the system-wide .NET installation.
+Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **.NET SDK**. .code 18 LTS installs the current long-term support release (about 290 MB to download, 850 MB on disk). It does not change the system-wide .NET installation.
 
 A .NET SDK that is already installed in `C:\Program Files\dotnet`, for example with Visual Studio, is detected and used.
 
@@ -29,7 +29,7 @@ You can also open any existing folder that contains a `.csproj`, `.fsproj` or `.
 
 ## Build and run
 
-Press <kbd>F5</kbd>. .code 18 runs:
+Press <kbd>F5</kbd>. .code 18 LTS runs:
 
 ```
 dotnet publish <project> -c Release --self-contained false -p:UseAppHost=true -p:RollForward=LatestMajor
@@ -44,7 +44,7 @@ Packages listed in the project file (`<PackageReference>`) are restored from NuG
 
 > **Note** Class libraries (`<OutputType>Library</OutputType>`) cannot be packed on their own. Reference the library from an application project and build the application.
 
-If the folder contains more than one project file, .code 18 builds the first one in alphabetical order. Solution files (`.sln`) are not used.
+If the folder contains more than one project file, .code 18 LTS builds the first one in alphabetical order. Solution files (`.sln`) are not used.
 
 ## Run on other computers
 
@@ -56,7 +56,7 @@ The container is framework-dependent: it needs the **.NET Desktop Runtime** on t
 The project targets a newer .NET version than the installed SDK. Install the newer SDK, or change `<TargetFramework>` in the project file to a version you have, for example `net8.0-windows`.
 
 **The Windows Forms designer is missing.**
-.code 18 edits forms as code. Create and arrange controls in the form's constructor, as the template does.
+.code 18 LTS edits forms as code. Create and arrange controls in the form's constructor, as the template does.
 
 **A WPF or Windows Forms app does not start and nothing is shown.**
 Look at the Output window. An exception thrown before the first window opens is printed there, and the Error List links to the line when the stack trace has one.

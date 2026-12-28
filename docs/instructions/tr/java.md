@@ -1,6 +1,6 @@
 # Java
 
-Java, Java Sanal Makinesi için bayt koduna derlenen nesne yönelimli bir dildir. .code 18, Eclipse Adoptium projesinin OpenJDK derlemesi olan Eclipse Temurin'i yükler.
+Java, Java Sanal Makinesi için bayt koduna derlenen nesne yönelimli bir dildir. .code 18 LTS, Eclipse Adoptium projesinin OpenJDK derlemesi olan Eclipse Temurin'i yükler.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Java, Java Sanal Makinesi için bayt koduna derlenen nesne yönelimli bir dildir
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Java (Eclipse Temurin JDK)** öğesini seçin. .code 18, Windows x64 için en son uzun süreli destek sürümünün JDK'sını adoptium.net'ten (yaklaşık 200 MB) indirir ve yukarıdaki klasöre çıkarır. Sistemin geri kalanı için `JAVA_HOME` ayarlanmaz.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Java (Eclipse Temurin JDK)** öğesini seçin. .code 18 LTS, Windows x64 için en son uzun süreli destek sürümünün JDK'sını adoptium.net'ten (yaklaşık 200 MB) indirir ve yukarıdaki klasöre çıkarır. Sistemin geri kalanı için `JAVA_HOME` ayarlanmaz.
 
 `PATH` üzerindeki veya `JAVA_HOME` içindeki bir JDK algılanır ve kullanılır.
 
@@ -22,7 +22,7 @@ Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçla
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. .code 18:
+<kbd>F5</kbd> tuşuna basın. .code 18 LTS:
 
 1. Proje klasöründeki her `.java` dosyasını `javac -encoding UTF-8` ile derler.
 2. `main` yöntemi olan sınıfı bulur. Birden fazla sınıfta varsa açık dosya kullanılır.

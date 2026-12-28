@@ -9,9 +9,9 @@ Electron, HTML, CSS ve JavaScript ile masaüstü uygulamaları oluşturur. Her u
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Electron** öğesini seçin. .code 18, Windows x64 için en son kararlı Electron'u GitHub'dan (yaklaşık 115 MB) indirir. Bir projeyi derlemek için `npm` amacıyla [Node.js](code18:topic/node) da gerekir; onu da birlikte seçin.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Electron** öğesini seçin. .code 18 LTS, Windows x64 için en son kararlı Electron'u GitHub'dan (yaklaşık 115 MB) indirir. Bir projeyi derlemek için `npm` amacıyla [Node.js](code18:topic/node) da gerekir; onu da birlikte seçin.
 
-Projeler kendi Electron kopyalarını indirmez. Derlemeler sırasında .code 18 `ELECTRON_SKIP_BINARY_DOWNLOAD=1` ayarlar ve programlar burada yüklü Electron ile çalışır.
+Projeler kendi Electron kopyalarını indirmez. Derlemeler sırasında .code 18 LTS `ELECTRON_SKIP_BINARY_DOWNLOAD=1` ayarlar ve programlar burada yüklü Electron ile çalışır.
 
 ## Proje oluşturma
 
@@ -28,7 +28,7 @@ Pencere Electron varsayılanlarını korur: bağlam yalıtımı açık, Node.js 
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. `package.json` dosyası `dependencies` veya `devDependencies` altında `electron` listeliyorsa klasör Electron projesi olarak derlenir. .code 18:
+<kbd>F5</kbd> tuşuna basın. `package.json` dosyası `dependencies` veya `devDependencies` altında `electron` listeliyorsa klasör Electron projesi olarak derlenir. .code 18 LTS:
 
 1. `package.json` bir `build` betiği içeriyorsa `npm run build` çalıştırır.
 2. Her JavaScript dosyasının sözdizimini `node --check` ile denetler.

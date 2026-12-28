@@ -1,6 +1,6 @@
 # Zig
 
-Zig est un langage système polyvalent et une chaîne d'outils. Son compilateur compile le code Zig et peut aussi compiler du C et du C++ pour n'importe quelle cible ; .code 18 l'utilise donc comme troisième choix pour les projets C et C++.
+Zig est un langage système polyvalent et une chaîne d'outils. Son compilateur compile le code Zig et peut aussi compiler du C et du C++ pour n'importe quelle cible ; .code 18 LTS l'utilise donc comme troisième choix pour les projets C et C++.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Zig est un langage système polyvalent et une chaîne d'outils. Son compilateur 
 
 ## Installer
 
-Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Zig**. .code 18 télécharge la dernière version stable pour Windows x64 depuis ziglang.org (environ 95 Mo) et l'extrait dans le dossier indiqué ci-dessus.
+Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Zig**. .code 18 LTS télécharge la dernière version stable pour Windows x64 depuis ziglang.org (environ 95 Mo) et l'extrait dans le dossier indiqué ci-dessus.
 
 ## Créer un projet
 
@@ -21,13 +21,13 @@ Zig n'a pas encore atteint la version 1.0 et la bibliothèque standard change d'
 
 Appuyez sur <kbd>F5</kbd>.
 
-* **Sans `build.zig`**, .code 18 compile `main.zig` (ou `src\main.zig`, ou le fichier ouvert) :
+* **Sans `build.zig`**, .code 18 LTS compile `main.zig` (ou `src\main.zig`, ou le fichier ouvert) :
 
   ```
   zig build-exe main.zig -O ReleaseSmall -femit-bin=<name>.exe
   ```
 
-* **Avec `build.zig`**, .code 18 exécute `zig build -Doptimize=ReleaseSmall` et empaquette l'exécutable installé par le script de compilation. Le script doit appeler `b.installArtifact(exe)`.
+* **Avec `build.zig`**, .code 18 LTS exécute `zig build -Doptimize=ReleaseSmall` et empaquette l'exécutable installé par le script de compilation. Le script doit appeler `b.installArtifact(exe)`.
 
 La configuration Debug utilise `-O Debug`, qui conserve les vérifications de sécurité et les informations de débogage.
 

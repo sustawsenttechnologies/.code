@@ -1,6 +1,6 @@
 # Rust
 
-Rust is a systems programming language that compiles to fast native code without a garbage collector. .code 18 installs the stable toolchain with rustup and builds projects with Cargo.
+Rust is a systems programming language that compiles to fast native code without a garbage collector. .code 18 LTS installs the stable toolchain with rustup and builds projects with Cargo.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Rust is a systems programming language that compiles to fast native code without
 
 ## Install
 
-Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Rust**. .code 18 runs the official `rustup-init.exe` and installs the stable toolchain into the folder above (about 260 MB to download). It does not change your `PATH` or your user profile.
+Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Rust**. .code 18 LTS runs the official `rustup-init.exe` and installs the stable toolchain into the folder above (about 260 MB to download). It does not change your `PATH` or your user profile.
 
 * When [MSVC Build Tools](code18:topic/msvc) are installed, Rust uses the `x86_64-pc-windows-msvc` toolchain and the Microsoft linker.
 * Otherwise it uses the self-contained `x86_64-pc-windows-gnu` toolchain, which needs nothing else.
@@ -37,7 +37,7 @@ Cargo downloads them from crates.io the next time you build.
 
 ## Build and run
 
-Press <kbd>F5</kbd>. .code 18 runs:
+Press <kbd>F5</kbd>. .code 18 LTS runs:
 
 ```
 cargo build --release --message-format=short
@@ -57,7 +57,7 @@ To build a program without a console window, for example with a GUI crate, add t
 #![windows_subsystem = "windows"]
 ```
 
-.code 18 detects it and runs the program as a window application.
+.code 18 LTS detects it and runs the program as a window application.
 
 ## Run on other computers
 

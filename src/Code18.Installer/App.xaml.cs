@@ -9,7 +9,7 @@ using Code18.Toolchains;
 namespace Code18.Installer;
 
 /// <summary>
-/// Code18Setup.exe — see <see cref="InstallOptions"/> for the command line.
+/// Code18LTSSetup.exe — see <see cref="InstallOptions"/> for the command line.
 /// Exit codes: 0 success, 1 failure, 1602 cancelled by the user (UAC declined).
 /// </summary>
 public partial class App : Application
@@ -63,7 +63,7 @@ public partial class App : Application
 
     public static void Log(string line)
     {
-        try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "code18-setup.log"), $"{DateTime.Now:s} {line}{Environment.NewLine}"); }
+        try { File.AppendAllText(Path.Combine(Path.GetTempPath(), Edition.Id + "-setup.log"), $"{DateTime.Now:s} {line}{Environment.NewLine}"); }
         catch (IOException) { }
     }
 
@@ -87,11 +87,11 @@ public partial class App : Application
         }
     }
 
-    /// <summary>/quiet: no UI. Errors go to %TEMP%\code18-setup.log.</summary>
+    /// <summary>/quiet: no UI. Errors go to %TEMP%\code18-lts-setup.log.</summary>
     private static int RunQuiet(InstallOptions options)
     {
-        string log = Path.Combine(Path.GetTempPath(), "code18-setup.log");
-        var lines = new List<string> { $"{DateTime.Now:s} Code18Setup {string.Join(' ', Environment.GetCommandLineArgs().Skip(1))}" };
+        string log = Path.Combine(Path.GetTempPath(), Edition.Id + "-setup.log");
+        var lines = new List<string> { $"{DateTime.Now:s} Code18LTSSetup {string.Join(' ', Environment.GetCommandLineArgs().Skip(1))}" };
         var progress = new Progress<InstallProgress>(_ => { });
         try
         {

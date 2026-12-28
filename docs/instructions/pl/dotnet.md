@@ -1,6 +1,6 @@
 # .NET SDK
 
-.NET SDK kompiluje projekty w językach C#, F# i Visual Basic: aplikacje konsolowe, Windows Forms i WPF. .code 18 uruchamia `dotnet publish` i pakuje opublikowaną aplikację do kontenera.
+.NET SDK kompiluje projekty w językach C#, F# i Visual Basic: aplikacje konsolowe, Windows Forms i WPF. .code 18 LTS uruchamia `dotnet publish` i pakuje opublikowaną aplikację do kontenera.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **.NET SDK**. .code 18 instaluje bieżące wydanie z długoterminowym wsparciem (LTS): około 290 MB do pobrania i 850 MB na dysku. Systemowa instalacja .NET pozostaje bez zmian.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **.NET SDK**. .code 18 LTS instaluje bieżące wydanie z długoterminowym wsparciem (LTS): około 290 MB do pobrania i 850 MB na dysku. Systemowa instalacja .NET pozostaje bez zmian.
 
 .NET SDK zainstalowany wcześniej w `C:\Program Files\dotnet`, na przykład razem z Visual Studio, jest wykrywany i używany.
 
@@ -29,7 +29,7 @@ Możesz też otworzyć dowolny istniejący folder z plikiem `.csproj`, `.fsproj`
 
 ## Kompilacja i uruchamianie
 
-Naciśnij <kbd>F5</kbd>. .code 18 uruchamia:
+Naciśnij <kbd>F5</kbd>. .code 18 LTS uruchamia:
 
 ```
 dotnet publish <projekt> -c Release --self-contained false -p:UseAppHost=true -p:RollForward=LatestMajor
@@ -44,7 +44,7 @@ Pakiety wymienione w pliku projektu (`<PackageReference>`) są pobierane z NuGet
 
 > **Uwaga** Biblioteki klas (`<OutputType>Library</OutputType>`) nie mogą być pakowane samodzielnie. Dodaj odwołanie do biblioteki w projekcie aplikacji i skompiluj aplikację.
 
-Jeśli folder zawiera kilka plików projektu, .code 18 kompiluje pierwszy w kolejności alfabetycznej. Pliki rozwiązań (`.sln`) nie są używane.
+Jeśli folder zawiera kilka plików projektu, .code 18 LTS kompiluje pierwszy w kolejności alfabetycznej. Pliki rozwiązań (`.sln`) nie są używane.
 
 ## Uruchamianie na innych komputerach
 
@@ -56,7 +56,7 @@ Kontener jest zależny od platformy: na komputerze, który go uruchamia, musi by
 Projekt jest przeznaczony dla nowszej wersji .NET niż zainstalowany SDK. Zainstaluj nowszy SDK albo zmień `<TargetFramework>` w pliku projektu na posiadaną wersję, na przykład `net8.0-windows`.
 
 **Brak projektanta Windows Forms.**
-.code 18 edytuje formularze jako kod. Twórz i rozmieszczaj kontrolki w konstruktorze formularza, tak jak w szablonie.
+.code 18 LTS edytuje formularze jako kod. Twórz i rozmieszczaj kontrolki w konstruktorze formularza, tak jak w szablonie.
 
 **Aplikacja WPF lub Windows Forms nie startuje i nic się nie pojawia.**
 Sprawdź okno Dane wyjściowe. Wyjątek zgłoszony przed otwarciem pierwszego okna jest tam wypisywany, a lista błędów prowadzi do wiersza, jeśli stos wywołań go zawiera.

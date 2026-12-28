@@ -9,9 +9,9 @@ Swift, Apple'ın swift.org'da açık kaynak olarak geliştirilen genel amaçlı 
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Swift** öğesini seçin. .code 18 en son sürümü swift.org'dan (yaklaşık 2 GB) indirir ve yükleyicisini kullanıcı hesabınız için `%LocalAppData%\Programs\Swift` konumuna çalıştırır. Yüklendikten sonra Swift yaklaşık 5 GB yer kaplar.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Swift** öğesini seçin. .code 18 LTS en son sürümü swift.org'dan (yaklaşık 2 GB) indirir ve yükleyicisini kullanıcı hesabınız için `%LocalAppData%\Programs\Swift` konumuna çalıştırır. Yüklendikten sonra Swift yaklaşık 5 GB yer kaplar.
 
-Swift, programları Microsoft bağlayıcısıyla bağlar; bu nedenle **MSVC Build Tools** ve Windows SDK gerekir. Bunlar eksikse .code 18 önce onları yükler.
+Swift, programları Microsoft bağlayıcısıyla bağlar; bu nedenle **MSVC Build Tools** ve Windows SDK gerekir. Bunlar eksikse .code 18 LTS önce onları yükler.
 
 Önceden yüklenmiş bir Swift (swift.org, winget veya Swift yükleyicisinden) algılanır ve kullanılır.
 
@@ -32,7 +32,7 @@ Paketleri `Package.swift` içindeki `dependencies` altına ekleyin. Swift Packag
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. .code 18:
+<kbd>F5</kbd> tuşuna basın. .code 18 LTS:
 
 1. Klasörde `Package.swift` varsa `swift build` çalıştırır ve orada belirtilen yürütülebilir ürünü kullanır.
 2. Aksi halde klasördeki tüm `.swift` dosyalarını `swiftc` ile tek bir programa derler. Program `main.swift` dosyasında veya `@main` ile işaretlenmiş türde başlar.

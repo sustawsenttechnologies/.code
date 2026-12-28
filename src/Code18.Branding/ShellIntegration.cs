@@ -1,4 +1,5 @@
 using System.IO;
+using Code18.Toolchains;
 using Microsoft.Win32;
 
 namespace Code18.Branding;
@@ -14,35 +15,36 @@ public static class ShellIntegration
     /// <summary>One file type for every developer file: shown in "Open with", never set as the default.</summary>
     public const string ProgId = "Code18.DevFile";
     private const string Verb = "Code18.Open";
-    private const string StateKey = @"Software\code18\Shell";
+    private const string StateKey = Edition.RegistryPath + @"\Shell";
+    private const string AppTypes = @"Applications\" + Edition.IdeFile + @"\SupportedTypes";
     private static readonly string[] FolderKeys = [@"Directory\shell\", @"Directory\Background\shell\"];
 
     /// <summary>"Open in .code 18" in every language of <see cref="LanguageCatalog"/>, the planned ones included.</summary>
     private static readonly Dictionary<string, string> OpenIn = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["en"] = "Open in .code 18",
-        ["pl"] = "Otwórz w .code 18",
-        ["de"] = "In .code 18 öffnen",
-        ["fr"] = "Ouvrir dans .code 18",
-        ["it"] = "Apri in .code 18",
-        ["es"] = "Abrir en .code 18",
-        ["pt"] = "Abrir no .code 18",
-        ["nl"] = "Openen in .code 18",
-        ["sv"] = "Öppna i .code 18",
-        ["nb"] = "Åpne i .code 18",
-        ["da"] = "Åbn i .code 18",
-        ["fi"] = "Avaa sovelluksessa .code 18",
-        ["cs"] = "Otevřít v .code 18",
-        ["sk"] = "Otvoriť v .code 18",
-        ["hu"] = "Megnyitás ezzel: .code 18",
-        ["ro"] = "Deschide în .code 18",
-        ["lt"] = "Atidaryti su .code 18",
-        ["ru"] = "Открыть в .code 18",
-        ["uk"] = "Відкрити в .code 18",
-        ["tr"] = ".code 18 ile aç",
-        ["ja"] = ".code 18 で開く",
-        ["zh"] = "在 .code 18 中打开",
-        ["ko"] = ".code 18에서 열기",
+        ["en"] = "Open in .code 18 LTS",
+        ["pl"] = "Otwórz w .code 18 LTS",
+        ["de"] = "In .code 18 LTS öffnen",
+        ["fr"] = "Ouvrir dans .code 18 LTS",
+        ["it"] = "Apri in .code 18 LTS",
+        ["es"] = "Abrir en .code 18 LTS",
+        ["pt"] = "Abrir no .code 18 LTS",
+        ["nl"] = "Openen in .code 18 LTS",
+        ["sv"] = "Öppna i .code 18 LTS",
+        ["nb"] = "Åpne i .code 18 LTS",
+        ["da"] = "Åbn i .code 18 LTS",
+        ["fi"] = "Avaa sovelluksessa .code 18 LTS",
+        ["cs"] = "Otevřít v .code 18 LTS",
+        ["sk"] = "Otvoriť v .code 18 LTS",
+        ["hu"] = "Megnyitás ezzel: .code 18 LTS",
+        ["ro"] = "Deschide în .code 18 LTS",
+        ["lt"] = "Atidaryti su .code 18 LTS",
+        ["ru"] = "Открыть в .code 18 LTS",
+        ["uk"] = "Відкрити в .code 18 LTS",
+        ["tr"] = ".code 18 LTS ile aç",
+        ["ja"] = ".code 18 LTS で開く",
+        ["zh"] = "在 .code 18 LTS 中打开",
+        ["ko"] = ".code 18 LTS에서 열기",
     };
 
     /// <summary>The command text in a language (regional variants use their language, unknown ones English).</summary>
@@ -98,7 +100,7 @@ public static class ShellIntegration
             p.SetValue("", typeName);
             p.SetValue("FriendlyTypeName", typeName);
             using (var di = p.CreateSubKey("DefaultIcon")) di.SetValue("", $"\"{icon}\",0");
-            using (var app = p.CreateSubKey("Application")) app.SetValue("ApplicationName", ".code 18");
+            using (var app = p.CreateSubKey("Application")) app.SetValue("ApplicationName", Edition.Product);
             using var cmd = p.CreateSubKey(@"shell\open\command");
             cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
         }
@@ -114,7 +116,7 @@ public static class ShellIntegration
         }
         using (var filter = e.CreateSubKey("PersistentHandler")) filter.SetValue("", PlainTextFilter);
         using (var preview = e.CreateSubKey(TextExtras[2])) preview.SetValue("", PlainTextPreview);
-        using (var types = classes.CreateSubKey(@"Applications\Code18.IDE.exe\SupportedTypes")) types.SetValue(TextExtension, "");
+        using (var types = classes.CreateSubKey(AppTypes)) types.SetValue(TextExtension, "");
     }
 
     private static string TypeNameWithExtension(string description) => $"{description} ({TextExtension})";
@@ -145,7 +147,7 @@ public static class ShellIntegration
                && Exists($@"{ext}\OpenWithProgids") && OpenWithHas(classes, ext, TextProgId)
                && Has($@"{TextProgId}\shell\open\command", "", v => v.Contains(ideExe, StringComparison.OrdinalIgnoreCase))
                && Has($@"{TextProgId}\DefaultIcon", "", v => v.Contains(TextIconPath(ideExe), StringComparison.OrdinalIgnoreCase))
-               && Has(@"Applications\Code18.IDE.exe\SupportedTypes", ext, _ => true);
+               && Has(AppTypes, ext, _ => true);
     }
 
     private static bool OpenWithHas(RegistryKey classes, string ext, string progId)
@@ -161,7 +163,7 @@ public static class ShellIntegration
     public static void UnregisterTextType(RegistryKey classes)
     {
         classes.DeleteSubKeyTree(TextProgId, false);
-        using (var types = classes.OpenSubKey(@"Applications\Code18.IDE.exe\SupportedTypes", writable: true)) types?.DeleteValue(TextExtension, false);
+        using (var types = classes.OpenSubKey(AppTypes, writable: true)) types?.DeleteValue(TextExtension, false);
         bool ours;
         using (var e = classes.OpenSubKey(TextExtension, writable: true))
         {
@@ -185,7 +187,7 @@ public static class ShellIntegration
             p.SetValue("", description);
             p.SetValue("FriendlyTypeName", description);
             using (var icon = p.CreateSubKey("DefaultIcon")) icon.SetValue("", $"\"{ideExe}\",0");
-            using (var app = p.CreateSubKey("Application")) app.SetValue("ApplicationName", ".code 18");
+            using (var app = p.CreateSubKey("Application")) app.SetValue("ApplicationName", Edition.Product);
             using var cmd = p.CreateSubKey(@"shell\open\command");
             cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
         }
@@ -194,7 +196,7 @@ public static class ShellIntegration
             using var owp = classes.CreateSubKey(t.Ext + @"\OpenWithProgids");
             owp.SetValue(ProgId, Array.Empty<byte>(), RegistryValueKind.None);
         }
-        using (var app = classes.CreateSubKey(@"Applications\Code18.IDE.exe\SupportedTypes"))
+        using (var app = classes.CreateSubKey(AppTypes))
             foreach (string ext in VerbExtensions()) app.SetValue(ext, "");
         WriteVerbs(classes, ideExe, OpenInText(language));
         SaveLanguage(root, language);
@@ -278,7 +280,7 @@ public static class ShellIntegration
     {
         foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
         {
-            using var key = root.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe");
+            using var key = root.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\" + Edition.IdeFile);
             if (key?.GetValue("") is string path &&
                 string.Equals(Path.GetFullPath(path.Trim('"')), Path.GetFullPath(ideExe), StringComparison.OrdinalIgnoreCase)) return true;
         }

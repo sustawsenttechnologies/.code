@@ -185,7 +185,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         {
             var answer = GlassMessageBox.Show(this,
                 Loc.T("ide.save.promptMany") + "\n\n" + string.Join("\n", dirty.Select(d => d.DisplayName)),
-                ".code 18", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                Edition.Product, MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
             if (answer == MessageBoxResult.Cancel) { e.Cancel = true; return; }
             if (answer == MessageBoxResult.Yes)
             {
@@ -405,7 +405,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         try { file = TextFile.Read(path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            GlassMessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
+            GlassMessageBox.Show(this, ex.Message, Edition.Product, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
         var doc = NewDocument(path, file.Text);
@@ -465,7 +465,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
                 {
                     if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
                     InspectorPane.IsActive = true;
-                    GlassMessageBox.Show(this, Loc.T("ide.container.noSource", Path.GetFileName(path)), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
+                    GlassMessageBox.Show(this, Loc.T("ide.container.noSource", Path.GetFileName(path)), Edition.Product, MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
                 File.WriteAllText(Path.Combine(target, OriginFile), origin);
@@ -475,7 +475,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         }
         catch (Exception ex) when (ex is ContainerFormatException or IOException or UnauthorizedAccessException)
         {
-            GlassMessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
+            GlassMessageBox.Show(this, ex.Message, Edition.Product, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
         _settings.Remember(_settings.RecentFiles, path);
@@ -562,7 +562,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         root.IsExpanded = true;
         _settings.Remember(_settings.RecentFolders, _projectRoot);
         RefreshRecentMenu();
-        TitleText.Text = $"{Path.GetFileName(_projectRoot)} - .code 18";
+        TitleText.Text = $"{Path.GetFileName(_projectRoot)} - {Edition.Product}";
         ExplorerPane.Show();
         ExplorerPane.IsSelected = true;
         _ = UpdateProjectStatusAsync();
@@ -618,7 +618,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                GlassMessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
+                GlassMessageBox.Show(this, ex.Message, Edition.Product, MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
             SetStatus(Loc.T("ide.status.saved", Path.GetFileName(path)), StatusKind.Ready);
@@ -640,7 +640,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            GlassMessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
+            GlassMessageBox.Show(this, ex.Message, Edition.Product, MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
         bool renamed = doc.FilePath != path;
@@ -682,7 +682,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
     {
         var doc = _docs.FirstOrDefault(d => d.Layout == e.Document);
         if (doc is null || !doc.IsDirty || _closingConfirmed.Remove(e.Document)) return;
-        var answer = GlassMessageBox.Show(this, Loc.T("ide.save.promptOne", doc.DisplayName), ".code 18",
+        var answer = GlassMessageBox.Show(this, Loc.T("ide.save.promptOne", doc.DisplayName), Edition.Product,
             MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         if (answer == MessageBoxResult.No) return;
         e.Cancel = true;
@@ -815,7 +815,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         }
         Resources.MergedDictionaries[0] = new ResourceDictionary
         {
-            Source = new Uri($"/Code18.IDE;component/Themes/{(dark ? "IdeDark" : "IdeLight")}.xaml", UriKind.Relative),
+            Source = new Uri($"/Code18LTS.IDE;component/Themes/{(dark ? "IdeDark" : "IdeLight")}.xaml", UriKind.Relative),
         };
         _settings.DockTheme = name;
         foreach (MenuItem item in DockThemeMenu.Items) item.IsChecked = (string)item.Tag == name;
@@ -1007,7 +1007,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
     }
 
     private void ShowSetupMissing() =>
-        GlassMessageBox.Show(this, Loc.T("ide.setup.missing"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Information);
+        GlassMessageBox.Show(this, Loc.T("ide.setup.missing"), Edition.Product, MessageBoxButton.OK, MessageBoxImage.Information);
 
     private void LanguagesAndTools_Click(object sender, RoutedEventArgs e) => OpenLanguagesAndTools(null);
 
@@ -1034,7 +1034,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
     private void OfferInstall(string toolchainId)
     {
         string name = ToolchainCatalog.Get(toolchainId)?.Name ?? toolchainId;
-        var answer = GlassMessageBox.Show(this, Loc.T("ide.install.prompt", name), ".code 18", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        var answer = GlassMessageBox.Show(this, Loc.T("ide.install.prompt", name), Edition.Product, MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer == MessageBoxResult.Yes) OpenLanguagesAndTools([toolchainId]);
     }
 
@@ -1381,8 +1381,8 @@ public partial class MainWindow : Window, HistoryWindow.IHost
 
     private void OpenDataFolder_Click(object sender, RoutedEventArgs e)
     {
-        Directory.CreateDirectory(RuntimePaths.DataDirectory);
-        Shell(RuntimePaths.DataDirectory);
+        Directory.CreateDirectory(Edition.LocalData);
+        Shell(Edition.LocalData);
     }
 
     private void OpenLegal_Click(object sender, RoutedEventArgs e)

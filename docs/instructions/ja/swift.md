@@ -9,9 +9,9 @@ Swift は Apple の汎用言語で、swift.org でオープン ソースとし�
 
 ## インストール
 
-このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **Swift** を選びます。.code 18 は swift.org から最新リリース (約 2 GB) をダウンロードし、そのインストーラーをユーザー アカウント用に `%LocalAppData%\Programs\Swift` へ実行します。インストール後、Swift は約 5 GB を使います。
+このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **Swift** を選びます。.code 18 LTS は swift.org から最新リリース (約 2 GB) をダウンロードし、そのインストーラーをユーザー アカウント用に `%LocalAppData%\Programs\Swift` へ実行します。インストール後、Swift は約 5 GB を使います。
 
-Swift は Microsoft リンカーでプログラムをリンクするため、**MSVC Build Tools** と Windows SDK が必要です。これらがない場合、.code 18 は先にインストールします。
+Swift は Microsoft リンカーでプログラムをリンクするため、**MSVC Build Tools** と Windows SDK が必要です。これらがない場合、.code 18 LTS は先にインストールします。
 
 既にインストールされている Swift (swift.org、winget、Swift インストーラーからのもの) は検出され、そのまま使われます。
 
@@ -32,7 +32,7 @@ Sources\<名前>\main.swift
 
 ## ビルドと実行
 
-<kbd>F5</kbd> キーを押します。.code 18 は次のように動作します。
+<kbd>F5</kbd> キーを押します。.code 18 LTS は次のように動作します。
 
 1. フォルダーに `Package.swift` がある場合は `swift build` を実行し、そこで指定された実行可能プロダクトを使います。
 2. それ以外の場合は、フォルダー内のすべての `.swift` ファイルを `swiftc` で 1 つのプログラムにコンパイルします。プログラムは `main.swift`、または `@main` が付いた型から始まります。

@@ -1,6 +1,6 @@
 # Node.js
 
-Node.js는 브라우저 밖에서 JavaScript를 실행합니다. .code 18은 이를 사용해 JavaScript 프로그램을 검사하고 실행하며, `npm`을 실행하고, TypeScript 프로그램의 런타임으로도 사용합니다.
+Node.js는 브라우저 밖에서 JavaScript를 실행합니다. .code 18 LTS은 이를 사용해 JavaScript 프로그램을 검사하고 실행하며, `npm`을 실행하고, TypeScript 프로그램의 런타임으로도 사용합니다.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Node.js는 브라우저 밖에서 JavaScript를 실행합니다. .code 18은 이
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Node.js**를 선택합니다. .code 18은 nodejs.org에서 Windows x64용 현재 LTS 릴리스(약 34MB)를 다운로드하여 위 폴더에 압축을 풉니다. `npm`도 포함됩니다.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Node.js**를 선택합니다. .code 18 LTS은 nodejs.org에서 Windows x64용 현재 LTS 릴리스(약 34MB)를 다운로드하여 위 폴더에 압축을 풉니다. `npm`도 포함됩니다.
 
 `PATH`에 있는 Node.js는 검색되어 그대로 사용됩니다.
 
@@ -27,7 +27,7 @@ index.js
 
 ## 빌드 및 실행
 
-<kbd>F5</kbd> 키를 누릅니다. `package.json`이 있는 폴더에서 .code 18은 다음과 같이 동작합니다.
+<kbd>F5</kbd> 키를 누릅니다. `package.json`이 있는 폴더에서 .code 18 LTS은 다음과 같이 동작합니다.
 
 1. `package.json`에 `build` 스크립트가 있으면 `npm install`과 `npm run build`를 실행합니다.
 2. 모든 `.js`, `.mjs`, `.cjs` 파일의 구문을 `node --check`로 검사합니다.

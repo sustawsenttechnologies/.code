@@ -9,7 +9,7 @@ Dart는 클라이언트 앱에 최적화된 Google의 언어로, Flutter에서�
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Dart SDK**를 선택합니다. .code 18은 Windows x64용 최신 안정 SDK(약 215MB)를 다운로드하여 위 폴더에 압축을 풉니다.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Dart SDK**를 선택합니다. .code 18 LTS은 Windows x64용 최신 안정 SDK(약 215MB)를 다운로드하여 위 폴더에 압축을 풉니다.
 
 `PATH`에 있는 `dart.exe`는 검색되어 그대로 사용됩니다.
 
@@ -27,7 +27,7 @@ pub.dev의 패키지는 `pubspec.yaml`의 `dependencies`에 추가합니다.
 
 ## 빌드 및 실행
 
-<kbd>F5</kbd> 키를 누릅니다. .code 18은 다음과 같이 동작합니다.
+<kbd>F5</kbd> 키를 누릅니다. .code 18 LTS은 다음과 같이 동작합니다.
 
 1. 폴더에 `pubspec.yaml`이 있으면 `dart pub get`을 실행합니다.
 2. 진입 파일을 `dart compile exe`로 네이티브 실행 파일로 컴파일합니다.

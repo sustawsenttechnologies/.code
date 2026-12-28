@@ -1,6 +1,6 @@
 # Java
 
-Java 是一种面向对象的语言，会编译为 Java 虚拟机的字节码。.code 18 安装 Eclipse Temurin，即 Eclipse Adoptium 项目的 OpenJDK 版本。
+Java 是一种面向对象的语言，会编译为 Java 虚拟机的字节码。.code 18 LTS 安装 Eclipse Temurin，即 Eclipse Adoptium 项目的 OpenJDK 版本。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Java 是一种面向对象的语言，会编译为 Java 虚拟机的字节码。
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Java (Eclipse Temurin JDK)**。.code 18 会从 adoptium.net 下载适用于 Windows x64 的最新长期支持版本 JDK（约 200 MB）并解压到上面显示的文件夹中。不会为系统其余部分设置 `JAVA_HOME`。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Java (Eclipse Temurin JDK)**。.code 18 LTS 会从 adoptium.net 下载适用于 Windows x64 的最新长期支持版本 JDK（约 200 MB）并解压到上面显示的文件夹中。不会为系统其余部分设置 `JAVA_HOME`。
 
 `PATH` 或 `JAVA_HOME` 中的 JDK 会被检测到并使用。
 
@@ -22,7 +22,7 @@ Java 是一种面向对象的语言，会编译为 Java 虚拟机的字节码。
 
 ## 生成和运行
 
-按 <kbd>F5</kbd>。.code 18 会：
+按 <kbd>F5</kbd>。.code 18 LTS 会：
 
 1. 使用 `javac -encoding UTF-8` 编译项目文件夹中的每个 `.java` 文件。
 2. 查找带有 `main` 方法的类。如果有多个类包含该方法，则使用当前打开的文件。

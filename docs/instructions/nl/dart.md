@@ -9,7 +9,7 @@ Dart is een taal van Google die is geoptimaliseerd voor clienttoepassingen en oo
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Dart SDK**. .code 18 downloadt de nieuwste stabiele SDK voor Windows x64 (ongeveer 215 MB) en pakt die uit in de map hierboven.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Dart SDK**. .code 18 LTS downloadt de nieuwste stabiele SDK voor Windows x64 (ongeveer 215 MB) en pakt die uit in de map hierboven.
 
 Een `dart.exe` in `PATH` wordt gedetecteerd en gebruikt.
 
@@ -27,7 +27,7 @@ Voeg pakketten van pub.dev toe onder `dependencies` in `pubspec.yaml`.
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. .code 18:
+Druk op <kbd>F5</kbd>. .code 18 LTS:
 
 1. Voert `dart pub get` uit wanneer de map `pubspec.yaml` bevat.
 2. Compileert het startbestand tot een systeemeigen uitvoerbaar bestand met `dart compile exe`.

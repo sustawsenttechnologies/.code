@@ -9,7 +9,7 @@ Bun은 JavaScript 및 TypeScript 런타임, 패키지 관리자, 번들러를 �
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Bun**을 선택합니다. .code 18은 GitHub에서 Windows x64용 최신 릴리스(약 45MB)를 다운로드하고 게시된 SHA-256 체크섬으로 확인합니다.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Bun**을 선택합니다. .code 18 LTS은 GitHub에서 Windows x64용 최신 릴리스(약 45MB)를 다운로드하고 게시된 SHA-256 체크섬으로 확인합니다.
 
 ## 프로젝트 만들기
 
@@ -26,7 +26,7 @@ index.ts
 
 ## 빌드 및 실행
 
-<kbd>F5</kbd> 키를 누릅니다. `bunfig.toml`, `bun.lock`, `bun.lockb` 중 하나가 있는 폴더는 Bun 프로젝트로 빌드됩니다. .code 18은 다음과 같이 동작합니다.
+<kbd>F5</kbd> 키를 누릅니다. `bunfig.toml`, `bun.lock`, `bun.lockb` 중 하나가 있는 폴더는 Bun 프로젝트로 빌드됩니다. .code 18 LTS은 다음과 같이 동작합니다.
 
 1. `bun build <entry> --target=bun`을 실행하여 구문 오류와 가져오기 오류를 보고합니다. 번들은 버려집니다.
 2. 프로젝트 파일을 컨테이너에 복사합니다.

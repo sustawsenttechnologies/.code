@@ -25,12 +25,12 @@ $sb = [System.Text.StringBuilder]::new()
 function Add([string]$text = '') { [void]$sb.AppendLine($text) }
 function Section([string]$title, [string]$meta) { Add $rule; Add $title; Add $meta.TrimEnd(); Add $rule; Add }
 
-Add '.code 18 — THIRD-PARTY SOFTWARE NOTICES AND INFORMATION'
+Add '.code 18 LTS (Long-Term Support) — THIRD-PARTY SOFTWARE NOTICES AND INFORMATION'
 Add
-Add '.code 18 (the IDE, the Redistributable runtime, the installer and .code 18 Build Tools) incorporates the'
+Add '.code 18 LTS (the IDE, the Redistributable runtime and the installer) incorporates the'
 Add 'third-party components listed below. Each component is licensed to you by its authors under the license'
 Add 'reproduced here, not under'
-Add 'the .code 18 license (LICENSE.txt). The original copyright notices are retained as required by those licenses.'
+Add 'the .code 18 LTS license (LICENSE.txt). The original copyright notices are retained as required by those licenses.'
 Add
 Add 'Component                               Version        License            Shipped in'
 Add $thin
@@ -39,7 +39,7 @@ Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'WPF UI (WPF-UI)', $wpfUiVer, 'MIT', 'IDE')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'Monaco Editor', $monacoVer, 'MIT', 'IDE (wwwroot\monaco)')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'xterm.js (+ fit, web-links, unicode11)', $xtermVer, 'MIT', 'IDE (wwwroot\xterm)')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'Microsoft.Web.WebView2 SDK', $wv2Ver, 'BSD-3-Clause (MS)', 'IDE')
-Add ("{0,-40}{1,-15}{2,-19}{3}" -f '.NET runtime (self-contained only)', '8.0', 'MIT', 'IDE, Runtime, Setup, Build Tools')
+Add ("{0,-40}{1,-15}{2,-19}{3}" -f '.NET runtime (self-contained only)', '11.0', 'MIT', 'IDE, Runtime, Setup')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'Devicon (language logos)', '2.16.0', 'MIT', 'IDE, Setup')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'GitHub Linguist (file type list)', 'languages.yml', 'MIT', 'IDE, Setup')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'JetBrains Mono (font, Bold)', '2.305', 'OFL-1.1', 'IDE, Setup')
@@ -49,15 +49,15 @@ Add 'IMPORTANT NOTE ABOUT LICENSE TYPES'
 Add 'AvalonDock is MS-PL, WPF UI, Monaco, xterm.js and .NET are MIT. The WebView2 SDK (the managed wrapper and loader DLLs) is'
 Add 'distributed by Microsoft under its own BSD-3-Clause-style license reproduced below — it is a permissive license'
 Add 'that allows commercial redistribution, but it is NOT one of MIT / Apache-2.0 / MS-PL. The WebView2 *Runtime*'
-Add '(Microsoft Edge engine) is not redistributed by .code 18; it is part of Windows 10/11 or installed by Microsoft.'
+Add '(Microsoft Edge engine) is not redistributed by .code 18 LTS; it is part of Windows 10/11 or installed by Microsoft.'
 Add 'JetBrains Mono is a font under the SIL Open Font License 1.1, which allows it to be bundled with software and'
 Add 'redistributed, also commercially; the font may not be sold by itself.'
 Add
 Add 'NOT BUNDLED: language toolchains. Compilers, SDKs and runtimes (.NET, MSVC Build Tools, Rust, LLVM/Clang,'
 Add 'Go, Zig, Node.js, Electron, TypeScript, Deno, Bun, Python, PHP, Ruby, Eclipse Temurin, Kotlin, Dart) are not'
-Add 'part of the .code 18 distribution. When you select them in Setup, they are downloaded from their publishers'
+Add 'part of the .code 18 LTS distribution. When you select them in Setup, they are downloaded from their publishers'
 Add "official servers and installed under their own licenses, which you accept with the publisher, not with"
-Add '.code 18. Microsoft Visual C++ Build Tools are installed by the Visual Studio Installer under the Visual Studio'
+Add '.code 18 LTS. Microsoft Visual C++ Build Tools are installed by the Visual Studio Installer under the Visual Studio'
 Add 'license terms.'
 Add
 Add 'TRADEMARKS. Language and product logos shown in Setup and the IDE identify the corresponding third-party'
@@ -139,7 +139,7 @@ Add
 
 # ---------------------------------------------------------------- .NET
 Section '.NET Runtime and Windows Desktop (WPF) runtime' @"
-Version 8.0 — https://github.com/dotnet/runtime, https://github.com/dotnet/wpf
+Version 11.0 — https://github.com/dotnet/runtime, https://github.com/dotnet/wpf
 Redistributed only when .code 18 is published self-contained. In that case the runtime's own
 ThirdPartyNotices are also copied next to the binaries as DOTNET-THIRD-PARTY-NOTICES.txt.
 License: MIT

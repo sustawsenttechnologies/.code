@@ -80,12 +80,12 @@ public partial class InstructionsView : UserControl
             new()
             {
                 Id = OverviewId, Name = Loc.T("ide.instr.overview"), Group = Loc.T("ide.instr.group.start"),
-                Logo = Application.Current.TryFindResource("Icon.Logo") as ImageSource, Status = ".code 18",
+                Logo = Application.Current.TryFindResource("Icon.Logo") as ImageSource, Status = Code18.Toolchains.Edition.Product,
             },
             new()
             {
                 Id = ExtensionsId, Name = Loc.T("ide.extensions.title"), Group = Loc.T("ide.instr.group.start"),
-                Logo = Application.Current.TryFindResource("Icon.Settings") as ImageSource, Status = ".code 18",
+                Logo = Application.Current.TryFindResource("Icon.Settings") as ImageSource, Status = Code18.Toolchains.Edition.Product,
             },
         };
         foreach (var def in ToolchainCatalog.All.Where(d => d.ForIde))

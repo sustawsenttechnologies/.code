@@ -1,6 +1,6 @@
 # .code 18 Build Tools
 
-.code 18 Build Tools, .code 18 projelerini düzenleyici olmadan derler ve çalıştırır. İçinde `dotcode` derleyicisi ve yüklü tüm dillerin hazır olduğu iki komut satırı bulunur. Build Tools tüm kullanıcılar için `C:\Program Files\.code 18 Build Tools` klasörüne yüklenir.
+.code 18 Build Tools, .code 18 LTS projelerini düzenleyici olmadan derler ve çalıştırır. İçinde `dotcode` derleyicisi ve yüklü tüm dillerin hazır olduğu iki komut satırı bulunur. Build Tools tüm kullanıcılar için `C:\Program Files\.code 18 Build Tools` klasörüne yüklenir.
 
 | | |
 |---|---|
@@ -43,6 +43,6 @@ Başlat menüsündeki **.code 18 Build Tools** klasöründe iki kısayol vardır
 
 ## Build Tools'u kaldırma
 
-Windows Ayarları'ndaki **Uygulamalar ve özellikler** bölümünden **.code 18 Build Tools**'u kaldırın ya da `dotcode buildtools uninstall` yazın. .code 18'in yüklediği diller kalır.
+Windows Ayarları'ndaki **Uygulamalar ve özellikler** bölümünden **.code 18 Build Tools**'u kaldırın ya da `dotcode buildtools uninstall` yazın. .code 18 LTS'in yüklediği diller kalır.
 
-Başlat menüsünde Build Tools'un bir kısayolu eksikse .code 18 Setup'ta **Onar**'ı çalıştırın.
+Başlat menüsünde Build Tools'un bir kısayolu eksikse .code 18 LTS Setup'ta **Onar**'ı çalıştırın.

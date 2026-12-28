@@ -1,6 +1,6 @@
 # MSVC Build Tools
 
-MSVC 是 Microsoft 的 C 和 C++ 编译器，附带链接器和 Windows SDK。.code 18 用它生成 C 和 C++ 程序，包括 Win32 桌面应用程序。安装 MSVC 后，Rust 也会使用 MSVC 链接器，而 [Swift](code18:topic/swift) 需要它来链接程序。
+MSVC 是 Microsoft 的 C 和 C++ 编译器，附带链接器和 Windows SDK。.code 18 LTS 用它生成 C 和 C++ 程序，包括 Win32 桌面应用程序。安装 MSVC 后，Rust 也会使用 MSVC 链接器，而 [Swift](code18:topic/swift) 需要它来链接程序。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ MSVC 是 Microsoft 的 C 和 C++ 编译器，附带链接器和 Windows SDK。.c
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **MSVC Build Tools**。.code 18 会启动 Visual Studio 安装程序，并安装 **使用 C++ 的桌面开发** 工作负载和推荐组件。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **MSVC Build Tools**。.code 18 LTS 会启动 Visual Studio 安装程序，并安装 **使用 C++ 的桌面开发** 工作负载和推荐组件。
 
 * 下载约 2.6 GB，占用磁盘约 7 GB。
 * Build Tools 会为所有用户安装。Windows 会请求管理员权限。
@@ -29,7 +29,7 @@ MSVC 是 Microsoft 的 C 和 C++ 编译器，附带链接器和 Windows SDK。.c
 
 ## 生成和运行
 
-按 <kbd>F5</kbd>。.code 18 会将项目文件夹及其子文件夹中的所有 `.c` 和 `.cpp` 文件编译为一个程序：
+按 <kbd>F5</kbd>。.code 18 LTS 会将项目文件夹及其子文件夹中的所有 `.c` 和 `.cpp` 文件编译为一个程序：
 
 ```
 cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOLE
@@ -43,7 +43,7 @@ cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOL
 
 `C2065` 等编译器错误和 `LNK2019` 等链接器错误会显示在 **错误列表** 中。
 
-安装了多个 C 和 C++ 编译器时，.code 18 依次使用 MSVC、Clang、Zig。
+安装了多个 C 和 C++ 编译器时，.code 18 LTS 依次使用 MSVC、Clang、Zig。
 
 ## 在其他计算机上运行
 
@@ -58,7 +58,7 @@ cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <sources> /link /SUBSYSTEM:CONSOL
 头文件必须位于项目文件夹或 Windows SDK 中。在 `#include "..."` 中使用相对于源文件的路径。
 
 **程序输出乱码。**
-请将源文件保存为 UTF-8（.code 18 的默认设置），并在输出非 ASCII 文本前调用 `SetConsoleOutputCP(CP_UTF8)`。
+请将源文件保存为 UTF-8（.code 18 LTS 的默认设置），并在输出非 ASCII 文本前调用 `SetConsoleOutputCP(CP_UTF8)`。
 
 ## 了解详细信息
 

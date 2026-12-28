@@ -1,0 +1,43 @@
+{
+  "id": "code18.lts-security",
+  "name": "Dependency Security",
+  "version": "1.0.0",
+  "publisher": ".code 18 Authors",
+  "description": "Finds known vulnerabilities in the packages of a project (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), shows the version that fixes them and writes an SBOM in CycloneDX.",
+  "category": "Security",
+  "tags": [
+    "security",
+    "vulnerabilities",
+    "sbom"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/sustawsenttechnologies/.code/tree/lts",
+  "logo": "logo.png",
+  "icon": "Warning",
+  "minVersion": "18.1.23",
+  "main": "main.js",
+  "permissions": [
+    "edition:lts",
+    "project.read",
+    "network:api.osv.dev"
+  ],
+  "l10n": "l10n",
+  "contributes": {
+    "panel": {
+      "title": "%name%",
+      "place": "bottom"
+    },
+    "commands": [
+      {
+        "id": "check",
+        "title": "%check.full%",
+        "icon": "Find"
+      },
+      {
+        "id": "sbom",
+        "title": "%sbom.full%",
+        "icon": "NewFile"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Zig
 
-Zig es un lenguaje de sistemas de uso general y una cadena de herramientas. Su compilador compila código Zig y también puede compilar C y C++ para cualquier destino, por lo que .code 18 lo usa como tercera opción para proyectos de C y C++.
+Zig es un lenguaje de sistemas de uso general y una cadena de herramientas. Su compilador compila código Zig y también puede compilar C y C++ para cualquier destino, por lo que .code 18 LTS lo usa como tercera opción para proyectos de C y C++.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Zig es un lenguaje de sistemas de uso general y una cadena de herramientas. Su c
 
 ## Instalar
 
-Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Zig**. .code 18 descarga la última versión estable para Windows x64 desde ziglang.org (unos 95 MB) y la extrae en la carpeta indicada arriba.
+Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Zig**. .code 18 LTS descarga la última versión estable para Windows x64 desde ziglang.org (unos 95 MB) y la extrae en la carpeta indicada arriba.
 
 ## Crear un proyecto
 
@@ -21,13 +21,13 @@ Zig todavía no ha llegado a la versión 1.0 y la biblioteca estándar cambia en
 
 Pulse <kbd>F5</kbd>.
 
-* **Sin `build.zig`**, .code 18 compila `main.zig` (o `src\main.zig`, o el archivo que tiene abierto):
+* **Sin `build.zig`**, .code 18 LTS compila `main.zig` (o `src\main.zig`, o el archivo que tiene abierto):
 
   ```
   zig build-exe main.zig -O ReleaseSmall -femit-bin=<name>.exe
   ```
 
-* **Con `build.zig`**, .code 18 ejecuta `zig build -Doptimize=ReleaseSmall` y empaqueta el ejecutable que instala el script de compilación. El script debe llamar a `b.installArtifact(exe)`.
+* **Con `build.zig`**, .code 18 LTS ejecuta `zig build -Doptimize=ReleaseSmall` y empaqueta el ejecutable que instala el script de compilación. El script debe llamar a `b.installArtifact(exe)`.
 
 La configuración Debug usa `-O Debug`, que conserva las comprobaciones de seguridad y la información de depuración.
 

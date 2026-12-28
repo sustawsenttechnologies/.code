@@ -1,6 +1,6 @@
 # Java
 
-Java는 Java 가상 머신용 바이트코드로 컴파일되는 객체 지향 언어입니다. .code 18은 Eclipse Adoptium 프로젝트의 OpenJDK 빌드인 Eclipse Temurin을 설치합니다.
+Java는 Java 가상 머신용 바이트코드로 컴파일되는 객체 지향 언어입니다. .code 18 LTS은 Eclipse Adoptium 프로젝트의 OpenJDK 빌드인 Eclipse Temurin을 설치합니다.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Java는 Java 가상 머신용 바이트코드로 컴파일되는 객체 지향 �
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Java (Eclipse Temurin JDK)**를 선택합니다. .code 18은 adoptium.net에서 Windows x64용 최신 장기 지원 릴리스의 JDK(약 200MB)를 다운로드하여 위 폴더에 압축을 풉니다. 시스템의 나머지 부분에 대한 `JAVA_HOME`은 설정하지 않습니다.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Java (Eclipse Temurin JDK)**를 선택합니다. .code 18 LTS은 adoptium.net에서 Windows x64용 최신 장기 지원 릴리스의 JDK(약 200MB)를 다운로드하여 위 폴더에 압축을 풉니다. 시스템의 나머지 부분에 대한 `JAVA_HOME`은 설정하지 않습니다.
 
 `PATH` 또는 `JAVA_HOME`에 있는 JDK는 검색되어 그대로 사용됩니다.
 
@@ -22,7 +22,7 @@ Java는 Java 가상 머신용 바이트코드로 컴파일되는 객체 지향 �
 
 ## 빌드 및 실행
 
-<kbd>F5</kbd> 키를 누릅니다. .code 18은 다음과 같이 동작합니다.
+<kbd>F5</kbd> 키를 누릅니다. .code 18 LTS은 다음과 같이 동작합니다.
 
 1. 프로젝트 폴더의 모든 `.java` 파일을 `javac -encoding UTF-8`로 컴파일합니다.
 2. `main` 메서드가 있는 클래스를 찾습니다. 여러 클래스에 있으면 열려 있는 파일이 사용됩니다.

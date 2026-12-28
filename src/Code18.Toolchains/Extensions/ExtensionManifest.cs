@@ -102,6 +102,8 @@ public sealed class ExtensionEntry
     public string? Homepage { get; set; }
     /// <summary>PNG: a path next to the list or an https address.</summary>
     public string? Logo { get; set; }
+    /// <summary>"LTS" for an extension that is only for .code 18 LTS (its package has <see cref="ExtensionRules.LtsOnly"/>).</summary>
+    public string? Edition { get; set; }
     /// <summary>Name and description in other languages: { "pl": { "name": ..., "description": ... } }.</summary>
     public Dictionary<string, Dictionary<string, string>>? Texts { get; set; }
     public List<ExtensionRelease> Versions { get; set; } = [];
@@ -142,6 +144,11 @@ public static partial class ExtensionRules
 {
     /// <summary>The first .code 18 with extensions: what a new extension supports unless it uses something newer.</summary>
     public const string FirstVersion = "18.1.22";
+    /// <summary>
+    /// The mark of an extension that is only for .code 18 LTS, among its permissions: the regular .code 18 does not know
+    /// it and refuses to install the extension, also from a file. It is not a right, so it is not listed as one.
+    /// </summary>
+    public const string LtsOnly = "edition:lts";
     public const string PackageExtension = ".code18ext";
     public const string ManifestName = "extension.json";
     public const long MaxPackage = 20L * 1024 * 1024;
@@ -149,7 +156,7 @@ public static partial class ExtensionRules
     public const int MaxFiles = 2000;
     public const int MaxLogo = 512 * 1024;
 
-    public static readonly string[] Categories = ["Source control", "Tools", "Languages", "Themes", "Snippets", "Formatting", "Web", "Documents", "Other"];
+    public static readonly string[] Categories = ["Source control", "Security", "Tools", "Languages", "Themes", "Snippets", "Formatting", "Web", "Documents", "Other"];
 
     public static JsonSerializerOptions Json { get; } = new()
     {
@@ -169,7 +176,7 @@ public static partial class ExtensionRules
     private static partial Regex VersionPattern();
     [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9-]{0,40}$")]
     private static partial Regex NamePattern();
-    [GeneratedRegex(@"^(editor|project\.read|project\.write|clipboard|network:(\*|[a-z0-9.-]+|\*\.[a-z0-9.-]+)|run:[A-Za-z0-9][A-Za-z0-9._+-]{0,40})$")]
+    [GeneratedRegex(@"^(editor|project\.read|project\.write|clipboard|network:(\*|[a-z0-9.-]+|\*\.[a-z0-9.-]+)|edition:lts|run:[A-Za-z0-9][A-Za-z0-9._+-]{0,40})$")]
     private static partial Regex PermissionPattern();
     [GeneratedRegex(@"^(?:(?:Ctrl|Shift|Alt)\+){0,3}(?:[A-Z]|[0-9]|F(?:[1-9]|1[0-2])|Enter)$")]
     private static partial Regex KeyPattern();
@@ -179,7 +186,7 @@ public static partial class ExtensionRules
         { ".exe", ".dll", ".com", ".scr", ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".jse", ".wsf", ".wsh", ".msi", ".lnk", ".hta", ".cpl", ".sys", ".reg" };
 
     /// <summary>This .code 18 is new enough for an extension that names <paramref name="minVersion"/>.</summary>
-    public static bool Supports(string? minVersion) => Parse(minVersion) <= Parse(BuildTools.ProductVersion);
+    public static bool Supports(string? minVersion) => Edition.Parse(minVersion) <= Edition.Parse(BuildTools.ProductVersion);
 
     /// <summary>Reads a list entry by entry: one that a newer .code 18 may understand does not take the others away.</summary>
     public static ExtensionIndex ReadIndex(string text)

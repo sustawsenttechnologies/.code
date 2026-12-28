@@ -9,7 +9,7 @@ Bun to środowisko uruchomieniowe JavaScript i TypeScript, menedżer pakietów i
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Bun**. .code 18 pobiera najnowsze wydanie dla Windows x64 z GitHub (około 45 MB) i sprawdza je z opublikowaną sumą kontrolną SHA-256.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Bun**. .code 18 LTS pobiera najnowsze wydanie dla Windows x64 z GitHub (około 45 MB) i sprawdza je z opublikowaną sumą kontrolną SHA-256.
 
 ## Tworzenie projektu
 
@@ -26,7 +26,7 @@ index.ts
 
 ## Kompilacja i uruchamianie
 
-Naciśnij <kbd>F5</kbd>. Folder z `bunfig.toml`, `bun.lock` lub `bun.lockb` jest kompilowany jako projekt Bun. .code 18:
+Naciśnij <kbd>F5</kbd>. Folder z `bunfig.toml`, `bun.lock` lub `bun.lockb` jest kompilowany jako projekt Bun. .code 18 LTS:
 
 1. Uruchamia `bun build <plik startowy> --target=bun`, aby zgłosić błędy składni i importów. Wynikowy pakiet jest odrzucany.
 2. Kopiuje pliki projektu do kontenera.

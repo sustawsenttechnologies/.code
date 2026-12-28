@@ -1,6 +1,6 @@
-# Getting started with .code 18
+# Getting started with .code 18 LTS
 
-.code 18 builds a project with the language's own compiler and writes normal program files to `bin\<configuration>` (Python runs from its `.py` files). With **.code18** or **.code** selected on the toolbar instead of **Native**, the result is also packed into one file that runs with a double-click on any computer that has the .code 18 Redistributable.
+.code 18 LTS builds a project with the language's own compiler and writes normal program files to `bin\<configuration>` (Python runs from its `.py` files). With **.code18** or **.code** selected on the toolbar instead of **Native**, the result is also packed into one file that runs with a double-click on any computer that has the .code 18 Redistributable.
 
 This page explains how a build works, what the two container formats are for, and where to find the instructions for each language.
 
@@ -17,7 +17,7 @@ The program runs in the **Output** window. Type into the input line at the botto
 
 ## How a build works
 
-When you build, .code 18 looks at the files in the project folder and chooses a builder:
+When you build, .code 18 LTS looks at the files in the project folder and chooses a builder:
 
 | Files in the folder | Builder | Compiler that runs |
 |---|---|---|
@@ -34,14 +34,14 @@ When you build, .code 18 looks at the files in the project folder and chooses a 
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
 | `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
-| `*.py` | Python | .code 18 Python compiler |
+| `*.py` | Python | .code 18 LTS Python compiler |
 | `*.php`, `*.rb` | PHP, Ruby | syntax check with `php -l` or `ruby -wc` |
 
 The compiler's errors and warnings appear in the **Error List**. Double-click an entry to go to the line.
 
 The container is written to `bin\Release` or `bin\Debug` inside the project folder, depending on the configuration selected on the toolbar.
 
-> **Note** If the status bar shows a language you did not expect, open the project folder itself rather than a parent folder. .code 18 builds the folder that contains the project file.
+> **Note** If the status bar shows a language you did not expect, open the project folder itself rather than a parent folder. .code 18 LTS builds the folder that contains the project file.
 
 ## Choose a container format
 
@@ -90,13 +90,13 @@ Each language has its own page in Instructions. Select a language in the list on
 
 To add or remove languages, select **Tools > Languages and Tools**. [Open Languages and Tools](code18:tools)
 
-Tools that .code 18 downloads are stored in:
+Tools that .code 18 LTS downloads are stored in:
 
 ```
 {{toolchains}}
 ```
 
-Tools that were already installed on this computer are detected and used where they are. After you install a tool outside .code 18, select **Tools > Detect Installed Tools Again**.
+Tools that were already installed on this computer are detected and used where they are. After you install a tool outside .code 18 LTS, select **Tools > Detect Installed Tools Again**.
 
 ## Keyboard shortcuts
 

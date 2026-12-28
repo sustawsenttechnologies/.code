@@ -1,6 +1,6 @@
 # Node.js
 
-Node.js esegue JavaScript al di fuori del browser. .code 18 lo usa per controllare ed eseguire programmi JavaScript, per eseguire `npm` e come runtime per i programmi TypeScript.
+Node.js esegue JavaScript al di fuori del browser. .code 18 LTS lo usa per controllare ed eseguire programmi JavaScript, per eseguire `npm` e come runtime per i programmi TypeScript.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Node.js esegue JavaScript al di fuori del browser. .code 18 lo usa per controlla
 
 ## Installazione
 
-Seleziona **Installa** in alto in questa pagina, oppure **Strumenti > Linguaggi e strumenti** e seleziona **Node.js**. .code 18 scarica da nodejs.org la versione LTS corrente per Windows x64 (circa 34 MB) e la estrae nella cartella indicata sopra. `npm` è incluso.
+Seleziona **Installa** in alto in questa pagina, oppure **Strumenti > Linguaggi e strumenti** e seleziona **Node.js**. .code 18 LTS scarica da nodejs.org la versione LTS corrente per Windows x64 (circa 34 MB) e la estrae nella cartella indicata sopra. `npm` è incluso.
 
 Un'installazione di Node.js nel `PATH` viene rilevata e usata.
 
@@ -27,7 +27,7 @@ index.js
 
 ## Compilare ed eseguire
 
-Premi <kbd>F5</kbd>. Per una cartella con `package.json`, .code 18:
+Premi <kbd>F5</kbd>. Per una cartella con `package.json`, .code 18 LTS:
 
 1. Esegue `npm install` e `npm run build` se `package.json` ha uno script `build`.
 2. Controlla la sintassi di ogni file `.js`, `.mjs` e `.cjs` con `node --check`.

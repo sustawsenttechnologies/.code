@@ -9,7 +9,7 @@ Bun réunit un runtime, un gestionnaire de packages et un bundler JavaScript et 
 
 ## Installer
 
-Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Bun**. .code 18 télécharge la dernière version pour Windows x64 depuis GitHub (environ 45 Mo) et la vérifie avec la somme SHA-256 publiée.
+Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Bun**. .code 18 LTS télécharge la dernière version pour Windows x64 depuis GitHub (environ 45 Mo) et la vérifie avec la somme SHA-256 publiée.
 
 ## Créer un projet
 
@@ -26,7 +26,7 @@ index.ts
 
 ## Compiler et exécuter
 
-Appuyez sur <kbd>F5</kbd>. Un dossier avec `bunfig.toml`, `bun.lock` ou `bun.lockb` est compilé comme projet Bun. .code 18 :
+Appuyez sur <kbd>F5</kbd>. Un dossier avec `bunfig.toml`, `bun.lock` ou `bun.lockb` est compilé comme projet Bun. .code 18 LTS :
 
 1. Exécute `bun build <entry> --target=bun` pour signaler les erreurs de syntaxe et d'import. Le bundle produit est ignoré.
 2. Copie les fichiers du projet dans le conteneur.

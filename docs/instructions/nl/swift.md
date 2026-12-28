@@ -9,9 +9,9 @@ Swift is een taal voor algemeen gebruik van Apple, als open source ontwikkeld op
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Swift**. .code 18 downloadt de nieuwste release van swift.org (ongeveer 2 GB) en voert het installatieprogramma uit voor jouw gebruikersaccount, in `%LocalAppData%\Programs\Swift`. Na installatie neemt Swift ongeveer 5 GB in beslag.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Swift**. .code 18 LTS downloadt de nieuwste release van swift.org (ongeveer 2 GB) en voert het installatieprogramma uit voor jouw gebruikersaccount, in `%LocalAppData%\Programs\Swift`. Na installatie neemt Swift ongeveer 5 GB in beslag.
 
-Swift linkt programma's met de Microsoft-linker en heeft daarom de **MSVC Build Tools** en de Windows SDK nodig. Als die ontbreken, installeert .code 18 ze eerst.
+Swift linkt programma's met de Microsoft-linker en heeft daarom de **MSVC Build Tools** en de Windows SDK nodig. Als die ontbreken, installeert .code 18 LTS ze eerst.
 
 Een Swift die al is geïnstalleerd (via swift.org, winget of het Swift-installatieprogramma) wordt gedetecteerd en gebruikt.
 
@@ -32,7 +32,7 @@ Voeg pakketten toe onder `dependencies` in `Package.swift`. Swift Package Manage
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. .code 18:
+Druk op <kbd>F5</kbd>. .code 18 LTS:
 
 1. Voert `swift build` uit wanneer de map `Package.swift` bevat, en gebruikt het uitvoerbare product dat daarin wordt genoemd.
 2. Compileert anders alle `.swift`-bestanden in de map met `swiftc` tot één programma. Het programma begint in `main.swift` of in het type dat met `@main` is gemarkeerd.

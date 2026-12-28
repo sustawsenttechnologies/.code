@@ -1,6 +1,6 @@
 # .code 18 Build Tools
 
-.code 18 Build Tools kompilują i uruchamiają projekty .code 18 bez edytora. Zawierają kompilator `dotcode` i dwa wiersze polecenia, w których są gotowe wszystkie zainstalowane języki. Build Tools instalują się dla wszystkich użytkowników w folderze `C:\Program Files\.code 18 Build Tools`.
+.code 18 Build Tools kompilują i uruchamiają projekty .code 18 LTS bez edytora. Zawierają kompilator `dotcode` i dwa wiersze polecenia, w których są gotowe wszystkie zainstalowane języki. Build Tools instalują się dla wszystkich użytkowników w folderze `C:\Program Files\.code 18 Build Tools`.
 
 | | |
 |---|---|
@@ -43,6 +43,6 @@ Folder **.code 18 Build Tools** w menu Start ma dwa skróty:
 
 ## Usuwanie Build Tools
 
-Usuń **.code 18 Build Tools** w **Aplikacje i funkcje** w Ustawieniach Windows albo wpisz `dotcode buildtools uninstall`. Języki zainstalowane przez .code 18 zostają.
+Usuń **.code 18 Build Tools** w **Aplikacje i funkcje** w Ustawieniach Windows albo wpisz `dotcode buildtools uninstall`. Języki zainstalowane przez .code 18 LTS zostają.
 
-Jeśli w menu Start brakuje skrótu Build Tools, uruchom **Napraw** w .code 18 Setup.
+Jeśli w menu Start brakuje skrótu Build Tools, uruchom **Napraw** w .code 18 LTS Setup.

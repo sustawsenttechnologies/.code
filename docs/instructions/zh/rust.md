@@ -1,6 +1,6 @@
 # Rust
 
-Rust 是一种系统编程语言，无需垃圾回收器即可生成快速的本机代码。.code 18 使用 rustup 安装稳定版工具链，并使用 Cargo 生成项目。
+Rust 是一种系统编程语言，无需垃圾回收器即可生成快速的本机代码。.code 18 LTS 使用 rustup 安装稳定版工具链，并使用 Cargo 生成项目。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Rust 是一种系统编程语言，无需垃圾回收器即可生成快速的本
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Rust**。.code 18 会运行官方的 `rustup-init.exe`，将稳定版工具链安装到上面显示的文件夹中（下载约 260 MB）。`PATH` 和用户配置文件不会被更改。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Rust**。.code 18 LTS 会运行官方的 `rustup-init.exe`，将稳定版工具链安装到上面显示的文件夹中（下载约 260 MB）。`PATH` 和用户配置文件不会被更改。
 
 * 安装了 [MSVC Build Tools](code18:topic/msvc) 时，Rust 使用 `x86_64-pc-windows-msvc` 工具链和 Microsoft 链接器。
 * 否则使用独立的 `x86_64-pc-windows-gnu` 工具链，它不需要其他任何组件。
@@ -37,7 +37,7 @@ Cargo 会在下次生成时从 crates.io 下载它们。
 
 ## 生成和运行
 
-按 <kbd>F5</kbd>。.code 18 会运行：
+按 <kbd>F5</kbd>。.code 18 LTS 会运行：
 
 ```
 cargo build --release --message-format=short
@@ -57,7 +57,7 @@ cargo build --release --message-format=short
 #![windows_subsystem = "windows"]
 ```
 
-.code 18 会检测到这一点，并将程序作为窗口应用程序运行。
+.code 18 LTS 会检测到这一点，并将程序作为窗口应用程序运行。
 
 ## 在其他计算机上运行
 

@@ -1,6 +1,6 @@
 # TypeScript
 
-TypeScript は JavaScript に静的な型を追加します。.code 18 はネイティブの TypeScript コンパイラで TypeScript を JavaScript にコンパイルし、その結果を Node.js で実行します。
+TypeScript は JavaScript に静的な型を追加します。.code 18 LTS はネイティブの TypeScript コンパイラで TypeScript を JavaScript にコンパイルし、その結果を Node.js で実行します。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ TypeScript は JavaScript に静的な型を追加します。.code 18 はネイ
 
 ## インストール
 
-このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **TypeScript** を選びます。.code 18 は npm からコンパイラのネイティブ Windows ビルド (約 12 MB) をダウンロードし、プログラムを実行するための [Node.js](code18:topic/node) もインストールします。
+このページの上部にある **インストール** を選ぶか、**ツール > 言語とツール** を開いて **TypeScript** を選びます。.code 18 LTS は npm からコンパイラのネイティブ Windows ビルド (約 12 MB) をダウンロードし、プログラムを実行するための [Node.js](code18:topic/node) もインストールします。
 
 ## プロジェクトの作成
 
@@ -27,7 +27,7 @@ src\main.ts
 
 <kbd>F5</kbd> キーを押します。
 
-* **`tsconfig.json` がある場合**、.code 18 は `tsc -p tsconfig.json` を実行し、JavaScript をコンテナーに書き込みます。プログラムは `src\main.ts`、`src\index.ts`、`main.ts`、`index.ts`、または開いているファイルから始まります。
+* **`tsconfig.json` がある場合**、.code 18 LTS は `tsc -p tsconfig.json` を実行し、JavaScript をコンテナーに書き込みます。プログラムは `src\main.ts`、`src\index.ts`、`main.ts`、`index.ts`、または開いているファイルから始まります。
 * **`tsconfig.json` がない場合**、開いているファイルが `--strict --target es2022 --module nodenext` でコンパイルされます。
 
 型エラーは `TS2322` のようなコード付きで **エラー一覧** に表示され、ビルドは停止します。

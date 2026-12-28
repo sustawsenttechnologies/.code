@@ -1,6 +1,6 @@
 # Python
 
-Python 是一种拥有丰富标准库的通用语言。.code 18 有自己的 Python 编译器：它会删除注释和未使用的代码，并将项目的模块打包到可直接从文件启动的容器中。
+Python 是一种拥有丰富标准库的通用语言。.code 18 LTS 有自己的 Python 编译器：它会删除注释和未使用的代码，并将项目的模块打包到可直接从文件启动的容器中。
 
 | | |
 |---|---|
@@ -9,12 +9,12 @@ Python 是一种拥有丰富标准库的通用语言。.code 18 有自己的 Pyt
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Python**。.code 18 会从 nuget.org 下载适用于 Windows x64 的官方 CPython 包（约 22 MB）并解压到上面显示的文件夹中。Python 不会注册到 Windows，`PATH` 也不会被更改。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Python**。.code 18 LTS 会从 nuget.org 下载适用于 Windows x64 的官方 CPython 包（约 22 MB）并解压到上面显示的文件夹中。Python 不会注册到 Windows，`PATH` 也不会被更改。
 
-已有的 Python 3.8 或更高版本会被检测到并使用。.code 18 按以下顺序查找：
+已有的 Python 3.8 或更高版本会被检测到并使用。.code 18 LTS 按以下顺序查找：
 
 1. 设置为 `python.exe` 完整路径的环境变量 `CODE18_PYTHON`。
-2. 由 .code 18 安装的 Python。
+2. 由 .code 18 LTS 安装的 Python。
 3. 在 Windows 中注册的安装（PEP 514），包括来自 python.org 的安装。
 4. `py` 启动器和 `PATH`。
 
@@ -57,7 +57,7 @@ Debug 配置保持行号不变，因此回溯与源代码完全对应。
 ## 疑难解答
 
 **使用 pip 安装的包出现 ModuleNotFoundError。**
-该包安装到了与 .code 18 所用 Python 不同的 Python 中。请查看本页顶部的版本，然后运行 `"{{exe}}" -m pip install <package>`。
+该包安装到了与 .code 18 LTS 所用 Python 不同的 Python 中。请查看本页顶部的版本，然后运行 `"{{exe}}" -m pip install <package>`。
 
 **运行时缺少某个函数。**
 编译器因找不到对它的引用而将其删除。请在定义它的行上添加 `# c18: keep`。

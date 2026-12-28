@@ -1,6 +1,6 @@
 # PHP
 
-PHP ist eine Skriptsprache, die vor allem aus der Webentwicklung bekannt ist. Sie führt auch Befehlszeilenprogramme aus, und so verwendet .code 18 sie.
+PHP ist eine Skriptsprache, die vor allem aus der Webentwicklung bekannt ist. Sie führt auch Befehlszeilenprogramme aus, und so verwendet .code 18 LTS sie.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ PHP ist eine Skriptsprache, die vor allem aus der Webentwicklung bekannt ist. Si
 
 ## Installieren
 
-Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **PHP**. .code 18 lädt den aktuellen x64-Build von windows.php.net (etwa 32 MB) herunter und entpackt ihn in den oben angezeigten Ordner.
+Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **PHP**. .code 18 LTS lädt den aktuellen x64-Build von windows.php.net (etwa 32 MB) herunter und entpackt ihn in den oben angezeigten Ordner.
 
 Eine `php.exe` im `PATH` wird erkannt und verwendet.
 
@@ -19,7 +19,7 @@ Eine `php.exe` im `PATH` wird erkannt und verwendet.
 
 ## Erstellen und ausführen
 
-Drücken Sie <kbd>F5</kbd>. .code 18:
+Drücken Sie <kbd>F5</kbd>. .code 18 LTS:
 
 1. Prüft die Syntax jeder `.php`-Datei im Projekt mit `php -l`.
 2. Kopiert die Projektdateien in den Container.

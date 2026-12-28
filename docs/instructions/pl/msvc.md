@@ -1,6 +1,6 @@
 # MSVC Build Tools
 
-MSVC to kompilator C i C++, konsolidator i Windows SDK firmy Microsoft. .code 18 używa go do kompilowania programów w C i C++, w tym aplikacji Win32. Rust również korzysta z konsolidatora MSVC, gdy jest zainstalowany, a [Swift](code18:topic/swift) potrzebuje go do łączenia swoich programów.
+MSVC to kompilator C i C++, konsolidator i Windows SDK firmy Microsoft. .code 18 LTS używa go do kompilowania programów w C i C++, w tym aplikacji Win32. Rust również korzysta z konsolidatora MSVC, gdy jest zainstalowany, a [Swift](code18:topic/swift) potrzebuje go do łączenia swoich programów.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ MSVC to kompilator C i C++, konsolidator i Windows SDK firmy Microsoft. .code 18
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **MSVC Build Tools**. .code 18 uruchamia Instalator programu Visual Studio z obciążeniem **Programowanie aplikacji klasycznych w języku C++** i zalecanymi składnikami.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **MSVC Build Tools**. .code 18 LTS uruchamia Instalator programu Visual Studio z obciążeniem **Programowanie aplikacji klasycznych w języku C++** i zalecanymi składnikami.
 
 * Do pobrania jest około 2,6 GB, a na dysku zajętych zostaje około 7 GB.
 * Build Tools są instalowane dla wszystkich użytkowników. System Windows poprosi o uprawnienia administratora.
@@ -29,7 +29,7 @@ Jeśli zainstalowano Visual Studio 2017 lub nowsze z obciążeniem C++, jego kom
 
 ## Kompilacja i uruchamianie
 
-Naciśnij <kbd>F5</kbd>. .code 18 kompiluje wszystkie pliki `.c` i `.cpp` z folderu projektu i jego podfolderów w jeden program:
+Naciśnij <kbd>F5</kbd>. .code 18 LTS kompiluje wszystkie pliki `.c` i `.cpp` z folderu projektu i jego podfolderów w jeden program:
 
 ```
 cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <źródła> /link /SUBSYSTEM:CONSOLE
@@ -43,7 +43,7 @@ cl /nologo /utf-8 /W3 /EHsc /std:c++20 /O2 /MT <źródła> /link /SUBSYSTEM:CONS
 
 Błędy kompilatora, takie jak `C2065`, i konsolidatora, takie jak `LNK2019`, pojawiają się na liście błędów.
 
-Gdy zainstalowano kilka kompilatorów C i C++, .code 18 używa najpierw MSVC, potem Clang, a na końcu Zig.
+Gdy zainstalowano kilka kompilatorów C i C++, .code 18 LTS używa najpierw MSVC, potem Clang, a na końcu Zig.
 
 ## Uruchamianie na innych komputerach
 
@@ -58,7 +58,7 @@ Funkcja jest zadeklarowana, ale nie zdefiniowano jej w żadnym pliku źródłowy
 Pliki nagłówkowe muszą znajdować się w folderze projektu lub w Windows SDK. W `#include "..."` podawaj ścieżkę względem pliku źródłowego.
 
 **Program wypisuje nieczytelne znaki.**
-Zapisuj pliki źródłowe w UTF-8 (domyślne ustawienie .code 18) i przed wypisaniem tekstu spoza ASCII wywołaj `SetConsoleOutputCP(CP_UTF8)`.
+Zapisuj pliki źródłowe w UTF-8 (domyślne ustawienie .code 18 LTS) i przed wypisaniem tekstu spoza ASCII wywołaj `SetConsoleOutputCP(CP_UTF8)`.
 
 ## Więcej informacji
 

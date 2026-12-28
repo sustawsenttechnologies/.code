@@ -1,6 +1,6 @@
 # Rust
 
-Rust é uma linguagem de programação de sistemas que gera código nativo rápido sem coletor de lixo. O .code 18 instala a toolchain estável com o rustup e compila os projetos com o Cargo.
+Rust é uma linguagem de programação de sistemas que gera código nativo rápido sem coletor de lixo. O .code 18 LTS instala a toolchain estável com o rustup e compila os projetos com o Cargo.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Rust é uma linguagem de programação de sistemas que gera código nativo rápi
 
 ## Instalação
 
-Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **Rust**. O .code 18 executa o `rustup-init.exe` oficial e instala a toolchain estável na pasta mostrada acima (cerca de 260 MB para baixar). O `PATH` e o perfil do usuário não são alterados.
+Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **Rust**. O .code 18 LTS executa o `rustup-init.exe` oficial e instala a toolchain estável na pasta mostrada acima (cerca de 260 MB para baixar). O `PATH` e o perfil do usuário não são alterados.
 
 * Quando as [MSVC Build Tools](code18:topic/msvc) estão instaladas, o Rust usa a toolchain `x86_64-pc-windows-msvc` e o vinculador da Microsoft.
 * Caso contrário, usa a toolchain independente `x86_64-pc-windows-gnu`, que não precisa de mais nada.
@@ -37,7 +37,7 @@ O Cargo as baixa do crates.io na próxima compilação.
 
 ## Compilar e executar
 
-Pressione <kbd>F5</kbd>. O .code 18 executa:
+Pressione <kbd>F5</kbd>. O .code 18 LTS executa:
 
 ```
 cargo build --release --message-format=short
@@ -57,7 +57,7 @@ Para compilar um programa sem janela de console, por exemplo com um crate de int
 #![windows_subsystem = "windows"]
 ```
 
-O .code 18 detecta isso e executa o programa como aplicativo com janela.
+O .code 18 LTS detecta isso e executa o programa como aplicativo com janela.
 
 ## Executar em outros computadores
 

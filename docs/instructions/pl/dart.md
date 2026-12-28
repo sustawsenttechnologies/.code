@@ -9,7 +9,7 @@ Dart to język firmy Google zoptymalizowany pod kątem aplikacji klienckich, uż
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Dart SDK**. .code 18 pobiera najnowszy stabilny SDK dla Windows x64 (około 215 MB) i rozpakowuje go do powyższego folderu.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Dart SDK**. .code 18 LTS pobiera najnowszy stabilny SDK dla Windows x64 (około 215 MB) i rozpakowuje go do powyższego folderu.
 
 `dart.exe` dostępny w `PATH` jest wykrywany i używany.
 
@@ -27,7 +27,7 @@ Pakiety z pub.dev dodaje się w sekcji `dependencies` pliku `pubspec.yaml`.
 
 ## Kompilacja i uruchamianie
 
-Naciśnij <kbd>F5</kbd>. .code 18:
+Naciśnij <kbd>F5</kbd>. .code 18 LTS:
 
 1. Uruchamia `dart pub get`, gdy folder zawiera `pubspec.yaml`.
 2. Kompiluje plik startowy do natywnego pliku wykonywalnego poleceniem `dart compile exe`.

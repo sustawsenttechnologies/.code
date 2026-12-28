@@ -9,7 +9,7 @@ Deno is a JavaScript and TypeScript runtime with built-in type checking, formatt
 
 ## Install
 
-Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Deno**. .code 18 downloads the latest release for Windows x64 from GitHub (about 45 MB) and checks it against the published SHA-256 checksum.
+Select **Install** at the top of this page, or **Tools > Languages and Tools** and select **Deno**. .code 18 LTS downloads the latest release for Windows x64 from GitHub (about 45 MB) and checks it against the published SHA-256 checksum.
 
 ## Create a project
 
@@ -23,7 +23,7 @@ import { assertEquals } from "jsr:@std/assert";
 
 ## Build and run
 
-Press <kbd>F5</kbd>. A folder with `deno.json` or `deno.jsonc` is built as a Deno project. .code 18:
+Press <kbd>F5</kbd>. A folder with `deno.json` or `deno.jsonc` is built as a Deno project. .code 18 LTS:
 
 1. Runs `deno check` on the entry file to report type errors.
 2. Copies the project files into the container.

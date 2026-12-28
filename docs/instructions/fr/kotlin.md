@@ -9,7 +9,7 @@ Kotlin est un langage concis à typage statique de JetBrains qui s'exécute sur 
 
 ## Installer
 
-Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Kotlin**. .code 18 télécharge le compilateur en ligne de commande Kotlin depuis les versions officielles sur GitHub (environ 92 Mo) et le vérifie avec la somme SHA-256 publiée. Le compilateur s'exécute sur Java ; [Java (Eclipse Temurin JDK)](code18:topic/java) est donc installé avec lui.
+Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et outils** puis **Kotlin**. .code 18 LTS télécharge le compilateur en ligne de commande Kotlin depuis les versions officielles sur GitHub (environ 92 Mo) et le vérifie avec la somme SHA-256 publiée. Le compilateur s'exécute sur Java ; [Java (Eclipse Temurin JDK)](code18:topic/java) est donc installé avec lui.
 
 ## Créer un projet
 
@@ -17,7 +17,7 @@ Sélectionnez **Installer** en haut de cette page, ou **Outils > Langages et out
 
 ## Compiler et exécuter
 
-Appuyez sur <kbd>F5</kbd>. .code 18 compile tous les fichiers `.kt` du dossier du projet en un seul jar qui inclut le runtime Kotlin :
+Appuyez sur <kbd>F5</kbd>. .code 18 LTS compile tous les fichiers `.kt` du dossier du projet en un seul jar qui inclut le runtime Kotlin :
 
 ```
 kotlinc <sources> -include-runtime -d <Name>.jar

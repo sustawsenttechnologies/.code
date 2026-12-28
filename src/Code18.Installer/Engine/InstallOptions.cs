@@ -1,5 +1,6 @@
 using System.IO;
 using System.Security.Principal;
+using Code18.Toolchains;
 
 namespace Code18.Installer.Engine;
 
@@ -12,7 +13,7 @@ public enum InstallMode
 }
 
 /// <summary>
-/// Command line of Code18Setup.exe. Both "/flag" and "--flag" spellings are accepted.
+/// Command line of Code18LTSSetup.exe. Both "/flag" and "--flag" spellings are accepted.
 /// <code>
 ///   /redist        install only the Redistributable, immediately (no mode choice)
 ///   /ide           install the full IDE immediately
@@ -29,7 +30,7 @@ public enum InstallMode
 ///   /components=a,b   toolchains to download and install after the program (e.g. rust,python)
 ///   /lang=pl-PL       display language
 ///   /langpacks=a,b    additional language packs ("all" for every language)
-///   /update           search GitHub for a newer release and install it
+///   /update           search GitHub for a newer LTS release and install it
 ///   /repair           check the installed files against the release of the installed version and fix them
 ///   /relaunch         start the IDE when the installation has finished (used after a licence change)
 /// </code>
@@ -70,8 +71,8 @@ public sealed class InstallOptions
     public string InstallDirectory => Directory ?? DefaultDirectory(AllUsers);
 
     public static string DefaultDirectory(bool allUsers) => allUsers
-        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "code18")
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "code18");
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Edition.Id)
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", Edition.Id);
 
     public static InstallOptions Parse(IReadOnlyList<string> args)
     {

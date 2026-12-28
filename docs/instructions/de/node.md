@@ -1,6 +1,6 @@
 # Node.js
 
-Node.js führt JavaScript außerhalb des Browsers aus. .code 18 verwendet es, um JavaScript-Programme zu prüfen und auszuführen, um `npm` auszuführen und als Laufzeit für TypeScript-Programme.
+Node.js führt JavaScript außerhalb des Browsers aus. .code 18 LTS verwendet es, um JavaScript-Programme zu prüfen und auszuführen, um `npm` auszuführen und als Laufzeit für TypeScript-Programme.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Node.js führt JavaScript außerhalb des Browsers aus. .code 18 verwendet es, um
 
 ## Installieren
 
-Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **Node.js**. .code 18 lädt die aktuelle LTS-Version für Windows x64 von nodejs.org (etwa 34 MB) herunter und entpackt sie in den oben angezeigten Ordner. `npm` ist enthalten.
+Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **Node.js**. .code 18 LTS lädt die aktuelle LTS-Version für Windows x64 von nodejs.org (etwa 34 MB) herunter und entpackt sie in den oben angezeigten Ordner. `npm` ist enthalten.
 
 Eine Node.js-Installation im `PATH` wird erkannt und verwendet.
 
@@ -29,7 +29,7 @@ index.js
 
 Drücken Sie <kbd>F5</kbd>. Für einen Ordner mit `package.json`:
 
-1. Führt .code 18 `npm install` und `npm run build` aus, wenn `package.json` ein `build`-Skript hat.
+1. Führt .code 18 LTS `npm install` und `npm run build` aus, wenn `package.json` ein `build`-Skript hat.
 2. Prüft es die Syntax jeder `.js`-, `.mjs`- und `.cjs`-Datei mit `node --check`.
 3. Kopiert es die Projektdateien in den Container. `node_modules` wird übersprungen; die Ordner `dist`, `build` und `out` bleiben erhalten.
 4. Führt es `npm install --omit=dev` aus, damit nur Produktionsabhängigkeiten aufgenommen werden.

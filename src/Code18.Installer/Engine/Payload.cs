@@ -56,7 +56,7 @@ public sealed class Payload : IDisposable
     }
 
     /// <summary>
-    /// The payload embedded in another Code18Setup.exe (a single-file bundle that stores its resources uncompressed):
+    /// The payload embedded in another Code18LTSSetup.exe (a single-file bundle that stores its resources uncompressed):
     /// the zip is found by its end-of-central-directory record and must contain payload.json.
     /// </summary>
     public static Payload? FromSetup(string setupExe)

@@ -1,6 +1,6 @@
 # Node.js
 
-Node.js voert JavaScript uit buiten de browser. .code 18 gebruikt het om JavaScript-programma's te controleren en uit te voeren, om `npm` uit te voeren en als runtime voor TypeScript-programma's.
+Node.js voert JavaScript uit buiten de browser. .code 18 LTS gebruikt het om JavaScript-programma's te controleren en uit te voeren, om `npm` uit te voeren en als runtime voor TypeScript-programma's.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Node.js voert JavaScript uit buiten de browser. .code 18 gebruikt het om JavaScr
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Node.js**. .code 18 downloadt de huidige LTS-release voor Windows x64 van nodejs.org (ongeveer 34 MB) en pakt die uit in de map hierboven. `npm` is inbegrepen.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Node.js**. .code 18 LTS downloadt de huidige LTS-release voor Windows x64 van nodejs.org (ongeveer 34 MB) en pakt die uit in de map hierboven. `npm` is inbegrepen.
 
 Een Node.js-installatie in `PATH` wordt gedetecteerd en gebruikt.
 
@@ -29,7 +29,7 @@ index.js
 
 Druk op <kbd>F5</kbd>. Voor een map met `package.json`:
 
-1. Voert .code 18 `npm install` en `npm run build` uit als `package.json` een `build`-script heeft.
+1. Voert .code 18 LTS `npm install` en `npm run build` uit als `package.json` een `build`-script heeft.
 2. Controleert het de syntaxis van elk `.js`-, `.mjs`- en `.cjs`-bestand met `node --check`.
 3. Kopieert het de projectbestanden naar de container. `node_modules` wordt overgeslagen; de mappen `dist`, `build` en `out` blijven behouden.
 4. Voert het `npm install --omit=dev` uit, zodat alleen productieafhankelijkheden worden meegenomen.

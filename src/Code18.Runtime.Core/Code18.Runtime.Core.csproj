@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>Code18.Runtime.Core</RootNamespace>
     <Description>.code 18 execution engine: container extraction, per-runtime launch and process session.</Description>
   </PropertyGroup>

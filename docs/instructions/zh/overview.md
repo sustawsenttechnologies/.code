@@ -1,6 +1,6 @@
-# .code 18 入门
+# .code 18 LTS 入门
 
-.code 18 使用语言自带的编译器生成项目,并将常规程序文件写入 `bin\<配置>` (Python 直接从其 `.py` 文件运行)。如果在工具栏中选择 **.code18** 或 **.code** 而不是 **本机**,结果还会打包成单个文件,在任何装有 .code 18 Redistributable 的计算机上双击即可运行。
+.code 18 LTS 使用语言自带的编译器生成项目,并将常规程序文件写入 `bin\<配置>` (Python 直接从其 `.py` 文件运行)。如果在工具栏中选择 **.code18** 或 **.code** 而不是 **本机**,结果还会打包成单个文件,在任何装有 .code 18 Redistributable 的计算机上双击即可运行。
 
 ## 创建第一个项目
 
@@ -15,9 +15,9 @@
 
 ## 生成的工作方式
 
-生成时,.code 18 会检查项目文件夹中的文件并选择编译器:
+生成时,.code 18 LTS 会检查项目文件夹中的文件并选择编译器:
 
-| 文件夹中的文件 | .code 18 编译器 | 运行的工具 |
+| 文件夹中的文件 | .code 18 LTS 编译器 | 运行的工具 |
 |---|---|---|
 | `*.csproj`, `*.fsproj`, `*.vbproj` | .NET | `dotnet publish` |
 | `Cargo.toml` | Rust | `cargo build` |
@@ -32,7 +32,7 @@
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
 | `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
-| `*.py` | Python | .code 18 Python 编译器 |
+| `*.py` | Python | .code 18 LTS Python 编译器 |
 | `*.php`, `*.rb` | PHP, Ruby | 使用 `php -l` 或 `ruby -wc` 检查语法 |
 
 编译器的错误和警告显示在 **错误列表** 中。双击某一项即可转到对应行。
@@ -80,13 +80,13 @@
 
 若要添加或删除语言,请选择 **工具 > 语言和工具**。[打开语言和工具](code18:tools)
 
-.code 18 下载的工具保存在:
+.code 18 LTS 下载的工具保存在:
 
 ```
 {{toolchains}}
 ```
 
-已安装的工具会被检测到,并在其所在位置使用。在 .code 18 之外安装工具后,请选择 **工具 > 重新检测已安装的工具**。
+已安装的工具会被检测到,并在其所在位置使用。在 .code 18 LTS 之外安装工具后,请选择 **工具 > 重新检测已安装的工具**。
 
 ## 键盘快捷方式
 

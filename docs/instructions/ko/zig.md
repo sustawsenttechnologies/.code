@@ -1,6 +1,6 @@
 # Zig
 
-Zig는 범용 시스템 언어이자 툴체인입니다. 컴파일러가 Zig 코드를 빌드하고 모든 대상에 대해 C와 C++도 컴파일할 수 있으므로, .code 18은 C/C++ 프로젝트의 세 번째 선택지로 사용합니다.
+Zig는 범용 시스템 언어이자 툴체인입니다. 컴파일러가 Zig 코드를 빌드하고 모든 대상에 대해 C와 C++도 컴파일할 수 있으므로, .code 18 LTS은 C/C++ 프로젝트의 세 번째 선택지로 사용합니다.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Zig는 범용 시스템 언어이자 툴체인입니다. 컴파일러가 Zig 코
 
 ## 설치
 
-이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Zig**를 선택합니다. .code 18은 ziglang.org에서 Windows x64용 최신 안정 릴리스(약 95MB)를 다운로드하여 위 폴더에 압축을 풉니다.
+이 페이지 위쪽의 **설치**를 선택하거나 **도구 > 언어 및 도구**에서 **Zig**를 선택합니다. .code 18 LTS은 ziglang.org에서 Windows x64용 최신 안정 릴리스(약 95MB)를 다운로드하여 위 폴더에 압축을 풉니다.
 
 ## 프로젝트 만들기
 
@@ -21,13 +21,13 @@ Zig는 아직 1.0에 도달하지 않았으며 표준 라이브러리는 릴리�
 
 <kbd>F5</kbd> 키를 누릅니다.
 
-* **`build.zig`가 없으면** .code 18은 `main.zig`(또는 `src\main.zig`나 열려 있는 파일)를 컴파일합니다.
+* **`build.zig`가 없으면** .code 18 LTS은 `main.zig`(또는 `src\main.zig`나 열려 있는 파일)를 컴파일합니다.
 
   ```
   zig build-exe main.zig -O ReleaseSmall -femit-bin=<name>.exe
   ```
 
-* **`build.zig`가 있으면** .code 18은 `zig build -Doptimize=ReleaseSmall`을 실행하고 빌드 스크립트가 설치한 실행 파일을 묶습니다. 빌드 스크립트는 `b.installArtifact(exe)`를 호출해야 합니다.
+* **`build.zig`가 있으면** .code 18 LTS은 `zig build -Doptimize=ReleaseSmall`을 실행하고 빌드 스크립트가 설치한 실행 파일을 묶습니다. 빌드 스크립트는 `b.installArtifact(exe)`를 호출해야 합니다.
 
 Debug 구성은 `-O Debug`를 사용하여 안전성 검사와 디버그 정보를 유지합니다.
 

@@ -1,6 +1,6 @@
 # Uzantılar
 
-Uzantılar .code 18 düzenleyicisine araçlar, diller, renk temaları ve kod parçacıkları ekler. **Uzantılar > Uzantıları yönet** ile ya da <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> ile açın.
+Uzantılar .code 18 LTS düzenleyicisine araçlar, diller, renk temaları ve kod parçacıkları ekler. **Uzantılar > Uzantıları yönet** ile ya da <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> ile açın.
 
 ## Uzantı yükleme
 
@@ -8,7 +8,7 @@ Uzantılar .code 18 düzenleyicisine araçlar, diller, renk temaları ve kod par
 2. Uzantıyı arama kutusu ve iki filtreyle bulun (yüklü, güncellemeler, kategori).
 3. **Yükle** öğesini seçin ve uzantının neler yapabileceğini okuyun.
 
-Hemen çalışır, .code 18 yeniden başlatılmaz. Daha yeni bir sürüm yayımlandığında düğme **Güncelle** olur.
+Hemen çalışır, .code 18 LTS yeniden başlatılmaz. Daha yeni bir sürüm yayımlandığında düğme **Güncelle** olur.
 
 **Dosyadan yükle**, başka birinden aldığınız bir `.code18ext` dosyasını yükler. Uzantı listesi bu dosyayı denetlemez; yalnızca yazarına güveniyorsanız yükleyin.
 
@@ -32,15 +32,25 @@ Her uzantının **Uzantılar** menüsünde komutları ve paneliyle kendi öğesi
 
 ## Kapatma ve kaldırma
 
-**Kapat** uzantıyı çalıştırmadan tutar. **Kaldır** onu kaydettiği her şeyle siler. Bir uzantı hasarlıysa .code 18 Setup'ta **Onar**'ı çalıştırın.
+**Kapat** uzantıyı çalıştırmadan tutar. **Kaldır** onu kaydettiği her şeyle siler. Bir uzantı hasarlıysa .code 18 LTS Setup'ta **Onar**'ı çalıştırın.
 
-## .code 18 uzantıları
+## .code 18 LTS uzantıları
 
 | Uzantı | Ne ekler |
 |---|---|
 | **Git** | Değişiklikler, hazırlama, commit'ler, dallar, pull ve push, geçmiş ve karşılaştırma. Git for Windows gerekir. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> |
 | **HTTP İstemcisi** | Bir API'ye panelden ya da `.http` dosyalarından istek gönderir. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> imleçteki isteği gönderir. |
 | **Markdown Önizleme** | Bir `.md` dosyasını siz yazarken görüneceği gibi gösterir. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> |
+
+## Yalnızca LTS için uzantılar
+
+.code 18 LTS uzantı penceresinde, normal .code 18'in sunmadığı uzantılar da bulunur. **Yalnızca LTS için** filtresi bunları gösterir. Normal .code 18'in diğer yeni uzantıları LTS'de görünmez.
+
+| Uzantı | Ne ekler |
+|---|---|
+| **Bağımlılık Güvenliği** | Bir projenin paketlerindeki bilinen açıkları bulur (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), düzelten sürümü gösterir ve CycloneDX biçiminde SBOM yazar. |
+| **Destek Tarihleri** | Bir projenin dillerinin, çalışma ortamlarının, çatılarının ve kapsayıcı görüntülerinin güvenlik düzeltmelerini ne zamana kadar alacağını ve hangi sürüme geçileceğini gösterir. |
+| **Gizli Bilgi Taraması** | Bir projenin dosyalarındaki parolaları, özel anahtarları ve erişim belirteçlerini depoya ulaşmadan bulur. İnternetsiz çalışır ve kaydettiğiniz her dosyaya yeniden bakar. |
 
 ## Kendi uzantınız
 
@@ -51,4 +61,4 @@ dotcode extension new me.my-extension
 dotcode extension pack my-extension
 ```
 
-`.code18ext` dosyasını **Dosyadan yükle** ile yükleyin. Biçim, API ve uzantıyı listeye ekleme, [.code 18 deposundaki](https://github.com/sustawsenttechnologies/.code/tree/main/extensions) `extensions/README.md` dosyasında anlatılır.
+`.code18ext` dosyasını **Dosyadan yükle** ile yükleyin. Biçim, API ve uzantıyı listeye ekleme, [.code 18 LTS deposundaki](https://github.com/sustawsenttechnologies/.code/tree/lts/extensions) `extensions/README.md` dosyasında anlatılır.

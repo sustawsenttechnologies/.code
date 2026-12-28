@@ -78,7 +78,7 @@ public sealed class EditorView : Border
 
     internal static Task<CoreWebView2Environment> Environment()
     {
-        string userData = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "code18", "WebView2");
+        string userData = Path.Combine(Code18.Toolchains.Edition.LocalData, "WebView2");
         return _environment ??= CoreWebView2Environment.CreateAsync(null, userData);
     }
 

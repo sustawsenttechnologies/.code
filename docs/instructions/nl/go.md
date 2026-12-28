@@ -9,7 +9,7 @@ Go is een gecompileerde taal van Google met een eenvoudige syntaxis, snelle buil
 
 ## Installeren
 
-Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Go**. .code 18 downloadt het officiële Windows x64-archief van go.dev (ongeveer 80 MB) en pakt het uit in de map hierboven. `GOROOT` en `PATH` worden voor de rest van het systeem niet gewijzigd.
+Kies **Installeren** boven aan deze pagina, of open **Extra > Talen en hulpprogramma's** en selecteer **Go**. .code 18 LTS downloadt het officiële Windows x64-archief van go.dev (ongeveer 80 MB) en pakt het uit in de map hierboven. `GOROOT` en `PATH` worden voor de rest van het systeem niet gewijzigd.
 
 Een Go-installatie in `C:\Program Files\Go` of in `PATH` wordt gedetecteerd en gebruikt.
 
@@ -27,7 +27,7 @@ De modulenaam in `go.mod` wordt de programmanaam. Voeg afhankelijkheden toe met 
 
 ## Bouwen en uitvoeren
 
-Druk op <kbd>F5</kbd>. .code 18 voert uit:
+Druk op <kbd>F5</kbd>. .code 18 LTS voert uit:
 
 ```
 go build -trimpath -ldflags="-s -w" -o <name>.exe .

@@ -12,7 +12,7 @@ namespace Code18.IDE;
 public partial class App : Application
 {
     /// <summary>Files sent by "Open in .code 18" or "Open with" go to the window that is already open (one per user session).</summary>
-    private static readonly string PipeName = $"Code18.IDE.Open.{Environment.UserName}.{Process.GetCurrentProcess().SessionId}";
+    private static readonly string PipeName = $"Code18LTS.IDE.Open.{Environment.UserName}.{Process.GetCurrentProcess().SessionId}";
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -112,7 +112,7 @@ public partial class App : Application
 
     private static void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        GlassMessageBox.Show(e.Exception.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
+        GlassMessageBox.Show(e.Exception.Message, Code18.Toolchains.Edition.Product, MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
 }

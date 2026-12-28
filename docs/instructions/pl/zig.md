@@ -1,6 +1,6 @@
 # Zig
 
-Zig to język programowania systemowego ogólnego przeznaczenia wraz z zestawem narzędzi. Jego kompilator buduje kod w Zig, a także kompiluje C i C++ na dowolną platformę, dlatego .code 18 używa go jako trzeciej opcji dla projektów C i C++.
+Zig to język programowania systemowego ogólnego przeznaczenia wraz z zestawem narzędzi. Jego kompilator buduje kod w Zig, a także kompiluje C i C++ na dowolną platformę, dlatego .code 18 LTS używa go jako trzeciej opcji dla projektów C i C++.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Zig to język programowania systemowego ogólnego przeznaczenia wraz z zestawem 
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Zig**. .code 18 pobiera najnowsze stabilne wydanie dla Windows x64 z ziglang.org (około 95 MB) i rozpakowuje je do powyższego folderu.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Zig**. .code 18 LTS pobiera najnowsze stabilne wydanie dla Windows x64 z ziglang.org (około 95 MB) i rozpakowuje je do powyższego folderu.
 
 ## Tworzenie projektu
 
@@ -21,13 +21,13 @@ Zig nie osiągnął jeszcze wersji 1.0, a biblioteka standardowa zmienia się mi
 
 Naciśnij <kbd>F5</kbd>.
 
-* **Bez `build.zig`** .code 18 kompiluje `main.zig` (albo `src\main.zig`, albo otwarty plik):
+* **Bez `build.zig`** .code 18 LTS kompiluje `main.zig` (albo `src\main.zig`, albo otwarty plik):
 
   ```
   zig build-exe main.zig -O ReleaseSmall -femit-bin=<nazwa>.exe
   ```
 
-* **Z `build.zig`** .code 18 uruchamia `zig build -Doptimize=ReleaseSmall` i pakuje plik wykonywalny instalowany przez skrypt budowania. Skrypt musi wywoływać `b.installArtifact(exe)`.
+* **Z `build.zig`** .code 18 LTS uruchamia `zig build -Doptimize=ReleaseSmall` i pakuje plik wykonywalny instalowany przez skrypt budowania. Skrypt musi wywoływać `b.installArtifact(exe)`.
 
 Konfiguracja Debug używa `-O Debug`, które zachowuje kontrole bezpieczeństwa i informacje debugowania.
 

@@ -1,6 +1,6 @@
 # Rust
 
-Rust ist eine Systemprogrammiersprache, die schnellen nativen Code ohne Garbage Collector erzeugt. .code 18 installiert die stabile Toolchain mit rustup und erstellt Projekte mit Cargo.
+Rust ist eine Systemprogrammiersprache, die schnellen nativen Code ohne Garbage Collector erzeugt. .code 18 LTS installiert die stabile Toolchain mit rustup und erstellt Projekte mit Cargo.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Rust ist eine Systemprogrammiersprache, die schnellen nativen Code ohne Garbage 
 
 ## Installieren
 
-Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **Rust**. .code 18 führt das offizielle `rustup-init.exe` aus und installiert die stabile Toolchain in den oben angezeigten Ordner (etwa 260 MB Download). Ihr `PATH` und Ihr Benutzerprofil werden nicht geändert.
+Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **Rust**. .code 18 LTS führt das offizielle `rustup-init.exe` aus und installiert die stabile Toolchain in den oben angezeigten Ordner (etwa 260 MB Download). Ihr `PATH` und Ihr Benutzerprofil werden nicht geändert.
 
 * Wenn die [MSVC Build Tools](code18:topic/msvc) installiert sind, verwendet Rust die Toolchain `x86_64-pc-windows-msvc` und den Microsoft-Linker.
 * Andernfalls verwendet es die eigenständige Toolchain `x86_64-pc-windows-gnu`, die nichts weiter benötigt.
@@ -37,7 +37,7 @@ Cargo lädt sie beim nächsten Erstellen von crates.io herunter.
 
 ## Erstellen und ausführen
 
-Drücken Sie <kbd>F5</kbd>. .code 18 führt Folgendes aus:
+Drücken Sie <kbd>F5</kbd>. .code 18 LTS führt Folgendes aus:
 
 ```
 cargo build --release --message-format=short
@@ -57,7 +57,7 @@ Um ein Programm ohne Konsolenfenster zu erstellen, etwa mit einer GUI-Crate, fü
 #![windows_subsystem = "windows"]
 ```
 
-.code 18 erkennt dies und führt das Programm als Fensteranwendung aus.
+.code 18 LTS erkennt dies und führt das Programm als Fensteranwendung aus.
 
 ## Auf anderen Computern ausführen
 

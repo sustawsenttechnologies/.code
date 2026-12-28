@@ -1,6 +1,6 @@
 # Ruby
 
-Ruby é uma linguagem dinâmica focada em código simples e legível. O .code 18 instala o Ruby para Windows a partir do RubyInstaller.
+Ruby é uma linguagem dinâmica focada em código simples e legível. O .code 18 LTS instala o Ruby para Windows a partir do RubyInstaller.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Ruby é uma linguagem dinâmica focada em código simples e legível. O .code 18
 
 ## Instalação
 
-Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **Ruby**. O .code 18 baixa o RubyInstaller atual para Windows x64 sem o Devkit (cerca de 20 MB) e o executa em modo silencioso para o usuário atual, na pasta mostrada acima.
+Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **Ruby**. O .code 18 LTS baixa o RubyInstaller atual para Windows x64 sem o Devkit (cerca de 20 MB) e o executa em modo silencioso para o usuário atual, na pasta mostrada acima.
 
 Uma instalação do Ruby no `PATH` é detectada e usada.
 
@@ -19,7 +19,7 @@ Uma instalação do Ruby no `PATH` é detectada e usada.
 
 ## Compilar e executar
 
-Pressione <kbd>F5</kbd>. O .code 18:
+Pressione <kbd>F5</kbd>. O .code 18 LTS:
 
 1. Verifica cada arquivo `.rb` do projeto com `ruby -wc`, que relata erros de sintaxe e avisos.
 2. Copia os arquivos do projeto para o contêiner.
@@ -30,7 +30,7 @@ Os erros de sintaxe aparecem na **Lista de erros**. Uma exceção em tempo de ex
 
 ### Gems
 
-As gems não são incluídas no contêiner. As gems instaladas com `gem install` são carregadas da instalação do Ruby em tempo de execução, então o computador que executa o programa precisa ter as mesmas gems. Gems com extensões nativas precisam do Devkit MSYS2, que o .code 18 não instala.
+As gems não são incluídas no contêiner. As gems instaladas com `gem install` são carregadas da instalação do Ruby em tempo de execução, então o computador que executa o programa precisa ter as mesmas gems. Gems com extensões nativas precisam do Devkit MSYS2, que o .code 18 LTS não instala.
 
 ## Executar em outros computadores
 

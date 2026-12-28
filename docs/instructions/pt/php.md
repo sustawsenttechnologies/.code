@@ -1,6 +1,6 @@
 # PHP
 
-PHP é uma linguagem de script conhecida principalmente pelo desenvolvimento web. Ela também executa programas de linha de comando, e é assim que o .code 18 a usa.
+PHP é uma linguagem de script conhecida principalmente pelo desenvolvimento web. Ela também executa programas de linha de comando, e é assim que o .code 18 LTS a usa.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ PHP é uma linguagem de script conhecida principalmente pelo desenvolvimento web
 
 ## Instalação
 
-Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **PHP**. O .code 18 baixa a compilação x64 atual do windows.php.net (cerca de 32 MB) e a extrai na pasta mostrada acima.
+Selecione **Instalar** no topo desta página, ou abra **Ferramentas > Linguagens e ferramentas** e selecione **PHP**. O .code 18 LTS baixa a compilação x64 atual do windows.php.net (cerca de 32 MB) e a extrai na pasta mostrada acima.
 
 Um `php.exe` no `PATH` é detectado e usado.
 
@@ -19,7 +19,7 @@ Um `php.exe` no `PATH` é detectado e usado.
 
 ## Compilar e executar
 
-Pressione <kbd>F5</kbd>. O .code 18:
+Pressione <kbd>F5</kbd>. O .code 18 LTS:
 
 1. Verifica a sintaxe de cada arquivo `.php` do projeto com `php -l`.
 2. Copia os arquivos do projeto para o contêiner.

@@ -9,7 +9,7 @@ Dart 是 Google 推出的、针对客户端应用优化的语言，Flutter 也�
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Dart SDK**。.code 18 会下载适用于 Windows x64 的最新稳定版 SDK（约 215 MB）并解压到上面显示的文件夹中。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **Dart SDK**。.code 18 LTS 会下载适用于 Windows x64 的最新稳定版 SDK（约 215 MB）并解压到上面显示的文件夹中。
 
 `PATH` 中的 `dart.exe` 会被检测到并使用。
 
@@ -27,7 +27,7 @@ bin\main.dart
 
 ## 生成和运行
 
-按 <kbd>F5</kbd>。.code 18 会：
+按 <kbd>F5</kbd>。.code 18 LTS 会：
 
 1. 当文件夹包含 `pubspec.yaml` 时运行 `dart pub get`。
 2. 使用 `dart compile exe` 将入口文件编译为本机可执行文件。

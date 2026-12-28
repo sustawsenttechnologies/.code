@@ -1,6 +1,6 @@
 # TypeScript
 
-TypeScript, JavaScript'e statik türler ekler. .code 18, TypeScript'i yerel TypeScript derleyicisiyle JavaScript'e derler ve sonucu Node.js ile çalıştırır.
+TypeScript, JavaScript'e statik türler ekler. .code 18 LTS, TypeScript'i yerel TypeScript derleyicisiyle JavaScript'e derler ve sonucu Node.js ile çalıştırır.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ TypeScript, JavaScript'e statik türler ekler. .code 18, TypeScript'i yerel Type
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **TypeScript** öğesini seçin. .code 18, derleyicinin yerel Windows derlemesini npm'den (yaklaşık 12 MB) indirir ve programları çalıştırmak için [Node.js](code18:topic/node) da yükler.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **TypeScript** öğesini seçin. .code 18 LTS, derleyicinin yerel Windows derlemesini npm'den (yaklaşık 12 MB) indirir ve programları çalıştırmak için [Node.js](code18:topic/node) da yükler.
 
 ## Proje oluşturma
 
@@ -27,7 +27,7 @@ src\main.ts
 
 <kbd>F5</kbd> tuşuna basın.
 
-* **`tsconfig.json` varsa** .code 18, `tsc -p tsconfig.json` çalıştırır ve JavaScript'i kapsayıcıya yazar. Program `src\main.ts`, `src\index.ts`, `main.ts` veya `index.ts` dosyasından ya da açık dosyadan başlar.
+* **`tsconfig.json` varsa** .code 18 LTS, `tsc -p tsconfig.json` çalıştırır ve JavaScript'i kapsayıcıya yazar. Program `src\main.ts`, `src\index.ts`, `main.ts` veya `index.ts` dosyasından ya da açık dosyadan başlar.
 * **`tsconfig.json` yoksa** açık dosya `--strict --target es2022 --module nodenext` ile derlenir.
 
 Tür hataları `TS2322` gibi kodlarıyla birlikte **Hata Listesi**'nde görünür ve derlemeyi durdurur.

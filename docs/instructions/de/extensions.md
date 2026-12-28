@@ -1,6 +1,6 @@
 # Erweiterungen
 
-Erweiterungen fügen dem Editor von .code 18 Werkzeuge, Sprachen, Farbdesigns und Codeausschnitte hinzu. Öffnen Sie sie mit **Erweiterungen > Erweiterungen verwalten** oder <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>X</kbd>.
+Erweiterungen fügen dem Editor von .code 18 LTS Werkzeuge, Sprachen, Farbdesigns und Codeausschnitte hinzu. Öffnen Sie sie mit **Erweiterungen > Erweiterungen verwalten** oder <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>X</kbd>.
 
 ## Eine Erweiterung installieren
 
@@ -8,7 +8,7 @@ Erweiterungen fügen dem Editor von .code 18 Werkzeuge, Sprachen, Farbdesigns un
 2. Suchen Sie die Erweiterung mit dem Suchfeld und den beiden Filtern (installiert, Updates, Kategorie).
 3. Wählen Sie **Installieren** und lesen Sie, was die Erweiterung tun kann.
 
-Sie funktioniert sofort, ohne Neustart von .code 18. Erscheint eine neuere Version, wird die Schaltfläche zu **Aktualisieren**.
+Sie funktioniert sofort, ohne Neustart von .code 18 LTS. Erscheint eine neuere Version, wird die Schaltfläche zu **Aktualisieren**.
 
 **Aus Datei installieren** installiert eine `.code18ext`-Datei, die Sie von jemand anderem haben. Sie wird nicht von der Erweiterungsliste geprüft; installieren Sie sie nur, wenn Sie dem Autor vertrauen.
 
@@ -32,15 +32,25 @@ Jede Erweiterung hat im Menü **Erweiterungen** einen eigenen Eintrag mit ihren 
 
 ## Ausschalten und entfernen
 
-**Ausschalten** behält die Erweiterung, ohne sie auszuführen. **Entfernen** löscht sie mit allem, was sie gespeichert hat. Ist eine Erweiterung beschädigt, führen Sie in .code 18 Setup **Reparieren** aus.
+**Ausschalten** behält die Erweiterung, ohne sie auszuführen. **Entfernen** löscht sie mit allem, was sie gespeichert hat. Ist eine Erweiterung beschädigt, führen Sie in .code 18 LTS Setup **Reparieren** aus.
 
-## Erweiterungen von .code 18
+## Erweiterungen von .code 18 LTS
 
 | Erweiterung | Was sie hinzufügt |
 |---|---|
 | **Git** | Änderungen, Bereitstellen, Commits, Branches, Pull und Push, Verlauf und Vergleich. Benötigt Git for Windows. <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>G</kbd> |
 | **HTTP-Client** | Sendet Anfragen an eine API aus einem Bereich oder aus `.http`-Dateien. <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> sendet die Anfrage am Cursor. |
 | **Markdown-Vorschau** | Zeigt eine `.md`-Datei während der Eingabe so, wie sie aussehen wird. <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>V</kbd> |
+
+## Erweiterungen nur für LTS
+
+Das Fenster Erweiterungen von .code 18 LTS enthält auch Erweiterungen, die das reguläre .code 18 nicht anbietet. Der Filter **Nur für LTS** zeigt sie. Andere neue Erweiterungen des regulären .code 18 erscheinen in LTS nicht.
+
+| Erweiterung | Was sie hinzufügt |
+|---|---|
+| **Sicherheit der Abhängigkeiten** | Findet bekannte Schwachstellen in den Paketen eines Projekts (npm, NuGet, PyPI, Cargo, Go, Maven, Composer, RubyGems, Pub), zeigt die Version mit der Korrektur und schreibt eine SBOM in CycloneDX. |
+| **Supportzeiträume** | Zeigt, bis wann Sprachen, Laufzeiten, Frameworks und Container-Images eines Projekts Sicherheitskorrekturen erhalten und auf welche Version Sie wechseln sollten. |
+| **Suche nach Geheimnissen** | Findet Passwörter, private Schlüssel und Zugriffstoken in den Dateien eines Projekts, bevor sie in ein Repository gelangen. Arbeitet ohne Internet und prüft jede gespeicherte Datei erneut. |
 
 ## Eigene Erweiterungen
 
@@ -51,4 +61,4 @@ dotcode extension new me.my-extension
 dotcode extension pack my-extension
 ```
 
-Installieren Sie die `.code18ext`-Datei mit **Aus Datei installieren**. Format, API und die Aufnahme in die Liste beschreibt `extensions/README.md` im [Repository von .code 18](https://github.com/sustawsenttechnologies/.code/tree/main/extensions).
+Installieren Sie die `.code18ext`-Datei mit **Aus Datei installieren**. Format, API und die Aufnahme in die Liste beschreibt `extensions/README.md` im [Repository von .code 18 LTS](https://github.com/sustawsenttechnologies/.code/tree/lts/extensions).

@@ -1,6 +1,6 @@
 # Python
 
-Python to język ogólnego przeznaczenia z bogatą biblioteką standardową. .code 18 ma własny kompilator Pythona: usuwa komentarze i nieużywany kod, a moduły projektu pakuje do kontenera, który startuje bezpośrednio z pliku.
+Python to język ogólnego przeznaczenia z bogatą biblioteką standardową. .code 18 LTS ma własny kompilator Pythona: usuwa komentarze i nieużywany kod, a moduły projektu pakuje do kontenera, który startuje bezpośrednio z pliku.
 
 | | |
 |---|---|
@@ -9,12 +9,12 @@ Python to język ogólnego przeznaczenia z bogatą biblioteką standardową. .co
 
 ## Instalacja
 
-Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Python**. .code 18 pobiera oficjalny pakiet CPython dla Windows x64 z nuget.org (około 22 MB) i rozpakowuje go do powyższego folderu. Python nie jest rejestrowany w systemie Windows, a zmienna `PATH` pozostaje bez zmian.
+Wybierz **Zainstaluj** u góry tej strony albo **Narzędzia > Języki i narzędzia** i zaznacz **Python**. .code 18 LTS pobiera oficjalny pakiet CPython dla Windows x64 z nuget.org (około 22 MB) i rozpakowuje go do powyższego folderu. Python nie jest rejestrowany w systemie Windows, a zmienna `PATH` pozostaje bez zmian.
 
-Istniejący Python 3.8 lub nowszy jest wykrywany i używany. .code 18 szuka go w tej kolejności:
+Istniejący Python 3.8 lub nowszy jest wykrywany i używany. .code 18 LTS szuka go w tej kolejności:
 
 1. Zmienna środowiskowa `CODE18_PYTHON` z pełną ścieżką do `python.exe`.
-2. Python zainstalowany przez .code 18.
+2. Python zainstalowany przez .code 18 LTS.
 3. Instalacje zarejestrowane w systemie Windows (PEP 514), w tym z python.org.
 4. Program uruchamiający `py` i `PATH`.
 
@@ -57,7 +57,7 @@ Kontener wymaga **Pythona 3.8 lub nowszego** na komputerze, który go uruchamia.
 ## Rozwiązywanie problemów
 
 **ModuleNotFoundError dla pakietu zainstalowanego przez pip.**
-Pakiet zainstalowano dla innego Pythona niż ten, którego używa .code 18. Sprawdź wersję na górze tej strony i uruchom `"{{exe}}" -m pip install <pakiet>`.
+Pakiet zainstalowano dla innego Pythona niż ten, którego używa .code 18 LTS. Sprawdź wersję na górze tej strony i uruchom `"{{exe}}" -m pip install <pakiet>`.
 
 **W czasie działania brakuje funkcji.**
 Kompilator ją usunął, bo nie znalazł do niej żadnego odwołania. Dodaj `# c18: keep` w wierszu, w którym jest zdefiniowana.

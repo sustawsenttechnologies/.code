@@ -1,6 +1,6 @@
 # Rust
 
-Rust es un lenguaje de programación de sistemas que compila en código nativo rápido sin recolector de elementos no utilizados. .code 18 instala la cadena de herramientas estable con rustup y compila los proyectos con Cargo.
+Rust es un lenguaje de programación de sistemas que compila en código nativo rápido sin recolector de elementos no utilizados. .code 18 LTS instala la cadena de herramientas estable con rustup y compila los proyectos con Cargo.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Rust es un lenguaje de programación de sistemas que compila en código nativo r
 
 ## Instalar
 
-Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Rust**. .code 18 ejecuta el `rustup-init.exe` oficial e instala la cadena de herramientas estable en la carpeta indicada arriba (unos 260 MB de descarga). No modifica su `PATH` ni su perfil de usuario.
+Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **Rust**. .code 18 LTS ejecuta el `rustup-init.exe` oficial e instala la cadena de herramientas estable en la carpeta indicada arriba (unos 260 MB de descarga). No modifica su `PATH` ni su perfil de usuario.
 
 * Si [MSVC Build Tools](code18:topic/msvc) está instalado, Rust usa la cadena de herramientas `x86_64-pc-windows-msvc` y el enlazador de Microsoft.
 * Si no, usa la cadena de herramientas autónoma `x86_64-pc-windows-gnu`, que no necesita nada más.
@@ -37,7 +37,7 @@ Cargo las descarga de crates.io la próxima vez que compile.
 
 ## Compilar y ejecutar
 
-Pulse <kbd>F5</kbd>. .code 18 ejecuta:
+Pulse <kbd>F5</kbd>. .code 18 LTS ejecuta:
 
 ```
 cargo build --release --message-format=short
@@ -57,7 +57,7 @@ Para compilar un programa sin ventana de consola, por ejemplo con un crate de in
 #![windows_subsystem = "windows"]
 ```
 
-.code 18 la detecta y ejecuta el programa como aplicación de ventana.
+.code 18 LTS la detecta y ejecuta el programa como aplicación de ventana.
 
 ## Ejecutar en otros equipos
 

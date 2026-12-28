@@ -2,6 +2,7 @@ using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
 using Code18.Branding;
+using Code18.Toolchains;
 
 namespace Code18.Installer.Engine;
 
@@ -13,12 +14,13 @@ public sealed record RepairReport(int Checked, IReadOnlyList<string> Restored, I
                                   IReadOnlyList<string> Fixed, IReadOnlyList<string> Problems);
 
 /// <summary>
-/// Repairs an installation without reinstalling it: every product file is compared with the release of the
-/// installed version (downloaded from GitHub) and only missing or changed files are written again.
+/// Repairs an installation without reinstalling it: every product file is compared with the LTS release of the
+/// installed version (downloaded from GitHub, never a regular release) and only missing or changed files are written again.
 /// Everything else .code 18 puts on the computer is checked as well: the Setup copy, file types, "Open with" and the
 /// "Open in .code 18" commands in Explorer, App Paths, Start menu
 /// shortcut, Apps &amp; features entry, the sample project in Documents, the settings file, the Local History store,
-/// installed toolchains, languages kept by an uninstall, .code 18 Build Tools and the extensions of the editor.
+/// installed toolchains, languages kept by an uninstall, .code 18 Build Tools with their link to the installed languages
+/// (<see cref="Edition.LinkBuildTools"/>) and the extensions of the editor.
 /// Projects and settings are never overwritten. Any new place .code 18 writes to must be added here too.
 /// </summary>
 public static class Repair
@@ -41,7 +43,7 @@ public static class Repair
     public static RepairReport Run(InstalledProduct product, IProgress<InstallProgress> progress, CancellationToken ct)
     {
         string dir = product.Directory;
-        string version = UpdateFeed.Parse(product.Version).ToString(3);
+        string version = Edition.Text(UpdateFeed.Parse(product.Version));
 
         // ---- 1. scan (0 .. 0.1)
         var installed = Directory.EnumerateFiles(dir, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
@@ -63,7 +65,7 @@ public static class Repair
         }
         if (setup is null)
         {
-            progress.Report(new(0.1, Loc.T("setup.fix.finding", version), Loc.T("setup.upd.source", UpdateFeed.Repository)));
+            progress.Report(new(0.1, Loc.T("setup.fix.finding", version), Loc.T("setup.upd.source", UpdateFeed.Source)));
             using (var http = UpdateFeed.CreateClient())
             {
                 var release = UpdateFeed.FindVersionAsync(http, version, ct).GetAwaiter().GetResult()
@@ -116,7 +118,7 @@ public static class Repair
                     Check(Path.Combine("Languages", code + ".json"), () => new MemoryStream(pack), pack.Length);
         }
         progress.Report(new(0.95, Loc.T("setup.fix.checking"), @"Icons\*.ico"));
-        string fresh = Path.Combine(Path.GetTempPath(), "code18-repair-icons");
+        string fresh = Path.Combine(Path.GetTempPath(), Edition.Id + "-repair-icons");
         Directory.CreateDirectory(fresh);
         IconFactory.WriteAll(fresh);
         foreach (string ico in Directory.EnumerateFiles(fresh))
@@ -161,7 +163,7 @@ public static class Repair
         }
 
         // Settings: a file that is no longer valid JSON is kept as ide.json.broken; the IDE then starts with defaults.
-        string settings = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "code18", "ide.json");
+        string settings = Path.Combine(Edition.RoamingData, "ide.json");
         if (File.Exists(settings))
         {
             checkedCount++;
@@ -257,7 +259,7 @@ public static class Repair
         if (retired.Packages) fixedItems.Add(Loc.T("setup.fix.item.retiredPackages"));
         if (retired.Versions > 0 && !fixedItems.Contains(Loc.T("setup.fix.item.retiredBuildTools"))) fixedItems.Add(Loc.T("setup.fix.item.retiredBuildTools"));
 
-        // Extensions of the editor (%LOCALAPPDATA%\code18\Extensions): a damaged list is written again from the installed
+        // Extensions of the editor (%LOCALAPPDATA%\code18-lts\Extensions): a damaged list is written again from the installed
         // folders (switched off, so what they may do is accepted again), leftovers of unfinished installs are removed,
         // and extensions whose files are gone are reported.
         if (Directory.Exists(Code18.Toolchains.Extensions.ExtensionStore.Root))

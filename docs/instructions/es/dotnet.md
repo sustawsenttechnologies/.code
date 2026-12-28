@@ -1,6 +1,6 @@
 # .NET SDK
 
-El .NET SDK compila proyectos de C#, F# y Visual Basic: aplicaciones de consola, de Windows Forms y WPF. .code 18 ejecuta `dotnet publish` y empaqueta la aplicación publicada en un contenedor.
+El .NET SDK compila proyectos de C#, F# y Visual Basic: aplicaciones de consola, de Windows Forms y WPF. .code 18 LTS ejecuta `dotnet publish` y empaqueta la aplicación publicada en un contenedor.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ El .NET SDK compila proyectos de C#, F# y Visual Basic: aplicaciones de consola,
 
 ## Instalar
 
-Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **.NET SDK**. .code 18 instala la versión actual con soporte a largo plazo (unos 290 MB de descarga y 850 MB en disco). No modifica la instalación de .NET de todo el sistema.
+Seleccione **Instalar** en la parte superior de esta página, o **Herramientas > Lenguajes y herramientas** y seleccione **.NET SDK**. .code 18 LTS instala la versión actual con soporte a largo plazo (unos 290 MB de descarga y 850 MB en disco). No modifica la instalación de .NET de todo el sistema.
 
 Un .NET SDK ya instalado en `C:\Program Files\dotnet`, por ejemplo con Visual Studio, se detecta y se usa.
 
@@ -29,7 +29,7 @@ También puede abrir cualquier carpeta existente que contenga un archivo `.cspro
 
 ## Compilar y ejecutar
 
-Pulse <kbd>F5</kbd>. .code 18 ejecuta:
+Pulse <kbd>F5</kbd>. .code 18 LTS ejecuta:
 
 ```
 dotnet publish <project> -c Release --self-contained false -p:UseAppHost=true -p:RollForward=LatestMajor
@@ -44,7 +44,7 @@ Los paquetes indicados en el archivo de proyecto (`<PackageReference>`) se resta
 
 > **Nota** Las bibliotecas de clases (`<OutputType>Library</OutputType>`) no se pueden empaquetar por sí solas. Haga referencia a la biblioteca desde un proyecto de aplicación y compile la aplicación.
 
-Si la carpeta contiene más de un archivo de proyecto, .code 18 compila el primero por orden alfabético. Los archivos de solución (`.sln`) no se usan.
+Si la carpeta contiene más de un archivo de proyecto, .code 18 LTS compila el primero por orden alfabético. Los archivos de solución (`.sln`) no se usan.
 
 ## Ejecutar en otros equipos
 
@@ -56,7 +56,7 @@ El contenedor depende del marco: necesita el **.NET Desktop Runtime** en el equi
 El proyecto usa una versión de .NET más reciente que el SDK instalado. Instale el SDK más reciente o cambie `<TargetFramework>` en el archivo de proyecto a una versión que tenga, por ejemplo `net8.0-windows`.
 
 **Falta el diseñador de Windows Forms.**
-.code 18 edita los formularios como código. Cree y coloque los controles en el constructor del formulario, como hace la plantilla.
+.code 18 LTS edita los formularios como código. Cree y coloque los controles en el constructor del formulario, como hace la plantilla.
 
 **Una aplicación WPF o de Windows Forms no se inicia y no se muestra nada.**
 Mire la ventana Salida. Una excepción producida antes de abrirse la primera ventana se muestra allí, y la Lista de errores enlaza con la línea cuando el seguimiento de pila la incluye.

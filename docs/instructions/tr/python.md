@@ -1,6 +1,6 @@
 # Python
 
-Python, kapsamlı bir standart kitaplığa sahip genel amaçlı bir dildir. .code 18'in kendi Python derleyicisi vardır: yorumları ve kullanılmayan kodu kaldırır ve projenin modüllerini doğrudan dosyadan başlayan bir kapsayıcıya paketler.
+Python, kapsamlı bir standart kitaplığa sahip genel amaçlı bir dildir. .code 18 LTS'in kendi Python derleyicisi vardır: yorumları ve kullanılmayan kodu kaldırır ve projenin modüllerini doğrudan dosyadan başlayan bir kapsayıcıya paketler.
 
 | | |
 |---|---|
@@ -9,12 +9,12 @@ Python, kapsamlı bir standart kitaplığa sahip genel amaçlı bir dildir. .cod
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Python** öğesini seçin. .code 18, Windows x64 için resmi CPython paketini nuget.org'dan (yaklaşık 22 MB) indirir ve yukarıdaki klasöre çıkarır. Python, Windows'a kaydedilmez ve `PATH` değiştirilmez.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Python** öğesini seçin. .code 18 LTS, Windows x64 için resmi CPython paketini nuget.org'dan (yaklaşık 22 MB) indirir ve yukarıdaki klasöre çıkarır. Python, Windows'a kaydedilmez ve `PATH` değiştirilmez.
 
-Mevcut bir Python 3.8 veya üzeri algılanır ve kullanılır. .code 18 şu sırayla arar:
+Mevcut bir Python 3.8 veya üzeri algılanır ve kullanılır. .code 18 LTS şu sırayla arar:
 
 1. `python.exe` dosyasının tam yoluna ayarlanmış `CODE18_PYTHON` ortam değişkeni.
-2. .code 18'in yüklediği Python.
+2. .code 18 LTS'in yüklediği Python.
 3. python.org'dan yüklenenler dahil, Windows'a kayıtlı yüklemeler (PEP 514).
 4. `py` başlatıcısı ve `PATH`.
 
@@ -57,7 +57,7 @@ Kapsayıcı, onu çalıştıran bilgisayarda **Python 3.8 veya üzeri** gerektir
 ## Sorun giderme
 
 **pip ile yüklenen bir paket için ModuleNotFoundError.**
-Paket, .code 18'in kullandığından farklı bir Python için yüklenmiş. Bu sayfanın üst kısmındaki sürümü denetleyin, ardından `"{{exe}}" -m pip install <package>` çalıştırın.
+Paket, .code 18 LTS'in kullandığından farklı bir Python için yüklenmiş. Bu sayfanın üst kısmındaki sürümü denetleyin, ardından `"{{exe}}" -m pip install <package>` çalıştırın.
 
 **Çalışma zamanında bir işlev eksik.**
 Derleyici, ona başvuru bulamadığı için onu kaldırdı. İşlevi tanımlayan satıra `# c18: keep` ekleyin.

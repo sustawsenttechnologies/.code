@@ -9,7 +9,7 @@ using Code18.Branding;
 
 namespace Code18.IDE.Views;
 
-/// <summary>Every release of .code 18, read from the CHANGELOG.md built into the IDE.</summary>
+/// <summary>Every release of .code 18 LTS and the regular versions it is based on, read from the CHANGELOG.md built into the IDE.</summary>
 public partial class ChangelogWindow : Window
 {
     public sealed record Entry(string Version, string Note, FrameworkElement Target);
@@ -23,8 +23,7 @@ public partial class ChangelogWindow : Window
     public ChangelogWindow()
     {
         InitializeComponent();
-        var v = typeof(ChangelogWindow).Assembly.GetName().Version;
-        string current = v is null ? "" : $"{v.Major}.{v.Minor}.{v.Build}";
+        string current = Code18.Toolchains.Edition.TextOf(typeof(ChangelogWindow).Assembly);
 
         var entries = new List<Entry>();
         int bullets = 0;
@@ -35,7 +34,9 @@ public partial class ChangelogWindow : Window
             if (line.StartsWith("## "))
             {
                 string version = line[3..].Trim();
-                bool installed = version.Split(' ')[0] == current;   // "18.1.21 (experimental)"
+                // "18.1.23 LTS"; the regular versions LTS is based on follow without LTS ("18.1.23").
+                bool lts = version.Contains(' ' + Code18.Toolchains.Edition.ShortName, StringComparison.Ordinal);
+                bool installed = lts && version.Split(' ')[0] == current;
                 var section = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
                 var head = new DockPanel { LastChildFill = false };
                 head.Children.Add(new TextBlock { Text = version, FontSize = 22, FontWeight = FontWeights.Light, Foreground = Heading });
@@ -58,7 +59,7 @@ public partial class ChangelogWindow : Window
         VersionList.ItemsSource = entries;
         VersionList.SelectedIndex = 0;
         Header.Subtitle = Loc.T("chg.subtitle", entries.Count, bullets);
-        Footer.Text = Loc.T("chg.footer", current);
+        Footer.Text = Loc.T("chg.footer", $"{current} {Code18.Toolchains.Edition.ShortName}");
     }
 
     private static FrameworkElement Bullet(string text)

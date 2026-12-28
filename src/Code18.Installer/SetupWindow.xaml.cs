@@ -24,7 +24,7 @@ namespace Code18.Installer;
 public partial class SetupWindow : Window
 {
     private enum Page { Choose, Language, Progress, Components, Downloads, Update, Fix, Result, Legal }
-    private enum ResultKind { Installed, Modified, Uninstalled, Failed, ConfirmUninstall, MissingPayload, NotInstalled, UpToDate, Repaired }
+    private enum ResultKind { Installed, Modified, Uninstalled, Failed, ConfirmUninstall, MissingPayload, NotInstalled, UpToDate, Repaired, OtherEdition }
     private enum Step { Product, Language, Install, Tools, Repair, Finish }
 
     private readonly InstallOptions _options;
@@ -138,10 +138,25 @@ public partial class SetupWindow : Window
             return;
         }
 
-        _payload = Payload.TryOpen();
+        BeginInstall();
+    }
+
+    /// <summary>
+    /// A new installation or one over the installed LTS. The regular .code 18 has to be uninstalled first: one edition
+    /// is never turned into the other.
+    /// </summary>
+    private void BeginInstall()
+    {
+        if (!_options.Passive) Loc.SetLanguage(LanguageCatalog.Default);
+        _payload ??= Payload.TryOpen();
         if (_payload is null)
         {
             ShowResult(ResultKind.MissingPayload);
+            return;
+        }
+        if (Edition.FindRegular() is not null)
+        {
+            ShowResult(ResultKind.OtherEdition);
             return;
         }
 
@@ -310,10 +325,10 @@ public partial class SetupWindow : Window
         var dlg = new OpenFolderDialog { Title = Loc.T("setup.folder.dialog"), InitialDirectory = Path.GetDirectoryName(_options.InstallDirectory) };
         if (dlg.ShowDialog(this) != true) return;
         string folder = dlg.FolderName;
-        // Installing straight into an existing non-empty folder would mix files: use a "code18" subfolder.
+        // Installing straight into an existing non-empty folder would mix files: use a "code18-lts" subfolder.
         if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any() &&
-            !File.Exists(Path.Combine(folder, @"IDE\Code18.IDE.exe")))
-            folder = Path.Combine(folder, "code18");
+            !File.Exists(Path.Combine(folder, InstallerEngine.IdeExe)))
+            folder = Path.Combine(folder, Edition.Id);
         _options.Directory = folder;
         _folderCustomized = true;
         FolderText.Text = folder;
@@ -371,7 +386,7 @@ public partial class SetupWindow : Window
         RunWork(() =>
         {
             using var http = UpdateFeed.CreateClient();
-            progress.Report(new(0.3, Loc.T("setup.upd.searching"), Loc.T("setup.upd.source", UpdateFeed.Repository)));
+            progress.Report(new(0.3, Loc.T("setup.upd.searching"), Loc.T("setup.upd.source", UpdateFeed.Source)));
             _offer = UpdateFeed.FindUpdatesAsync(http, existing.Version, CancellationToken.None).GetAwaiter().GetResult();
             _release = _offer.Newest;
             // .code 18 itself is up to date: installed Build Tools may still have a newer package (published again).
@@ -406,7 +421,7 @@ public partial class SetupWindow : Window
     {
         if (_updateTarget is not { } existing) return;
         _release = r;
-        string v = r.Version.ToString(3);
+        string v = Edition.Text(r.Version);
         UpdTitle.Text = Loc.T(r.PreRelease ? "setup.upd.pre.title" : "setup.upd.available.title");
         UpdSubtitle.Text = Loc.T(r.PreRelease ? "setup.upd.pre.subtitle" : "setup.upd.available.subtitle", v);
         UpdOld.Text = existing.Version;
@@ -415,7 +430,7 @@ public partial class SetupWindow : Window
         UpdMeta.Text = (r.Published is { } p ? Loc.T("setup.upd.published", p.LocalDateTime.ToString("d MMMM yyyy", Loc.Culture)) + Environment.NewLine : "")
                        + Loc.T("setup.upd.size", Loc.Size(r.Size));
         UpdNotes.Text = r.Notes.Length > 0 ? r.Notes : Loc.T("setup.upd.noNotes");
-        UpdSource.Text = Loc.T("setup.upd.source", UpdateFeed.Repository);
+        UpdSource.Text = Loc.T("setup.upd.source", UpdateFeed.Source);
         UpdNowButton.Content = Loc.T(r.PreRelease ? "setup.upd.pre.install" : "setup.upd.now");
 
         // The other choice, when there is one: the regular version instead of the pre-release, or back.
@@ -423,7 +438,7 @@ public partial class SetupWindow : Window
         UpdPreNotice.Visibility = r.PreRelease ? Visibility.Visible : Visibility.Collapsed;
         UpdSwitchLine.Visibility = other is null ? Visibility.Collapsed : Visibility.Visible;
         if (other is not null)
-            UpdSwitchText.Text = Loc.T(r.PreRelease ? "setup.upd.pre.useStable" : "setup.upd.pre.usePre", other.Version.ToString(3));
+            UpdSwitchText.Text = Loc.T(r.PreRelease ? "setup.upd.pre.useStable" : "setup.upd.pre.usePre", Edition.Text(other.Version));
     }
 
     private void UpdSwitch_Click(object sender, RoutedEventArgs e)
@@ -436,7 +451,7 @@ public partial class SetupWindow : Window
     private void UpdateNow_Click(object sender, RoutedEventArgs e)
     {
         if (_release is not { } release || _updateTarget is not { } existing) return;
-        string v = release.Version.ToString(3);
+        string v = Edition.Text(release.Version);
         string? setup = null;
         var progress = Reporter();
         RunWork(() =>
@@ -480,7 +495,7 @@ public partial class SetupWindow : Window
         SetStep(Step.Repair, compact: true, animate: false);
         FixVersionIcon.Source = IconFactory.CreateImage(Code18Icon.Setup, 16);
         FixProductIcon.Source = IconFactory.CreateImage(product.Mode == InstallMode.Full ? Code18Icon.Ide : Code18Icon.Runtime, 16);
-        FixSource.Text = Loc.T("setup.upd.source", UpdateFeed.Repository);
+        FixSource.Text = Loc.T("setup.upd.source", UpdateFeed.Source);
         FixVersion.Text = $"{product.Version}  ·  {Loc.T(product.Mode == InstallMode.Full ? "setup.mode.full" : "setup.mode.redist")}";
         FixFolder.Text = product.Directory;
         FixFolder.ToolTip = product.Directory;
@@ -532,7 +547,7 @@ public partial class SetupWindow : Window
             row.Children.Add(text);
             FixLegend.Children.Add(row);
         }
-        SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.checking"), Loc.T("setup.upd.source", UpdateFeed.Repository));
+        SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.checking"), Loc.T("setup.upd.source", UpdateFeed.Source));
         _ = Task.Run(async () =>
         {
             using var http = UpdateFeed.CreateClient();
@@ -542,9 +557,9 @@ public partial class SetupWindow : Window
             if (t.IsFaulted)
                 SetUpdateState("Icon.Warning", Loc.T("setup.fix.upd.failed"), Loc.T("setup.fix.upd.how"));
             else if (t.Result is { } newer)
-                SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.available", newer.Version.ToString(3)), Loc.T("setup.fix.upd.how"));
+                SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.available", Edition.Text(newer.Version)), Loc.T("setup.fix.upd.how"));
             else
-                SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.latest"), Loc.T("setup.upd.checked", UpdateFeed.Repository));
+                SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.latest"), Loc.T("setup.upd.checked", UpdateFeed.Source));
         }));
         ShowPage(Page.Fix);
     }
@@ -744,8 +759,8 @@ public partial class SetupWindow : Window
         ToolchainPaths.SetRoot(Path.Combine(_installed!.Directory, "Toolchains"));
         if (_options.Passive)
         {
-            if (_options.Relaunch && File.Exists(Path.Combine(_installed.Directory, @"IDE\Code18.IDE.exe")))
-                StartAsUser(Path.Combine(_installed.Directory, @"IDE\Code18.IDE.exe"));
+            if (_options.Relaunch && File.Exists(Path.Combine(_installed.Directory, InstallerEngine.IdeExe)))
+                StartAsUser(Path.Combine(_installed.Directory, InstallerEngine.IdeExe));
             // An update (or any passive installation) brings installed .code 18 Build Tools to this version too.
             if (BuildTools.InstalledVersion is not null && !_options.Components.Contains(BuildTools.Id, StringComparer.OrdinalIgnoreCase))
                 _options.Components.Add(BuildTools.Id);
@@ -1231,7 +1246,7 @@ public partial class SetupWindow : Window
             case ResultKind.Uninstalled:
                 SetBadge(green, check);
                 ResultTitle.Text = Loc.T("setup.result.uninstalled.title");
-                ResultText.Text = Loc.T("setup.result.uninstalled.text");
+                ResultText.Text = Loc.T("setup.result.uninstalled.text") + Environment.NewLine + Environment.NewLine + Loc.T("setup.lts.unin.other");
                 if (_leftovers.Count > 0)
                 {
                     ResultExtra.Text = Loc.T("setup.result.uninstalled.leftovers") + Environment.NewLine + string.Join(Environment.NewLine, _leftovers.Take(5));
@@ -1255,6 +1270,18 @@ public partial class SetupWindow : Window
                 SecondaryButton.Content = Loc.T("setup.cancel");
                 break;
             }
+            case ResultKind.OtherEdition when Edition.FindRegular() is { } other:
+                Loc.ApplySavedOrSystem();   // no language was chosen yet
+                SetBadge(amber, bang);
+                ResultTitle.Text = Loc.T("setup.lts.other.title");
+                ResultText.Text = Loc.T("setup.lts.other.text", $".code 18 {other.Version}", other.Directory);
+                ResultExtra.Text = Loc.T("setup.lts.other.kept", Loc.T("setup.unin.keep"));
+                ResultExtra.Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C));
+                ResultExtra.Visibility = Visibility.Visible;
+                PrimaryButton.Content = Loc.T("setup.lts.other.uninstall");
+                PrimaryButton.IsEnabled = other.Setup is not null;
+                SecondaryButton.Content = Loc.T("setup.cancel");
+                break;
             case ResultKind.NotInstalled:
                 SetBadge(red, cross);
                 ResultTitle.Text = Loc.T("setup.result.notInstalled.title");
@@ -1273,7 +1300,7 @@ public partial class SetupWindow : Window
                 SetBadge(blue, check);
                 ResultTitle.Text = Loc.T("setup.upd.latest.title");
                 ResultText.Text = Loc.T("setup.upd.latest.text", InstallerEngine.FindInstalled()?.Version ?? InstallerEngine.Version);
-                ResultExtra.Text = Loc.T("setup.upd.checked", UpdateFeed.Repository);
+                ResultExtra.Text = Loc.T("setup.upd.checked", UpdateFeed.Source);
                 ResultExtra.Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C));
                 ResultExtra.Visibility = Visibility.Visible;
                 PrimaryButton.Content = Loc.T("setup.closeButton");
@@ -1311,6 +1338,9 @@ public partial class SetupWindow : Window
             case ResultKind.ConfirmUninstall:
                 StartUninstall();
                 break;
+            case ResultKind.OtherEdition:
+                _ = UninstallRegularAsync();
+                break;
             case ResultKind.Failed:
                 if (_options.Uninstall) StartUninstall();
                 else if (_options.Repair && _installed is not null) ShowFixPage(_installed);
@@ -1325,6 +1355,24 @@ public partial class SetupWindow : Window
         }
     }
 
+    /// <summary>
+    /// Opens the uninstaller of the regular .code 18, where the user decides what stays, and goes on with the
+    /// installation of LTS once it is gone. Declined or stopped: this page stays.
+    /// </summary>
+    private async Task UninstallRegularAsync()
+    {
+        if (Edition.FindRegular() is not { Setup: { } setup } other) { BeginInstall(); return; }
+        PrimaryButton.IsEnabled = false;
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(setup, other.AllUsers ? "/uninstall /allusers" : "/uninstall") { UseShellExecute = true, WorkingDirectory = Path.GetTempPath() });
+            if (process is not null) await process.WaitForExitAsync();
+        }
+        catch (System.ComponentModel.Win32Exception) { }   // Windows asked for administrator rights and the user declined
+        Activate();
+        BeginInstall();
+    }
+
     private void Secondary_Click(object sender, RoutedEventArgs e) => Close();
 
     /// <summary>Retry the toolchains that failed.</summary>
@@ -1334,7 +1382,7 @@ public partial class SetupWindow : Window
     private void LaunchInstalled()
     {
         if (_installed is null) return;
-        string exe = Path.Combine(_installed.Directory, _installed.Mode == InstallMode.Full ? @"IDE\Code18.IDE.exe" : @"Runtime\Code18.Runtime.exe");
+        string exe = Path.Combine(_installed.Directory, _installed.Mode == InstallMode.Full ? InstallerEngine.IdeExe : @"Runtime\Code18.Runtime.exe");
         try
         {
             StartAsUser(exe);
@@ -1412,7 +1460,7 @@ public partial class SetupWindow : Window
         _payload?.Dispose();
         _http?.Dispose();
         if (Application.Current is { } app)
-            app.Shutdown(_result is ResultKind.Failed or ResultKind.MissingPayload or ResultKind.NotInstalled ? App.ExitFailed : App.ExitOk);
+            app.Shutdown(_result is ResultKind.Failed or ResultKind.MissingPayload or ResultKind.NotInstalled or ResultKind.OtherEdition ? App.ExitFailed : App.ExitOk);
         base.OnClosed(e);
     }
 

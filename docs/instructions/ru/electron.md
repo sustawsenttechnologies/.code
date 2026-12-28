@@ -9,9 +9,9 @@ Electron создаёт настольные приложения на HTML, CSS
 
 ## Установка
 
-Выберите **Установить** в верхней части этой страницы или откройте **Сервис > Языки и инструменты** и выберите **Electron**. .code 18 скачивает последний стабильный Electron для Windows x64 с GitHub (около 115 МБ). Для сборки проекта также нужен [Node.js](code18:topic/node) для `npm`, поэтому выберите его вместе с Electron.
+Выберите **Установить** в верхней части этой страницы или откройте **Сервис > Языки и инструменты** и выберите **Electron**. .code 18 LTS скачивает последний стабильный Electron для Windows x64 с GitHub (около 115 МБ). Для сборки проекта также нужен [Node.js](code18:topic/node) для `npm`, поэтому выберите его вместе с Electron.
 
-Проекты не скачивают собственную копию Electron. Во время сборки .code 18 задаёт `ELECTRON_SKIP_BINARY_DOWNLOAD=1`, а программы запускаются с Electron, установленным здесь.
+Проекты не скачивают собственную копию Electron. Во время сборки .code 18 LTS задаёт `ELECTRON_SKIP_BINARY_DOWNLOAD=1`, а программы запускаются с Electron, установленным здесь.
 
 ## Создание проекта
 
@@ -28,7 +28,7 @@ Electron создаёт настольные приложения на HTML, CSS
 
 ## Сборка и запуск
 
-Нажмите <kbd>F5</kbd>. Папка собирается как проект Electron, если `package.json` указывает `electron` в `dependencies` или `devDependencies`. .code 18:
+Нажмите <kbd>F5</kbd>. Папка собирается как проект Electron, если `package.json` указывает `electron` в `dependencies` или `devDependencies`. .code 18 LTS:
 
 1. Выполняет `npm run build`, если в `package.json` есть скрипт `build`.
 2. Проверяет синтаксис каждого файла JavaScript через `node --check`.

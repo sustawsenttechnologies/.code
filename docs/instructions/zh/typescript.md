@@ -1,6 +1,6 @@
 # TypeScript
 
-TypeScript 为 JavaScript 添加静态类型。.code 18 使用本机 TypeScript 编译器将 TypeScript 编译为 JavaScript，并用 Node.js 运行结果。
+TypeScript 为 JavaScript 添加静态类型。.code 18 LTS 使用本机 TypeScript 编译器将 TypeScript 编译为 JavaScript，并用 Node.js 运行结果。
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ TypeScript 为 JavaScript 添加静态类型。.code 18 使用本机 TypeScript 
 
 ## 安装
 
-选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **TypeScript**。.code 18 会从 npm 下载编译器的本机 Windows 版本（约 12 MB），并安装用于运行程序的 [Node.js](code18:topic/node)。
+选择本页顶部的 **安装**，或打开 **工具 > 语言和工具** 并选择 **TypeScript**。.code 18 LTS 会从 npm 下载编译器的本机 Windows 版本（约 12 MB），并安装用于运行程序的 [Node.js](code18:topic/node)。
 
 ## 创建项目
 
@@ -27,7 +27,7 @@ src\main.ts
 
 按 <kbd>F5</kbd>。
 
-* **有 `tsconfig.json` 时**，.code 18 会运行 `tsc -p tsconfig.json`，并将 JavaScript 写入容器。程序从 `src\main.ts`、`src\index.ts`、`main.ts`、`index.ts` 或当前打开的文件开始。
+* **有 `tsconfig.json` 时**，.code 18 LTS 会运行 `tsc -p tsconfig.json`，并将 JavaScript 写入容器。程序从 `src\main.ts`、`src\index.ts`、`main.ts`、`index.ts` 或当前打开的文件开始。
 * **没有 `tsconfig.json` 时**，当前打开的文件会使用 `--strict --target es2022 --module nodenext` 编译。
 
 类型错误会连同代码（例如 `TS2322`）显示在 **错误列表** 中，并停止生成。

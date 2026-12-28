@@ -1,6 +1,6 @@
-# Erste Schritte mit .code 18
+# Erste Schritte mit .code 18 LTS
 
-.code 18 erstellt ein Projekt mit dem Compiler der jeweiligen Sprache und schreibt normale Programmdateien nach `bin\<Konfiguration>` (Python läuft aus seinen `.py`-Dateien). Ist in der Symbolleiste statt **Nativ** das Format **.code18** oder **.code** ausgewählt, wird das Ergebnis zusätzlich in eine einzige Datei gepackt, die auf jedem Computer mit der .code 18 Redistributable per Doppelklick startet.
+.code 18 LTS erstellt ein Projekt mit dem Compiler der jeweiligen Sprache und schreibt normale Programmdateien nach `bin\<Konfiguration>` (Python läuft aus seinen `.py`-Dateien). Ist in der Symbolleiste statt **Nativ** das Format **.code18** oder **.code** ausgewählt, wird das Ergebnis zusätzlich in eine einzige Datei gepackt, die auf jedem Computer mit der .code 18 Redistributable per Doppelklick startet.
 
 Diese Seite erklärt, wie das Erstellen funktioniert, wofür die beiden Containerformate gedacht sind und wo Sie die Anleitungen für jede Sprache finden.
 
@@ -17,7 +17,7 @@ Das Programm läuft im Fenster **Ausgabe**. Text, den Sie in die Eingabezeile un
 
 ## So funktioniert das Erstellen
 
-Beim Erstellen prüft .code 18 die Dateien im Projektordner und wählt einen Builder:
+Beim Erstellen prüft .code 18 LTS die Dateien im Projektordner und wählt einen Builder:
 
 | Dateien im Ordner | Builder | Ausgeführter Compiler |
 |---|---|---|
@@ -34,14 +34,14 @@ Beim Erstellen prüft .code 18 die Dateien im Projektordner und wählt einen Bui
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
 | `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
-| `*.py` | Python | .code 18 Python-Compiler |
+| `*.py` | Python | .code 18 LTS Python-Compiler |
 | `*.php`, `*.rb` | PHP, Ruby | Syntaxprüfung mit `php -l` oder `ruby -wc` |
 
 Fehler und Warnungen des Compilers erscheinen in der **Fehlerliste**. Doppelklicken Sie auf einen Eintrag, um zur Zeile zu springen.
 
 Der Container wird je nach der in der Symbolleiste gewählten Konfiguration nach `bin\Release` oder `bin\Debug` im Projektordner geschrieben.
 
-> **Hinweis** Zeigt die Statusleiste eine unerwartete Sprache an, öffnen Sie den Projektordner selbst und nicht einen übergeordneten Ordner. .code 18 erstellt den Ordner, der die Projektdatei enthält.
+> **Hinweis** Zeigt die Statusleiste eine unerwartete Sprache an, öffnen Sie den Projektordner selbst und nicht einen übergeordneten Ordner. .code 18 LTS erstellt den Ordner, der die Projektdatei enthält.
 
 ## Containerformat wählen
 
@@ -90,13 +90,13 @@ Jede Sprache hat in den Anleitungen eine eigene Seite. Wählen Sie eine Sprache 
 
 Um Sprachen hinzuzufügen oder zu entfernen, wählen Sie **Extras > Sprachen und Tools**. [Sprachen und Tools öffnen](code18:tools)
 
-Tools, die .code 18 herunterlädt, werden hier gespeichert:
+Tools, die .code 18 LTS herunterlädt, werden hier gespeichert:
 
 ```
 {{toolchains}}
 ```
 
-Tools, die bereits auf diesem Computer installiert waren, werden erkannt und an ihrem Ort verwendet. Wenn Sie ein Tool außerhalb von .code 18 installiert haben, wählen Sie **Extras > Installierte Tools neu erkennen**.
+Tools, die bereits auf diesem Computer installiert waren, werden erkannt und an ihrem Ort verwendet. Wenn Sie ein Tool außerhalb von .code 18 LTS installiert haben, wählen Sie **Extras > Installierte Tools neu erkennen**.
 
 ## Tastenkombinationen
 

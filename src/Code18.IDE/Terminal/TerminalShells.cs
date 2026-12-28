@@ -110,7 +110,7 @@ public static class TerminalShells
     public static string Banner(TerminalShell shell)
     {
         const string orange = "\u001b[38;2;242;132;35m", muted = "\u001b[90m", reset = "\u001b[0m";
-        string title = $".code 18 {BuildTools.ProductVersion}";
+        string title = $"{Edition.Product} {BuildTools.ProductVersion}";
         var languages = ToolchainLocator.FindAll()
             .Where(t => t.Id is not (BuildTools.Id or "dotnet-runtime" or "java-runtime"))
             .Select(t => $"{ToolchainCatalog.Get(t.Id)?.Name ?? t.Id} {t.Version}".Trim())

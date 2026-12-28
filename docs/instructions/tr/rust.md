@@ -1,6 +1,6 @@
 # Rust
 
-Rust, çöp toplayıcı olmadan hızlı yerel kod üreten bir sistem programlama dilidir. .code 18 kararlı araç zincirini rustup ile yükler ve projeleri Cargo ile derler.
+Rust, çöp toplayıcı olmadan hızlı yerel kod üreten bir sistem programlama dilidir. .code 18 LTS kararlı araç zincirini rustup ile yükler ve projeleri Cargo ile derler.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Rust, çöp toplayıcı olmadan hızlı yerel kod üreten bir sistem programlama
 
 ## Yükleme
 
-Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Rust** öğesini seçin. .code 18 resmi `rustup-init.exe` dosyasını çalıştırır ve kararlı araç zincirini yukarıdaki klasöre yükler (yaklaşık 260 MB indirme). `PATH` ve kullanıcı profiliniz değiştirilmez.
+Bu sayfanın üst kısmındaki **Yükle** seçeneğini belirleyin veya **Araçlar > Diller ve Araçlar** menüsünü açıp **Rust** öğesini seçin. .code 18 LTS resmi `rustup-init.exe` dosyasını çalıştırır ve kararlı araç zincirini yukarıdaki klasöre yükler (yaklaşık 260 MB indirme). `PATH` ve kullanıcı profiliniz değiştirilmez.
 
 * [MSVC Build Tools](code18:topic/msvc) yüklüyse Rust, `x86_64-pc-windows-msvc` araç zincirini ve Microsoft bağlayıcısını kullanır.
 * Aksi halde başka hiçbir şey gerektirmeyen bağımsız `x86_64-pc-windows-gnu` araç zincirini kullanır.
@@ -37,7 +37,7 @@ Cargo bunları sonraki derlemede crates.io'dan indirir.
 
 ## Derleme ve çalıştırma
 
-<kbd>F5</kbd> tuşuna basın. .code 18 şunu çalıştırır:
+<kbd>F5</kbd> tuşuna basın. .code 18 LTS şunu çalıştırır:
 
 ```
 cargo build --release --message-format=short
@@ -57,7 +57,7 @@ Derleyici hataları `E0308` gibi kodlarıyla birlikte **Hata Listesi**'nde gör�
 #![windows_subsystem = "windows"]
 ```
 
-.code 18 bunu algılar ve programı pencereli uygulama olarak çalıştırır.
+.code 18 LTS bunu algılar ve programı pencereli uygulama olarak çalıştırır.
 
 ## Başka bilgisayarlarda çalıştırma
 

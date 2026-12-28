@@ -1,6 +1,6 @@
 # Zig
 
-Zig ist eine universelle Systemsprache und Toolchain. Ihr Compiler erstellt Zig-Code und kann auch C und C++ für jedes Ziel kompilieren, daher verwendet .code 18 ihn als dritte Wahl für C- und C++-Projekte.
+Zig ist eine universelle Systemsprache und Toolchain. Ihr Compiler erstellt Zig-Code und kann auch C und C++ für jedes Ziel kompilieren, daher verwendet .code 18 LTS ihn als dritte Wahl für C- und C++-Projekte.
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@ Zig ist eine universelle Systemsprache und Toolchain. Ihr Compiler erstellt Zig-
 
 ## Installieren
 
-Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **Zig**. .code 18 lädt die neueste stabile Version für Windows x64 von ziglang.org (etwa 95 MB) herunter und entpackt sie in den oben angezeigten Ordner.
+Wählen Sie oben auf dieser Seite **Installieren**, oder öffnen Sie **Extras > Sprachen und Tools** und wählen Sie **Zig**. .code 18 LTS lädt die neueste stabile Version für Windows x64 von ziglang.org (etwa 95 MB) herunter und entpackt sie in den oben angezeigten Ordner.
 
 ## Projekt erstellen
 
@@ -21,13 +21,13 @@ Zig hat Version 1.0 noch nicht erreicht, und die Standardbibliothek ändert sich
 
 Drücken Sie <kbd>F5</kbd>.
 
-* **Ohne `build.zig`** kompiliert .code 18 `main.zig` (oder `src\main.zig` oder die geöffnete Datei):
+* **Ohne `build.zig`** kompiliert .code 18 LTS `main.zig` (oder `src\main.zig` oder die geöffnete Datei):
 
   ```
   zig build-exe main.zig -O ReleaseSmall -femit-bin=<name>.exe
   ```
 
-* **Mit `build.zig`** führt .code 18 `zig build -Doptimize=ReleaseSmall` aus und packt die Programmdatei, die das Build-Skript installiert. Das Build-Skript muss `b.installArtifact(exe)` aufrufen.
+* **Mit `build.zig`** führt .code 18 LTS `zig build -Doptimize=ReleaseSmall` aus und packt die Programmdatei, die das Build-Skript installiert. Das Build-Skript muss `b.installArtifact(exe)` aufrufen.
 
 Die Konfiguration Debug verwendet `-O Debug`, wodurch Sicherheitsprüfungen und Debuginformationen erhalten bleiben.
 

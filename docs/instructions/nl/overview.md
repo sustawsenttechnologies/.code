@@ -1,6 +1,6 @@
-# Aan de slag met .code 18
+# Aan de slag met .code 18 LTS
 
-.code 18 compileert een project met de eigen compiler van de taal en schrijft gewone programmabestanden naar `bin\<configuratie>` (Python draait vanuit de `.py`-bestanden). Kies je in de werkbalk **.code18** of **.code** in plaats van **Native**, dan wordt het resultaat ook verpakt in één bestand dat met een dubbelklik start op elke computer met de .code 18 Redistributable.
+.code 18 LTS compileert een project met de eigen compiler van de taal en schrijft gewone programmabestanden naar `bin\<configuratie>` (Python draait vanuit de `.py`-bestanden). Kies je in de werkbalk **.code18** of **.code** in plaats van **Native**, dan wordt het resultaat ook verpakt in één bestand dat met een dubbelklik start op elke computer met de .code 18 Redistributable.
 
 ## Je eerste project maken
 
@@ -15,9 +15,9 @@ Het programma draait in het venster **Uitvoer**. Typ in de invoerregel onderaan 
 
 ## Hoe een build werkt
 
-Bij het bouwen bekijkt .code 18 de bestanden in de projectmap en kiest een compiler:
+Bij het bouwen bekijkt .code 18 LTS de bestanden in de projectmap en kiest een compiler:
 
-| Bestanden in de map | .code 18-compiler | Uitgevoerd hulpprogramma |
+| Bestanden in de map | .code 18 LTS-compiler | Uitgevoerd hulpprogramma |
 |---|---|---|
 | `*.csproj`, `*.fsproj`, `*.vbproj` | .NET | `dotnet publish` |
 | `Cargo.toml` | Rust | `cargo build` |
@@ -32,7 +32,7 @@ Bij het bouwen bekijkt .code 18 de bestanden in de projectmap en kiest een compi
 | `*.kt` | Kotlin | `kotlinc` |
 | `pubspec.yaml` | Dart | `dart compile exe` |
 | `Package.swift`, `*.swift` | Swift | `swift build`, `swiftc` |
-| `*.py` | Python | Python-compiler van .code 18 |
+| `*.py` | Python | Python-compiler van .code 18 LTS |
 | `*.php`, `*.rb` | PHP, Ruby | syntaxiscontrole met `php -l` of `ruby -wc` |
 
 Fouten en waarschuwingen van de compiler verschijnen in de **Foutenlijst**. Dubbelklik op een item om naar de regel te gaan.
@@ -80,13 +80,13 @@ Elke taal heeft een pagina in Instructies:
 
 Kies **Extra > Talen en hulpprogramma's** om talen toe te voegen of te verwijderen. [Talen en hulpprogramma's openen](code18:tools)
 
-Hulpprogramma's die .code 18 downloadt, worden opgeslagen in:
+Hulpprogramma's die .code 18 LTS downloadt, worden opgeslagen in:
 
 ```
 {{toolchains}}
 ```
 
-Al geïnstalleerde hulpprogramma's worden gedetecteerd en gebruikt waar ze staan. Kies na het installeren van een hulpprogramma buiten .code 18 **Extra > Geïnstalleerde hulpprogramma's opnieuw detecteren**.
+Al geïnstalleerde hulpprogramma's worden gedetecteerd en gebruikt waar ze staan. Kies na het installeren van een hulpprogramma buiten .code 18 LTS **Extra > Geïnstalleerde hulpprogramma's opnieuw detecteren**.
 
 ## Sneltoetsen
 

@@ -1,10 +1,10 @@
-.code 18 - PRIVACY POLICY
+.code 18 LTS (Long-Term Support) - PRIVACY POLICY
 
 This program will not transfer any information to other networked systems
 unless specifically requested by the user or the person installing or
 operating it.
 
-What .code 18 does not do
+What .code 18 LTS does not do
 - It has no telemetry, no usage statistics, no crash reporting, no user
   accounts and no product keys.
 - It does not send your files, your projects, your settings or information
@@ -15,20 +15,25 @@ Connections made only when you ask for them
    publisher of each tool you selected (for example nodejs.org, python.org,
    go.dev or static.rust-lang.org), and api.github.com for tools published on
    GitHub, to find the current version and download it.
-2. Update in Setup, Check for updates in .code 18, and Repair: Setup contacts
+2. Update in Setup, Check for updates in .code 18 LTS, and Repair: Setup contacts
    github.com, api.github.com and raw.githubusercontent.com (the .code 18
-   repository) to find a newer release, download it and show its release
-   notes.
+   repository) to find a newer LTS release, download it and show its release
+   notes. Regular releases of .code 18 are not used.
 3. Installing .code 18 Build Tools in Setup: Setup contacts ghcr.io (GitHub
    Packages of the .code 18 repository) to find and download the package.
    The dotcode command line of Build Tools connects only when you run
    "dotcode toolchains resolve", "dotcode toolchains install" or
    "dotcode buildtools update".
-4. Extensions in .code 18: opening the Extensions window reads the extension
-   list and logos from raw.githubusercontent.com (the .code 18 repository), and
-   installing an extension downloads it from the address in the list. An
-   extension reaches the internet only when you accepted that when you
-   installed it, and then only the addresses shown to you.
+4. Extensions in .code 18 LTS: opening the Extensions window reads the extension
+   list of LTS and logos from raw.githubusercontent.com (the .code 18
+   repository, branch lts), and installing an extension downloads it from the
+   address in the list. An extension reaches the internet only when you
+   accepted that when you installed it, and then only the addresses shown to
+   you.
+   Two of the extensions made only for LTS connect when you start their check:
+   Dependency Security sends the names and versions of the packages of your
+   project to api.osv.dev (the open OSV database, run by Google), and Support
+   Dates asks endoflife.date for products by name. Secret Scan never connects.
 5. Links in Instructions, Settings or Setup open the linked website in your
    web browser when you click them.
 
@@ -41,10 +46,11 @@ The services contacted above have their own privacy policies:
 - GitHub: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
 - Microsoft (.NET, Visual Studio Build Tools and the Microsoft Edge WebView2
   runtime that displays the code editor): https://privacy.microsoft.com/privacystatement
+- OSV (api.osv.dev): https://policies.google.com/privacy
 - The publishers of the languages and tools you choose to install.
 
 Who is responsible
-.code 18 is free and open source software (MIT License), developed and
+.code 18 LTS is free and open source software (MIT License), developed and
 maintained by a private individual under the project name "Sustaw's Ent.
 Technologies", which is not a company or other legal entity. Questions about
 privacy can be asked at https://github.com/sustawsenttechnologies/.code/issues
