@@ -87,6 +87,7 @@ public partial class MainWindow
     {
         _settings.OpenFiles = _docs.Select(d => d.FilePath).OfType<string>().ToList();
         _settings.OpenFolder = _projectRoot;
+        _settings.ExtensionPanels = OpenExtensionPanels();
     }
 
     /// <summary>Reopens the folder and files of the last session (unless the IDE was started with a file or folder).</summary>
@@ -315,6 +316,7 @@ public partial class MainWindow
         if (ProjectTree.SelectedItem is not FileNode node) { e.Handled = true; return; }
         TreeHistoryItem.Visibility = node.IsDirectory ? Visibility.Collapsed : Visibility.Visible;
         TreeDeletedItem.Visibility = node.IsDirectory ? Visibility.Visible : Visibility.Collapsed;
+        if (ProjectTree.ContextMenu is { } menu) AddExtensionItems(menu, "explorer", node.IsDirectory ? null : node.Path, new { path = node.Path, isFolder = node.IsDirectory }, node.IsDirectory);
     }
 
     // ================================================================== Local History
@@ -478,8 +480,8 @@ public partial class MainWindow
 
     // ------------------------------------------------------------------ window layout
 
-    private LayoutAnchorable[] SidePanes => [ExplorerPane, InspectorPane];
-    private LayoutAnchorable[] BottomPanes => [OutputPane, ErrorPane, FindPane, TerminalPane];
+    private LayoutAnchorable[] SidePanes => [ExplorerPane, InspectorPane, .. ExtensionPanes("side")];
+    private LayoutAnchorable[] BottomPanes => [OutputPane, ErrorPane, FindPane, TerminalPane, .. ExtensionPanes("bottom")];
 
     /// <summary>The fixed order of the tool windows in their bar.</summary>
     private int Order(LayoutAnchorable pane) => Array.IndexOf(SidePanes.Concat(BottomPanes).ToArray(), pane);
@@ -547,17 +549,19 @@ public partial class MainWindow
     /// </summary>
     private void WatchToolWindows()
     {
-        foreach (var pane in SidePanes.Concat(BottomPanes))
+        foreach (var pane in SidePanes.Concat(BottomPanes)) WatchToolWindow(pane);
+    }
+
+    private void WatchToolWindow(LayoutAnchorable pane)
+    {
+        bool goHome = false;
+        pane.Hiding += (_, _) => goHome = pane.FindParent<LayoutFloatingWindow>() is not null || pane.Parent is LayoutDocumentPane;
+        pane.IsVisibleChanged += (_, _) =>
         {
-            bool goHome = false;
-            pane.Hiding += (_, _) => goHome = pane.FindParent<LayoutFloatingWindow>() is not null || pane.Parent is LayoutDocumentPane;
-            pane.IsVisibleChanged += (_, _) =>
-            {
-                if (!pane.IsHidden || !goHome) return;
-                goHome = false;
-                Dispatcher.BeginInvoke(() => RestorePane(pane, activate: false));
-            };
-        }
+            if (!pane.IsHidden || !goHome) return;
+            goHome = false;
+            Dispatcher.BeginInvoke(() => RestorePane(pane, activate: false));
+        };
     }
 
     /// <summary>Dock is offered only for a window that is not in its bar (floating or docked as a document).</summary>

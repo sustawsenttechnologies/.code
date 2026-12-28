@@ -36,6 +36,7 @@ public sealed class InstructionTopic
 public partial class InstructionsView : UserControl
 {
     public const string OverviewId = "overview";
+    public const string ExtensionsId = "extensions";
 
     private readonly MainWindow _main;
     private InstructionTopic? _current;
@@ -80,6 +81,11 @@ public partial class InstructionsView : UserControl
             {
                 Id = OverviewId, Name = Loc.T("ide.instr.overview"), Group = Loc.T("ide.instr.group.start"),
                 Logo = Application.Current.TryFindResource("Icon.Logo") as ImageSource, Status = ".code 18",
+            },
+            new()
+            {
+                Id = ExtensionsId, Name = Loc.T("ide.extensions.title"), Group = Loc.T("ide.instr.group.start"),
+                Logo = Application.Current.TryFindResource("Icon.Settings") as ImageSource, Status = ".code 18",
             },
         };
         foreach (var def in ToolchainCatalog.All.Where(d => d.ForIde))
@@ -163,10 +169,10 @@ public partial class InstructionsView : UserControl
         }
         else
         {
-            HeaderStatus.Text = Loc.T("ide.instr.header.overview");
+            HeaderStatus.Text = Loc.T(topic.Id == ExtensionsId ? "ide.extensions.subtitle" : "ide.instr.header.overview");
             InstallButton.Visibility = Visibility.Collapsed;
             HomepageButton.Visibility = Visibility.Collapsed;
-            NewProjectButton.Visibility = Visibility.Visible;
+            NewProjectButton.Visibility = topic.Id == ExtensionsId ? Visibility.Collapsed : Visibility.Visible;
         }
         Render(topic);
     }

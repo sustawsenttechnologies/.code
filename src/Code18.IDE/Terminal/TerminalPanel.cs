@@ -58,6 +58,12 @@ public sealed class TerminalPanel : DockPanel
     /// <summary>Ctrl+` in the terminal: show or hide the panel.</summary>
     public event Action? ToggleRequested;
 
+    /// <summary>
+    /// A shortcut the panel leaves to its window: zoomIn, zoomOut, zoomReset (Ctrl+=, Ctrl+-, Ctrl+0 and
+    /// Ctrl+wheel). New, close, next and previous tab and duplicate are handled by the panel itself.
+    /// </summary>
+    public event Action<string>? CommandRequested;
+
     public TerminalPanel()
     {
         _defaultShell = _shells[0];
@@ -237,8 +243,18 @@ public sealed class TerminalPanel : DockPanel
                     Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
                 break;
             case "command":
-                if (m.GetProperty("name").GetString() == "new") Open();
-                else ToggleRequested?.Invoke();
+                switch (m.GetProperty("name").GetString())
+                {
+                    case "new": Open(); break;
+                    case "toggle": ToggleRequested?.Invoke(); break;
+                    case "closeTab": CloseActive(); break;
+                    case "next": Cycle(+1); break;
+                    case "previous": Cycle(-1); break;
+                    case "duplicate": Duplicate(); break;
+                    case "pasteKey": if (_active is { } p && Clipboard.ContainsText()) Post(new { type = "paste", id = p.Id, text = Clipboard.GetText() }); break;
+                    case { } name when name.StartsWith("tab", StringComparison.Ordinal) && int.TryParse(name[3..], out int n): SelectNumber(n); break;
+                    case { } name: CommandRequested?.Invoke(name); break;
+                }
                 break;
         }
     }
@@ -309,6 +325,38 @@ public sealed class TerminalPanel : DockPanel
         _active = session;
         foreach (var s in _sessions.Values) UpdateTab(s);
         Post(new { type = "select", id = session.Id });
+    }
+
+    /// <summary>Closes the active session (Ctrl+Shift+W).</summary>
+    public void CloseActive()
+    {
+        if (_active is { } s) CloseSession(s);
+    }
+
+    /// <summary>The next or previous tab, round (Ctrl+Tab, Ctrl+Shift+Tab).</summary>
+    public void Cycle(int step)
+    {
+        var order = _sessions.Values.OrderBy(s => s.Id).ToList();
+        if (order.Count == 0) return;
+        int i = _active is null ? 0 : order.IndexOf(_active);
+        Select(order[((i + step) % order.Count + order.Count) % order.Count]);
+        FocusTerminal();
+    }
+
+    /// <summary>The tab at a place from the left, 1 to 9 (Ctrl+Alt+1 ... 9); 9 is the last one.</summary>
+    public void SelectNumber(int place)
+    {
+        var order = _sessions.Values.OrderBy(s => s.Id).ToList();
+        if (order.Count == 0 || place < 1) return;
+        Select(place >= 9 ? order[^1] : order[Math.Min(place, order.Count) - 1]);
+        FocusTerminal();
+    }
+
+    /// <summary>A new session with the shell and folder of the active one (Ctrl+Shift+D).</summary>
+    public void Duplicate()
+    {
+        if (_active is { } s) Open(s.Directory, s.Shell);
+        else Open();
     }
 
     private async Task StartAsync(Session s)

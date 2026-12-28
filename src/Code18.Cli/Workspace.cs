@@ -195,7 +195,7 @@ internal static class ToolRunner
             if (name.Equals("PATH", StringComparison.OrdinalIgnoreCase)) continue;
             env[name] = value;
         }
-        var path = new List<string> { Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory), PackageStore.BinDirectory };
+        var path = new List<string> { Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory) };
         foreach (string id in ids)
             if (ToolchainLocator.Find(id) is { } t) path.AddRange(ToolchainEnvironment.BinDirectories(t));
         path.AddRange((env.TryGetValue("PATH", out var p) ? p : "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries));

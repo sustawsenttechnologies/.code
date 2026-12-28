@@ -795,6 +795,9 @@ public partial class SetupWindow : Window
         }));
     }
 
+    /// <summary>Folders a program still used during the uninstall; they are deleted in the background.</summary>
+    private List<string> _leftovers = [];
+
     private void StartUninstall()
     {
         if (UninstallChoices.Visibility == Visibility.Visible)
@@ -804,7 +807,11 @@ public partial class SetupWindow : Window
         }
         SubStatusText.Text = Loc.T("setup.uninstall.subtitle");
         var engine = new InstallerEngine(_options);
-        RunWork(() => engine.Uninstall(Reporter()), () => ShowResult(ResultKind.Uninstalled));
+        RunWork(() => engine.Uninstall(Reporter()), () =>
+        {
+            _leftovers = engine.Leftovers;
+            ShowResult(ResultKind.Uninstalled);
+        });
     }
 
     private IProgress<InstallProgress> Reporter() => new SyncProgress(p => Dispatcher.BeginInvoke(() =>
@@ -1218,13 +1225,19 @@ public partial class SetupWindow : Window
                 SetBadge(green, check);
                 ResultTitle.Text = Loc.T("setup.result.uninstalled.title");
                 ResultText.Text = Loc.T("setup.result.uninstalled.text");
+                if (_leftovers.Count > 0)
+                {
+                    ResultExtra.Text = Loc.T("setup.result.uninstalled.leftovers") + Environment.NewLine + string.Join(Environment.NewLine, _leftovers.Take(5));
+                    ResultExtra.Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C));
+                    ResultExtra.Visibility = Visibility.Visible;
+                }
                 PrimaryButton.Content = Loc.T("setup.closeButton");
                 SecondaryButton.Visibility = Visibility.Collapsed;
                 break;
             case ResultKind.ConfirmUninstall:
             {
                 SetBadge(blue, question);
-                var inst = InstallerEngine.FindInstalled(_options.AllUsers);
+                var inst = InstallerEngine.FindInstalled(_options.AllUsers, unfinished: true);
                 ResultTitle.Text = Loc.T("setup.result.confirm.title");
                 ResultText.Text = inst is null
                     ? Loc.T(_options.AllUsers ? "setup.err.notInstalled.allusers" : "setup.err.notInstalled.user")

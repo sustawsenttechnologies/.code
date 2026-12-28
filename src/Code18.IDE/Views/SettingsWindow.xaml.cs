@@ -16,18 +16,11 @@ public partial class SettingsWindow : Window
 
     private static Version AppVersion => typeof(SettingsWindow).Assembly.GetName().Version ?? new Version(18, 0);
 
-    private sealed record Part(System.Windows.Media.ImageSource? Icon, string Name, string Desc);
 
     public SettingsWindow()
     {
         InitializeComponent();
         GlassChrome.Apply(this);
-        var parts = new List<Part>
-        {
-            new Part(TryFindResource("Icon.Logo") as System.Windows.Media.ImageSource, ".code 18", Loc.T("set.part.ide")),
-            new Part(IconFactory.CreateImage(Code18Icon.Setup, 32), ".code 18 Setup", Loc.T("set.part.setup")),
-        };
-        ProgramsList.ItemsSource = parts;
         Refresh();
     }
 

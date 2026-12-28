@@ -4,11 +4,16 @@ rem  .code 18 development build
 rem
 rem  Build.cmd          everything from the current files, in one go:
 rem                       closes .code 18, builds the editor and Setup and the
-rem                       .code 18 Build Tools package (dotcode), installs the
-rem                       new editor and Setup on this computer and starts the
-rem                       editor. Languages, tools and Build Tools are never
-rem                       installed: Build Tools only from Languages and tools.
-rem  Build.cmd setup    the same build without installing or starting anything
+rem                       .code 18 Build Tools package (dotcode), and makes the
+rem                       extensions the source "dev" of the Extensions window.
+rem                       Then:
+rem                       - .code 18 is installed: the new editor and Setup go
+rem                         over it (same folder), installed Build Tools get
+rem                         this build (Windows asks for administrator rights)
+rem                         and the editor starts again;
+rem                       - .code 18 is not installed: the new Setup opens and
+rem                         you go through it and choose what to install.
+rem  Build.cmd setup    the same build without opening Setup
 rem                       (Setup and the Build Tools package in the builds folder)
 rem
 rem  Nothing is published: a version reaches GitHub only when it is pushed.
@@ -32,9 +37,18 @@ if /i "%~1"=="build" set "INSTALL="
 set "INTERACTIVE="
 if "%~1"=="" set "INTERACTIVE=1"
 
+rem An installed editor is updated with the new build; without one the new Setup opens.
+set "UPDATE="
+set "INSTALLED="
+if defined INSTALL (
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Detect >"%MSGFILE%" 2>nul && set "UPDATE=1"
+    if defined UPDATE (call :message & set "INSTALLED=!MSG!")
+)
+
 call :header
-set "STEPS=5"
+set "STEPS=6"
 if defined INSTALL set "STEPS=8"
+if defined UPDATE set "STEPS=10"
 set "STEP=0"
 set "T0=%time%"
 
@@ -70,6 +84,13 @@ if errorlevel 1 (call :fail "The Build Tools package failed." & call :tail & got
 for /f "delims=" %%f in ('dir /b "builds\code18-buildtools-*.zip" 2^>nul ^| findstr /v /i /c:"code18-buildtools-%VERSION%.zip"') do del /q "builds\%%f"
 call :done ""
 
+rem The extensions of this repository, listed in the Extensions window before a release.
+call :step "Packing the extensions (source dev, not installed)"
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\pack-extensions.ps1 -Source builds\extensions >>"%LOG%" 2>&1
+if errorlevel 1 (call :fail "Packing the extensions failed." & call :tail & goto :end)
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Extensions builds\extensions -Dotcode artifacts\buildtools\bin\dotcode.exe >"%MSGFILE%" 2>&1
+if errorlevel 1 (call :message & call :done "skipped: !MSG!") else (call :message & call :done "!MSG!")
+
 call :step "Saving the build (older builds removed)"
 for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmm"') do set "STAMP=%%t"
 set "OUT=%~dp0builds\Code18Setup-%VERSION%-dev-%STAMP%.exe"
@@ -77,21 +98,33 @@ copy /y "dist\Code18Setup.exe" "%OUT%" >nul || (call :fail "dist\Code18Setup.exe
 for /f "skip=1 delims=" %%f in ('dir /b /o-d "builds\Code18Setup-*.exe" 2^>nul') do del /q "builds\%%f"
 call :done ""
 
-if defined INSTALL (
-    call :step "Installing editor and Setup on this computer"
+rem .code 18 is installed: the new editor and Setup go over it (no languages or tools), installed Build Tools get this
+rem build (Windows asks for administrator rights) and the editor starts again. Not installed: Setup opens as it does for a user, nothing is installed until you go through it.
+if defined UPDATE (
+    call :step "Updating the installed .code 18 (editor and Setup)"
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Install "%OUT%" >"%MSGFILE%" 2>&1
-    if errorlevel 1 (call :message & call :fail "Installing failed: !MSG!" & type "%MSGFILE%" & goto :end)
+    if errorlevel 1 (call :message & call :fail "Updating failed: !MSG!" & type "%MSGFILE%" & goto :end)
     call :message
     call :done "!MSG!"
 
+    call :step "Updating the installed Build Tools to this build"
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -BuildTools "builds\code18-buildtools-%VERSION%.zip" -Dotcode artifacts\buildtools\bin\dotcode.exe >"%MSGFILE%" 2>&1
+    if errorlevel 1 (call :message & call :done "skipped: !MSG!") else (call :message & call :done "!MSG!")
+
     call :step "Starting the editor"
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev-install.ps1 -Start >nul 2>&1 && call :done "" || call :done "not started"
+)
+if defined INSTALL if not defined UPDATE (
+    call :step "Opening Setup (finish it and choose what to install)"
+    start "" "%OUT%" && call :done "" || call :done "not opened, start it from the builds folder"
 )
 
 call :finish
 echo   Setup        %B%builds\Code18Setup-%VERSION%-dev-%STAMP%.exe%R%
 echo   Build Tools  builds\code18-buildtools-%VERSION%.zip %DIM%(install from Languages and tools)%R%
-if defined INSTALL echo   Installed    the editor and Setup %VERSION% (open Setup from the editor's Tools menu)
+echo   Extensions   builds\extensions %DIM%(source "dev": menu Extensions in the editor)%R%
+if defined UPDATE echo   Updated      the installed editor and Setup to %VERSION%
+if defined INSTALL if not defined UPDATE echo   Opened       Setup %VERSION% %DIM%(nothing is installed until you finish it)%R%
 echo.
 goto :end
 
@@ -102,6 +135,7 @@ echo   %HEAD%%B%.code 18%R%  development build
 echo   %DIM%-----------------------------------------------------------%R%
 echo   Version   %B%%VERSION%%R%  %DIM%(not published)%R%
 echo   Folder    %~dp0
+if defined INSTALLED echo   Installed %B%.code 18 !INSTALLED!%R%  %DIM%(updated with this build)%R%
 echo   %DIM%-----------------------------------------------------------%R%
 echo.
 exit /b

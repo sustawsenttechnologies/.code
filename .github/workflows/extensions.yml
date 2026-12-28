@@ -1,0 +1,49 @@
+# Checks the extension list of the editor (extensions/): every extension must be valid and index.json must list exactly
+# what is there. Runs for pull requests that change it, and for pushes to main.
+name: Extensions
+
+on:
+  pull_request:
+    paths: [extensions/**]
+  push:
+    branches: [main, master]
+    paths: [extensions/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build dotcode
+        run: dotnet build src/Code18.Cli/Code18.Cli.csproj -c Release --nologo -v q -o "${{ runner.temp }}/dotcode"
+
+      - name: Check the extensions and index.json
+        shell: pwsh
+        run: |
+          $dotcode = "${{ runner.temp }}/dotcode/dotcode.exe"
+          foreach ($file in Get-ChildItem extensions/files -Filter *.code18ext) {
+            & $dotcode extension validate $file.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          foreach ($folder in Get-ChildItem extensions/official -Directory) {
+            & $dotcode extension validate $folder.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $fresh = Join-Path $env:RUNNER_TEMP 'extensions.json'
+          & $dotcode extension index extensions -o $fresh --name community
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $a = (Get-Content $fresh -Raw | ConvertFrom-Json).extensions | ConvertTo-Json -Depth 10 -Compress
+          $b = (Get-Content extensions/index.json -Raw | ConvertFrom-Json).extensions | ConvertTo-Json -Depth 10 -Compress
+          if ($a -ne $b) {
+            Write-Error 'extensions/index.json does not match the folder. Run: dotcode extension index extensions'
+            exit 1
+          }

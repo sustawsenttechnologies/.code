@@ -1,0 +1,9 @@
+{
+  "name": "Podgląd Markdown",
+  "description": "Pokazuje plik Markdown tak, jak będzie wyglądał, obok kodu i na bieżąco podczas pisania: tabele, listy zadań, obrazy, kod i linki.",
+  "preview": "Otwórz podgląd",
+  "html": "Eksportuj do HTML",
+  "copy": "Kopiuj",
+  "copied": "Skopiowano",
+  "empty": "Otwórz plik Markdown (.md), aby zobaczyć podgląd."
+}

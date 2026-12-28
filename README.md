@@ -40,6 +40,9 @@ language normally runs. When a single file is more convenient, the same project 
 - **Terminal in the editor.** View > Terminal (Ctrl+`) opens real PowerShell, Command Prompt and Git Bash sessions as
   tabs, in the project folder, with every installed language and the MSVC C++ tools ready on PATH. It follows the
   window theme (Aero, Aero Dark) and the editor theme.
+- **Extensions.** Git, an HTTP client and a live Markdown preview, installed from Extensions > Manage Extensions
+  (Ctrl+Shift+X), and anything others make: commands, panels, colour themes, snippets and languages. Each one runs
+  isolated and asks for the access it needs. [`extensions/README.md`](extensions/README.md) shows how to write one.
 - **.code 18 Build Tools.** An optional, separate package for building .code 18 projects without the editor (build
   servers, CI, scripts): the `dotcode` command line and a Command Prompt and PowerShell with every installed language.
   Installed only when you select it in Setup > Languages and tools.
@@ -172,8 +175,8 @@ window, and in the terminal of the editor. Before that, none of these names exis
 | .code and .code18 programs | `run`, `info`, `inspect`, `unpack`, `verify`, `diff` |
 | Source code | `stats`, `tree`, `todo`, `deps`, `encoding` |
 | Languages and environment | `toolchains`, `versions`, `doctor`, `which`, `path`, `exec`, `shell`, `env`, `buildtools` |
+| Extensions for the editor | `extension` (`new`, `validate`, `pack`, `list`, `source`, `index`) |
 | Releases | `pack`, `checksum`, `version`, `changelog` |
-| Community packages | `package` (`search`, `show`, `install`, `list`, `upgrade`, `uninstall`, `update`, `source`, `new`, `validate`, `index`) |
 | Tools | `serve`, `bench`, `history`, `completion`, `help` |
 
 ```powershell
@@ -185,18 +188,12 @@ dotcode inspect app.code18               # what is inside a program
 dotcode doctor                           # check Build Tools, languages, PATH and Windows settings
 dotcode exec --msvc cl /EHsc main.cpp    # any tool with every installed language ready
 dotcode version bump patch               # one version number in every manifest
-dotcode package install ripgrep         # a community package; its command works in every new window
 dotcode completion powershell | Out-String | Invoke-Expression
 ```
 
-`dotcode package` installs command-line tools from the community list in [`packages`](packages) for the current user,
-with no administrator prompt: each download is checked against the SHA-256 in the list, the files go to
-`%LOCALAPPDATA%\code18\Packages` and their commands to its `bin` folder on the user PATH. `dotcode package uninstall`
-removes a package and its commands; the last one also takes the folder off PATH. Anyone can add a package with a pull
-request; [`packages/README.md`](packages/README.md) shows how.
+The Start menu folder *.code 18 Build Tools* has a Command Prompt and a PowerShell with every installed language ready.
 
-The Start menu folder *.code 18 Build Tools* has a Command Prompt and a PowerShell with every installed language
-ready. A script prepares its own window with `call "%ProgramFiles%\.code 18 Build Tools\dotcodevars.cmd"` (or
+A script prepares its own window with `call "%ProgramFiles%\.code 18 Build Tools\dotcodevars.cmd"` (or
 `dotcodevars.ps1`). To remove them, use *Settings > Apps* or `dotcode buildtools uninstall`.
 
 **Updates.** Setup > Update brings installed Build Tools to the new version together with the editor, and updates
@@ -226,14 +223,15 @@ dotnet publish src/Code18.Installer -c Release
 In Visual Studio, open `Code18.sln`, right-click **Code18.Installer** and choose **Publish**.
 
 `Build.cmd` does all of it from the current files in one go: it closes .code 18 (the editor asks about unsaved
-files), builds the editor and Setup and the .code 18 Build Tools package, installs the new editor and Setup over the
-installed ones and starts the editor, so every change shows at once. It never installs languages, tools or Build
-Tools; a development Setup installs Build Tools from the package next to it when you select them. Only the newest build
-stays in `builds`:
+files) and builds the editor and Setup and the .code 18 Build Tools package. When .code 18 is installed on the
+computer, the new editor and Setup go over it in the same folder (no languages, tools or Build Tools) and the editor
+starts again. When it is not, the new Setup opens and you go through it and choose what to install, as a user does. A
+development Setup installs Build Tools from the package next to it when you select them. Only the newest build stays in
+`builds`:
 
 ```powershell
-.\Build.cmd          # build, install the editor and Setup, start the editor
-.\Build.cmd setup    # build only: builds\Code18Setup-<version>-dev-<date>.exe and code18-buildtools-<version>.zip
+.\Build.cmd          # build, then update the installed .code 18, or open the new Setup when there is none
+.\Build.cmd setup    # build only, Setup is not opened: builds\Code18Setup-<version>-dev-<date>.exe and code18-buildtools-<version>.zip
 ```
 
 ## Repository layout
@@ -246,9 +244,10 @@ stays in `builds`:
 | `src/Code18.Runtime`, `src/Code18.Runtime.Core` | Program execution for `.code` / `.code18` packages |
 | `src/Code18.Format` | The `.code` / `.code18` container format |
 | `src/Code18.Installer` | Setup, updates and repair |
+| `src/Code18.IDE/Extensions` | Running extensions: isolated pages, permissions and the API (`wwwroot/extension/api.js`) |
+| `extensions` | The extension list, the extensions of .code 18 and how to write one |
 | `src/Code18.IDE/Terminal` | The Terminal panel: shells in Windows pseudo consoles (ConPTY), drawn by xterm.js |
-| `src/Code18.Cli` | `dotcode`, the command line of .code 18 Build Tools (`build`, `run`, `doctor`, `package`, `buildtools update` and more) |
-| `packages` | The community package list of `dotcode package` |
+| `src/Code18.Cli` | `dotcode`, the command line of .code 18 Build Tools (`build`, `run`, `doctor`, `extension`, `buildtools update` and more) |
 | `buildtools` | `dotcodevars.cmd` and `dotcodevars.ps1` of .code 18 Build Tools |
 | `src/Code18.Branding` | Liquid Glass theme, icons, logos and localization |
 | `src/Code18.IDE/Themes` | Aero and Aero Dark window themes |
@@ -315,12 +314,13 @@ following connections are made only when you ask for them:
 |---|---|---|
 | You install or update languages and tools in Setup | The publisher of each tool (for example nodejs.org, python.org, go.dev, static.rust-lang.org) and `api.github.com` for tools published on GitHub | Find the current version and download it |
 | You select or update .code 18 Build Tools in Setup, or run `dotcode buildtools update` | `ghcr.io` (GitHub Packages of this repository) | Find and download the package |
-| You run `dotcode package` search, install or upgrade | `raw.githubusercontent.com` (the package list of this repository) and the download address of the package you install | Read the list and download the package |
+| You open Extensions in .code 18 or install one | `raw.githubusercontent.com` (the extension list of this repository) and the download address of the extension you install | Read the list, show the logos and download the extension |
+| You use an extension that has access to the internet | The addresses that extension was allowed when you installed it | What the extension does, for example sending your request in HTTP Client |
 | You choose Update in Setup, Check for updates in .code 18, or open Repair | `github.com`, `api.github.com` and `raw.githubusercontent.com` (this repository) | Find a newer release, download it and show its release notes |
 | You click a link in Instructions or Settings | The linked website, in your browser | Open the page |
 
 These requests contain only what any download needs: the address of the file, your IP address and the program name
-`code18-setup`. Nothing about you, your computer or your projects is sent. The services involved have their own
+(`code18-setup`, `code18` or `dotcode`). Nothing about you, your computer or your projects is sent. The services involved have their own
 privacy policies: [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement),
 [Microsoft](https://privacy.microsoft.com/privacystatement) (.NET, Visual Studio Build Tools and the Microsoft Edge
 WebView2 runtime that shows the code editor) and the publishers of the tools you choose to install.

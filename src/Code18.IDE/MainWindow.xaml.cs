@@ -40,7 +40,17 @@ public partial class MainWindow : Window, HistoryWindow.IHost
     private bool _autoSaving;
     private readonly StringBuilder _stderr = new();
 
-    private EditorDocument? _activeDoc;
+    private EditorDocument? _active;
+    private EditorDocument? _activeDoc
+    {
+        get => _active;
+        set
+        {
+            if (_active == value) return;
+            _active = value;
+            OnActiveDocumentChanged();
+        }
+    }
     private LayoutDocument? _startPage;
     private LayoutDocument? _instructionsDoc;
     private InstructionsView? _instructions;
@@ -92,10 +102,13 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         Bind(IdeCommands.ZoomOut, (_, _) => Zoom(-1));
         Bind(IdeCommands.ZoomReset, (_, _) => Zoom(0));
         Bind(IdeCommands.Terminal, (_, _) => ToggleTerminal());
+        Bind(IdeCommands.Extensions, (_, _) => ShowExtensions());
 
         // Terminal: real shells in the folder of the open project, with every installed language on PATH.
         Terminal.WorkingDirectory = () => _projectRoot;
         Terminal.ToggleRequested += ToggleTerminal;
+        // Ctrl+=, Ctrl+-, Ctrl+0 and Ctrl+wheel in the terminal zoom like the editor (the same font size).
+        Terminal.CommandRequested += command => { if (command is "zoomIn") Zoom(+1); else if (command is "zoomOut") Zoom(-1); else if (command is "zoomReset") Zoom(0); };
 
         ConfigCombo.SelectedIndex = _settings.Configuration == "Debug" ? 0 : 1;
         ProfileCombo.SelectedIndex = _settings.Output switch { ".code18" => 1, ".code" => 2, _ => 0 };
@@ -157,6 +170,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
     {
         ShowStartPage();
         RefreshRecentMenu();
+        LoadExtensions();
         RestoreSession();
         _ = UpdateProjectStatusAsync();
     }
@@ -188,6 +202,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         Terminal.Shutdown();
         _instructions?.Detach();
         RememberSession();
+        StopExtensions();
         Loc.LanguageChanged -= RefreshTexts;
         SetupLauncher.SetupClosed -= OnSetupClosed;
         _settings.Save();
@@ -212,6 +227,8 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         UpdateConfigText();
         UpdateEntryText();
         if (IsLoaded) _ = UpdateProjectStatusAsync();
+        // Extensions show their texts in the display language too: they start again in the new one.
+        if (IsLoaded) LoadExtensions(restart: true);
     }
 
     private void DisplayLanguageMenu_SubmenuOpened(object sender, RoutedEventArgs e)
@@ -260,6 +277,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
 
     private void OnEditorCommand(string name)
     {
+        if (name.StartsWith("ext:", StringComparison.Ordinal)) { RunExtensionShortcut(name); return; }
         ICommand? cmd = name switch
         {
             "run" => IdeCommands.BuildRun,
@@ -279,6 +297,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
             "zoomIn" => IdeCommands.ZoomIn,
             "zoomOut" => IdeCommands.ZoomOut,
             "zoomReset" => IdeCommands.ZoomReset,
+            "extensions" => IdeCommands.Extensions,
             _ => null,
         };
         if (cmd is RoutedCommand routed && routed.CanExecute(null, this)) routed.Execute(null, this);
@@ -304,6 +323,8 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         view.CaretMoved += (line, col) => { if (_activeDoc == doc) CaretText.Text = Loc.T("ide.status.caret", line, col); };
         view.CommandRequested += OnEditorCommand;
         view.EditorFocused += () => _activeDoc = doc;
+        view.TextChanged += () => { if (_activeDoc == doc) SendToExtensions("editor.changed", null, "editor"); };
+        view.ExtensionError += message => AppendOutput($"[{Loc.T("ide.extensions.title")}] {message}\n");
         view.ContextMenuRequested += () =>
         {
             _activeDoc = doc;
@@ -358,7 +379,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         ".sql" => "sql",
         ".txt18" or ".txt" => "plaintext",
         // Every other developer file type .code 18 knows (GitHub Linguist list): its editor language, else plain text.
-        _ => DevFileTypes.EditorFor(path ?? "") ?? "plaintext",
+        _ => ExtensionLanguageFor(path) ?? DevFileTypes.EditorFor(path ?? "") ?? "plaintext",
     };
 
     public void OpenFile(string path)
@@ -542,6 +563,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         ExplorerPane.Show();
         ExplorerPane.IsSelected = true;
         _ = UpdateProjectStatusAsync();
+        OnProjectOpened();
     }
 
     /// <summary>Recent projects on the start page: opens the folder and its main file in a tab next to the start page.</summary>
@@ -586,6 +608,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         try
         {
             string text = await doc.View.GetTextAsync();
+            if (!_autoSaving) text = await FormatOnSaveAsync(doc, path, text);
             byte[] bytes = new UTF8Encoding(false).GetBytes(text);
             // Local History: what was on disk (when it changed outside .code 18) and what is saved now.
             // Saved under a new name: the new file starts with the history of the one it came from.
@@ -614,6 +637,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
             _ = doc.View.SetOptionsAsync(WrapFor(path), _settings.Minimap, _settings.FontSize);
         }
         SetStatus(Loc.T("ide.status.saved", Path.GetFileName(path)), StatusKind.Ready);
+        SendToExtensions("editor.saved", new { path }, "editor");
         return true;
     }
 
@@ -627,7 +651,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
     private void CloseActiveDocument()
     {
         if (Dock.ActiveContent is EditorView view)
-            _docs.FirstOrDefault(d => d.View == view)?.Layout.Close();
+            (_docs.FirstOrDefault(d => d.View == view)?.Layout ?? DiffTabOf(view))?.Close();
         else if (Dock.ActiveContent is InstructionsView) _instructionsDoc?.Close();
         else if (_activeDoc is not null) _activeDoc.Layout.Close();
         else if (_startPage is { CanClose: true }) _startPage.Close();
@@ -665,6 +689,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
             doc.View.DisposeWebView();
             if (_activeDoc == doc) _activeDoc = _docs.LastOrDefault();
         }
+        else CloseDiffTab(e.Document);
         // The last tab closed: the start page comes back (and cannot be closed while it is alone).
         if (!Dock.Layout.Descendents().OfType<LayoutDocument>().Any()) ShowStartPage();
         UpdateStartPageClose();
@@ -775,7 +800,8 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         };
         _settings.DockTheme = name;
         foreach (MenuItem item in DockThemeMenu.Items) item.IsChecked = (string)item.Tag == name;
-        foreach (MenuItem item in EditorThemeMenu.Items) item.IsChecked = (string)item.Tag == _settings.EditorTheme;
+        UpdateEditorThemeMenu();
+        ThemeChangedForExtensions();
         _settings.Save();
     }
 
@@ -795,6 +821,8 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         {
             var style = new Style(typeof(AvalonDock.Controls.LayoutDocumentPaneControl), paneStyle);
             style.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, tabStyle));
+            if (Dock.TryFindResource("AeroDark.DocumentPaneTemplate") is ControlTemplate frame)
+                style.Setters.Add(new Setter(Control.TemplateProperty, frame));
             Dock.DocumentPaneControlStyle = style;
         }
         if (Dock.TryFindResource("AeroDark.AnchorableHeader") is DataTemplate header) Dock.AnchorableHeaderTemplate = header;
@@ -807,9 +835,12 @@ public partial class MainWindow : Window, HistoryWindow.IHost
 
     public void SetEditorTheme(string theme)
     {
+        // "ext:<extension>/<theme>": a colour theme of an extension, based on the light or the dark one.
+        theme = UseExtensionTheme(theme);
         _settings.EditorTheme = theme;
-        foreach (MenuItem item in EditorThemeMenu.Items) item.IsChecked = (string)item.Tag == theme;
+        UpdateEditorThemeMenu();
         foreach (var doc in _docs) _ = doc.View.SetThemeAsync(theme);
+        ThemeChangedForExtensions();
         ApplyConsoleTheme(theme);
         Terminal.SetTheme(theme);
         _settings.Save();
@@ -1344,6 +1375,8 @@ public partial class MainWindow : Window, HistoryWindow.IHost
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e) => new Views.SettingsWindow { Owner = this }.ShowDialog();
+
+    private void Extensions_Click(object sender, RoutedEventArgs e) => ShowExtensions();
 
     private void About_Click(object sender, RoutedEventArgs e)
     {

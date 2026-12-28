@@ -13,6 +13,10 @@ public sealed class IdeSettings
     public List<string> RecentFiles { get; set; } = [];
     public string DockTheme { get; set; } = "Aero";
     public string EditorTheme { get; set; } = "light";
+    /// <summary>Colour theme of an extension on top of <see cref="EditorTheme"/> ("ext:publisher.name/theme"), or null.</summary>
+    public string? ExtensionTheme { get; set; }
+    /// <summary>Panels of extensions that were open when the IDE was closed (extension ids).</summary>
+    public List<string> ExtensionPanels { get; set; } = [];
     public string Configuration { get; set; } = "Release";
     /// <summary>Build output: "native" (normal program files) or a container on top of it (".code18", ".code").</summary>
     public string Output { get; set; } = "native";

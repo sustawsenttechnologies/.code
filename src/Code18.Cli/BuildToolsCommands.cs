@@ -1,6 +1,7 @@
 using System.Diagnostics;
+using System.Net;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
-using Code18.Cli.Packages;
 using Code18.Toolchains;
 
 namespace Code18.Cli;
@@ -34,6 +35,14 @@ internal static class BuildToolsCommands
         return i >= 0 && i + 1 < args.Count ? args[i + 1] : null;
     }
 
+    private static HttpClient CreateClient()
+    {
+        var http = new HttpClient(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All, ConnectTimeout = TimeSpan.FromSeconds(20) })
+        { Timeout = Timeout.InfiniteTimeSpan };
+        http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("dotcode", BuildTools.ProductVersion));
+        return http;
+    }
+
     private static string Short(string? digest) => digest is { Length: >= 12 } ? digest[..12] : digest ?? "unknown";
 
     // ------------------------------------------------------------------ status
@@ -62,11 +71,24 @@ internal static class BuildToolsCommands
     {
         bool check = args.Contains("--check", StringComparer.OrdinalIgnoreCase);
         string tag = Option(args, "--version") ?? "latest";
+        string? from = Option(args, "--from");
         if (BuildTools.InstalledVersion is null)
             return Out.Fail($"{BuildTools.DisplayName} are not installed on this computer. Install them in Setup > Languages and tools.");
 
-        using var http = PackageSources.CreateClient();
+        using var http = CreateClient();
         ResolvedPackage package;
+        if (from is not null)
+        {
+            // A package that is not published (Build.cmd: builds\code18-buildtools-<version>.zip): a new build of the
+            // same version is an update when it was made after the installed one.
+            try { package = LocalPackage(Path.GetFullPath(from)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
+            {
+                return Out.Fail($"{from} is not a {BuildTools.DisplayName} package: {ex.Message}");
+            }
+            Out.Line($"Package {package.FileName}: {package.Version} (SHA-256 {Short(package.Hash)}, not published)");
+        }
+        else
         using (var spinner = new Spinner($"Looking for {BuildTools.DisplayName} on GitHub Packages"))
         {
             try { package = BuildTools.FindAsync(http, [tag], CancellationToken.None).GetAwaiter().GetResult(); }
@@ -78,7 +100,7 @@ internal static class BuildToolsCommands
             spinner.Done($"Found {package.Version} (SHA-256 {Short(package.Hash)})");
         }
 
-        if (!BuildTools.IsNewPackage(package))
+        if (!BuildTools.IsNewPackage(package, requested: Option(args, "--version") is not null))
         {
             Out.Mark(Mark.Ok, $"{BuildTools.DisplayName} {BuildTools.InstalledVersion} are up to date.");
             return 0;
@@ -95,10 +117,10 @@ internal static class BuildToolsCommands
 
         string folder = Path.Combine(Path.GetTempPath(), "code18-buildtools-update");
         Directory.CreateDirectory(folder);
-        string file = Path.Combine(folder, package.FileName);
+        string file = from is null ? Path.Combine(folder, package.FileName) : package.Url.LocalPath;
         try
         {
-            Download(http, package, file);
+            if (from is null) Download(http, package, file);
             if (BuildTools.IsAdministrator) return Install(file, package.Version, package.Hash!, pause: false);
 
             // Program Files and the system PATH: Windows asks for administrator rights; the update runs in that window.
@@ -124,9 +146,30 @@ internal static class BuildToolsCommands
         }
         finally
         {
-            try { File.Delete(file); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            if (from is null)
+            {
+                try { File.Delete(file); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
         }
+    }
+
+    /// <summary>A Build Tools package on this computer: its version from buildtools.json inside, its SHA-256 and date.</summary>
+    private static ResolvedPackage LocalPackage(string file)
+    {
+        string version;
+        using (var zip = System.IO.Compression.ZipFile.OpenRead(file))
+        {
+            var entry = zip.GetEntry("buildtools.json") ?? throw new InvalidDataException("it has no buildtools.json");
+            using var json = System.Text.Json.JsonDocument.Parse(entry.Open());
+            version = json.RootElement.GetProperty("version").GetString() is { Length: > 0 } v ? v : throw new InvalidDataException("it names no version");
+        }
+        using var stream = File.OpenRead(file);
+        string sha = Convert.ToHexString(SHA256.HashData(stream));
+        return new ResolvedPackage(version, new Uri(file), Path.GetFileName(file), stream.Length, HashKind.Sha256Hex, sha)
+        {
+            Published = File.GetLastWriteTimeUtc(file),
+        };
     }
 
     private static void Updated(string version)

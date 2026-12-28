@@ -101,7 +101,9 @@ public sealed class ComponentItem : Observable
 
     public string VersionText =>
         UpdateAvailable
-            ? Loc.T("setup.tools.update", Installed!.Version, Latest!.Version)
+            ? Latest!.Version == Installed!.Version
+                ? Loc.T("setup.tools.newBuild", Installed.Version)
+                : Loc.T("setup.tools.update", Installed.Version, Latest.Version)
             : Installed is { } i
             ? Loc.T("setup.tools.installed", i.Version)
             : Latest is { } l && l.Version is not ("stable" or "") ? Loc.T("setup.tools.latest", l.Version) : "";

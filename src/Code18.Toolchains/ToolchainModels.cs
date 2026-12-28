@@ -36,6 +36,9 @@ public enum HashKind { None, Sha256Hex, Sha512Hex, Sha512Base64 }
 public sealed record ResolvedPackage(string Version, Uri Url, string FileName, long? Size = null,
                                      HashKind HashKind = HashKind.None, string? Hash = null)
 {
+    /// <summary>When the package was published (UTC), when the source says so.</summary>
+    public DateTime? Published { get; init; }
+
     /// <summary>
     /// Archives extracted into the same folder after this one, for a toolchain the publisher ships in parts (the .NET
     /// Desktop Runtime needs the .NET Runtime with dotnet.exe next to it).

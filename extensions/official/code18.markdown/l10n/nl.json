@@ -1,0 +1,9 @@
+{
+  "name": "Markdown-voorbeeld",
+  "description": "Toont een Markdown-bestand zoals het eruit komt te zien, naast de code en terwijl u typt: tabellen, takenlijsten, afbeeldingen, code en koppelingen.",
+  "preview": "Voorbeeld openen",
+  "html": "Exporteren naar HTML",
+  "copy": "Kopiëren",
+  "copied": "Gekopieerd",
+  "empty": "Open een Markdown-bestand (.md) om het voorbeeld te zien."
+}

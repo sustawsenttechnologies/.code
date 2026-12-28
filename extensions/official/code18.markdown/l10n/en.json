@@ -1,0 +1,9 @@
+{
+  "name": "Markdown Preview",
+  "description": "Shows a Markdown file as it will look, next to the code and while you type: tables, task lists, images, code and links.",
+  "preview": "Open Preview",
+  "html": "Export to HTML",
+  "copy": "Copy",
+  "copied": "Copied",
+  "empty": "Open a Markdown file (.md) to see its preview."
+}

@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -24,6 +24,8 @@ public sealed class InstallerEngine(InstallOptions options)
     public const string RedistName = ".code 18 Redistributable";
     private const string UninstallKeyName = "code18";
     private const string StateKey = @"Software\code18\Setup";
+    /// <summary>Set in the state while an uninstall runs; it stays when the uninstall is cut off.</summary>
+    private const string UninstallingValue = "Uninstalling";
     private const string IdeExe = @"IDE\Code18.IDE.exe";
     private const string RuntimeExe = @"Runtime\Code18.Runtime.exe";
     public const string SetupExe = @"Setup\Code18Setup.exe";
@@ -38,10 +40,16 @@ public sealed class InstallerEngine(InstallOptions options)
 
     // ================================================================== queries
 
-    public static InstalledProduct? FindInstalled(bool allUsers)
+    /// <summary>
+    /// The installed .code 18 of this user or of all users. What an uninstall that was cut off left behind, and an entry
+    /// whose folder has neither the program nor Setup, are not an installed .code 18; the uninstall itself still finds
+    /// them with <paramref name="unfinished"/>.
+    /// </summary>
+    public static InstalledProduct? FindInstalled(bool allUsers, bool unfinished = false)
     {
         using var key = (allUsers ? Registry.LocalMachine : Registry.CurrentUser).OpenSubKey(StateKey);
-        if (key?.GetValue("InstallDir") is not string dir || !Directory.Exists(dir)) return null;
+        if (key?.GetValue("InstallDir") is not string dir) return null;
+        if (!unfinished && (key.GetValue(UninstallingValue) is not null || !(File.Exists(Path.Combine(dir, IdeExe)) || File.Exists(Path.Combine(dir, SetupExe))))) return null;
         var mode = Enum.TryParse<InstallMode>(key.GetValue("Mode") as string, out var m) ? m : InstallMode.Full;
         return new InstalledProduct(dir, mode, key.GetValue("Version") as string ?? "?", allUsers);
     }
@@ -112,6 +120,7 @@ public sealed class InstallerEngine(InstallOptions options)
             throw new InstallerException(Loc.T("setup.err.running"));
         }
 
+        CancelDeleteLater();
         Directory.CreateDirectory(dir);
         // The previous binaries are moved aside (so stale DLLs never linger) and put back if anything fails:
         // a failed installation leaves the previous one working, shortcuts included.
@@ -291,6 +300,7 @@ public sealed class InstallerEngine(InstallOptions options)
         progress.Report(new(0.95, Loc.T("setup.status.shortcuts"), StartMenuFolder));
         CreateShortcuts(dir, ide);
         RemoveRetiredApps(dir);
+        RetiredPackages.Remove();
         RefreshIconCache(dir);
 
         progress.Report(new(1.0, "", ""));
@@ -548,8 +558,11 @@ public sealed class InstallerEngine(InstallOptions options)
         {
             if (Logos.IconKeyFor("x" + ext) is not { } key) continue;
             string progId = SourceProgIdFor(key);
-            using (var e = classes.OpenSubKey(ext, writable: true))
+            Guarded(ext, () =>
+            {
+                using var e = classes.OpenSubKey(ext, writable: true);
                 if (e?.GetValue("") is string current && current == progId) e.DeleteValue("", false);
+            });
             RemoveSourceAssociation(classes, progId, [ext]);
         }
     }
@@ -585,21 +598,36 @@ public sealed class InstallerEngine(InstallOptions options)
 
     private static void RemoveSourceAssociation(RegistryKey classes, string progId, IEnumerable<string> extensions)
     {
-        classes.DeleteSubKeyTree(progId, false);
-        foreach (string ext in extensions)
+        Guarded(progId, () => classes.DeleteSubKeyTree(progId, false));
+        foreach (string ext in extensions) Guarded(ext, () => RemoveSourceAssociation(classes, progId, ext));
+    }
+
+    private static void RemoveSourceAssociation(RegistryKey classes, string progId, string ext)
+    {
+        bool empty;
+        using (var owp = classes.OpenSubKey(ext + @"\OpenWithProgids", writable: true))
         {
-            bool empty;
-            using (var owp = classes.OpenSubKey(ext + @"\OpenWithProgids", writable: true))
-            {
-                if (owp is null) continue;
-                owp.DeleteValue(progId, false);
-                empty = owp is { ValueCount: 0, SubKeyCount: 0 };
-            }
-            if (empty) classes.DeleteSubKey(ext + @"\OpenWithProgids", false);
-            bool extEmpty;
-            using (var e = classes.OpenSubKey(ext))
-                extEmpty = e is { ValueCount: 0, SubKeyCount: 0 };
-            if (extEmpty) classes.DeleteSubKey(ext, false);
+            if (owp is null) return;
+            owp.DeleteValue(progId, false);
+            empty = owp is { ValueCount: 0, SubKeyCount: 0 };
+        }
+        if (empty) classes.DeleteSubKey(ext + @"\OpenWithProgids", false);
+        bool extEmpty;
+        using (var e = classes.OpenSubKey(ext))
+            extEmpty = e is { ValueCount: 0, SubKeyCount: 0 };
+        if (extEmpty) classes.DeleteSubKey(ext, false);
+    }
+
+    /// <summary>
+    /// One file type. Other programs protect keys of their types against deletion (Unity does it for .unity): such a key
+    /// stays, without the entry of .code 18, and neither an installation nor an uninstall stops because of it.
+    /// </summary>
+    private static void Guarded(string what, Action work)
+    {
+        try { work(); }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or InvalidOperationException)
+        {
+            App.Log($"  file type {what}: {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -656,6 +684,7 @@ public sealed class InstallerEngine(InstallOptions options)
         key.SetValue("InstallDir", dir);
         key.SetValue("Mode", mode.ToString());
         key.SetValue("Version", Version);
+        key.DeleteValue(UninstallingValue, false);
     }
 
     // ================================================================== shortcuts
@@ -725,70 +754,38 @@ public sealed class InstallerEngine(InstallOptions options)
         }
     }
 
+    /// <summary>What a program still used when .code 18 was removed; it is deleted in the background right after.</summary>
+    public List<string> Leftovers { get; } = [];
+
+    /// <summary>
+    /// Removes .code 18. Nothing stops it halfway: a file or folder another program holds for a moment is deleted later,
+    /// a registry key that cannot be changed is skipped, and both are written to %TEMP%\code18-setup.log. The program
+    /// files go first and the entry in the installed apps last, so an uninstall that is cut off (power, Task Manager) can
+    /// be started again; until then Setup does not take what is left for an installed .code 18.
+    /// </summary>
     public void Uninstall(IProgress<InstallProgress> progress)
     {
-        var installed = FindInstalled(options.AllUsers)
+        var installed = FindInstalled(options.AllUsers, unfinished: true)
                         ?? throw new InstallerException(Loc.T(options.AllUsers ? "setup.err.notInstalled.allusers" : "setup.err.notInstalled.user"));
         string dir = installed.Directory;
+        App.Log($"Uninstall {installed.Version} from {dir}");
 
-        progress.Report(new(0.05, Loc.T("setup.status.closing"), dir));
-        CloseRunning(dir);
+        progress.Report(new(0.02, Loc.T("setup.status.closing"), dir));
+        Step("mark", () =>
+        {
+            using var key = Root.CreateSubKey(StateKey);
+            key.SetValue(UninstallingValue, 1, RegistryValueKind.DWord);
+        });
+        Step("close", () => CloseRunning(dir));
 
-        // "Keep the languages and tools": the toolchains folder stays for the next installation (its download cache goes).
+        // ---- program files; the languages folder and the folder this Setup runs from come later
         string toolchains = Path.Combine(dir, "Toolchains");
-        ToolchainPaths.SetRoot(toolchains);
-        bool keep = options.KeepLanguages && ToolchainState.Load().Count > 0;
-        if (keep)
-        {
-            progress.Report(new(0.10, Loc.T("setup.status.keepTools"), toolchains));
-            TryDeleteDirectory(ToolchainPaths.DownloadsDirectory);
-            TryDeleteDirectory(ToolchainPaths.StagingDirectory);
-        }
-        else
-        {
-            // Toolchains that ran their own installer (RubyInstaller) have an uninstaller and an Apps & features entry.
-            progress.Report(new(0.10, Loc.T("setup.status.removeTools"), toolchains));
-            foreach (var t in ToolchainState.Load())
-            {
-                try { ToolchainInstaller.Uninstall(t.Id); }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ToolchainException) { }
-            }
-        }
-
-        progress.Report(new(0.15, Loc.T("setup.status.removeShortcuts"), StartMenuFolder));
-        TryDeleteDirectory(StartMenuFolder);
-        foreach (var name in ShortcutNames) TryDeleteFile(Path.Combine(DesktopFolder, name));
-        RemoveRetiredApps(dir);
-
-        progress.Report(new(0.30, Loc.T("setup.status.unregister"), null));
-        using (var classes = Root.OpenSubKey(@"Software\Classes", writable: true))
-        {
-            if (classes is not null)
-            {
-                RemoveContainerTypes(classes);
-                RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]);
-                RemoveSourceAssociation(classes, SourceProgId, SourceExtensions);
-                RemoveLanguageTypes(classes);
-                classes.DeleteSubKeyTree(@"Applications\Code18.Runtime.exe", false);
-                classes.DeleteSubKeyTree(@"Applications\Code18.IDE.exe", false);
-            }
-        }
-        ShellIntegration.Unregister(Root);
-        // The IDE keeps the command text in the display language for this user, also for an installation for all users.
-        if (Root != Registry.CurrentUser) ShellIntegration.Unregister(Registry.CurrentUser);
-        Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.Runtime.exe", false);
-        Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe", false);
-        Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName, false);
-        Root.DeleteSubKeyTree(@"Software\code18", false);
-        TryDeleteDirectory(Path.GetDirectoryName(SetupBackupPath(options.AllUsers))!);
-        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
-
-        progress.Report(new(0.50, Loc.T("setup.status.removeFiles"), dir));
         string? self = Environment.ProcessPath is { } p ? Path.GetFullPath(p) : null;
         string root = Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar;
         bool runningFromInside = self is not null && self.StartsWith(root, StringComparison.OrdinalIgnoreCase);
-        var entries = Directory.EnumerateFileSystemEntries(dir)
-            .Where(e => !keep || !string.Equals(e, toolchains, StringComparison.OrdinalIgnoreCase)).ToList();
+        progress.Report(new(0.05, Loc.T("setup.status.removeFiles"), dir));
+        var entries = new List<string>();
+        Step("list", () => entries.AddRange(Directory.EnumerateFileSystemEntries(dir).Where(e => !string.Equals(e, toolchains, StringComparison.OrdinalIgnoreCase))));
         string? holdsSelf = null;
         for (int i = 0; i < entries.Count; i++)
         {
@@ -799,25 +796,66 @@ public sealed class InstallerEngine(InstallOptions options)
                 holdsSelf = e;
                 continue;
             }
-            if (Directory.Exists(e)) TryDeleteDirectory(e); else TryDeleteFile(e);
-            progress.Report(new(0.50 + 0.45 * (i + 1) / entries.Count, Loc.T("setup.status.removeFiles"), e));
+            if (!Remove(e)) Leftovers.Add(e);
+            progress.Report(new(0.05 + 0.35 * (i + 1) / entries.Count, Loc.T("setup.status.removeFiles"), e));
         }
+
+        // ---- "Keep the languages and tools": the toolchains folder stays for the next installation (its download cache goes).
+        ToolchainPaths.SetRoot(toolchains);
+        bool keep = options.KeepLanguages && ToolchainState.Load().Count > 0;
         if (keep)
         {
-            // The folder stays with only Toolchains in it; dotcode and the next installation find it through the note.
-            if (holdsSelf is not null)
-            {
-                if (Directory.Exists(holdsSelf)) ScheduleDelete(holdsSelf); else ScheduleDeleteFile(holdsSelf);
-            }
-            ToolchainPaths.Keep(toolchains, options.AllUsers);
+            progress.Report(new(0.45, Loc.T("setup.status.keepTools"), toolchains));
+            TryDeleteDirectory(ToolchainPaths.DownloadsDirectory);
+            TryDeleteDirectory(ToolchainPaths.StagingDirectory);
         }
         else
         {
-            if (runningFromInside) ScheduleDelete(dir);
-            else TryDeleteDirectory(dir);
-            if (ToolchainPaths.KeptRoot is { } kept && kept.StartsWith(Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                ToolchainPaths.ForgetKept();
+            // Toolchains that ran their own installer (RubyInstaller) have an uninstaller and an Apps & features entry.
+            progress.Report(new(0.45, Loc.T("setup.status.removeTools"), toolchains));
+            foreach (var t in ToolchainState.Load()) Step("toolchain " + t.Id, () => ToolchainInstaller.Uninstall(t.Id));
+            if (!Remove(toolchains)) Leftovers.Add(toolchains);
         }
+
+        // ---- shortcuts and registry
+        progress.Report(new(0.80, Loc.T("setup.status.removeShortcuts"), StartMenuFolder));
+        if (!Remove(StartMenuFolder)) Leftovers.Add(StartMenuFolder);
+        foreach (var name in ShortcutNames) TryDeleteFile(Path.Combine(DesktopFolder, name));
+        Step("retired apps", () => RemoveRetiredApps(dir));
+        Step("retired packages", () => RetiredPackages.Remove());
+
+        progress.Report(new(0.86, Loc.T("setup.status.unregister"), null));
+        Step("file types", () =>
+        {
+            using var classes = Root.OpenSubKey(@"Software\Classes", writable: true);
+            if (classes is null) return;
+            Step("container types", () => RemoveContainerTypes(classes));
+            Step("source types", () => RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]));
+            Step("source types", () => RemoveSourceAssociation(classes, SourceProgId, SourceExtensions));
+            Step("language types", () => RemoveLanguageTypes(classes));
+            Step("applications", () => classes.DeleteSubKeyTree(@"Applications\Code18.Runtime.exe", false));
+            Step("applications", () => classes.DeleteSubKeyTree(@"Applications\Code18.IDE.exe", false));
+        });
+        Step("shell", () => ShellIntegration.Unregister(Root));
+        // The IDE keeps the command text in the display language for this user, also for an installation for all users.
+        if (Root != Registry.CurrentUser) Step("shell of the user", () => ShellIntegration.Unregister(Registry.CurrentUser));
+        Step("app paths", () => Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.Runtime.exe", false));
+        Step("app paths", () => Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\Code18.IDE.exe", false));
+        string backup = Path.GetDirectoryName(SetupBackupPath(options.AllUsers))!;
+        if (!Remove(backup)) Leftovers.Add(backup);
+
+        if (keep) Step("keep", () => ToolchainPaths.Keep(toolchains, options.AllUsers));
+        else if (ToolchainPaths.KeptRoot is { } kept && kept.StartsWith(root, StringComparison.OrdinalIgnoreCase)) Step("forget", ToolchainPaths.ForgetKept);
+
+        // The state and the entry in the installed apps: from here on .code 18 is not installed any more.
+        Step("state", () => Root.DeleteSubKeyTree(@"Software\code18", false));
+        Step("installed apps", () => Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName, false));
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
+
+        // ---- what is still in use, and the folder this Setup runs from: deleted once this process has ended
+        var later = new List<string>(Leftovers);
+        if (keep) { if (holdsSelf is not null) later.Add(holdsSelf); }
+        else if (runningFromInside || !Remove(dir)) later.Add(dir);
 
         if (options.RemoveSetups)
         {
@@ -825,11 +863,28 @@ public sealed class InstallerEngine(InstallOptions options)
             for (int i = 0; i < copies.Count; i++)
             {
                 progress.Report(new(0.96 + 0.04 * (i + 1) / copies.Count, Loc.T("setup.status.removeSetups"), copies[i]));
-                if (string.Equals(copies[i], self, StringComparison.OrdinalIgnoreCase)) ScheduleDeleteFile(copies[i]);
+                if (string.Equals(copies[i], self, StringComparison.OrdinalIgnoreCase)) later.Add(copies[i]);
                 else TryDeleteFile(copies[i]);
             }
         }
+        if (later.Count > 0) Step("later", () => DeleteLater(later));
+        foreach (string left in Leftovers) App.Log($"  in use, deleted later: {left}");
+        App.Log("Uninstalled.");
         progress.Report(new(1.0, "", null));
+    }
+
+    /// <summary>One part of the uninstall: when it fails, the reason goes to the log and the rest goes on.</summary>
+    private static void Step(string name, Action work)
+    {
+        try { work(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { App.Log($"  {name}: {ex.GetType().Name}: {ex.Message}"); }
+    }
+
+    private static bool Remove(string path)
+    {
+        if (Directory.Exists(path)) return TryDeleteDirectory(path);
+        TryDeleteFile(path);
+        return !File.Exists(path);
     }
 
     /// <summary>
@@ -910,44 +965,63 @@ public sealed class InstallerEngine(InstallOptions options)
                 try { p.Kill(); } catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { } finally { p.Dispose(); }
     }
 
-    private static void ScheduleDeleteFile(string file)
+    /// <summary>Present while something of an uninstall is still to be deleted; a new installation removes it first.</summary>
+    private static string LaterMark => Path.Combine(Path.GetTempPath(), "code18-uninstall.pending");
+
+    /// <summary>
+    /// Deletes files and folders after this process has ended (the uninstaller lives in the folder it deletes) and when
+    /// the programs that use them let go: a hidden cmd tries for about two minutes, and stops as soon as .code 18 is
+    /// installed again.
+    /// </summary>
+    private static void DeleteLater(IEnumerable<string> paths)
     {
-        var psi = new ProcessStartInfo("cmd.exe", $"/d /c ping 127.0.0.1 -n 4 >nul & del /f /q \"{file}\"")
+        File.WriteAllText(LaterMark, "");
+        foreach (string path in paths.Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            CreateNoWindow = true,
-            UseShellExecute = false,
-            WorkingDirectory = Path.GetTempPath(),
-        };
-        Process.Start(psi)?.Dispose();
+            string delete = Directory.Exists(path) ? $"rd /s /q \"{path}\"" : $"del /f /q \"{path}\"";
+            string command = $"for /l %i in (1,1,40) do @if exist \"{LaterMark}\" if exist \"{path}\" (ping 127.0.0.1 -n 4 >nul & if exist \"{LaterMark}\" {delete} 2>nul)";
+            Process.Start(new ProcessStartInfo("cmd.exe", $"/d /s /c \"{command}\"")
+            {
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                WorkingDirectory = Path.GetTempPath(),
+            })?.Dispose();
+        }
     }
 
-    /// <summary>The uninstaller lives inside the folder it deletes: a detached cmd removes it after we exit.</summary>
-    private static void ScheduleDelete(string dir)
-    {
-        var psi = new ProcessStartInfo("cmd.exe", $"/d /c ping 127.0.0.1 -n 4 >nul & rd /s /q \"{dir}\"")
-        {
-            CreateNoWindow = true,
-            UseShellExecute = false,
-            WorkingDirectory = Path.GetTempPath(),
-        };
-        Process.Start(psi)?.Dispose();
-    }
+    private static void CancelDeleteLater() => TryDeleteFile(LaterMark);
 
-    private static void TryDeleteDirectory(string path)
+    /// <summary>
+    /// Deletes a folder. Explorer, the Start menu or a virus scanner can hold it for a moment, so it is tried for about
+    /// three seconds; false when it is still there. Never throws: what cannot be deleted now must not stop the work.
+    /// </summary>
+    private static bool TryDeleteDirectory(string path)
     {
-        for (int attempt = 0; attempt < 3; attempt++)
+        for (int attempt = 0; ; attempt++)
         {
             try
             {
                 if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
-                return;
+                return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                if (attempt == 2) throw new InstallerException(Loc.T("setup.err.delete", path, ex.Message), ex);
+                if (!Directory.Exists(path)) return true;
+                if (attempt == 9) return false;
+                if (attempt == 0) ClearReadOnly(path);
                 Thread.Sleep(300);
             }
         }
+    }
+
+    private static void ClearReadOnly(string folder)
+    {
+        try
+        {
+            foreach (var f in new DirectoryInfo(folder).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint }))
+                if (f.IsReadOnly) f.IsReadOnly = false;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     private static void TryDeleteFile(string path)

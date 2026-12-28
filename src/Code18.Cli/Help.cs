@@ -8,7 +8,7 @@ internal static class Help
     {
         ["Projects"] = "Projects",
         ["Programs"] = ".code and .code18 programs",
-        ["Packages"] = "Community packages",
+        ["Extensions"] = "Extensions for the editor",
         ["Code"] = "Source code",
         ["Environment"] = "Languages and environment",
         ["Release"] = "Releases",

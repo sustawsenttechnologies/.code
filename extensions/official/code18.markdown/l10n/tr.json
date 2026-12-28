@@ -1,0 +1,9 @@
+{
+  "name": "Markdown Önizleme",
+  "description": "Bir Markdown dosyasını görüneceği gibi, kodun yanında ve siz yazarken gösterir: tablolar, görev listeleri, resimler, kod ve bağlantılar.",
+  "preview": "Önizlemeyi aç",
+  "html": "HTML olarak dışa aktar",
+  "copy": "Kopyala",
+  "copied": "Kopyalandı",
+  "empty": "Önizlemesini görmek için bir Markdown dosyası (.md) açın."
+}

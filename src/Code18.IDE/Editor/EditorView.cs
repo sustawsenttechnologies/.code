@@ -19,7 +19,19 @@ public sealed class EditorView : Border
     private string _theme = "dark";
     private readonly bool _diff;
 
+    /// <summary>Languages, snippets and shortcuts of the extensions that are on (JSON for setExtensions).</summary>
+    public static string? ExtensionsJson { get; set; }
+    /// <summary>The colour theme of an extension in use: its base (light or dark), JSON (rules, colors) and background.</summary>
+    public static (string Base, string Json, Color Background)? ExtensionTheme { get; set; }
+
+    public int Line { get; private set; } = 1;
+    public int Column { get; private set; } = 1;
+
     public event Action<bool>? DirtyChanged;
+    /// <summary>The text changed (reported once typing pauses for a moment).</summary>
+    public event Action? TextChanged;
+    /// <summary>A theme, snippet or language of an extension could not be used.</summary>
+    public event Action<string>? ExtensionError;
     public event Action<int, int>? CaretMoved;
     public event Action<string>? CommandRequested;
     public event Action? EditorFocused;
@@ -130,14 +142,23 @@ public sealed class EditorView : Border
         switch (root.GetProperty("type").GetString())
         {
             case "ready":
-                _ = Exec($"window.code18.setTheme({Json(_theme)})");
+                if (!_diff && ExtensionsJson is { } extensions) _ = Exec($"window.code18.setExtensions({extensions})");
+                _ = Exec(ThemeScript());
                 _ready.TrySetResult();
                 break;
             case "dirty":
                 DirtyChanged?.Invoke(root.GetProperty("value").GetBoolean());
                 break;
             case "cursor":
-                CaretMoved?.Invoke(root.GetProperty("line").GetInt32(), root.GetProperty("column").GetInt32());
+                Line = root.GetProperty("line").GetInt32();
+                Column = root.GetProperty("column").GetInt32();
+                CaretMoved?.Invoke(Line, Column);
+                break;
+            case "changed":
+                TextChanged?.Invoke();
+                break;
+            case "extensionError":
+                ExtensionError?.Invoke(root.GetProperty("message").GetString() ?? "");
                 break;
             case "command":
                 CommandRequested?.Invoke(root.GetProperty("name").GetString() ?? "");
@@ -247,8 +268,31 @@ public sealed class EditorView : Border
     public async Task SetThemeAsync(string theme)
     {
         _theme = theme;
-        Background = theme == "light" ? Brushes.White : new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E));
-        if (Ready.IsCompletedSuccessfully) await Exec($"window.code18.setTheme({Json(theme)})");
+        Background = ExtensionTheme is { } x && x.Base == theme ? new SolidColorBrush(x.Background)
+            : theme == "light" ? Brushes.White : new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E));
+        if (Ready.IsCompletedSuccessfully) await Exec(ThemeScript());
+    }
+
+    private string ThemeScript() =>
+        $"window.code18.setTheme({Json(_theme)}, {(ExtensionTheme is { } x && x.Base == _theme ? x.Json : "null")})";
+
+    /// <summary>Extensions were installed, removed or switched: takes over what they add.</summary>
+    public async Task ApplyExtensionsAsync()
+    {
+        if (Ready.IsCompletedSuccessfully && !_diff) await Exec($"window.code18.setExtensions({ExtensionsJson ?? "{}"})");
+    }
+
+    public async Task ReplaceSelectionAsync(string text)
+    {
+        await Ready;
+        await Exec($"window.code18.replaceSelection({Json(text)})");
+    }
+
+    /// <summary>The text of the file after it changed on disk; the place in the file stays.</summary>
+    public async Task ReloadTextAsync(string text)
+    {
+        await Ready;
+        await Exec($"window.code18.reload({Json(text)})");
     }
 
     public async Task SetOptionsAsync(bool wordWrap, bool minimap, int fontSize)

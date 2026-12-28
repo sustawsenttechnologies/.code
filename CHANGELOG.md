@@ -4,7 +4,7 @@ Each release of .code 18 is listed here. The section of a version is published w
 
 ## 18.1.22
 
-This release adds a terminal in the editor, .code 18 Build Tools with the dotcode command line of more than 35 commands and a package manager for community tools, Local History for every saved file and Swift as a new language. Uninstall can keep the installed languages and tools for the next installation.
+This release adds a terminal in the editor, .code 18 Build Tools with the dotcode command line of more than 35 commands, extensions for the editor with Git, an HTTP client and a Markdown preview, Local History for every saved file and Swift as a new language. Uninstall can keep the installed languages and tools for the next installation.
 
 ### Terminal and .code 18 Build Tools
 
@@ -19,10 +19,20 @@ This release adds a terminal in the editor, .code 18 Build Tools with the dotcod
 - Source code: `stats` counts lines of code, comments and blank lines for over 50 languages, `tree` draws the folder tree without build output, `todo` lists `TODO` and `FIXME` notes, `deps` lists the dependencies of every project file and `encoding` shows and converts text encodings and line endings.
 - Environment: `doctor` checks Build Tools, every language, PATH and Windows settings, `versions` lists the installed languages, `which` and `path` show what a command runs, `exec` runs any tool with every language ready (`--msvc` adds the C++ tools) and `shell` opens such a command line in the same window.
 - Releases: `pack` makes a zip that is the same byte for byte for the same sources, `checksum` writes and checks SHA-256 lists, `version` shows or changes the version in every manifest at once and `changelog` prints the notes of one version.
-- `package` installs command-line tools from a community list, like a package manager: `search`, `show`, `install`, `list`, `upgrade`, `uninstall`, `update` and `source` for more lists (a URL or a folder). Each download shows a progress bar with speed and time left and is checked against its SHA-256; nothing is installed when it differs. Packages install for the current user without an administrator prompt, and their commands work in every new window. `new`, `validate` and `index` make and check package manifests; the first list has ripgrep, fd, bat, hyperfine, jq, Ninja and fzf.
+- `dotcode buildtools update --from <zip>` installs a Build Tools package that is not published; Build.cmd uses it to bring installed Build Tools to the new build.
+- Removed: the `package` command of dotcode and its community list, which the first builds of 18.1.22 had. Setup deletes the programs it installed (`%LOCALAPPDATA%\code18\Packages`) and their PATH entry when it installs, updates or repairs .code 18. Tools such as ripgrep or fd can be installed with winget.
+- `dotcode build` builds the project in the current folder when no folder is given, as `rebuild`, `clean` and `watch` already did.
 - Build Tools update: `dotcode buildtools update` downloads the newest version from GitHub Packages (SHA-256 checked) and installs it with one administrator prompt, or in place in an administrator command line (CI); `--check` only reports. Every version gets its own folder and an update switches to the new one, so open windows keep working with their version and new windows get the new one; nothing has to be closed. A package published again under the same version is found as an update too. `dotcode buildtools versions` lists the installed versions, `use <version>` switches back and `status` shows the version in use.
 - Long steps show a spinner, and downloads and toolchain installs show a progress bar. Output sent to a file or a pipe stays plain text.
 - Tools: `serve` serves a folder on localhost, `bench` times a command over many runs, `history` reads and restores the versions Local History kept, and `completion powershell` completes commands and options with Tab.
+
+### Extensions
+
+- Extensions for the editor. Extensions > Manage Extensions (Ctrl+Shift+X) lists them with their logos, a search box and filters for installed ones, updates and categories. Install, update, turn off and remove take effect at once, without restarting .code 18. An extension can add commands to the menus and right-click menus with shortcuts, a panel that docks like the others, texts in the status bar, colour themes, snippets, languages and a formatter that runs on save.
+- Three extensions of .code 18: Git (changes, staging, commits, branches, pull, push, history and side-by-side comparison, with the branch in the status bar), HTTP Client (requests from a panel or from `.http` files, with saved requests and variables) and Markdown Preview (the page as it will look, updated while you type). They speak 13 languages.
+- Each extension runs in an isolated page and has no access to files, programs or the internet of its own. What it needs (the open file, the project, addresses on the internet, named programs) is shown before it is installed, and an update that wants more asks again. An extension that hangs or fails does not stop the editor or the other extensions.
+- Extensions come from the list on GitHub, checked by their SHA-256, or from a `.code18ext` file. Anyone can add one with a pull request: `extensions/README.md` describes the format and the API, and `dotcode extension new`, `validate` and `pack` make a working example and the file to install.
+- Instructions has a page about extensions in 13 languages, and Repair in Setup checks installed extensions, writes a damaged list again and removes leftovers.
 
 ### Local History
 
@@ -48,6 +58,10 @@ This release adds a terminal in the editor, .code 18 Build Tools with the dotcod
 
 - Tool windows can always be brought back. After Hide, Floating or Dock as tabbed document, View showed nothing again once every window of a group was gone, and documents could no longer open. View now puts each window back in its own place in the fixed order (Output first, then Error List, Find Results and Terminal), not at the end. A floating window or a window docked as a document that is closed goes back to its bar by itself, with the same content (a running terminal keeps running), and Dock in its menu does the same. Auto Hide is gone. New: View > Reset window layout puts every tool window and document back where it is when .code 18 starts.
 - Instructions are complete in 13 languages: every language and tool page is now also in German, Italian, Portuguese, Dutch, Turkish, Russian, Japanese, Chinese and Korean, with the menu names of each display language. Swedish, Norwegian and Danish still show the English pages.
+- Aero Dark frames the code like Aero: a band in the glass of the selected tab runs around the editor, and the curved selected tab joins it.
+- Settings > About no longer lists the programs included in the product.
+- Instructions has a .code 18 Build Tools page in 13 languages: installation and updates, the Start menu shortcuts, the dotcode commands used most and removal.
+- The Terminal panel no longer names .code 18 Build Tools in its first line (PowerShell, Command Prompt and Git Bash): it shows .code 18 and its version, the shell and the languages, also when Build Tools are not installed.
 
 ### Setup
 
@@ -59,11 +73,15 @@ This release adds a terminal in the editor, .code 18 Build Tools with the dotcod
 - The first page of Setup notes in small print, in every language, that free code signing is provided by SignPath.io with a certificate by SignPath Foundation, and that SignPath only signs the files.
 - Setup > Update also updates .code 18 Build Tools: with a new version of .code 18 they are brought to the same version, and when only a new Build Tools package was published, Update installs it on its own. Their card in Languages and tools shows an available update and can be selected to install it. Repair switches to an installed version when the one in use was deleted.
 - Uninstall has a new option, **Keep the languages and tools**, under the option for Setup files. It shows how many languages and tools .code 18 installed and their size. They stay on the computer, and the next installation of .code 18 takes them over in any folder, so they are ready at once without new downloads. `/uninstall /keeplanguages` does the same without a window.
-- Repair also takes over languages kept by an uninstall, forgets a note about kept languages that were deleted since, and checks community packages: it writes missing package commands again and puts their folder back on PATH.
+- Repair also takes over languages kept by an uninstall and forgets a note about kept languages that were deleted since.
 - A new Setup shows its own texts in the chosen language also when an older installed copy has an older language file.
 
 ### Fixes
 
+- Uninstall no longer stops halfway. When another program protected the registry key of a file type (Unity does it for `.unity`) or held a folder for a moment, Setup gave up: the shortcuts and languages were gone, but .code 18 still counted as installed and a new Setup offered only Repair. Every step now goes on by itself, folders in use are deleted as soon as they are free, the reasons are in `%TEMP%\code18-setup.log`, and what an interrupted uninstall leaves behind is not taken for an installed .code 18.
+- Repair uses the files of the Setup it runs from when that is the installed version, instead of downloading the release: it works without a connection and never puts an older build back.
+- Installed .code 18 Build Tools are always found: besides the registry (64-bit and 32-bit view), Setup, the editor and dotcode now also look at the entry in installed apps, DOTCODE_BUILDTOOLS, every PATH and the default folders, and take the newest version folder when the recorded one is gone. Setup no longer offers to install Build Tools that are already there.
+- Setup, Languages and tools and dotcode buildtools update agree on whether Build Tools are up to date: the same version from another source (the package next to a development Setup or the one on GitHub Packages) counts as installed unless it was published after the installed one was installed, and an older version is never offered. Build Tools installed during Setup no longer show up again as not installed or as an update in Languages and tools. A newer build of the same version is shown as such, not as an update to the same number.
 - Installing languages no longer fails when the GitHub API has reached its hourly limit (60 requests from one address): LLVM, Electron, Deno, Bun, Ruby, Java and Kotlin then read their release from the GitHub release pages, and a release read once is reused for 15 minutes.
 - MSVC Build Tools install again on a computer that already has Visual Studio Build Tools: the Visual Studio Installer refused a second installation and stopped with code 1. Setup now updates the existing Build Tools, waits until the Visual Studio Installer has really finished, and adds the C++ tools only when they are missing, all with one administrator prompt.
 - Java and Kotlin programs no longer start their output with "Picked up JAVA_TOOL_OPTIONS": the UTF-8 console settings are passed to the program's own Java command instead.

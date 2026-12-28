@@ -1,0 +1,9 @@
+{
+  "name": "Anteprima Markdown",
+  "description": "Mostra un file Markdown come apparirà, accanto al codice e mentre scrivi: tabelle, elenchi di attività, immagini, codice e collegamenti.",
+  "preview": "Apri anteprima",
+  "html": "Esporta in HTML",
+  "copy": "Copia",
+  "copied": "Copiato",
+  "empty": "Apri un file Markdown (.md) per vederne l'anteprima."
+}

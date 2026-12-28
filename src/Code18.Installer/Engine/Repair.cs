@@ -18,7 +18,7 @@ public sealed record RepairReport(int Checked, IReadOnlyList<string> Restored, I
 /// Everything else .code 18 puts on the computer is checked as well: the Setup copy, file types, "Open with" and the
 /// "Open in .code 18" commands in Explorer, App Paths, Start menu
 /// shortcut, Apps &amp; features entry, the sample project in Documents, the settings file, the Local History store,
-/// installed toolchains, languages kept by an uninstall, .code 18 Build Tools and the community packages of dotcode.
+/// installed toolchains, languages kept by an uninstall, .code 18 Build Tools and the extensions of the editor.
 /// Projects and settings are never overwritten. Any new place .code 18 writes to must be added here too.
 /// </summary>
 public static class Repair
@@ -51,18 +51,29 @@ public static class Repair
         foreach (string old in installed.Where(f => f.EndsWith(".repair-old", StringComparison.OrdinalIgnoreCase)))
             try { File.Delete(old); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
-        // ---- 2. the release of the installed version (0.1 .. 0.5)
-        progress.Report(new(0.1, Loc.T("setup.fix.finding", version), Loc.T("setup.upd.source", UpdateFeed.Repository)));
-        string setup;
-        using (var http = UpdateFeed.CreateClient())
+        // ---- 2. the files of the installed version (0.1 .. 0.5): this Setup when it is that version (its files are the
+        // ones that belong here, and no connection is needed), otherwise the release on GitHub.
+        string? setup = null;
+        Payload? own = null;
+        if (UpdateFeed.Parse(InstallerEngine.Version) == UpdateFeed.Parse(version) && Environment.ProcessPath is { } self)
         {
-            var release = UpdateFeed.FindVersionAsync(http, version, ct).GetAwaiter().GetResult()
-                          ?? throw new InstallerException(Loc.T("setup.fix.noRelease", version));
-            setup = UpdateFeed.DownloadAsync(http, release,
-                (done, total) => progress.Report(new(0.1 + 0.4 * done / total, Loc.T("setup.fix.downloading", version), $"{Loc.Size(done)} / {Loc.Size(total)}")),
-                ct).GetAwaiter().GetResult();
+            try { own = Payload.FromSetup(self); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            if (own is not null) setup = self;
         }
-        using var payload = Payload.FromSetup(setup) ?? throw new InstallerException(Loc.T("setup.upd.corrupt"));
+        if (setup is null)
+        {
+            progress.Report(new(0.1, Loc.T("setup.fix.finding", version), Loc.T("setup.upd.source", UpdateFeed.Repository)));
+            using (var http = UpdateFeed.CreateClient())
+            {
+                var release = UpdateFeed.FindVersionAsync(http, version, ct).GetAwaiter().GetResult()
+                              ?? throw new InstallerException(Loc.T("setup.fix.noRelease", version));
+                setup = UpdateFeed.DownloadAsync(http, release,
+                    (done, total) => progress.Report(new(0.1 + 0.4 * done / total, Loc.T("setup.fix.downloading", version), $"{Loc.Size(done)} / {Loc.Size(total)}")),
+                    ct).GetAwaiter().GetResult();
+            }
+        }
+        using var payload = own ?? Payload.FromSetup(setup) ?? throw new InstallerException(Loc.T("setup.upd.corrupt"));
 
         // ---- 3. compare and repair (0.5 .. 0.95)
         var restored = new List<string>();
@@ -234,20 +245,23 @@ public static class Repair
             }
         }
 
-        // Community packages of dotcode package (%LOCALAPPDATA%\code18\Packages): their commands in bin\ and the PATH
-        // entry are written again; packages whose files are gone are reported (dotcode package install <id> --force).
-        if (Code18.Toolchains.PackageStore.Load() is { Count: > 0 } packages)
+        // Programs of "dotcode package", which .code 18 no longer has: removed with their PATH entry.
+        if (Code18.Toolchains.RetiredPackages.Remove()) fixedItems.Add(Loc.T("setup.fix.item.retiredPackages"));
+
+        // Extensions of the editor (%LOCALAPPDATA%\code18\Extensions): a damaged list is written again from the installed
+        // folders (switched off, so what they may do is accepted again), leftovers of unfinished installs are removed,
+        // and extensions whose files are gone are reported.
+        if (Directory.Exists(Code18.Toolchains.Extensions.ExtensionStore.Root))
         {
-            checkedCount += packages.Count;
-            var (broken, missingCommands) = Code18.Toolchains.PackageStore.Check();
-            foreach (var p in broken) problems.Add(Loc.T("setup.fix.item.package", p.Name, p.Id));
-            foreach (var (_, command) in missingCommands) Code18.Toolchains.PackageStore.WriteShim(command, Code18.Toolchains.PackageStore.Runner);
-            if (missingCommands.Count > 0) fixedItems.Add(Loc.T("setup.fix.item.packageCommands", missingCommands.Count));
             try
             {
-                if (Code18.Toolchains.PackageStore.AddToUserPath()) fixedItems.Add(Loc.T("setup.fix.item.packagePath"));
+                if (Code18.Toolchains.Extensions.ExtensionStore.RebuildRecords()) fixedItems.Add(Loc.T("setup.fix.item.extensionRecords"));
+                checkedCount += Code18.Toolchains.Extensions.ExtensionStore.Load().Count;
+                var (damaged, leftovers) = Code18.Toolchains.Extensions.ExtensionStore.Check(clean: true);
+                foreach (var e in damaged) problems.Add(Loc.T("setup.fix.item.extension", e.Name));
+                if (leftovers > 0) fixedItems.Add(Loc.T("setup.fix.item.extensionLeftovers", leftovers));
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
 
         progress.Report(new(1.0, "", ""));

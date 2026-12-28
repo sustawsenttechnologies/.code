@@ -49,5 +49,6 @@ public static class IdeCommands
 
     public static readonly RoutedUICommand Instructions = Cmd("ide.cmd.instructions", nameof(Instructions), new KeyGesture(Key.F1, ModifierKeys.Control));
     public static readonly RoutedUICommand Terminal = Cmd("ide.pane.terminal", nameof(Terminal), new KeyGesture(Key.Oem3, ModifierKeys.Control));
+    public static readonly RoutedUICommand Extensions = Cmd("ide.ext.manage", nameof(Extensions), new KeyGesture(Key.X, ModifierKeys.Control | ModifierKeys.Shift));
     public static readonly RoutedUICommand QuickLaunch = Cmd("ide.cmd.quickLaunch", nameof(QuickLaunch), new KeyGesture(Key.Q, ModifierKeys.Control));
 }

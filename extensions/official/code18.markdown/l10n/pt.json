@@ -1,0 +1,9 @@
+{
+  "name": "Visualização de Markdown",
+  "description": "Mostra um arquivo Markdown como ele vai ficar, ao lado do código e enquanto você digita: tabelas, listas de tarefas, imagens, código e links.",
+  "preview": "Abrir visualização",
+  "html": "Exportar para HTML",
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "empty": "Abra um arquivo Markdown (.md) para ver a visualização."
+}

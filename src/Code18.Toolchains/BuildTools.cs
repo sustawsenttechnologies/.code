@@ -66,27 +66,131 @@ public static class BuildTools
         }
     }
 
-    /// <summary>Installation folder recorded in the registry (the one with versions\ in it), or null when not installed.</summary>
-    public static string? InstallDirectory => ReadValue("InstallDir") is { } dir && Directory.Exists(dir) ? dir : null;
+    /// <summary>
+    /// Installation folder (the one with versions\ in it), or null when Build Tools are not on this computer. Found by
+    /// <see cref="Locate"/>: the registry first, then every other place an installation can be seen from.
+    /// </summary>
+    public static string? InstallDirectory => Locate().Root;
 
-    /// <summary>Installed version from the registry, or null.</summary>
-    public static string? InstalledVersion => ReadValue("Version");
+    /// <summary>Version in use: from the registry when it describes the folder found, else from that folder.</summary>
+    public static string? InstalledVersion
+    {
+        get
+        {
+            if (Locate().Home is not { } home) return null;
+            if (SameFolder(ReadValue("Current"), home) || SameFolder(ReadValue("InstallDir"), home))
+                if (ReadValue("Version") is { Length: > 0 } registered) return registered;
+            return VersionOf(home);
+        }
+    }
 
     /// <summary>SHA-256 of the installed package (hex), or null for an installation made before versions had folders.</summary>
-    public static string? InstalledDigest => ReadValue("Digest");
+    public static string? InstalledDigest => ReadValue("Digest") ?? (Locate().Home is { } home ? ReadStamp(home).Digest : null);
 
     /// <summary>
     /// Folder of the version in use (with bin\dotcode.exe and dotcodevars): versions\&lt;name&gt;, or the installation
     /// folder itself for an installation made before versions had folders. Null when Build Tools are not installed.
     /// </summary>
-    public static string? HomeDirectory
+    public static string? HomeDirectory => Locate().Home;
+
+    /// <summary>
+    /// Full search for installed Build Tools, so an installation is found even when one record of it is missing or
+    /// out of date: the registry (64-bit and 32-bit view, the version in use and the installation folder), the entry
+    /// in installed apps, DOTCODE_BUILDTOOLS, every PATH (this process, the system and the user) and the default
+    /// folders. In an installation folder the version in use comes first, then the newest folder in versions\.
+    /// </summary>
+    public static (string? Root, string? Home) Locate()
     {
-        get
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
         {
-            if (ReadValue("Current") is { } current && File.Exists(Path.Combine(current, "bin", "dotcode.exe"))) return current;
-            return InstallDirectory is { } dir && File.Exists(Path.Combine(dir, "bin", "dotcode.exe")) ? dir : null;
+            string? current = ReadValue("Current", view), root = ReadValue("InstallDir", view);
+            if (IsHome(current)) return (Directory.Exists(root) ? root : RootOf(current!), current);
+            if (Directory.Exists(root) && HomeIn(root!) is { } home) return (root, home);
         }
+
+        foreach (string candidate in Candidates())
+        {
+            string root = RootOf(candidate);
+            if (IsHome(candidate)) return (root, candidate);
+            if (Directory.Exists(root) && HomeIn(root) is { } home) return (root, home);
+        }
+        return (null, null);
     }
+
+    // Folders an installation may be seen from when the registry does not describe it.
+    private static IEnumerable<string> Candidates()
+    {
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            string? location = null;
+            try
+            {
+                using var key = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view).OpenSubKey(UninstallKeyPath);
+                location = key?.GetValue("InstallLocation") as string;
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException) { }
+            if (!string.IsNullOrWhiteSpace(location)) yield return location.Trim().Trim('"');
+        }
+
+        foreach (var target in new[] { EnvironmentVariableTarget.Process, EnvironmentVariableTarget.Machine, EnvironmentVariableTarget.User })
+            if (Environment.GetEnvironmentVariable("DOTCODE_BUILDTOOLS", target) is { Length: > 0 } env) yield return env.Trim().Trim('"');
+
+        foreach (var target in new[] { EnvironmentVariableTarget.Process, EnvironmentVariableTarget.Machine, EnvironmentVariableTarget.User })
+            foreach (string entry in (Environment.GetEnvironmentVariable("PATH", target) ?? "").Split(Path.PathSeparator))
+            {
+                string bin = Environment.ExpandEnvironmentVariables(entry.Trim().Trim('"'));
+                if (bin.Length == 0 || !Path.GetFileName(Path.TrimEndingDirectorySeparator(bin)).Equals("bin", StringComparison.OrdinalIgnoreCase)) continue;
+                string? home = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(bin));
+                if (home is not null && File.Exists(Path.Combine(home, "dotcodevars.cmd"))) yield return home;
+            }
+
+        yield return DefaultDirectory;
+        string x86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        if (x86.Length > 0) yield return Path.Combine(x86, DisplayName);
+        yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", DisplayName);
+    }
+
+    private static bool IsHome(string? dir)
+    {
+        try { return !string.IsNullOrWhiteSpace(dir) && File.Exists(Path.Combine(dir, "bin", "dotcode.exe")); }
+        catch (ArgumentException) { return false; }
+    }
+
+    // The installation folder of a version folder (versions\<name> -> the folder above versions), else the folder itself.
+    private static string RootOf(string dir)
+    {
+        string trimmed = Path.TrimEndingDirectorySeparator(dir);
+        string? parent = Path.GetDirectoryName(trimmed);
+        return parent is not null && Path.GetFileName(parent).Equals("versions", StringComparison.OrdinalIgnoreCase)
+            ? Path.GetDirectoryName(parent) ?? trimmed
+            : trimmed;
+    }
+
+    // The version to use inside an installation folder: its own bin (installed before versions had folders), else the
+    // newest folder in versions\ with dotcode in it.
+    private static string? HomeIn(string root)
+    {
+        if (IsHome(root)) return root;
+        string versions = Path.Combine(root, "versions");
+        if (!Directory.Exists(versions)) return null;
+        try
+        {
+            return Directory.EnumerateDirectories(versions)
+                .Where(d => !Path.GetFileName(d).StartsWith('.') && IsHome(d))
+                .OrderByDescending(d => Version.TryParse(VersionOf(d), out var v) ? v : new Version())
+                .ThenByDescending(Directory.GetCreationTimeUtc)
+                .FirstOrDefault();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    // Version of a version folder: its .package stamp, else the start of its name (18.1.22-49a7eeee).
+    private static string VersionOf(string home) =>
+        ReadStamp(home).Version ?? Path.GetFileName(Path.TrimEndingDirectorySeparator(home)).Split('-')[0];
+
+    private static bool SameFolder(string? a, string? b) =>
+        a is not null && b is not null
+        && Path.TrimEndingDirectorySeparator(a).Equals(Path.TrimEndingDirectorySeparator(b), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>dotcode.exe of the installed Build Tools, or null.</summary>
     public static string? Executable => HomeDirectory is { } home ? Path.Combine(home, "bin", "dotcode.exe") : null;
@@ -112,16 +216,41 @@ public static class BuildTools
                    .ThenByDescending(b => Directory.GetCreationTimeUtc(b.Directory)).ToList();
     }
 
-    /// <summary>The package is not the installed one: another version, or the same version published again.</summary>
-    public static bool IsNewPackage(ResolvedPackage package) =>
-        InstalledVersion is null || InstalledDigest is not { } digest || package.Hash is null
-        || !digest.Equals(package.Hash, StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// The package is an update of the installed Build Tools, so Setup, the editor and dotcode all offer the same thing:
+    /// a newer version; or the same version published again after the installed one was installed. The same version
+    /// from another source (a development package or ghcr.io) that is not newer is the installed one, and an older
+    /// version is never offered. With <paramref name="requested"/> (dotcode buildtools update --version) any other
+    /// package counts.
+    /// </summary>
+    public static bool IsNewPackage(ResolvedPackage package, bool requested = false)
+    {
+        if (InstalledVersion is not { } installed) return true;
+        bool same = InstalledDigest is { } digest && package.Hash is { } hash && digest.Equals(hash, StringComparison.OrdinalIgnoreCase);
+        if (same) return false;
+        if (requested) return true;
+        if (Version.TryParse(package.Version, out var offered) && Version.TryParse(installed, out var current) && offered != current)
+            return offered > current;
+        // An installation made before versions had folders has no digest: the package moves it into versions\.
+        if (InstalledDigest is null) return true;
+        return package.Published is { } published && InstalledAt is { } at && published > at;
+    }
 
-    private static string? ReadValue(string name)
+    /// <summary>When the version in use was installed: its folder is made when the package is unpacked.</summary>
+    public static DateTime? InstalledAt
+    {
+        get
+        {
+            try { return HomeDirectory is { } home ? Directory.GetCreationTimeUtc(home) : null; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+        }
+    }
+
+    private static string? ReadValue(string name, RegistryView view = RegistryView.Registry64)
     {
         try
         {
-            using var key = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64).OpenSubKey(KeyPath);
+            using var key = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view).OpenSubKey(KeyPath);
             return key?.GetValue(name) as string;
         }
         catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
@@ -144,7 +273,10 @@ public static class BuildTools
         {
             await using var fs = File.OpenRead(local);
             string sha = Convert.ToHexString(await SHA256.HashDataAsync(fs, ctx.Cancellation));
-            return new ResolvedPackage(ProductVersion, new Uri(local), Path.GetFileName(local), fs.Length, HashKind.Sha256Hex, sha);
+            return new ResolvedPackage(ProductVersion, new Uri(local), Path.GetFileName(local), fs.Length, HashKind.Sha256Hex, sha)
+            {
+                Published = File.GetLastWriteTimeUtc(local),
+            };
         }
 
         return await FindAsync(ctx.Http, [ProductVersion, "latest"], ctx.Cancellation);
@@ -175,11 +307,15 @@ public static class BuildTools
             if (!digest.StartsWith("sha256:", StringComparison.Ordinal)) throw NotAvailable($"unexpected digest {digest}");
             long size = layer.TryGetProperty("size", out var s) ? s.GetInt64() : 0;
             string version = Annotation(root, "org.opencontainers.image.version") ?? tag;
+            DateTime? published = DateTime.TryParse(Annotation(root, "org.opencontainers.image.created"), System.Globalization.CultureInfo.InvariantCulture,
+                                                    System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var created)
+                ? created : null;
             string file = Annotation(layer, "org.opencontainers.image.title") ?? $"{PackageName}-{version}.zip";
             return new ResolvedPackage(version, new Uri($"https://ghcr.io/v2/{Image}/blobs/{digest}"), Path.GetFileName(file), size,
                                        HashKind.Sha256Hex, digest["sha256:".Length..])
             {
                 Headers = new Dictionary<string, string> { ["Authorization"] = $"Bearer {token}" },
+                Published = published,
             };
         }
         throw NotAvailable($"no version {string.Join(" and no ", tried.Select(t => t == "latest" ? "\"latest\" tag" : t))}");

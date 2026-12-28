@@ -48,14 +48,16 @@ internal static class EnvironmentCommands
         {
             Flags = ["--cmd", "--vcvars", "--banner"],
         },
-        new("buildtools", "Environment", "buildtools [status | update [--check] [--version <v>] | versions | use <version> | uninstall [--quiet]]",
+        new("buildtools", "Environment", "buildtools [status | update [--check] [--version <v>] [--from <zip>] | versions | use <version> | uninstall [--quiet]]",
             "Updates .code 18 Build Tools, switches between installed versions or removes them.", a => BuildToolsCommands.Run(a.Positional))
         {
             PassThrough = true,
             Details = "update downloads the newest version from GitHub Packages (SHA-256 checked) and installs it next to the one in use:\n"
                     + "open windows keep their version, new windows get the new one. Windows asks once for administrator rights;\n"
                     + "an administrator command line (CI) updates in place. --check only reports (exit code 1: an update is available).\n"
-                    + "The previous version stays: versions lists them and use <version> switches back.\n\n"
+                    + "The previous version stays: versions lists them and use <version> switches back.\n"
+                    + "--from <zip> installs a package that is not published (Build.cmd makes builds\\code18-buildtools-<version>.zip):\n"
+                    + "a new build of the installed version counts as an update.\n\n"
                     + "  dotcode buildtools update\n  dotcode buildtools update --check\n  dotcode buildtools versions\n  dotcode buildtools use 18.1.22",
         },
     ];
@@ -246,18 +248,6 @@ internal static class EnvironmentCommands
         foreach (string d in duplicates) Report(Mark.Warn, "folder is on PATH more than once", d);
         foreach (string q in entries.Where(p => p.Contains('"'))) Report(Mark.Warn, "entry in quotes (some tools do not understand it)", q);
 
-        var packages = PackageStore.Load();
-        if (packages.Count > 0)
-        {
-            Console.WriteLine();
-            Out.Heading("Packages");
-            var (broken, missingCommands) = PackageStore.Check();
-            Report(Mark.Ok, $"{packages.Count} installed", PackageStore.Root);
-            foreach (var p in broken) Report(Mark.Fail, $"{p.Name} {p.Version}: files are missing", $"dotcode package install {p.Id} --force");
-            foreach (var (p, c) in missingCommands) Report(Mark.Warn, $"command {c.Name} of {p.Name} is missing", "repair it with .code 18 Setup > Repair, or install the package again");
-            if (!PackageStore.OnUserPath()) Report(Mark.Warn, "the package commands are not on your PATH", PackageStore.BinDirectory);
-        }
-
         Console.WriteLine();
         Out.Heading("Windows");
         using (var fs = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\FileSystem"))
@@ -412,16 +402,14 @@ internal static class EnvironmentCommands
                     Console.WriteLine($"  {ToolchainCatalog.Get(t.Id)?.Name ?? t.Id,-30} {t.Version}");
             }
             Console.WriteLine();
-            Console.WriteLine("Build a project:  dotcode build <folder>      Check this computer:  dotcode doctor      All commands:  dotcode help");
+            Console.WriteLine("Build a project:  dotcode build [folder]      Check this computer:  dotcode doctor      All commands:  dotcode help");
             return 0;
         }
         var ids = ToolchainLocator.FindAll().Select(t => t.Id).Where(id => id is not ("msvc" or BuildTools.Id)).ToArray();
         var env = ToolchainEnvironment.For(ids);
         string bin = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
         string path = env.TryGetValue("PATH", out var p) ? p : Environment.GetEnvironmentVariable("PATH") ?? "";
-        // Commands of installed packages come right after dotcode.
-        string packages = Directory.Exists(PackageStore.BinDirectory) ? PackageStore.BinDirectory + Path.PathSeparator : "";
-        env["PATH"] = bin + Path.PathSeparator + packages + path;
+        env["PATH"] = bin + Path.PathSeparator + path;
         foreach (var (name, value) in env.OrderBy(e => e.Key, StringComparer.OrdinalIgnoreCase))
             Console.WriteLine($"{name}={value}");
         return 0;

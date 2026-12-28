@@ -1,0 +1,21 @@
+{
+  "configuration": { "comments": { "lineComment": "#" }, "brackets": [["{", "}"], ["[", "]"]] },
+  "grammar": {
+    "defaultToken": "",
+    "tokenizer": {
+      "root": [
+        ["^###.*$", "keyword"],
+        ["^\\s*(#|//).*$", "comment"],
+        ["^@[\\w-]+", "type"],
+        ["^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|QUERY)\\b", "keyword"],
+        ["\\{\\{[^}]*\\}\\}", "type"],
+        ["https?://[^\\s{]+", "string"],
+        ["^[A-Za-z][\\w-]*(?=:\\s)", "identifier.builtin"],
+        ["\"(?:[^\"\\\\]|\\\\.)*\"(?=\\s*:)", "identifier.builtin"],
+        ["\"(?:[^\"\\\\]|\\\\.)*\"", "string"],
+        ["\\b(true|false|null)\\b", "keyword"],
+        ["-?\\b\\d+(\\.\\d+)?\\b", "number"]
+      ]
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "format": 1,
+  "name": "community",
+  "generated": "2026-12-27T15:38:17.4944451Z",
+  "extensions": [
+    {
+      "id": "code18.git",
+      "name": "Git",
+      "publisher": ".code 18 Authors",
+      "description": "Source control in a panel: changes, staging, commits, branches, pull, push, file history and side-by-side comparison.",
+      "category": "Source control",
+      "tags": [
+        "git",
+        "commit",
+        "diff"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/sustawsenttechnologies/.code",
+      "logo": "logos/code18.git.png",
+      "texts": {
+        "de": {
+          "description": "Versionsverwaltung in einem Bereich: Änderungen, Bereitstellen, Commits, Branches, Pull, Push, Dateiverlauf und Vergleich nebeneinander."
+        },
+        "es": {
+          "description": "Control de versiones en un panel: cambios, preparación, commits, ramas, pull, push, historial de archivos y comparación en paralelo."
+        },
+        "fr": {
+          "description": "Gestion de versions dans un volet : modifications, indexation, commits, branches, pull, push, historique des fichiers et comparaison côte à côte."
+        },
+        "it": {
+          "description": "Controllo versione in un pannello: modifiche, preparazione, commit, rami, pull, push, cronologia dei file e confronto affiancato."
+        },
+        "ja": {
+          "description": "パネルでのソース管理: 変更、ステージ、コミット、ブランチ、プル、プッシュ、ファイル履歴、並べて比較。"
+        },
+        "ko": {
+          "description": "패널에서 하는 소스 제어: 변경 내용, 스테이징, 커밋, 브랜치, 풀, 푸시, 파일 기록, 나란히 비교."
+        },
+        "nl": {
+          "description": "Versiebeheer in een venster: wijzigingen, klaarzetten, commits, branches, pull, push, bestandsgeschiedenis en vergelijking naast elkaar."
+        },
+        "pl": {
+          "description": "Kontrola wersji w panelu: zmiany, przygotowanie, commity, gałęzie, pobieranie, wysyłanie, historia plików i porównanie obok siebie."
+        },
+        "pt": {
+          "description": "Controle de versão em um painel: alterações, preparação, commits, branches, pull, push, histórico de arquivos e comparação lado a lado."
+        },
+        "ru": {
+          "description": "Управление версиями на панели: изменения, индекс, коммиты, ветки, получение, отправка, история файлов и сравнение рядом."
+        },
+        "tr": {
+          "description": "Panelde sürüm denetimi: değişiklikler, hazırlama, commit'ler, dallar, pull, push, dosya geçmişi ve yan yana karşılaştırma."
+        },
+        "zh": {
+          "description": "面板中的源代码管理：更改、暂存、提交、分支、拉取、推送、文件历史和并排比较。"
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "files/code18.git-1.0.0.code18ext",
+          "sha256": "88f74adec661b0438216eca03a8b03727e96864c151ceb059b3f8d6c53da8cbe",
+          "size": 22066,
+          "minVersion": "18.1.22"
+        }
+      ]
+    },
+    {
+      "id": "code18.http",
+      "name": "HTTP Client",
+      "publisher": ".code 18 Authors",
+      "description": "Sends HTTP requests and shows the answer: test an API in a panel or from .http files, with saved requests and variables.",
+      "category": "Web",
+      "tags": [
+        "http",
+        "rest",
+        "api"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/sustawsenttechnologies/.code",
+      "logo": "logos/code18.http.png",
+      "texts": {
+        "de": {
+          "name": "HTTP-Client",
+          "description": "Sendet HTTP-Anfragen und zeigt die Antwort: APIs in einem Bereich oder aus .http-Dateien testen, mit gespeicherten Anfragen und Variablen."
+        },
+        "es": {
+          "name": "Cliente HTTP",
+          "description": "Envía solicitudes HTTP y muestra la respuesta: prueba una API en un panel o desde archivos .http, con solicitudes guardadas y variables."
+        },
+        "fr": {
+          "name": "Client HTTP",
+          "description": "Envoie des requêtes HTTP et affiche la réponse : testez une API dans un volet ou depuis des fichiers .http, avec requêtes enregistrées et variables."
+        },
+        "it": {
+          "name": "Client HTTP",
+          "description": "Invia richieste HTTP e mostra la risposta: prova un'API in un pannello o da file .http, con richieste salvate e variabili."
+        },
+        "ja": {
+          "name": "HTTP クライアント",
+          "description": "HTTP 要求を送信して応答を表示します。パネルまたは .http ファイルから、保存した要求と変数を使って API をテストできます。"
+        },
+        "ko": {
+          "name": "HTTP 클라이언트",
+          "description": "HTTP 요청을 보내고 응답을 표시합니다. 패널이나 .http 파일에서 저장한 요청과 변수로 API를 테스트하세요."
+        },
+        "nl": {
+          "name": "HTTP-client",
+          "description": "Verstuurt HTTP-aanvragen en toont het antwoord: test een API in een venster of vanuit .http-bestanden, met opgeslagen aanvragen en variabelen."
+        },
+        "pl": {
+          "name": "Klient HTTP",
+          "description": "Wysyła żądania HTTP i pokazuje odpowiedź: testowanie API w panelu albo z plików .http, z zapisanymi żądaniami i zmiennymi."
+        },
+        "pt": {
+          "name": "Cliente HTTP",
+          "description": "Envia solicitações HTTP e mostra a resposta: teste uma API em um painel ou a partir de arquivos .http, com solicitações salvas e variáveis."
+        },
+        "ru": {
+          "name": "HTTP-клиент",
+          "description": "Отправляет HTTP-запросы и показывает ответ: проверка API на панели или из файлов .http, с сохранёнными запросами и переменными."
+        },
+        "tr": {
+          "name": "HTTP İstemcisi",
+          "description": "HTTP istekleri gönderir ve yanıtı gösterir: bir API'yi panelde ya da .http dosyalarından, kayıtlı istekler ve değişkenlerle deneyin."
+        },
+        "zh": {
+          "name": "HTTP 客户端",
+          "description": "发送 HTTP 请求并显示响应：在面板中或从 .http 文件测试 API，支持已保存的请求和变量。"
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "files/code18.http-1.0.0.code18ext",
+          "sha256": "c7af7577492af5a73c3bd395b2cf6a5469cc7b580df0e098dfc18a85e231b529",
+          "size": 20420,
+          "minVersion": "18.1.22"
+        }
+      ]
+    },
+    {
+      "id": "code18.markdown",
+      "name": "Markdown Preview",
+      "publisher": ".code 18 Authors",
+      "description": "Shows a Markdown file as it will look, next to the code and while you type: tables, task lists, images, code and links.",
+      "category": "Documents",
+      "tags": [
+        "markdown",
+        "preview",
+        "readme"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/sustawsenttechnologies/.code",
+      "logo": "logos/code18.markdown.png",
+      "texts": {
+        "de": {
+          "name": "Markdown-Vorschau",
+          "description": "Zeigt eine Markdown-Datei so, wie sie aussehen wird, neben dem Code und während der Eingabe: Tabellen, Aufgabenlisten, Bilder, Code und Links."
+        },
+        "es": {
+          "name": "Vista previa de Markdown",
+          "description": "Muestra un archivo Markdown tal como se verá, junto al código y mientras escribes: tablas, listas de tareas, imágenes, código y enlaces."
+        },
+        "fr": {
+          "name": "Aperçu Markdown",
+          "description": "Affiche un fichier Markdown tel qu'il apparaîtra, à côté du code et pendant la saisie : tableaux, listes de tâches, images, code et liens."
+        },
+        "it": {
+          "name": "Anteprima Markdown",
+          "description": "Mostra un file Markdown come apparirà, accanto al codice e mentre scrivi: tabelle, elenchi di attività, immagini, codice e collegamenti."
+        },
+        "ja": {
+          "name": "Markdown プレビュー",
+          "description": "Markdown ファイルの仕上がりを、コードの横に入力しながら表示します。表、タスク リスト、画像、コード、リンクに対応しています。"
+        },
+        "ko": {
+          "name": "Markdown 미리 보기",
+          "description": "Markdown 파일의 완성된 모습을 코드 옆에 입력하는 동안 보여 줍니다. 표, 작업 목록, 이미지, 코드, 링크를 지원합니다."
+        },
+        "nl": {
+          "name": "Markdown-voorbeeld",
+          "description": "Toont een Markdown-bestand zoals het eruit komt te zien, naast de code en terwijl u typt: tabellen, takenlijsten, afbeeldingen, code en koppelingen."
+        },
+        "pl": {
+          "name": "Podgląd Markdown",
+          "description": "Pokazuje plik Markdown tak, jak będzie wyglądał, obok kodu i na bieżąco podczas pisania: tabele, listy zadań, obrazy, kod i linki."
+        },
+        "pt": {
+          "name": "Visualização de Markdown",
+          "description": "Mostra um arquivo Markdown como ele vai ficar, ao lado do código e enquanto você digita: tabelas, listas de tarefas, imagens, código e links."
+        },
+        "ru": {
+          "name": "Просмотр Markdown",
+          "description": "Показывает файл Markdown в готовом виде рядом с кодом и по мере ввода: таблицы, списки задач, изображения, код и ссылки."
+        },
+        "tr": {
+          "name": "Markdown Önizleme",
+          "description": "Bir Markdown dosyasını görüneceği gibi, kodun yanında ve siz yazarken gösterir: tablolar, görev listeleri, resimler, kod ve bağlantılar."
+        },
+        "zh": {
+          "name": "Markdown 预览",
+          "description": "在代码旁边随输入实时显示 Markdown 文件的最终效果：表格、任务列表、图片、代码和链接。"
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "files/code18.markdown-1.0.0.code18ext",
+          "sha256": "edfa3d9d786639b51a3e69e2f3e4618fbf6ffa802b19f5bc99331cc87a8317e6",
+          "size": 15483,
+          "minVersion": "18.1.22"
+        }
+      ]
+    }
+  ]
+}

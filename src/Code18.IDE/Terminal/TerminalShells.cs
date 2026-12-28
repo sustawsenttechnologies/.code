@@ -102,12 +102,15 @@ public static class TerminalShells
         return env;
     }
 
-    /// <summary>The first line of a session: Build Tools (orange, as their mark) and the languages ready in it.</summary>
+    /// <summary>
+    /// The first line of a session: .code 18 and its version, the shell and the languages ready in it. The same in
+    /// PowerShell, Command Prompt and Git Bash; Build Tools are not named here (dotcode works in the session when they
+    /// are installed).
+    /// </summary>
     public static string Banner(TerminalShell shell)
     {
         const string orange = "\u001b[38;2;242;132;35m", muted = "\u001b[90m", reset = "\u001b[0m";
-        bool buildTools = BuildTools.InstalledVersion is not null;
-        string title = buildTools ? $"{BuildTools.DisplayName} {BuildTools.InstalledVersion}" : $".code 18 {BuildTools.ProductVersion}";
+        string title = $".code 18 {BuildTools.ProductVersion}";
         var languages = ToolchainLocator.FindAll()
             .Where(t => t.Id is not (BuildTools.Id or "dotnet-runtime" or "java-runtime"))
             .Select(t => $"{ToolchainCatalog.Get(t.Id)?.Name ?? t.Id} {t.Version}".Trim())

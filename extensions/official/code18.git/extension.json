@@ -1,0 +1,28 @@
+{
+  "id": "code18.git",
+  "name": "Git",
+  "version": "1.0.0",
+  "publisher": ".code 18 Authors",
+  "description": "Source control in a panel: changes, staging, commits, branches, pull, push, file history and side-by-side comparison.",
+  "category": "Source control",
+  "tags": ["git", "commit", "diff"],
+  "license": "MIT",
+  "homepage": "https://github.com/sustawsenttechnologies/.code",
+  "logo": "logo.png",
+  "icon": "SaveAll",
+  "minVersion": "18.1.22",
+  "main": "main.js",
+  "startup": "project",
+  "permissions": ["editor", "project.read", "run:git"],
+  "l10n": "l10n",
+  "contributes": {
+    "panel": { "title": "Git", "place": "side" },
+    "commands": [
+      { "id": "commit", "title": "%commit.open%", "icon": "Save", "key": "Ctrl+Shift+G" },
+      { "id": "pull", "title": "%pull%" },
+      { "id": "push", "title": "%push%" },
+      { "id": "compare", "title": "%compare%", "icon": "Copy", "menu": ["editor", "explorer"] },
+      { "id": "history", "title": "%file.history%", "icon": "TextFile", "menu": ["editor", "explorer"] }
+    ]
+  }
+}

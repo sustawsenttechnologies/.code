@@ -1,0 +1,26 @@
+{
+  "id": "code18.http",
+  "name": "HTTP Client",
+  "version": "1.0.0",
+  "publisher": ".code 18 Authors",
+  "description": "Sends HTTP requests and shows the answer: test an API in a panel or from .http files, with saved requests and variables.",
+  "category": "Web",
+  "tags": ["http", "rest", "api"],
+  "license": "MIT",
+  "homepage": "https://github.com/sustawsenttechnologies/.code",
+  "logo": "logo.png",
+  "icon": "Refresh",
+  "minVersion": "18.1.22",
+  "main": "main.js",
+  "permissions": ["editor", "network:*", "clipboard"],
+  "l10n": "l10n",
+  "contributes": {
+    "panel": { "title": "%name%", "place": "bottom" },
+    "commands": [
+      { "id": "send", "title": "%send.cursor%", "icon": "Run", "key": "Ctrl+Alt+R", "menu": ["editor"], "when": ["http"] },
+      { "id": "sample", "title": "%sample%", "icon": "NewFile" }
+    ],
+    "languages": [{ "id": "http", "name": "HTTP", "extensions": [".http", ".rest"], "file": "http.json" }],
+    "snippets": [{ "language": "http", "file": "snippets.json" }]
+  }
+}

@@ -177,6 +177,173 @@
         </Setter>
     </Style>
 
+    <!-- The document well framed as in Aero: a band of the selected tab's glass around the editor, so the curved
+         selected tab joins it. The VS2013 dark template otherwise, with its drop-down list of documents. -->
+    <ControlTemplate x:Key="AeroDark.DocumentPaneTemplate" TargetType="avalondock:LayoutDocumentPaneControl" xmlns:avalondock="https://github.com/Dirkster99/AvalonDock" xmlns:adtvst="clr-namespace:AvalonDock.Themes.VS2013.Themes;assembly=AvalonDock.Themes.VS2013" xmlns:s="clr-namespace:System;assembly=System.Runtime">
+        <Grid ClipToBounds="True" SnapsToDevicePixels="True" KeyboardNavigation.TabNavigation="Local">
+        <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Background="#00FFFFFF" Grid.RowSpan="2" />
+        <Grid Margin="1,0,1,0" Visibility="Visible" Panel.ZIndex="1" Grid.Row="0">
+        <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Border BorderThickness="0" BorderBrush="{DynamicResource {ComponentResourceKey TypeInTargetAssembly=adtvst:ResourceKeys, ResourceId=DocumentWellTabSelectedActiveBackground}}" Name="BD" Grid.ColumnSpan="2" />
+        <avalondock:DocumentPaneTabPanel IsItemsHost="True" Name="HeaderPanel" FlowDirection="LeftToRight" Margin="0,0,0,0" KeyboardNavigation.TabIndex="1" Grid.Column="0" Grid.Row="0" />
+        <avalondock:DropDownButton Name="MenuDropDownButton" Width="14" Height="14" Margin="0,0,-1,5" VerticalAlignment="Bottom" Focusable="False" Grid.Column="1">
+        <avalondock:DropDownButton.DropDownContextMenu>
+        <avalondock:ContextMenuEx />
+        </avalondock:DropDownButton.DropDownContextMenu>
+        <avalondock:DropDownButton.Style>
+        <Style TargetType="ToggleButton">
+        <Style.Triggers>
+        <Trigger Property="UIElement.IsMouseOver">
+        <Trigger.Value>
+        <s:Boolean>True</s:Boolean>
+        </Trigger.Value>
+        </Trigger>
+        <Trigger Property="ToggleButton.IsChecked">
+        <Trigger.Value>
+        <s:Boolean>True</s:Boolean>
+        </Trigger.Value>
+        </Trigger>
+        </Style.Triggers>
+        <Style.Resources>
+        <ResourceDictionary />
+        </Style.Resources>
+        <Setter Property="Panel.Background">
+        <Setter.Value>
+        <SolidColorBrush>#00FFFFFF</SolidColorBrush>
+        </Setter.Value>
+        </Setter>
+        <Setter Property="Border.BorderThickness">
+        <Setter.Value>
+        <Thickness>1,1,1,1</Thickness>
+        </Setter.Value>
+        </Setter>
+        <Setter Property="Border.BorderBrush">
+        <Setter.Value>
+        <SolidColorBrush>#00FFFFFF</SolidColorBrush>
+        </Setter.Value>
+        </Setter>
+        <Setter Property="Control.Padding">
+        <Setter.Value>
+        <Thickness>0,0,0,0</Thickness>
+        </Setter.Value>
+        </Setter>
+        <Setter Property="Control.Template">
+        <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+        <Border BorderThickness="{TemplateBinding Border.BorderThickness}" BorderBrush="{TemplateBinding Border.BorderBrush}" Background="{TemplateBinding Panel.Background}">
+        <ContentPresenter Content="{TemplateBinding ContentControl.Content}" ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}" ContentStringFormat="{TemplateBinding ContentControl.ContentStringFormat}" />
+        </Border>
+        </ControlTemplate>
+        </Setter.Value>
+        </Setter>
+        </Style>
+        </avalondock:DropDownButton.Style>
+        <Path Data="{DynamicResource PinDocMenu}" Stretch="Uniform" Fill="{DynamicResource {ComponentResourceKey TypeInTargetAssembly=adtvst:ResourceKeys, ResourceId=DocumentWellOverflowButtonDefaultGlyph}}" Name="MenuDropDownButtonImage" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </avalondock:DropDownButton>
+        </Grid>
+        <Border BorderThickness="1" CornerRadius="3" BorderBrush="#FF6FA8E6" Background="#FF1A64AD" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Name="ContentPanel" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Contained" Grid.Column="0" Grid.Row="1">
+        <Border BorderThickness="1" CornerRadius="2" BorderBrush="#33FFFFFF">
+        <Border BorderThickness="1" CornerRadius="2" BorderBrush="#FF0E2A4A" Background="{TemplateBinding Panel.Background}" Margin="2">
+        <ContentPresenter Content="{TemplateBinding TabControl.SelectedContent}" ContentTemplate="{TemplateBinding TabControl.SelectedContentTemplate}" ContentStringFormat="{TemplateBinding TabControl.SelectedContentStringFormat}" ContentSource="SelectedContent" Name="PART_SelectedContentHost" Margin="0,0,0,0" SnapsToDevicePixels="{TemplateBinding UIElement.SnapsToDevicePixels}" />
+        </Border>
+        </Border>
+        </Border>
+        </Grid>
+        <ControlTemplate.Triggers>
+        <Trigger Property="UIElement.IsMouseOver" SourceName="MenuDropDownButton">
+        <Setter Property="Panel.Background" TargetName="MenuDropDownButton">
+        <Setter.Value>
+        <DynamicResource ResourceKey="{ComponentResourceKey TypeInTargetAssembly=adtvst:ResourceKeys, ResourceId=DocumentWellOverflowButtonHoveredBackground}" />
+        </Setter.Value>
+        </Setter>
+        <Setter Property="Border.BorderBrush" TargetName="MenuDropDownButton">
+        <Setter.Value>
+        <DynamicResource ResourceKey="{ComponentResourceKey TypeInTargetAssembly=adtvst:ResourceKeys, ResourceId=DocumentWellOverflowButtonHoveredBorder}" />
+        </Setter.Value>
+        </Setter>
+        <Setter Property="Shape.Fill" TargetName="MenuDropDownButtonImage">
+        <Setter.Value>
+        <DynamicResource ResourceKey="{ComponentResourceKey TypeInTargetAssembly=adtvst:ResourceKeys, ResourceId=DocumentWellOverflowButtonHoveredGlyph}" />
+        </Setter.Value>
+        </Setter>
+        <Trigger.Value>
+        <s:Boolean>True</s:Boolean>
+        </Trigger.Value>
+        </Trigger>
+        <Trigger Property="ToggleButton.IsChecked" SourceName="MenuDropDownButton">
+        <Setter Property="Panel.Background" TargetName="MenuDropDownButton">
+        <Setter.Value>
+        <DynamicResource ResourceKey="{ComponentResourceKey TypeInTargetAssembly=adtvst:ResourceKeys, ResourceId=DocumentWellOverflowButtonPressedBackground}" />
+        </Setter.Value>
+        </Setter>
+        <Setter Property="Border.BorderBrush" TargetName="MenuDropDownButton">
+        <Setter.Value>
+        <DynamicResource ResourceKey="{ComponentResourceKey TypeInTargetAssembly=adtvst:ResourceKeys, ResourceId=DocumentWellOverflowButtonPressedBorder}" />
+        </Setter.Value>
+        </Setter>
+        <Setter Property="Shape.Fill" TargetName="MenuDropDownButtonImage">
+        <Setter.Value>
+        <DynamicResource ResourceKey="{ComponentResourceKey TypeInTargetAssembly=adtvst:ResourceKeys, ResourceId=DocumentWellOverflowButtonPressedGlyph}" />
+        </Setter.Value>
+        </Setter>
+        <Trigger.Value>
+        <s:Boolean>True</s:Boolean>
+        </Trigger.Value>
+        </Trigger>
+        <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+        <Condition Binding="{Binding Path=SelectedItem.IsActive, RelativeSource={RelativeSource Mode=Self}}" Value="False" />
+        </MultiDataTrigger.Conditions>
+        <Setter Property="Border.BorderBrush" TargetName="BD">
+        <Setter.Value>
+        <DynamicResource ResourceKey="{ComponentResourceKey TypeInTargetAssembly=adtvst:ResourceKeys, ResourceId=DocumentWellTabSelectedInactiveBackground}" />
+        </Setter.Value>
+        </Setter>
+        </MultiDataTrigger>
+        <Trigger Property="UIElement.IsEnabled">
+        <Setter Property="TextElement.Foreground">
+        <Setter.Value>
+        <DynamicResource ResourceKey="{x:Static SystemColors.GrayTextBrushKey}" />
+        </Setter.Value>
+        </Setter>
+        <Trigger.Value>
+        <s:Boolean>False</s:Boolean>
+        </Trigger.Value>
+        </Trigger>
+        <DataTrigger Binding="{Binding Path=Model.ChildrenCount, RelativeSource={RelativeSource Mode=Self}}" Value="0">
+        <Setter Property="Border.BorderBrush" TargetName="BD">
+        <Setter.Value>
+        <SolidColorBrush>#00FFFFFF</SolidColorBrush>
+        </Setter.Value>
+        </Setter>
+        <Setter Property="UIElement.Visibility" TargetName="ContentPanel">
+        <Setter.Value>
+        <x:Static Member="Visibility.Collapsed" />
+        </Setter.Value>
+        </Setter>
+        <Setter Property="UIElement.Visibility" TargetName="MenuDropDownButton">
+        <Setter.Value>
+        <x:Static Member="Visibility.Collapsed" />
+        </Setter.Value>
+        </Setter>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Path=Model.ShowHeader, RelativeSource={RelativeSource Mode=Self}}" Value="False">
+        <Setter Property="Border.BorderThickness" TargetName="ContentPanel">
+        <Setter.Value>
+        <Thickness>1,1,1,1</Thickness>
+        </Setter.Value>
+        </Setter>
+        </DataTrigger>
+        </ControlTemplate.Triggers>
+        </ControlTemplate>
+
     <!-- Panel tabs (Output, Error List, Find Results and the side panels) with their icon, as in Aero. -->
     <DataTemplate x:Key="AeroDark.AnchorableHeader">
         <Grid>

@@ -22,12 +22,18 @@ Connections made only when you ask for them
 3. Installing .code 18 Build Tools in Setup: Setup contacts ghcr.io (GitHub
    Packages of the .code 18 repository) to find and download the package.
    The dotcode command line of Build Tools connects only when you run
-   "dotcode toolchains resolve" or "dotcode toolchains install".
-4. Links in Instructions, Settings or Setup open the linked website in your
+   "dotcode toolchains resolve", "dotcode toolchains install" or
+   "dotcode buildtools update".
+4. Extensions in .code 18: opening the Extensions window reads the extension
+   list and logos from raw.githubusercontent.com (the .code 18 repository), and
+   installing an extension downloads it from the address in the list. An
+   extension reaches the internet only when you accepted that when you
+   installed it, and then only the addresses shown to you.
+5. Links in Instructions, Settings or Setup open the linked website in your
    web browser when you click them.
 
 These requests contain only what any download needs: the address of the file,
-your IP address and the program name "code18-setup". The code editor (Monaco)
+your IP address and the program name ("code18-setup", "code18" or "dotcode"). The code editor (Monaco)
 is included in every release and is not loaded from the internet.
 
 Services of other organizations

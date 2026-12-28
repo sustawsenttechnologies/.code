@@ -18,6 +18,10 @@
     let savedVersion = 0;
     let lastDirty = false;
     const pending = [];
+    let themeName = null;
+    // Shortcuts of extensions: { 'ctrl+shift+KeyG': 'ext:<id>/<command>' }.
+    let extensionKeys = {};
+    let extensionParts = [];
 
     window.code18 = {
         setText(text, language) {
@@ -60,10 +64,67 @@
         getSelection() { return editor ? editor.getModel().getValueInRange(editor.getSelection()) : ''; },
         markSaved() { if (editor) { savedVersion = editor.getModel().getAlternativeVersionId(); reportDirty(); } },
         setLanguage(language) { if (editor) monaco.editor.setModelLanguage(editor.getModel(), language); },
-        setTheme(theme) {
+        // custom: a colour theme of an extension ({ rules, colors }) on top of the light or dark one.
+        setTheme(theme, custom) {
             document.body.classList.toggle('light', theme === 'light');
-            if (editor) monaco.editor.setTheme(theme === 'light' ? 'code18-light' : 'code18-dark');
-            else pending.push(() => window.code18.setTheme(theme));
+            if (!editor) { pending.push(() => window.code18.setTheme(theme, custom)); return; }
+            themeName = theme === 'light' ? 'code18-light' : 'code18-dark';
+            if (custom) {
+                const start = builtInThemes[themeName];
+                try {
+                    monaco.editor.defineTheme('code18-extension', {
+                        base: start.base, inherit: true,
+                        rules: start.rules.concat(Array.isArray(custom.rules) ? custom.rules : []),
+                        colors: Object.assign({}, start.colors, custom.colors),
+                    });
+                    themeName = 'code18-extension';
+                } catch (e) { post({ type: 'extensionError', message: String(e.message || e) }); }
+            }
+            monaco.editor.setTheme(themeName);
+        },
+        // What extensions add to the editor itself: languages, snippets and shortcuts.
+        setExtensions(x) {
+            if (!editor) { pending.push(() => window.code18.setExtensions(x)); return; }
+            extensionParts.splice(0).forEach((d) => d.dispose());
+            extensionKeys = x.keys || {};
+            (x.languages || []).forEach((l) => {
+                try {
+                    if (!monaco.languages.getLanguages().some((k) => k.id === l.id)) monaco.languages.register({ id: l.id, extensions: l.extensions });
+                    if (l.data.grammar) extensionParts.push(monaco.languages.setMonarchTokensProvider(l.id, l.data.grammar));
+                    if (l.data.configuration) extensionParts.push(monaco.languages.setLanguageConfiguration(l.id, l.data.configuration));
+                } catch (e) { post({ type: 'extensionError', message: `${l.id}: ${e.message || e}` }); }
+            });
+            Object.entries(x.snippets || {}).forEach(([language, items]) => {
+                extensionParts.push(monaco.languages.registerCompletionItemProvider(language === '*' ? { pattern: '**' } : language, {
+                    provideCompletionItems(model, position) {
+                        const word = model.getWordUntilPosition(position);
+                        const range = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber,
+                                        startColumn: word.startColumn, endColumn: word.endColumn };
+                        return { suggestions: items.map((i) => ({
+                            label: i.prefix, kind: monaco.languages.CompletionItemKind.Snippet, insertText: i.body, detail: i.name,
+                            documentation: i.description, range,
+                            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet })) };
+                    }
+                }));
+            });
+        },
+        replaceSelection(text) {
+            if (!editor) return;
+            editor.pushUndoStop();
+            editor.executeEdits('code18', [{ range: editor.getSelection(), text, forceMoveMarkers: true }]);
+            editor.pushUndoStop();
+            editor.focus();
+        },
+        // The file changed on disk (an extension wrote it, or Git switched the branch): new text at the same place.
+        reload(text) {
+            if (!editor) return;
+            const state = editor.saveViewState();
+            const model = editor.getModel();
+            model.setValue(text);
+            model.setEOL(monaco.editor.EndOfLineSequence.LF);
+            savedVersion = model.getAlternativeVersionId();
+            reportDirty();
+            if (state) editor.restoreViewState(state);
         },
         setReadOnly(value) { if (editor) editor.updateOptions({ readOnly: !!value }); },
         revealLine(line, column) {
@@ -120,6 +181,23 @@
         const dirty = editor.getModel().getAlternativeVersionId() !== savedVersion;
         if (dirty !== lastDirty) { lastDirty = dirty; post({ type: 'dirty', value: dirty }); }
     }
+
+    let changedTimer = 0;
+    function reportChanged() {
+        clearTimeout(changedTimer);
+        changedTimer = setTimeout(() => post({ type: 'changed' }), 200);
+    }
+
+    // Shortcuts of extensions, before Monaco sees the key. AltGr types characters (Polish and others) and is left alone.
+    window.addEventListener('keydown', (e) => {
+        if (e.getModifierState('AltGraph')) return;
+        const key = (e.ctrlKey ? 'ctrl+' : '') + (e.shiftKey ? 'shift+' : '') + (e.altKey ? 'alt+' : '') + e.code;
+        const name = extensionKeys[key];
+        if (!name) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        post({ type: 'command', name });
+    }, true);
 
     // Workers must be same-origin; when Monaco comes from the CDN wrap them in a data: URL.
     window.MonacoEnvironment = {
@@ -193,6 +271,7 @@
         editor.addCommand(M.CtrlCmd | K.F1, command('instructions'));
         editor.addCommand(M.CtrlCmd | K.KeyO, command('open'));
         editor.addCommand(M.CtrlCmd | M.Shift | K.KeyO, command('openFolder'));
+        editor.addCommand(M.CtrlCmd | M.Shift | K.KeyX, command('extensions'));
         editor.addCommand(M.CtrlCmd | K.KeyW, command('close'));
         editor.addCommand(M.CtrlCmd | K.F4, command('close'));
         editor.addCommand(M.CtrlCmd | K.KeyQ, command('quickLaunch'));
@@ -203,7 +282,7 @@
         editor.addCommand(M.CtrlCmd | K.Minus, command('zoomOut'));
         editor.addCommand(M.CtrlCmd | K.NumpadSubtract, command('zoomOut'));
         editor.addCommand(M.CtrlCmd | K.Digit0, command('zoomReset'));
-        editor.onDidChangeModelContent(reportDirty);
+        editor.onDidChangeModelContent(() => { reportDirty(); reportChanged(); });
         editor.onDidChangeCursorPosition((e) => post({ type: 'cursor', line: e.position.lineNumber, column: e.position.column }));
         editor.onDidFocusEditorText(() => post({ type: 'focus' }));
         editor.onContextMenu((e) => {
@@ -250,8 +329,8 @@
         post({ type: 'ready', cdn: useCdn, version: MONACO_VERSION });
     }
 
-    function defineThemes() {
-        monaco.editor.defineTheme('code18-dark', {
+    const builtInThemes = {
+        'code18-dark': {
             base: 'vs-dark', inherit: true,
             rules: [
                 { token: 'keyword', foreground: '569CD6' },
@@ -268,8 +347,8 @@
                 'editorCursor.foreground': '#AEAFAD',
                 'editor.selectionBackground': '#264F78',
             }
-        });
-        monaco.editor.defineTheme('code18-light', {
+        },
+        'code18-light': {
             base: 'vs', inherit: true,
             rules: [
                 { token: 'keyword', foreground: '0000FF' },
@@ -283,7 +362,10 @@
                 'editorLineNumber.foreground': '#2B91AF',
                 'editor.lineHighlightBackground': '#EEF5FD',
             }
-        });
+        },
+    };
+    function defineThemes() {
+        for (const [name, theme] of Object.entries(builtInThemes)) monaco.editor.defineTheme(name, theme);
     }
 
     // Python IntelliSense: keywords, builtins, snippets and names from the current document.

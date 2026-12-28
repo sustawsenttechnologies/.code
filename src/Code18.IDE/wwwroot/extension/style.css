@@ -1,0 +1,89 @@
+/* The look of .code 18 (Aero and Aero Dark) for the panels of extensions: plain HTML elements get the glass buttons,
+   fields and lists of the editor. The colours are the ones of Themes/IdeLight.xaml and IdeDark.xaml. */
+:root {
+    --panel: #ffffff; --text: #1e1e1e; --muted: #5a6573; --heading: #1b3a60; --link: #1f6fc2;
+    --bar: linear-gradient(#fbfdff, #eef4fb 50%, #e1ebf6 50%, #edf3fa); --bar-border: #a9bcd3; --rule: #dce3ec;
+    --field: #ffffff; --field-border: #abb7c6; --field-focus: #5b9bd5;
+    --button: linear-gradient(#fcfdfe, #eef3f9 48%, #dfe8f2 52%, #ebf1f8); --button-border: #9db0c8;
+    --button-hover: linear-gradient(#f2f9ff, #dcedfd 48%, #bfdff9 52%, #d5ebfd); --button-hover-border: #6aa3de;
+    --button-pressed: linear-gradient(#cfe4f7, #b3d3f1 50%, #9cc5eb 50%, #b5d6f3);
+    --accent: linear-gradient(#5aa0e0, #2f7fce 48%, #1f6dbd 52%, #3585d2); --accent-border: #1a5a9c;
+    --accent-hover: linear-gradient(#70b3ef, #4292de 48%, #2c7fd0 52%, #479ae6);
+    --row-hover: #f0f6fd; --row-hover-border: #cfe0f3; --row-selected: #e1ecf8; --row-selected-border: #8db4e2;
+    --code: #f0f3f7; --good: #2e7d32; --bad: #b4262c; --warn: #8a5a00;
+    --thumb: #b9c7d7; --thumb-hover: #93a9c2; --track: #f3f6fa;
+    color-scheme: light;
+}
+:root.dark {
+    --panel: #13263d; --text: #dce6f2; --muted: #93a8c1; --heading: #e3edf8; --link: #72b6f2;
+    --bar: linear-gradient(#244670, #1b3a5e 50%, #163253 50%, #132d4b); --bar-border: #0b1e36; --rule: #2a4d78;
+    --field: #0f2036; --field-border: #35598a; --field-focus: #5f9bdb;
+    --button: linear-gradient(#2a4f7c, #214469 48%, #1a3a5d 52%, #204468); --button-border: #3c638f;
+    --button-hover: linear-gradient(#3a6da6, #2c5b91 48%, #234e80 52%, #2d5f97); --button-hover-border: #6aa3de;
+    --button-pressed: linear-gradient(#1e4b7d, #183f6b);
+    --accent: linear-gradient(#4a8acb, #2b6cae 48%, #1f5e9f 52%, #2768aa); --accent-border: #6aa3de;
+    --accent-hover: linear-gradient(#5f9fde, #3a7ec3 48%, #2c6fb3 52%, #377bc0);
+    --row-hover: #1a3557; --row-hover-border: #30547e; --row-selected: #234873; --row-selected-border: #5f9bdb;
+    --code: #1b3859; --good: #7dd08a; --bad: #ff8f88; --warn: #e6b560;
+    --thumb: #35597f; --thumb-hover: #4c7cb2; --track: #0f2239;
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--panel); color: var(--text); font: 12px/1.45 "Segoe UI", system-ui, sans-serif; }
+body { display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+[hidden] { display: none !important; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { vertical-align: middle; }
+
+button { font: inherit; color: var(--text); background: var(--button); border: 1px solid var(--button-border); border-radius: 3px;
+         min-height: 23px; padding: 1px 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); white-space: nowrap; }
+.dark button { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+button:hover { background: var(--button-hover); border-color: var(--button-hover-border); }
+button:active { background: var(--button-pressed); }
+button:disabled { opacity: .5; background: var(--button); border-color: var(--button-border); }
+button.accent { color: #fff; background: var(--accent); border-color: var(--accent-border); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+button.accent:hover { background: var(--accent-hover); }
+/* A button with only an icon, as on the bars of the editor */
+button.tool { background: none; border-color: transparent; box-shadow: none; min-height: 24px; min-width: 24px; padding: 2px 3px; }
+button.tool:hover { background: var(--button-hover); border-color: var(--button-hover-border); }
+button.tool:active { background: var(--button-pressed); }
+button.tool:disabled img { filter: grayscale(1); opacity: .6; }
+button:focus-visible, .row:focus-visible, input[type=checkbox]:focus-visible { outline: 1px dotted var(--text); outline-offset: -3px; }
+
+input:not([type=checkbox]), select, textarea { font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--field-border);
+         border-radius: 0; min-height: 23px; padding: 2px 5px; min-width: 0; }
+input:not([type=checkbox]):focus, select:focus, textarea:focus { outline: none; border-color: var(--field-focus); }
+textarea { resize: none; line-height: 1.45; display: block; width: 100%; }
+::placeholder { color: var(--muted); opacity: .8; }
+.mono, textarea.mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+
+.bar { display: flex; align-items: center; gap: 2px; padding: 2px 4px; background: var(--bar); border-bottom: 1px solid var(--bar-border); min-height: 29px; flex: none; }
+.bar .space { flex: 1; min-width: 4px; }
+.bar .text { padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.scroll { flex: 1; overflow: auto; min-height: 0; }
+.pad { padding: 8px; }
+.muted { color: var(--muted); }
+.good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+.text-select { user-select: text; }
+
+.group { display: flex; align-items: center; gap: 4px; padding: 5px 6px 3px 8px; font-weight: 600; color: var(--heading); position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.group .count { font-weight: 400; color: var(--muted); }
+.group .space { flex: 1; }
+.row { display: flex; align-items: center; gap: 6px; padding: 2px 6px 2px 10px; min-height: 24px; border: 1px solid transparent; cursor: default; }
+.row:hover { background: var(--row-hover); border-color: var(--row-hover-border); }
+.row.selected { background: var(--row-selected); border-color: var(--row-selected-border); }
+.row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .detail { flex: 1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+.row .actions { display: none; flex: none; }
+.row:hover .actions, .row:focus-within .actions { display: flex; }
+.empty { padding: 18px 16px; color: var(--muted); text-align: center; }
+
+.tabs { display: flex; gap: 0; padding: 4px 6px 0; background: var(--bar); border-bottom: 1px solid var(--bar-border); flex: none; }
+.tabs button { background: none; border: 1px solid transparent; border-bottom: 0; border-radius: 3px 3px 0 0; box-shadow: none; padding: 2px 12px; margin-bottom: -1px; }
+.tabs button.selected { background: var(--panel); border-color: var(--bar-border); }
+
+::-webkit-scrollbar { width: 13px; height: 13px; background: var(--track); }
+::-webkit-scrollbar-thumb { background: var(--thumb); border-radius: 6px; border: 3px solid var(--track); }
+::-webkit-scrollbar-thumb:hover { background: var(--thumb-hover); }
+::-webkit-scrollbar-corner { background: var(--track); }

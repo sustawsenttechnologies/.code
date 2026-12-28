@@ -278,24 +278,6 @@
                         </DockPanel>
                     </Border>
 
-                    <TextBlock Style="{StaticResource PageTitle}" Text="{b:Tr set.contains}" Margin="0,28,0,10" />
-                    <ItemsControl x:Name="ProgramsList">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Image Source="{Binding Icon}" Width="32" Height="32" Margin="0,0,12,0" ToolTipService.InitialShowDelay="250">
-                                    <Image.ToolTip>
-                                        <StackPanel MaxWidth="260">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding Desc}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </Image.ToolTip>
-                                </Image>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
                     <UniformGrid Columns="2" Margin="0,32,0,0">
                         <StackPanel Margin="0,0,20,0">
                             <Button Style="{StaticResource Tile}" Tag="&#xE8A5;" Click="Licenses_Click">

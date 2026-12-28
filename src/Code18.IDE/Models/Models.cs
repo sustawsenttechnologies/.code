@@ -50,6 +50,8 @@ public sealed class FileNode : Observable
         { ".git", ".vs", "__pycache__", "node_modules", ".venv", "venv", ".idea", ".mypy_cache", ".pytest_cache",
           "obj", "target", ".zig-cache", "zig-out", ".dart_tool", ".gradle", ".build", ".swiftpm" };
 
+    public static bool IsHidden(string folderName) => Hidden.Contains(folderName);
+
     private bool _isExpanded;
     private bool _loaded;
 

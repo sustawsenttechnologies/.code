@@ -1,0 +1,24 @@
+{
+  "id": "code18.markdown",
+  "name": "Markdown Preview",
+  "version": "1.0.0",
+  "publisher": ".code 18 Authors",
+  "description": "Shows a Markdown file as it will look, next to the code and while you type: tables, task lists, images, code and links.",
+  "category": "Documents",
+  "tags": ["markdown", "preview", "readme"],
+  "license": "MIT",
+  "homepage": "https://github.com/sustawsenttechnologies/.code",
+  "logo": "logo.png",
+  "icon": "TextFile",
+  "minVersion": "18.1.22",
+  "main": "main.js",
+  "permissions": ["editor", "project.read", "clipboard"],
+  "l10n": "l10n",
+  "contributes": {
+    "panel": { "title": "%name%", "place": "side" },
+    "commands": [
+      { "id": "preview", "title": "%preview%", "icon": "TextFile", "key": "Ctrl+Shift+V", "menu": ["editor", "explorer"], "when": ["markdown"] },
+      { "id": "html", "title": "%html%", "icon": "CodeFile", "menu": ["editor"], "when": ["markdown"] }
+    ]
+  }
+}

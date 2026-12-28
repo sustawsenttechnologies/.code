@@ -29,11 +29,11 @@ internal sealed class UsageException(string message) : Exception(message);
 
 internal static class CommandLine
 {
-    public static readonly string[] Groups = ["Projects", "Programs", "Packages", "Code", "Environment", "Release", "Tools"];
+    public static readonly string[] Groups = ["Projects", "Programs", "Extensions", "Code", "Environment", "Release", "Tools"];
 
     public static IReadOnlyList<Command> All { get; } =
     [
-        .. ProjectCommands.All, .. ProgramCommands.All, .. PackageCommands.All, .. CodeCommands.All,
+        .. ProjectCommands.All, .. ProgramCommands.All, .. ExtensionCommands.All, .. CodeCommands.All,
         .. EnvironmentCommands.All, .. ReleaseCommands.All, .. ToolCommands.All,
     ];
 

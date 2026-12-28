@@ -34,7 +34,7 @@ internal static partial class ProjectCommands
             Flags = ["--force"],
             Details = "Existing files are kept; --force writes them again.",
         },
-        new("build", "Projects", "build <folder | file> [-o <out>] [--code] [--debug] [--native] [--no-source] [-v]", "Builds a project into a .code18 program (or .code with --code).", Build)
+        new("build", "Projects", "build [folder | file] [-o <out>] [--code] [--debug] [--native] [--no-source] [-v]", "Builds a project into a .code18 program (or .code with --code).", Build)
         {
             Flags = BuildFlags, Values = BuildValues,
             Details = """
@@ -48,7 +48,7 @@ internal static partial class ProjectCommands
                 Python only: --no-shake (keep unused code), --keep-docs, --include <module>
                 """,
         },
-        new("rebuild", "Projects", "rebuild <folder | file> [build options]", "Cleans the build output, then builds again.", Rebuild)
+        new("rebuild", "Projects", "rebuild [folder | file] [build options]", "Cleans the build output, then builds again.", Rebuild)
         {
             Flags = BuildFlags, Values = BuildValues,
         },
@@ -276,8 +276,8 @@ internal static partial class ProjectCommands
     private static int Build(Args a)
     {
         a.MaxPositional(1);
-        string path = a.Arg(0, "project folder or file");
-        if (!Directory.Exists(path) && !File.Exists(path)) throw new UsageException($"'{path}' does not exist.");
+        // Without a folder: the project in the current folder (as rebuild, clean and watch).
+        string path = a.PathArg();
         var options = Options(a, out bool verbose);
         return BuildOnce(path, options, verbose).Success ? 0 : 1;
     }

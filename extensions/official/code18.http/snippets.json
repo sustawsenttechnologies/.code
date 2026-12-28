@@ -1,0 +1,5 @@
+{
+  "GET request": { "prefix": "get", "body": ["### ${1:name}", "GET ${2:https://example.com/api}", "Accept: application/json", "$0"], "description": "GET request" },
+  "POST request with JSON": { "prefix": "post", "body": ["### ${1:name}", "POST ${2:https://example.com/api}", "Content-Type: application/json", "", "{", "  \"${3:key}\": \"${4:value}\"", "}", "$0"], "description": "POST request with a JSON body" },
+  "Bearer token": { "prefix": "bearer", "body": ["Authorization: Bearer {{${1:token}}}"], "description": "Authorization header with a variable" }
+}

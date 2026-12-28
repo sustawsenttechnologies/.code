@@ -1,0 +1,9 @@
+{
+  "name": "Aperçu Markdown",
+  "description": "Affiche un fichier Markdown tel qu'il apparaîtra, à côté du code et pendant la saisie : tableaux, listes de tâches, images, code et liens.",
+  "preview": "Ouvrir l'aperçu",
+  "html": "Exporter en HTML",
+  "copy": "Copier",
+  "copied": "Copié",
+  "empty": "Ouvrez un fichier Markdown (.md) pour voir son aperçu."
+}

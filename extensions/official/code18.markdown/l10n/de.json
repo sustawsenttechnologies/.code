@@ -1,0 +1,9 @@
+{
+  "name": "Markdown-Vorschau",
+  "description": "Zeigt eine Markdown-Datei so, wie sie aussehen wird, neben dem Code und während der Eingabe: Tabellen, Aufgabenlisten, Bilder, Code und Links.",
+  "preview": "Vorschau öffnen",
+  "html": "Als HTML exportieren",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "empty": "Öffnen Sie eine Markdown-Datei (.md), um die Vorschau zu sehen."
+}
