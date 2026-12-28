@@ -495,7 +495,8 @@
     "ide.filter.containers": ".code 18 programs (*.code, *.code18)",
     "ide.filter.txt18": ".code 18 text documents (*.txt18)",
     "ide.filter.all": "All files (*.*)",
-    "ide.open.tooLarge": "The file is too large for the editor (the limit is 20 MB).",
+    "ide.open.binary": "{0} is not a text file. It is shown as text and cannot be edited.",
+    "ide.open.large": "{0} is too large to edit. Its first 1 MB is shown.",
     "ide.save.promptMany": "Save changes to the following files?",
     "ide.save.promptOne": "Save changes to {0}?",
 

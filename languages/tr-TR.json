@@ -445,7 +445,8 @@
     "ide.filter.containers": ".code 18 programları (*.code, *.code18)",
     "ide.filter.txt18": ".code 18 metin belgeleri (*.txt18)",
     "ide.filter.all": "Tüm dosyalar (*.*)",
-    "ide.open.tooLarge": "Dosya düzenleyici için çok büyük (sınır 20 MB).",
+    "ide.open.binary": "{0} bir metin dosyası değil. Metin olarak gösteriliyor ve düzenlenemez.",
+    "ide.open.large": "{0} düzenlemek için çok büyük. İlk 1 MB gösteriliyor.",
     "ide.save.promptMany": "Aşağıdaki dosyalardaki değişiklikler kaydedilsin mi?",
     "ide.save.promptOne": "{0} dosyasındaki değişiklikler kaydedilsin mi?",
 

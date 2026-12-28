@@ -185,6 +185,13 @@ public sealed class EditorView : Border
         await Exec($"window.code18.setText({Json(text)}, {Json(language)})");
     }
 
+    /// <summary>The text cannot be changed; typing shows <paramref name="message"/>.</summary>
+    public async Task SetReadOnlyAsync(string message)
+    {
+        await Ready;
+        await Exec($"window.code18.setReadOnly(true, {Json(message)})");
+    }
+
     public async Task SetLanguageAsync(string language)
     {
         await Ready;

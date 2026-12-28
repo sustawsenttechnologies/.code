@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AvalonDock.Layout;
+using Code18.IDE.Services;
 using Code18.Branding;
 using Code18.IDE.Editor;
 using Code18.IDE.Extensions;
@@ -483,8 +484,9 @@ public partial class MainWindow : IExtensionShell
     }
 
     private EditorDocument NeedDocument() => _activeDoc ?? throw new InvalidOperationException("no document is open");
-    Task IExtensionShell.SetDocumentTextAsync(string text) => NeedDocument().View.ReplaceAllAsync(text);
-    Task IExtensionShell.ReplaceSelectionAsync(string text) => NeedDocument().View.ReplaceSelectionAsync(text);
+    private EditorDocument NeedEditable() => NeedDocument() is { ReadOnly: false } doc ? doc : throw new InvalidOperationException("the document is read-only");
+    Task IExtensionShell.SetDocumentTextAsync(string text) => NeedEditable().View.ReplaceAllAsync(text);
+    Task IExtensionShell.ReplaceSelectionAsync(string text) => NeedEditable().View.ReplaceSelectionAsync(text);
 
     async Task IExtensionShell.OpenAsync(string path, int line, int column)
     {
@@ -501,12 +503,15 @@ public partial class MainWindow : IExtensionShell
 
     async Task IExtensionShell.ReloadDocumentsAsync()
     {
-        foreach (var doc in _docs.Where(d => d is { IsDirty: false, FilePath: not null }).ToList())
+        foreach (var doc in _docs.Where(d => d is { IsDirty: false, ReadOnly: false, FilePath: not null }).ToList())
         {
             try
             {
                 if (!File.Exists(doc.FilePath)) continue;
-                string disk = await File.ReadAllTextAsync(doc.FilePath!);
+                var file = await Task.Run(() => TextFile.Read(doc.FilePath!));
+                if (file.ReadOnly) continue;
+                string disk = file.Text;
+                (doc.Encoding, doc.CrLf) = (file.Encoding, file.CrLf);
                 if (!doc.View.Ready.IsCompleted)
                 {
                     // A tab that was not in front yet has not started its editor: it gets the new text when it does.

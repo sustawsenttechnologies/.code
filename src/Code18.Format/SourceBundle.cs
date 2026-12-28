@@ -41,7 +41,8 @@ public static class SourceBundle
         IncludedExtensions.Contains(Path.GetExtension(file)) || IncludedNames.Contains(Path.GetFileName(file));
 
     /// <summary>Source files of a project folder, as (full path, relative path with forward slashes).</summary>
-    public static List<(string Full, string Rel)> Collect(string root)
+    /// <param name="every">Every file, also those that are not source and large ones (Quick Launch opens them all).</param>
+    public static List<(string Full, string Rel)> Collect(string root, bool every = false)
     {
         root = Path.GetFullPath(root);
         var result = new List<(string, string)>();
@@ -67,9 +68,9 @@ public static class SourceBundle
             }
             foreach (string file in files)
             {
-                if (!Included(file)) continue;
+                if (!every && !Included(file)) continue;
                 if (result.Count >= MaxFiles) return result;
-                long length = new FileInfo(file).Length;
+                long length = every ? 0 : new FileInfo(file).Length;
                 if (length > MaxFileBytes || total + length > MaxTotalBytes) continue;
                 total += length;
                 result.Add((file, Path.GetRelativePath(root, file).Replace('\\', '/')));

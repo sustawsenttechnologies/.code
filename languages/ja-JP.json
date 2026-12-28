@@ -444,7 +444,8 @@
     "ide.filter.containers": ".code 18 プログラム (*.code, *.code18)",
     "ide.filter.txt18": ".code 18 テキスト ドキュメント (*.txt18)",
     "ide.filter.all": "すべてのファイル (*.*)",
-    "ide.open.tooLarge": "ファイルが大きすぎてエディターで開けません (上限は 20 MB です)。",
+    "ide.open.binary": "{0} はテキスト ファイルではありません。テキストとして表示され、編集できません。",
+    "ide.open.large": "{0} は大きすぎて編集できません。先頭の 1 MB を表示しています。",
     "ide.save.promptMany": "次のファイルへの変更を保存しますか?",
     "ide.save.promptOne": "{0} への変更を保存しますか?",
 

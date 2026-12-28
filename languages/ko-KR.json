@@ -444,7 +444,8 @@
     "ide.filter.containers": ".code 18 프로그램(*.code, *.code18)",
     "ide.filter.txt18": ".code 18 텍스트 문서 (*.txt18)",
     "ide.filter.all": "모든 파일(*.*)",
-    "ide.open.tooLarge": "파일이 너무 커서 편집기에서 열 수 없습니다(한도는 20MB).",
+    "ide.open.binary": "{0}은(는) 텍스트 파일이 아닙니다. 텍스트로 표시되며 편집할 수 없습니다.",
+    "ide.open.large": "{0}은(는) 너무 커서 편집할 수 없습니다. 처음 1MB를 표시합니다.",
     "ide.save.promptMany": "다음 파일의 변경 내용을 저장하시겠습니까?",
     "ide.save.promptOne": "{0}의 변경 내용을 저장하시겠습니까?",
 

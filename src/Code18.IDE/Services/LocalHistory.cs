@@ -96,7 +96,7 @@ public static class LocalHistory
     /// <param name="mergeWithin">When the newest version was also saved by .code 18 less than this long ago, it is replaced instead of adding one (Auto Save).</param>
     public static bool Record(string path, byte[] content, string kind, TimeSpan mergeWithin = default)
     {
-        if (!Enabled || content.LongLength > MaxFileSize || LooksBinary(content)) return false;
+        if (!Enabled || content.LongLength > MaxFileSize || TextFile.LooksBinary(content)) return false;
         string sha = Convert.ToHexString(SHA256.HashData(content));
         bool added;
         try
@@ -197,13 +197,7 @@ public static class LocalHistory
 
     public static string ReadText(string path, HistoryEntry entry) => Decode(ReadBytes(path, entry));
 
-    /// <summary>Text of a file's bytes: UTF-8 (with or without BOM), UTF-16 with BOM, otherwise the ANSI code page.</summary>
-    public static string Decode(byte[] bytes)
-    {
-        using var reader = new StreamReader(new MemoryStream(bytes), new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: true);
-        try { return reader.ReadToEnd(); }
-        catch (DecoderFallbackException) { return Encoding.Latin1.GetString(bytes); }
-    }
+    public static string Decode(byte[] bytes) => TextFile.Decode(bytes);
 
     /// <summary>Files inside <paramref name="folder"/> that no longer exist but still have versions, newest change first.</summary>
     public static IReadOnlyList<DeletedFile> Deleted(string folder)
@@ -409,15 +403,6 @@ public static class LocalHistory
     private static void TryDelete(string file)
     {
         try { File.Delete(file); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-    }
-
-    private static bool LooksBinary(byte[] content)
-    {
-        int n = (int)Math.Min(content.LongLength, 8000);
-        bool utf16 = n >= 2 && ((content[0] == 0xFF && content[1] == 0xFE) || (content[0] == 0xFE && content[1] == 0xFF));
-        if (utf16) return false;
-        for (int i = 0; i < n; i++) if (content[i] == 0) return true;
-        return false;
     }
 
     private static int CountLines(byte[] content)

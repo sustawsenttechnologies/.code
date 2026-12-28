@@ -387,7 +387,9 @@ public partial class MainWindow : Window, HistoryWindow.IHost
     public void OpenFile(string path)
     {
         path = Path.GetFullPath(path);
-        if (path.EndsWith(".code", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".code18", StringComparison.OrdinalIgnoreCase))
+        // A file with this extension that is not a .code 18 program opens like every other file.
+        if ((path.EndsWith(".code", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".code18", StringComparison.OrdinalIgnoreCase))
+            && ContainerReader.IsContainer(path))
         {
             OpenContainer(path);
             return;
@@ -399,23 +401,21 @@ public partial class MainWindow : Window, HistoryWindow.IHost
             _activeDoc = existing;
             return;
         }
-        string text;
-        try
-        {
-            var info = new FileInfo(path);
-            if (info.Length > 20 * 1024 * 1024)
-            {
-                GlassMessageBox.Show(this, Loc.T("ide.open.tooLarge"), ".code 18", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-            text = File.ReadAllText(path);
-        }
+        TextFile file;
+        try { file = TextFile.Read(path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             GlassMessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
-        NewDocument(path, text);
+        var doc = NewDocument(path, file.Text);
+        (doc.Encoding, doc.CrLf, doc.ReadOnly) = (file.Encoding, file.CrLf, file.ReadOnly);
+        if (file.ReadOnly)
+        {
+            string why = Loc.T(file.Binary ? "ide.open.binary" : "ide.open.large", Path.GetFileName(path));
+            _ = doc.View.SetReadOnlyAsync(why);
+            SetStatus(why, StatusKind.Ready);
+        }
         // Local History: the state the file was in when it was opened (kept only when it differs from the newest version).
         _ = LocalHistory.RecordFromDiskAsync(path, HistoryEntry.External);
         _settings.Remember(_settings.RecentFiles, path);
@@ -534,10 +534,11 @@ public partial class MainWindow : Window, HistoryWindow.IHost
     }
 
     private static string SourceFilter =>
+        // All files first: the dialog starts with it, and every file opens.
+        Loc.T("ide.filter.all") + "|*.*|" +
         Loc.T("ide.filter.source") + "|*.cs;*.fs;*.vb;*.c;*.cpp;*.h;*.hpp;*.rs;*.go;*.zig;*.js;*.mjs;*.ts;*.py;*.java;*.kt;*.php;*.rb;*.dart;*.swift;*.xaml;*.html;*.css|" +
         Loc.T("ide.filter.txt18") + "|*.txt18|" +
-        Loc.T("ide.filter.containers") + "|*.code;*.code18|" +
-        Loc.T("ide.filter.all") + "|*.*";
+        Loc.T("ide.filter.containers") + "|*.code;*.code18";
 
     public void BrowseFile()
     {
@@ -595,6 +596,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
     private async Task<bool> SaveAsync(EditorDocument doc, bool saveAs = false)
     {
         string? path = doc.FilePath;
+        if (doc.ReadOnly && !saveAs) return true;   // nothing to save: its text is only a view of the file
         if (path is null || saveAs)
         {
             var dlg = new SaveFileDialog
@@ -607,11 +609,26 @@ public partial class MainWindow : Window, HistoryWindow.IHost
             if (dlg.ShowDialog(this) != true) return false;
             path = dlg.FileName;
         }
+        if (doc.ReadOnly)
+        {
+            // Save As of a file that is only shown: a copy of the file itself.
+            try
+            {
+                if (!string.Equals(Path.GetFullPath(path), doc.FilePath, StringComparison.OrdinalIgnoreCase)) File.Copy(doc.FilePath!, path, overwrite: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                GlassMessageBox.Show(this, ex.Message, ".code 18", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
+            SetStatus(Loc.T("ide.status.saved", Path.GetFileName(path)), StatusKind.Ready);
+            return true;
+        }
         try
         {
             string text = await doc.View.GetTextAsync();
             if (!_autoSaving) text = await FormatOnSaveAsync(doc, path, text);
-            byte[] bytes = new UTF8Encoding(false).GetBytes(text);
+            byte[] bytes = TextFile.Encode(text, doc.Encoding, doc.CrLf);
             // Local History: what was on disk (when it changed outside .code 18) and what is saved now.
             // Saved under a new name: the new file starts with the history of the one it came from.
             if (doc.FilePath is { } from && !File.Exists(path)) await LocalHistory.CopyHistoryAsync(from, path);

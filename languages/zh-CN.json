@@ -444,7 +444,8 @@
     "ide.filter.containers": ".code 18 程序 (*.code, *.code18)",
     "ide.filter.txt18": ".code 18 文本文档 (*.txt18)",
     "ide.filter.all": "所有文件 (*.*)",
-    "ide.open.tooLarge": "文件太大，无法在编辑器中打开（上限为 20 MB）。",
+    "ide.open.binary": "{0} 不是文本文件。它以文本形式显示，无法编辑。",
+    "ide.open.large": "{0} 太大，无法编辑。仅显示前 1 MB。",
     "ide.save.promptMany": "是否保存对以下文件的更改？",
     "ide.save.promptOne": "是否保存对 {0} 的更改？",
 

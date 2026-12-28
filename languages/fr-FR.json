@@ -486,7 +486,8 @@
     "ide.filter.containers": "Programmes .code 18 (*.code, *.code18)",
     "ide.filter.txt18": "Documents texte .code 18 (*.txt18)",
     "ide.filter.all": "Tous les fichiers (*.*)",
-    "ide.open.tooLarge": "Le fichier est trop volumineux pour l'éditeur (la limite est de 20 Mo).",
+    "ide.open.binary": "{0} n'est pas un fichier texte. Il est affiché comme du texte et ne peut pas être modifié.",
+    "ide.open.large": "{0} est trop volumineux pour être modifié. Le premier 1 Mo est affiché.",
     "ide.save.promptMany": "Enregistrer les modifications des fichiers suivants ?",
     "ide.save.promptOne": "Enregistrer les modifications de {0} ?",
 

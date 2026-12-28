@@ -32,6 +32,14 @@ public sealed class EditorDocument(EditorView view, LayoutDocument layout)
     public LayoutDocument Layout { get; } = layout;
     public string? FilePath { get; set; }
     public bool IsDirty { get; set; }
+
+    /// <summary>Encoding and line ends the file is saved with: those it had when it was opened.</summary>
+    public System.Text.Encoding Encoding { get; set; } = Services.TextFile.Utf8;
+    public bool CrLf { get; set; }
+
+    /// <summary>Shown as text, but not a text file or too large to edit: never written back.</summary>
+    public bool ReadOnly { get; set; }
+
     public string UntitledName { get; } = Code18.Branding.Loc.T("ide.untitled", ++_untitled);
 
     public string DisplayName => FilePath is null ? UntitledName : Path.GetFileName(FilePath);

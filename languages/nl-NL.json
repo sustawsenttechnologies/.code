@@ -445,7 +445,8 @@
     "ide.filter.containers": ".code 18-programma's (*.code, *.code18)",
     "ide.filter.txt18": ".code 18-tekstdocumenten (*.txt18)",
     "ide.filter.all": "Alle bestanden (*.*)",
-    "ide.open.tooLarge": "Het bestand is te groot voor de editor (de limiet is 20 MB).",
+    "ide.open.binary": "{0} is geen tekstbestand. Het wordt als tekst weergegeven en kan niet worden bewerkt.",
+    "ide.open.large": "{0} is te groot om te bewerken. De eerste 1 MB wordt weergegeven.",
     "ide.save.promptMany": "Wijzigingen in de volgende bestanden opslaan?",
     "ide.save.promptOne": "Wijzigingen in {0} opslaan?",
 

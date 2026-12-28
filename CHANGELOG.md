@@ -18,6 +18,13 @@ This release fixes uninstalling .code 18, clears the computer of the retired `do
 - New extensions appear in every .code 18 that has extensions, without an update of .code 18. Each version of an extension names the oldest .code 18 it works with: an older .code 18 gets the last version made for it and is not shown extensions it does not support.
 - An entry of the list that this .code 18 cannot read no longer hides the others.
 
+### Editor
+
+- Open File shows all files from the start, so `.txt`, `.md` and everything else is there without changing the file type. Quick Launch lists every file of the project too.
+- Every file opens, whatever its extension. A type .code 18 does not know opens as plain text. A file that is not text, or is larger than 20 MB, is shown as read-only text, so saving cannot damage it.
+- Files keep their encoding and line ends when they are saved. Text files in an older Windows encoding show their letters correctly.
+- Files that another program is writing to, such as logs, open too.
+
 ### dotcode package is gone
 
 - The `package` command of dotcode, which the first builds of 18.1.22 had, disappears from the whole computer by itself. Installing, updating and repairing .code 18 also clears .code 18 Build Tools of it, without a choice: Build Tools that still have the command are updated in the same go, and older versions kept next to the new one that have it are deleted, also while one of them is running.

@@ -126,7 +126,10 @@
             reportDirty();
             if (state) editor.restoreViewState(state);
         },
-        setReadOnly(value) { if (editor) editor.updateOptions({ readOnly: !!value }); },
+        setReadOnly(value, message) {
+            if (!editor) { pending.push(() => window.code18.setReadOnly(value, message)); return; }
+            editor.updateOptions({ readOnly: !!value, readOnlyMessage: message ? { value: message } : undefined });
+        },
         revealLine(line, column) {
             if (!editor) { pending.push(() => window.code18.revealLine(line, column)); return; }
             editor.revealLineInCenter(line);

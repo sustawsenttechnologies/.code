@@ -282,7 +282,7 @@ public partial class MainWindow
         {
             if (_projectFilesRoot != root)
             {
-                _projectFiles = SourceBundle.Collect(root);
+                _projectFiles = SourceBundle.Collect(root, every: true);
                 _projectFilesRoot = root;
             }
             foreach (var (full, rel) in _projectFiles!)

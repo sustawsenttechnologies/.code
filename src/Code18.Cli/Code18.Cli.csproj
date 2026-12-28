@@ -16,6 +16,7 @@
   <ItemGroup>
     <Compile Include="..\Code18.IDE\Services\ProjectTemplates.cs" Link="Linked\ProjectTemplates.cs" />
     <Compile Include="..\Code18.IDE\Services\LocalHistory.cs" Link="Linked\LocalHistory.cs" />
+    <Compile Include="..\Code18.IDE\Services\TextFile.cs" Link="Linked\TextFile.cs" />
   </ItemGroup>
   <!--
     The same command under more names, copies of the apphost (it loads dotcode.dll by its embedded name):
