@@ -108,7 +108,12 @@ public sealed class ExtensionEntry
 
     [JsonIgnore] public string Source { get; set; } = "";
     [JsonIgnore] public string BaseLocation { get; set; } = "";
-    [JsonIgnore] public ExtensionRelease? Latest => Versions.OrderByDescending(v => ExtensionRules.Parse(v.Version)).FirstOrDefault();
+    /// <summary>
+    /// The newest version this .code 18 supports; null when it supports none. An older .code 18 so keeps the last version
+    /// made for it when an extension moves on, and does not see extensions that need a newer one.
+    /// </summary>
+    [JsonIgnore] public ExtensionRelease? Latest => Versions
+        .Where(v => ExtensionRules.Supports(v.MinVersion)).OrderByDescending(v => ExtensionRules.Parse(v.Version)).FirstOrDefault();
 }
 
 public sealed class ExtensionRelease
@@ -135,6 +140,8 @@ public sealed record ExtensionPackage(string File, ExtensionManifest Manifest, b
 
 public static partial class ExtensionRules
 {
+    /// <summary>The first .code 18 with extensions: what a new extension supports unless it uses something newer.</summary>
+    public const string FirstVersion = "18.1.22";
     public const string PackageExtension = ".code18ext";
     public const string ManifestName = "extension.json";
     public const long MaxPackage = 20L * 1024 * 1024;
@@ -171,6 +178,24 @@ public static partial class ExtensionRules
     private static readonly HashSet<string> Forbidden = new(StringComparer.OrdinalIgnoreCase)
         { ".exe", ".dll", ".com", ".scr", ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".jse", ".wsf", ".wsh", ".msi", ".lnk", ".hta", ".cpl", ".sys", ".reg" };
 
+    /// <summary>This .code 18 is new enough for an extension that names <paramref name="minVersion"/>.</summary>
+    public static bool Supports(string? minVersion) => Parse(minVersion) <= Parse(BuildTools.ProductVersion);
+
+    /// <summary>Reads a list entry by entry: one that a newer .code 18 may understand does not take the others away.</summary>
+    public static ExtensionIndex ReadIndex(string text)
+    {
+        var index = new ExtensionIndex();
+        using var json = JsonDocument.Parse(text);
+        if (json.RootElement.ValueKind != JsonValueKind.Object || !json.RootElement.TryGetProperty("extensions", out var list) || list.ValueKind != JsonValueKind.Array)
+            throw new JsonException("the list has no extensions");
+        foreach (var item in list.EnumerateArray())
+        {
+            try { if (item.Deserialize<ExtensionEntry>(Json) is { } entry) index.Extensions.Add(entry); }
+            catch (JsonException) { }
+        }
+        return index;
+    }
+
     public static Version Parse(string? text) => System.Version.TryParse(text, out var v) ? v : new Version(0, 0);
 
     /// <summary>A path inside the package, with forward slashes; null when it leaves the package or is not a plain path.</summary>
@@ -185,7 +210,8 @@ public static partial class ExtensionRules
     }
 
     /// <summary>What is wrong with a manifest; <paramref name="exists"/> tells whether a file is in the package.</summary>
-    public static List<string> Validate(ExtensionManifest m, Func<string, bool> exists)
+    /// <param name="strict">For authors (validate, pack, the list). Installing is lenient where a newer .code 18 may know more.</param>
+    public static List<string> Validate(ExtensionManifest m, Func<string, bool> exists, bool strict = false)
     {
         var problems = new List<string>();
         void Need(bool ok, string problem) { if (!ok) problems.Add(problem); }
@@ -196,9 +222,10 @@ public static partial class ExtensionRules
         Need(VersionPattern().IsMatch(m.Version), $"version '{m.Version}' must be like 1.0.0");
         Need(m.Publisher.Trim().Length is > 0 and <= 60, "publisher is missing or longer than 60 characters");
         Need(m.Description.Trim().Length is > 0 and <= 300, "description is missing or longer than 300 characters");
-        Need(Categories.Contains(m.Category), $"category '{m.Category}' must be one of: {string.Join(", ", Categories)}");
+        Need(!strict || Categories.Contains(m.Category), $"category '{m.Category}' must be one of: {string.Join(", ", Categories)}");
         Need(m.Homepage is null || m.Homepage.StartsWith("https://", StringComparison.OrdinalIgnoreCase), "homepage must be an https address");
         Need(m.MinVersion is null || System.Version.TryParse(m.MinVersion, out _), $"minVersion '{m.MinVersion}' is not a version");
+        Need(!strict || m.MinVersion is not null, "minVersion is missing: the oldest .code 18 the extension works with (older ones are not offered it)");
         Need(m.Startup is null or "editor" or "project", $"startup '{m.Startup}' must be editor or project");
         if (m.Logo is not null)
         {
@@ -322,7 +349,7 @@ public static partial class ExtensionRules
             .Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/'))
             .Where(f => !f.Split('/').Any(p => p.StartsWith('.') || p == "node_modules") && !f.EndsWith(PackageExtension, StringComparison.OrdinalIgnoreCase))
             .Order(StringComparer.Ordinal).ToList();
-        var problems = Validate(manifest, p => files.Contains(p, StringComparer.OrdinalIgnoreCase));
+        var problems = Validate(manifest, p => files.Contains(p, StringComparer.OrdinalIgnoreCase), strict: true);
         if (problems.Count > 0) return problems;
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
         string temp = output + ".tmp";

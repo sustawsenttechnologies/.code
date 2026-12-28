@@ -53,6 +53,7 @@ file**; installing it again replaces it, without restarting the editor.
 | Field | Meaning |
 |---|---|
 | `id` | `publisher.name` in lower-case letters, digits and `-`; it never changes |
+| `minVersion` | The oldest .code 18 it works with. Older ones are offered the last version made for them, or do not list the extension |
 | `category` | Source control, Tools, Languages, Themes, Snippets, Formatting, Web, Documents or Other |
 | `logo` | Your own PNG (128 x 128) for the Extensions window |
 | `icon` | An icon of the editor for the menu and the panel tab: `NewFile`, `TextFile`, `CodeFile`, `Folder`, `OpenFolder`, `Save`, `SaveAll`, `Undo`, `Redo`, `Cut`, `Copy`, `Paste`, `Run`, `Build`, `Stop`, `Find`, `Output`, `Terminal`, `Error`, `Warning`, `Info`, `ErrorList`, `SolutionExplorer`, `Inspector`, `Settings`, `Help`, `Refresh`, `Close` |
@@ -122,12 +123,17 @@ Every call returns a promise and fails with an error when a permission is missin
   "homepage": "https://github.com/me/my-extension",
   "logo": "logos/me.my-extension.png",
   "versions": [
-    { "version": "1.0.0", "url": "https://github.com/me/my-extension/releases/download/v1.0.0/me.my-extension-1.0.0.code18ext", "sha256": "...", "size": 12345 }
+    { "version": "1.0.0", "minVersion": "18.1.22", "url": "https://github.com/me/my-extension/releases/download/v1.0.0/me.my-extension-1.0.0.code18ext", "sha256": "...", "size": 12345 }
   ]
 }
 ```
 
 3. Run `dotcode extension index extensions` and open a pull request. `dotcode extension pack` prints the SHA-256.
 
-A new version is a new entry in `versions` with its own file. Extensions that hide what they do, ask for access they do
+The list is read from here by every .code 18 with extensions (18.1.22 and newer), so an extension reaches all of them as
+soon as it is added; no new .code 18 is needed. Keep `minVersion` as low as the extension really works with, and raise it
+only when it uses something newer.
+
+A new version is a new entry in `versions` with its own file. Older entries and their files stay: an older .code 18 keeps
+using the newest one it supports. Extensions that hide what they do, ask for access they do
 not need or copy someone else's work are not added.

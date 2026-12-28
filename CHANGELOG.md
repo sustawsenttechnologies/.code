@@ -2,6 +2,26 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.23
+
+This release fixes uninstalling .code 18 and brings everyone the extensions for the editor, which 18.1.22 got after it was first published.
+
+### Setup
+
+- Uninstall no longer stops halfway. When another program protected the registry key of a file type (Unity does it for `.unity`) or held a folder for a moment, Setup gave up: the shortcuts and languages were gone, but .code 18 still counted as installed and a new Setup offered only Repair. Every step now goes on by itself, folders in use are deleted as soon as they are free, and the reasons are in `%TEMP%\code18-setup.log`.
+- What an interrupted uninstall left behind is not taken for an installed .code 18 any more: Setup offers a normal installation.
+- Repair uses the files of the Setup it runs from when that is the installed version. It works without a connection and never puts an older build back.
+
+### Extensions
+
+- Git, HTTP Client, Markdown Preview and extensions made by others, in Extensions > Manage Extensions (Ctrl+Shift+X). Each one shows what it needs before it is installed and runs isolated from the editor.
+- New extensions appear in every .code 18 that has extensions, without an update of .code 18. Each version of an extension names the oldest .code 18 it works with: an older .code 18 gets the last version made for it and is not shown extensions it does not support.
+- An entry of the list that this .code 18 cannot read no longer hides the others.
+
+### Removed
+
+- The `package` command of dotcode, which the first builds of 18.1.22 had. Setup deletes the programs it installed and their PATH entry.
+
 ## 18.1.22
 
 This release adds a terminal in the editor, .code 18 Build Tools with the dotcode command line of more than 35 commands, extensions for the editor with Git, an HTTP client and a Markdown preview, Local History for every saved file and Swift as a new language. Uninstall can keep the installed languages and tools for the next installation.

@@ -65,7 +65,7 @@ internal static class ExtensionCommands
         var manifest = new ExtensionManifest
         {
             Id = id, Name = title, Version = "1.0.0", Publisher = id[..id.IndexOf('.')], Description = "Counts the words and lines of the open file.",
-            Category = "Tools", Tags = ["example"], License = "MIT", Icon = "Info", MinVersion = Code18.Toolchains.BuildTools.ProductVersion, Main = "main.js", Permissions = ["editor"],
+            Category = "Tools", Tags = ["example"], License = "MIT", Icon = "Info", MinVersion = ExtensionRules.FirstVersion, Main = "main.js", Permissions = ["editor"],
             Contributes = new ExtensionContributes
             {
                 Panel = new ExtensionPanel { Title = title, Place = "side" },
@@ -257,6 +257,7 @@ internal static class ExtensionCommands
             if (e.Versions.Count == 0) problems.Add($"{name}: no versions");
             foreach (var v in e.Versions)
             {
+                if (!System.Version.TryParse(v.MinVersion, out _)) problems.Add($"{name}: version {v.Version}: minVersion is needed, the oldest .code 18 it works with");
                 if (!System.Version.TryParse(v.Version, out _)) problems.Add($"{name}: '{v.Version}' is not a version");
                 if (!v.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) problems.Add($"{name}: version {v.Version}: url must use https");
                 if (v.Sha256.Length != 64 || !v.Sha256.All(char.IsAsciiHexDigit)) problems.Add($"{name}: version {v.Version}: sha256 must have 64 hexadecimal digits");

@@ -111,7 +111,7 @@ public static class ExtensionStore
     public static Installed Install(ExtensionPackage package, string source)
     {
         var m = package.Manifest;
-        if (ExtensionRules.Parse(m.MinVersion) > ExtensionRules.Parse(BuildTools.ProductVersion))
+        if (!ExtensionRules.Supports(m.MinVersion))
             throw new InvalidDataException($"{m.Name} needs .code 18 {m.MinVersion} or newer");
         var record = new Installed(m.Id, m.Name, m.Version, true, source, package.Sha256, m.Permissions ?? [], DateTime.UtcNow);
         string staging = record.Directory + ".installing";
@@ -205,7 +205,7 @@ public static class ExtensionStore
     }
 
     /// <summary>
-    /// Every extension of every source (the first source that has an id wins). A list is asked for again after six
+    /// Every extension of every source that this .code 18 supports (the first source that has an id wins). A list is asked for again after six
     /// hours or with <paramref name="refresh"/>; one that cannot be reached falls back to its last copy and is named in Failed.
     /// </summary>
     public static async Task<(List<ExtensionEntry> Entries, List<string> Failed)> ListAsync(HttpClient http, bool refresh, CancellationToken ct)
@@ -237,20 +237,20 @@ public static class ExtensionStore
 
     private static ExtensionIndex? ReadCache(string file)
     {
-        try { return File.Exists(file) ? JsonSerializer.Deserialize<ExtensionIndex>(File.ReadAllText(file), ExtensionRules.Json) : null; }
+        try { return File.Exists(file) ? ExtensionRules.ReadIndex(File.ReadAllText(file)) : null; }
         catch (Exception ex) when (ex is IOException or JsonException) { return null; }
     }
 
     private static async Task<ExtensionIndex?> IndexAsync(HttpClient http, Source source, bool refresh, CancellationToken ct)
     {
         if (source.IsFolder)
-            return JsonSerializer.Deserialize<ExtensionIndex>(await File.ReadAllTextAsync(Path.Combine(source.Location, "index.json"), ct).ConfigureAwait(false), ExtensionRules.Json);
+            return ExtensionRules.ReadIndex(await File.ReadAllTextAsync(Path.Combine(source.Location, "index.json"), ct).ConfigureAwait(false));
         string cache = CacheFile(source);
         if (!refresh && File.Exists(cache) && DateTime.UtcNow - File.GetLastWriteTimeUtc(cache) < MaxAge && ReadCache(cache) is { } kept) return kept;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(30));
         string text = System.Text.Encoding.UTF8.GetString(await DownloadAsync(http, source.Location, 5 * 1024 * 1024, null, timeout.Token).ConfigureAwait(false));
-        var index = JsonSerializer.Deserialize<ExtensionIndex>(text, ExtensionRules.Json);
+        var index = ExtensionRules.ReadIndex(text);
         Directory.CreateDirectory(Path.GetDirectoryName(cache)!);
         WriteFile(cache, text);
         return index;
