@@ -51,7 +51,7 @@ public static class Edition
 
     /// <summary>
     /// 18.1.23 for the version LTS started from, 18.1.23.1 for its first security update: the fourth number counts them,
-    /// the first three stay the ones of the regular version LTS is based on.
+    /// the first three are the ones of the regular version LTS is based on (a very large update moves it to a newer one).
     /// </summary>
     public static string Text(Version v) => v.Revision > 0 ? v.ToString(4) : v.ToString(3);
 

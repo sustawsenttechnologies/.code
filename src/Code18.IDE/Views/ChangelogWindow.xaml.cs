@@ -9,7 +9,7 @@ using Code18.Branding;
 
 namespace Code18.IDE.Views;
 
-/// <summary>Every release of .code 18 LTS and the regular versions it is based on, read from the CHANGELOG.md built into the IDE.</summary>
+/// <summary>Every release of .code 18 LTS, read from the CHANGELOG.md built into the IDE.</summary>
 public partial class ChangelogWindow : Window
 {
     public sealed record Entry(string Version, string Note, FrameworkElement Target);
@@ -34,7 +34,7 @@ public partial class ChangelogWindow : Window
             if (line.StartsWith("## "))
             {
                 string version = line[3..].Trim();
-                // "18.1.23 LTS"; the regular versions LTS is based on follow without LTS ("18.1.23").
+                // "18.1.23 LTS": the changelog of LTS lists only its own releases.
                 bool lts = version.Contains(' ' + Code18.Toolchains.Edition.ShortName, StringComparison.Ordinal);
                 bool installed = lts && version.Split(' ')[0] == current;
                 var section = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };

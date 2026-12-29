@@ -771,9 +771,9 @@
     "setup.lts.other.uninstall": ".code 18 verwijderen...",
     "setup.lts.unin.other": "Installeer een andere editie van .code 18 met haar eigen Setup om die te gebruiken.",
     "setup.lts.fix.link": "Geïnstalleerde talen voor .code 18 Build Tools",
-    "setup.lts.desc": "Na deze versie alleen beveiligingsoplossingen. Geen nieuwe functies die je manier van werken veranderen.",
+    "setup.lts.desc": "Verandert zelden: beveiligingsoplossingen en af en toe een heel grote update.",
     "set.lts.fact.receives": "Ontvangt",
-    "set.lts.receives": "Beveiligingsoplossingen en extensies alleen voor LTS",
+    "set.lts.receives": "Beveiligingsoplossingen en zelden heel grote updates",
     "ide.lts.ext.only": "Alleen voor LTS",
     "ide.ext.category.security": "Beveiliging"
   }

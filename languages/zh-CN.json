@@ -769,9 +769,9 @@
     "setup.lts.other.uninstall": "卸载 .code 18...",
     "setup.lts.unin.other": "要使用 .code 18 的其他版本类型，请用它自己的安装程序安装。",
     "setup.lts.fix.link": "供 .code 18 Build Tools 使用的已安装语言",
-    "setup.lts.desc": "此版本之后仅提供安全修复，不会加入改变工作方式的新功能。",
+    "setup.lts.desc": "很少变动：提供安全修复，偶尔有一次非常大的更新。",
     "set.lts.fact.receives": "接收内容",
-    "set.lts.receives": "安全修复和仅供 LTS 使用的扩展",
+    "set.lts.receives": "安全修复，以及偶尔的大型更新",
     "ide.lts.ext.only": "仅限 LTS",
     "ide.ext.category.security": "安全"
   }

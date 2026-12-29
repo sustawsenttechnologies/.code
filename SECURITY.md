@@ -7,8 +7,8 @@
 | The latest release of .code 18 LTS | Yes |
 | Earlier releases of .code 18 LTS | No, update to the latest one |
 
-.code 18 LTS gets security fixes and nothing else that changes how it works. Each fix is a new release with a fourth
-version number (18.1.23.1, 18.1.23.2 and so on). Setup installs it at any time (**.code 18 LTS Setup > Update**).
+A security fix is a release of its own with a fourth version number (18.1.23.1, 18.1.23.2 and so on), so it does not have to wait
+for the next very large update of LTS and brings nothing else. Setup installs it at any time (**.code 18 LTS Setup > Update**).
 
 The regular .code 18 has [its own security policy](https://github.com/sustawsenttechnologies/.code/security/policy).
 
