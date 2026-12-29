@@ -764,10 +764,6 @@
     "chg.versions": "Versies",
     "chg.installed": "Geïnstalleerd",
     "chg.subtitle": "{0} versies, {1} wijzigingen. De nieuwste staat bovenaan.",
-    "chg.footer": "Geïnstalleerde versie: {0}",
-    "setup.other.title": "Er is een andere editie van .code 18 geïnstalleerd",
-    "setup.other.text": "{0} is geïnstalleerd in {1}. Een editie van .code 18 kan niet in een andere worden veranderd. Verwijder die eerst; daarna gaat Setup verder met .code 18.",
-    "setup.other.kept": "Je projecten veranderen niet. Kies bij het verwijderen \"{0}\", dan neemt .code 18 de geïnstalleerde talen over zonder ze opnieuw te downloaden.",
-    "setup.other.uninstall": ".code 18 LTS verwijderen..."
+    "chg.footer": "Geïnstalleerde versie: {0}"
   }
 }

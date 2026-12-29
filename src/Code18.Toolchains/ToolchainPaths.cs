@@ -39,16 +39,20 @@ public static class ToolchainPaths
     {
         get
         {
+            // An entry with "Edition" is the one of .code 18 LTS: Build Tools use it when there is no other .code 18.
+            string? lts = null;
             foreach (var hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
             {
                 try
                 {
                     using var key = hive.OpenSubKey(@"Software\code18\Setup");
-                    if (key?.GetValue("InstallDir") is string dir && Directory.Exists(dir)) return dir;
+                    if (key?.GetValue("InstallDir") is not string dir || !Directory.Exists(dir)) continue;
+                    if (key.GetValue("Edition") is null) return dir;
+                    lts ??= dir;
                 }
                 catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException) { }
             }
-            return null;
+            return lts;
         }
     }
 
@@ -138,6 +142,17 @@ public static class ToolchainState
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
             return [];
         }
+    }
+
+    /// <summary>Another Toolchains folder (the one of the other edition) has this toolchain in its list.</summary>
+    public static bool Records(string toolchains, string id)
+    {
+        try
+        {
+            string file = Path.Combine(toolchains, "toolchains.json");
+            return File.Exists(file) && (JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(file)) ?? []).Any(e => e.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return false; }
     }
 
     public static void Upsert(Entry entry) => Update(list =>

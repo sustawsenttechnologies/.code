@@ -888,10 +888,6 @@
     "del.restored.one": "Przywrócono {0} plik.",
     "del.restored.few": "Przywrócono {0} pliki.",
     "del.restored.many": "Przywrócono {0} plików.",
-    "del.restored.other": "Przywrócono {0} pliku.",
-    "setup.other.title": "Zainstalowana jest inna edycja .code 18",
-    "setup.other.text": "{0} jest zainstalowany w {1}. Jednej edycji .code 18 nie da się zmienić w inną. Najpierw ją odinstaluj, a Instalator przejdzie do instalacji .code 18.",
-    "setup.other.kept": "Twoje projekty pozostaną bez zmian. Zaznacz przy odinstalowaniu „{0}”, a .code 18 przejmie zainstalowane języki bez ponownego pobierania.",
-    "setup.other.uninstall": "Odinstaluj .code 18 LTS..."
+    "del.restored.other": "Przywrócono {0} pliku."
   }
 }

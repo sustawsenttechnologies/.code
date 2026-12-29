@@ -12,8 +12,8 @@ namespace Code18.Branding;
 public static class ShellIntegration
 {
     /// <summary>One file type for every developer file: shown in "Open with", never set as the default.</summary>
-    public const string ProgId = "Code18.DevFile";
-    private const string Verb = "Code18.Open";
+    public const string ProgId = FileTypeOwner.Prefix + "DevFile";
+    private const string Verb = FileTypeOwner.Prefix + "Open";
     private const string StateKey = @"Software\code18\Shell";
     private static readonly string[] FolderKeys = [@"Directory\shell\", @"Directory\Background\shell\"];
 
@@ -65,7 +65,7 @@ public static class ShellIntegration
     // ------------------------------------------------------------------ .txt18, the .code 18 text format
 
     public const string TextExtension = ".txt18";
-    public const string TextProgId = "Code18.Txt18.1";
+    public const string TextProgId = FileTypeOwner.Prefix + "Txt18.1";
 
     // Windows' own plain-text handlers, so .txt18 files are searched by content and shown in the preview pane.
     private const string PlainTextFilter = "{5e941d80-bf96-11cd-b579-08002b30bfeb}";
@@ -102,11 +102,10 @@ public static class ShellIntegration
             using var cmd = p.CreateSubKey(@"shell\open\command");
             cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
         }
+        FileTypeOwner.Claim(classes, TextExtension, TextProgId);
         using var e = classes.CreateSubKey(TextExtension);
-        e.SetValue("", TextProgId);
         e.SetValue("PerceivedType", "text");
         e.SetValue("Content Type", "text/plain");
-        using (var owp = e.CreateSubKey("OpenWithProgids")) owp.SetValue(TextProgId, Array.Empty<byte>(), RegistryValueKind.None);
         using (var shellNew = e.CreateSubKey("ShellNew"))
         {
             shellNew.SetValue("NullFile", "");
@@ -135,7 +134,7 @@ public static class ShellIntegration
             return k is not null;
         }
         string ext = TextExtension;
-        return Has(ext, "", v => v == TextProgId)
+        return FileTypeOwner.HasOwner(classes, ext, TextProgId)
                && Has(ext, "PerceivedType", v => v == "text")
                && Has($@"{ext}\ShellNew", "NullFile", _ => true)
                && Has($@"{ext}\ShellNew", "ItemName", _ => true)
@@ -162,16 +161,14 @@ public static class ShellIntegration
     {
         classes.DeleteSubKeyTree(TextProgId, false);
         using (var types = classes.OpenSubKey(@"Applications\Code18.IDE.exe\SupportedTypes", writable: true)) types?.DeleteValue(TextExtension, false);
+        if (FileTypeOwner.Release(classes, TextExtension, TextProgId)) return;   // the other edition keeps the type and its handlers
         bool ours;
         using (var e = classes.OpenSubKey(TextExtension, writable: true))
         {
             if (e is null) return;
             ours = string.Equals(e.GetValue("") as string, TextProgId, StringComparison.Ordinal);
             if (!ours)
-            {
-                using (var owp = e.OpenSubKey("OpenWithProgids", writable: true)) owp?.DeleteValue(TextProgId, false);
                 foreach (string sub in TextExtras) e.DeleteSubKeyTree(sub, false);
-            }
         }
         if (ours) classes.DeleteSubKeyTree(TextExtension, false);
     }
@@ -264,6 +261,8 @@ public static class ShellIntegration
                 RegisterTextType(classes, ideExe, textDescription);
             NotifyChanged();
         }
+        using (var classes = Registry.CurrentUser.CreateSubKey(@"Software\Classes"))
+            if (FileTypeOwner.Reclaim(classes, ".code", FileTypeOwner.Prefix + "Code.1") | FileTypeOwner.Reclaim(classes, ".code18", FileTypeOwner.Prefix + "Code18.1")) NotifyChanged();
         if (!IsRegistered(Registry.CurrentUser, ideExe) && !IsRegistered(Registry.LocalMachine, ideExe))
         {
             Unregister(Registry.CurrentUser);

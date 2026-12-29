@@ -32,8 +32,8 @@ public sealed class InstallerEngine(InstallOptions options)
 
     private static readonly (string Ext, string ProgId, string Description, Code18Icon Icon)[] FileTypes =
     [
-        (".code", "Code18.Code.1", "setup.reg.code", Code18Icon.CodeFile),
-        (".code18", "Code18.Code18.1", "setup.reg.code18", Code18Icon.Code18File),
+        (".code", FileTypeOwner.Prefix + "Code.1", "setup.reg.code", Code18Icon.CodeFile),
+        (".code18", FileTypeOwner.Prefix + "Code18.1", "setup.reg.code18", Code18Icon.Code18File),
     ];
 
     private RegistryKey Root => options.AllUsers ? Registry.LocalMachine : Registry.CurrentUser;
@@ -55,31 +55,6 @@ public sealed class InstallerEngine(InstallOptions options)
     }
 
     public static InstalledProduct? FindInstalled() => FindInstalled(false) ?? FindInstalled(true);
-
-    /// <summary>An installed .code 18 LTS: its folder, version, scope and Setup.</summary>
-    public sealed record LtsProduct(string Directory, string Version, bool AllUsers, string? Setup);
-
-    /// <summary>
-    /// .code 18 LTS (Long-Term Support), a product of its own, when it is installed for this user or for all users. A new
-    /// .code 18 is not installed next to it: one edition is uninstalled first. A .code 18 that is already there still updates.
-    /// </summary>
-    public static LtsProduct? FindLts()
-    {
-        foreach (bool allUsers in new[] { false, true })
-        {
-            try
-            {
-                using var key = (allUsers ? Registry.LocalMachine : Registry.CurrentUser).OpenSubKey(@"Software\code18-lts\Setup");
-                if (key?.GetValue("InstallDir") is not string dir || key.GetValue(UninstallingValue) is not null) continue;
-                string setup = Path.Combine(dir, "Setup", "Code18LTSSetup.exe");
-                bool hasSetup = File.Exists(setup);
-                if (!hasSetup && !File.Exists(Path.Combine(dir, "IDE", "Code18LTS.IDE.exe"))) continue;
-                return new LtsProduct(dir, key.GetValue("Version") as string ?? "?", allUsers, hasSetup ? setup : null);
-            }
-            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException or ArgumentException) { }
-        }
-        return null;
-    }
 
     public static string Version =>
         Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
@@ -124,8 +99,6 @@ public sealed class InstallerEngine(InstallOptions options)
     public InstalledProduct Install(Payload payload, IProgress<InstallProgress> progress, CancellationToken ct)
     {
         string dir = options.InstallDirectory;
-        if (FindInstalled() is null && FindLts() is { } lts)
-            throw new InstallerException(Loc.T("setup.other.text", $".code 18 LTS {lts.Version}", lts.Directory));
         var previous = FindInstalled(options.AllUsers);
         // Installing the Redistributable over a full install keeps the IDE (it is just refreshed).
         // Only the full product is installed; the Redistributable comes with it (InstallRuntime).
@@ -451,12 +424,17 @@ public sealed class InstallerEngine(InstallOptions options)
 
         if (ide)
         {
-            bool types = FileTypes.All(t => Has(@"Software\Classes\" + t.Ext, "", v => v == t.ProgId)
+            bool types = FileTypes.All(t => HasOwner(t.Ext, t.ProgId)
                                          && Has($@"Software\Classes\{t.ProgId}\shell\open\command", "", PointsToIde)
                                          && Has($@"Software\Classes\{t.ProgId}\DefaultIcon", "", v => v.Contains(IconFactory.FileNames[t.Icon], StringComparison.OrdinalIgnoreCase))
                                          && File.Exists(Path.Combine(dir, "Icons", IconFactory.FileNames[t.Icon])))
                          && ShellIntegration.IsTextTypeRegistered(Root, ideExe)
                          && IconExtensions.All(ext => Logos.IconKeyFor("x" + ext) is not { } key || HasIconType(ext, key));
+            bool HasOwner(string ext, string progId)
+            {
+                using var classes = Root.OpenSubKey(@"Software\Classes");
+                return classes is not null && FileTypeOwner.HasOwner(classes, ext, progId);
+            }
             bool HasIconType(string ext, string key)
             {
                 using var owp = Root.OpenSubKey($@"Software\Classes\{ext}\OpenWithProgids");
@@ -525,8 +503,7 @@ public sealed class InstallerEngine(InstallOptions options)
         using var classes = Root.CreateSubKey(@"Software\Classes");
         string ideExe = Path.Combine(dir, IdeExe);
         string icons = Path.Combine(dir, "Icons");
-        // Earlier registrations: the Redistributable opened .code / .code18, and one generic entry covered all sources.
-        RemoveContainerTypes(classes);
+        // Earlier registrations: one generic entry covered all sources.
         RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]);
         RemoveSourceAssociation(classes, SourceProgId, SourceExtensions);
         if (!ide) return;
@@ -536,10 +513,7 @@ public sealed class InstallerEngine(InstallOptions options)
         foreach (var (ext, progId, description, icon) in FileTypes)
         {
             Register(classes, progId, Loc.T(description), Path.Combine(icons, IconFactory.FileNames[icon]), ideExe);
-            using var e = classes.CreateSubKey(ext);
-            e.SetValue("", progId);
-            using (var owp = e.CreateSubKey("OpenWithProgids"))
-                owp.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.None);
+            FileTypeOwner.Claim(classes, ext, progId);
         }
         // .txt18: the same type the IDE puts back by itself, with the New menu, search and preview handlers.
         ShellIntegration.RegisterTextType(classes, ideExe, Loc.T("setup.reg.txt18"));
@@ -572,7 +546,7 @@ public sealed class InstallerEngine(InstallOptions options)
         cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
     }
 
-    private static string SourceProgIdFor(string logoKey) => "Code18.Source." + logoKey;
+    private static string SourceProgIdFor(string logoKey) => FileTypeOwner.Prefix + "Source." + logoKey;
 
     /// <summary>Extensions with a logo icon: the languages .code 18 builds and the developer file types with a logo.</summary>
     private static IEnumerable<string> IconExtensions =>
@@ -588,7 +562,7 @@ public sealed class InstallerEngine(InstallOptions options)
             Guarded(ext, () =>
             {
                 using var e = classes.OpenSubKey(ext, writable: true);
-                if (e?.GetValue("") is string current && current == progId) e.DeleteValue("", false);
+                if (e?.GetValue("") is string current && current == progId && !FileTypeOwner.Release(classes, ext, progId)) e.DeleteValue("", false);
             });
             RemoveSourceAssociation(classes, progId, [ext]);
         }
@@ -603,10 +577,10 @@ public sealed class InstallerEngine(InstallOptions options)
         foreach (var (ext, progId, _, _) in FileTypes)
         {
             classes.DeleteSubKeyTree(progId, false);
+            if (FileTypeOwner.Release(classes, ext, progId)) continue;   // the other edition opens these files now
             using var e = classes.OpenSubKey(ext, writable: true);
             if (e is null) continue;
             bool ours = string.Equals(e.GetValue("") as string, progId, StringComparison.Ordinal);
-            using (var owp = e.OpenSubKey("OpenWithProgids", writable: true)) owp?.DeleteValue(progId, false);
             if (ours) { e.Close(); classes.DeleteSubKeyTree(ext, false); }
         }
         ShellIntegration.UnregisterTextType(classes);
@@ -711,7 +685,7 @@ public sealed class InstallerEngine(InstallOptions options)
         key.SetValue("InstallDir", dir);
         key.SetValue("Mode", mode.ToString());
         key.SetValue("Version", Version);
-        key.DeleteValue("Edition", false);   // written by .code 18 LTS for Build Tools
+        key.DeleteValue("Edition", false);   // the entry of .code 18 LTS for Build Tools, now the one of this .code 18
         key.DeleteValue(UninstallingValue, false);
     }
 
@@ -877,6 +851,7 @@ public sealed class InstallerEngine(InstallOptions options)
 
         // The state and the entry in the installed apps: from here on .code 18 is not installed any more.
         Step("state", () => Root.DeleteSubKeyTree(@"Software\code18", false));
+        Step("build tools link", () => OtherEdition.LinkBuildTools(Root));
         Step("installed apps", () => Root.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + UninstallKeyName, false));
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero);
 

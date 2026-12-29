@@ -74,7 +74,7 @@ if ($Install) {
         if ($installed.AllUsers) { $setupArgs += '/allusers' }
     }
     $desktop = [Environment]::GetFolderPath('Desktop')
-    if ($installed -and -not (Get-ChildItem -LiteralPath $desktop -Filter '.code 18*.lnk' -ErrorAction SilentlyContinue)) {
+    if ($installed -and -not (Get-ChildItem -LiteralPath $desktop -Filter '.code 18.lnk' -ErrorAction SilentlyContinue)) {
         $setupArgs += '/nodesktop'
     }
     $log = Join-Path $env:TEMP 'code18-setup.log'

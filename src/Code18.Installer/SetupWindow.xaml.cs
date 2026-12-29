@@ -24,7 +24,7 @@ namespace Code18.Installer;
 public partial class SetupWindow : Window
 {
     private enum Page { Choose, Language, Progress, Components, Downloads, Update, Fix, Result, Legal }
-    private enum ResultKind { Installed, Modified, Uninstalled, Failed, ConfirmUninstall, MissingPayload, NotInstalled, UpToDate, Repaired, OtherEdition }
+    private enum ResultKind { Installed, Modified, Uninstalled, Failed, ConfirmUninstall, MissingPayload, NotInstalled, UpToDate, Repaired }
     private enum Step { Product, Language, Install, Tools, Repair, Finish }
 
     private readonly InstallOptions _options;
@@ -138,22 +138,10 @@ public partial class SetupWindow : Window
             return;
         }
 
-        BeginInstall();
-    }
-
-    /// <summary>A new installation or one over the installed .code 18. With .code 18 LTS on the computer, that is uninstalled first.</summary>
-    private void BeginInstall()
-    {
-        if (!_options.Passive) Loc.SetLanguage(LanguageCatalog.Default);
-        _payload ??= Payload.TryOpen();
+        _payload = Payload.TryOpen();
         if (_payload is null)
         {
             ShowResult(ResultKind.MissingPayload);
-            return;
-        }
-        if (InstallerEngine.FindInstalled() is null && InstallerEngine.FindLts() is not null)
-        {
-            ShowResult(ResultKind.OtherEdition);
             return;
         }
 
@@ -1267,18 +1255,6 @@ public partial class SetupWindow : Window
                 SecondaryButton.Content = Loc.T("setup.cancel");
                 break;
             }
-            case ResultKind.OtherEdition when InstallerEngine.FindLts() is { } lts:
-                Loc.ApplySavedOrSystem();   // no language was chosen yet
-                SetBadge(amber, bang);
-                ResultTitle.Text = Loc.T("setup.other.title");
-                ResultText.Text = Loc.T("setup.other.text", $".code 18 LTS {lts.Version}", lts.Directory);
-                ResultExtra.Text = Loc.T("setup.other.kept", Loc.T("setup.unin.keep"));
-                ResultExtra.Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C));
-                ResultExtra.Visibility = Visibility.Visible;
-                PrimaryButton.Content = Loc.T("setup.other.uninstall");
-                PrimaryButton.IsEnabled = lts.Setup is not null;
-                SecondaryButton.Content = Loc.T("setup.cancel");
-                break;
             case ResultKind.NotInstalled:
                 SetBadge(red, cross);
                 ResultTitle.Text = Loc.T("setup.result.notInstalled.title");
@@ -1335,9 +1311,6 @@ public partial class SetupWindow : Window
             case ResultKind.ConfirmUninstall:
                 StartUninstall();
                 break;
-            case ResultKind.OtherEdition:
-                _ = UninstallLtsAsync();
-                break;
             case ResultKind.Failed:
                 if (_options.Uninstall) StartUninstall();
                 else if (_options.Repair && _installed is not null) ShowFixPage(_installed);
@@ -1350,21 +1323,6 @@ public partial class SetupWindow : Window
                 Close();
                 break;
         }
-    }
-
-    /// <summary>Opens the uninstaller of .code 18 LTS and goes on once it is gone. Declined or stopped: this page stays.</summary>
-    private async Task UninstallLtsAsync()
-    {
-        if (InstallerEngine.FindLts() is not { Setup: { } setup } lts) { BeginInstall(); return; }
-        PrimaryButton.IsEnabled = false;
-        try
-        {
-            using var process = Process.Start(new ProcessStartInfo(setup, lts.AllUsers ? "/uninstall /allusers" : "/uninstall") { UseShellExecute = true, WorkingDirectory = Path.GetTempPath() });
-            if (process is not null) await process.WaitForExitAsync();
-        }
-        catch (System.ComponentModel.Win32Exception) { }   // Windows asked for administrator rights and the user declined
-        Activate();
-        BeginInstall();
     }
 
     private void Secondary_Click(object sender, RoutedEventArgs e) => Close();
@@ -1454,7 +1412,7 @@ public partial class SetupWindow : Window
         _payload?.Dispose();
         _http?.Dispose();
         if (Application.Current is { } app)
-            app.Shutdown(_result is ResultKind.Failed or ResultKind.MissingPayload or ResultKind.NotInstalled or ResultKind.OtherEdition ? App.ExitFailed : App.ExitOk);
+            app.Shutdown(_result is ResultKind.Failed or ResultKind.MissingPayload or ResultKind.NotInstalled ? App.ExitFailed : App.ExitOk);
         base.OnClosed(e);
     }
 

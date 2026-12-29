@@ -70,11 +70,18 @@ compilers. They differ in how they are serviced.
   <img src="assets/screenshots/lts-extensions.png" width="640" alt="Extensions window of .code 18 LTS with the extensions only LTS has" />
 </p>
 
-### Changing the edition
+### Side by side
 
-The editions are separate products, and one cannot be turned into the other. Uninstall the one you have, then install the other
-with its own Setup, which opens the uninstaller for you when it finds the other edition. Your projects and their Local History stay. Choose *Keep the languages and tools* when you uninstall, and
-the installed languages are taken over without downloading them again. Settings and extensions belong to one edition.
+Both editions can be installed on one computer at the same time. They are separate products: each has its own Setup, folder,
+settings, extensions and updates, and neither is turned into the other.
+
+- **Updates never mix.** Each edition finds and installs only its own releases.
+- **Files.** Both are in *Open with* and in the right-click menu of Explorer. The edition installed first stays the default
+  program for `.code`, `.code18` and `.txt18` files; when it is uninstalled, the other one takes over.
+- **Languages and tools.** Each edition installs its own. With *Keep the languages and tools* in the uninstaller, the next
+  installation takes them over without downloading them again.
+- **Shared.** Local History and .code 18 Build Tools, which use the languages of .code 18, or the ones of LTS when only LTS is
+  installed.
 
 More about LTS is in the [README of its branch](https://github.com/sustawsenttechnologies/.code/tree/lts#readme).
 

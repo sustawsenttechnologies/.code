@@ -764,10 +764,6 @@
     "chg.versions": "Sürümler",
     "chg.installed": "Yüklü",
     "chg.subtitle": "{0} sürüm, {1} değişiklik. En yenisi en üstte.",
-    "chg.footer": "Yüklü sürüm: {0}",
-    "setup.other.title": ".code 18'in başka bir sürümü yüklü",
-    "setup.other.text": "{0}, {1} klasöründe yüklü. Bir .code 18 sürümü başka bir sürüme dönüştürülemez. Önce onu kaldırın; Kurulum ardından .code 18 ile devam eder.",
-    "setup.other.kept": "Projeleriniz değişmez. Kaldırırken \"{0}\" seçeneğini işaretleyin; .code 18 yüklü dilleri yeniden indirmeden devralır.",
-    "setup.other.uninstall": ".code 18 LTS'i kaldır..."
+    "chg.footer": "Yüklü sürüm: {0}"
   }
 }
