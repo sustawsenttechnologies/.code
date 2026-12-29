@@ -772,6 +772,7 @@
     "setup.lts.desc": "시간이 지나도 기능이 바뀌지 않아야 하는 컴퓨터용입니다. 보안 업데이트를 받으며, 기능 업데이트는 매우 드물게 제공됩니다.",
     "set.lts.fact.receives": "제공 내용",
     "set.lts.receives": "보안 업데이트, 기능 업데이트는 매우 드물게",
+    "set.lts.fact.until": "업데이트 종료일",
     "ide.lts.ext.only": "LTS 전용",
     "ide.ext.category.security": "보안"
   }

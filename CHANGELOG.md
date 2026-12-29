@@ -18,6 +18,7 @@ The first release of .code 18 LTS. It contains everything of the regular .code 1
 
 - Setup > Update, Check for updates and Repair use only LTS releases. The regular releases are never offered or installed.
 - LTS receives security updates. It does not receive the feature updates of the regular .code 18: a feature update of LTS is released very rarely, and only for a major change of the whole product.
+- LTS 18.1.23 receives security updates until December 29, 2029. Settings shows the date.
 - A security update raises a fourth number: 18.1.23.1, 18.1.23.2 and so on. A feature update takes the number of the regular version it is based on.
 - The list of changes in LTS shows only LTS releases.
 - .code 18 Build Tools (dotcode) have no LTS edition. LTS installs and updates the same ones as the regular .code 18, and they find the languages installed by LTS.

@@ -914,6 +914,7 @@
     "setup.lts.desc": "For computers where features must not change over time. Receives security updates; feature updates are released very rarely.",
     "set.lts.fact.receives": "Receives",
     "set.lts.receives": "Security updates; feature updates very rarely",
+    "set.lts.fact.until": "Updates until",
     "ide.lts.ext.only": "Only for LTS",
     "ide.ext.category.security": "Security"
   }

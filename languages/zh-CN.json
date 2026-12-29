@@ -772,6 +772,7 @@
     "setup.lts.desc": "适用于功能不得随时间变化的计算机。接收安全更新；功能更新极少发布。",
     "set.lts.fact.receives": "接收内容",
     "set.lts.receives": "安全更新；功能更新极少",
+    "set.lts.fact.until": "更新截止日期",
     "ide.lts.ext.only": "仅限 LTS",
     "ide.ext.category.security": "安全"
   }

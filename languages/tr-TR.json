@@ -774,6 +774,7 @@
     "setup.lts.desc": "Özelliklerin zamanla değişmemesi gereken bilgisayarlar için. Güvenlik güncelleştirmeleri alır; özellik güncelleştirmeleri çok nadiren yayımlanır.",
     "set.lts.fact.receives": "Aldığı güncellemeler",
     "set.lts.receives": "Güvenlik güncelleştirmeleri; özellik güncelleştirmeleri çok nadiren",
+    "set.lts.fact.until": "Güncelleştirme bitişi",
     "ide.lts.ext.only": "Yalnızca LTS için",
     "ide.ext.category.security": "Güvenlik"
   }

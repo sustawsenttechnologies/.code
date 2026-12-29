@@ -772,6 +772,7 @@
     "setup.lts.desc": "機能が長期にわたって変わってはならないコンピューター向けです。セキュリティ更新プログラムを受け取ります。機能更新プログラムの提供はごくまれです。",
     "set.lts.fact.receives": "提供される更新",
     "set.lts.receives": "セキュリティ更新プログラム。機能更新プログラムはごくまれ",
+    "set.lts.fact.until": "更新の提供期限",
     "ide.lts.ext.only": "LTS 専用",
     "ide.ext.category.security": "セキュリティ"
   }

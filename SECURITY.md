@@ -4,12 +4,14 @@
 
 | Version | Security updates |
 |---|---|
-| The latest release of .code 18 LTS | Yes |
+| The latest release of .code 18 LTS 18.1.23 | Yes, until December 29, 2029 |
 | Earlier releases of .code 18 LTS | No, update to the latest one |
 
 A security update is released separately, as soon as it is ready, with a fourth version number (18.1.23.1, 18.1.23.2 and so on). It
 contains security fixes only and does not change features or functionality. Setup installs it at any time
 (**.code 18 LTS Setup > Update**).
+
+The end date is subject to change; the current one is in the [lifecycle table](README.md#lifecycle).
 
 The regular .code 18 has [its own security policy](https://github.com/sustawsenttechnologies/.code/security/policy).
 

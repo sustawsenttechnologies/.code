@@ -774,6 +774,7 @@
     "setup.lts.desc": "Para computadores em que os recursos não podem mudar com o tempo. Recebe atualizações de segurança; atualizações de recursos são lançadas muito raramente.",
     "set.lts.fact.receives": "Recebe",
     "set.lts.receives": "Atualizações de segurança; de recursos, muito raramente",
+    "set.lts.fact.until": "Atualizações até",
     "ide.lts.ext.only": "Somente para LTS",
     "ide.ext.category.security": "Segurança"
   }

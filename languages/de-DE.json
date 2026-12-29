@@ -746,6 +746,7 @@
     "setup.lts.desc": "Für Computer, auf denen sich Funktionen im Lauf der Zeit nicht ändern dürfen. Erhält Sicherheitsupdates; Funktionsupdates erscheinen sehr selten.",
     "set.lts.fact.receives": "Erhält",
     "set.lts.receives": "Sicherheitsupdates; Funktionsupdates sehr selten",
+    "set.lts.fact.until": "Updates bis",
     "ide.lts.ext.only": "Nur für LTS",
     "ide.ext.category.security": "Sicherheit"
   }

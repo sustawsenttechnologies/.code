@@ -815,6 +815,7 @@
     "setup.lts.desc": "Pour les ordinateurs dont les fonctionnalités ne doivent pas changer dans le temps. Reçoit des mises à jour de sécurité ; les mises à jour de fonctionnalités sont très rares.",
     "set.lts.fact.receives": "Reçoit",
     "set.lts.receives": "Mises à jour de sécurité ; mises à jour de fonctionnalités très rares",
+    "set.lts.fact.until": "Mises à jour jusqu'au",
     "ide.lts.ext.only": "Réservée à LTS",
     "ide.ext.category.security": "Sécurité"
   }

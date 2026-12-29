@@ -898,6 +898,7 @@
     "setup.lts.desc": "Dla komputerów, na których funkcje nie mogą się zmieniać z czasem. Otrzymuje aktualizacje zabezpieczeń; aktualizacje funkcji są wydawane bardzo rzadko.",
     "set.lts.fact.receives": "Otrzymuje",
     "set.lts.receives": "Aktualizacje zabezpieczeń; aktualizacje funkcji bardzo rzadko",
+    "set.lts.fact.until": "Aktualizacje do",
     "ide.lts.ext.only": "Tylko dla LTS",
     "ide.ext.category.security": "Bezpieczeństwo"
   }

@@ -774,6 +774,7 @@
     "setup.lts.desc": "Voor computers waarop functies in de loop van de tijd niet mogen veranderen. Ontvangt beveiligingsupdates; functie-updates verschijnen zeer zelden.",
     "set.lts.fact.receives": "Ontvangt",
     "set.lts.receives": "Beveiligingsupdates; functie-updates zeer zelden",
+    "set.lts.fact.until": "Updates tot",
     "ide.lts.ext.only": "Alleen voor LTS",
     "ide.ext.category.security": "Beveiliging"
   }

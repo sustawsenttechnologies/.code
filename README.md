@@ -72,6 +72,17 @@ regular .code 18 does not install them.
   <img src="assets/screenshots/lts-extensions.png" width="640" alt="Extensions window of .code 18 LTS with the filter Only for LTS" />
 </p>
 
+### Lifecycle
+
+| Version | Released | Security updates until |
+|---|---|---|
+| **.code 18 LTS 18.1.23** | December 29, 2026 | **December 29, 2029** |
+
+The date covers version 18.1.23 and its security updates (18.1.23.1 and later). A feature update of LTS adds a line of its own.
+
+> [!NOTE]
+> The end date is subject to change. The current dates are always listed here.
+
 ## Overview
 
 .code 18 LTS brings the tools of a modern development workflow into a single, consistent environment. Projects are built
