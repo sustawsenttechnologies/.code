@@ -904,6 +904,10 @@
     "del.history": "Show History",
     "del.restoredFile": "{0} was restored.",
     "del.restored.one": "{0} file was restored.",
-    "del.restored.other": "{0} files were restored."
+    "del.restored.other": "{0} files were restored.",
+    "setup.other.title": "Another edition of .code 18 is installed",
+    "setup.other.text": "{0} is installed in {1}. One edition of .code 18 cannot be changed into another. Uninstall it first; Setup then goes on with .code 18.",
+    "setup.other.kept": "Your projects are not changed. Select \"{0}\" when you uninstall, and .code 18 takes over the installed languages without downloading them again.",
+    "setup.other.uninstall": "Uninstall .code 18 LTS..."
   }
 }

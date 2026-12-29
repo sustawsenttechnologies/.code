@@ -2,6 +2,16 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.24
+
+This release keeps the two editions of .code 18 apart: the regular one is no longer installed next to .code 18 LTS
+
+### Setup
+
+- When .code 18 LTS is installed, Setup says so and opens its uninstaller. Once LTS is gone, the installation goes on. One edition cannot be changed into another, and until now Setup installed the regular .code 18 next to LTS, where both wanted the same file types and Explorer commands.
+- Your projects stay. With "Keep the languages and tools" in the uninstaller of LTS, the installed languages are taken over without downloading them again.
+- Quiet and passive installations stop with the same message and exit code 1. A regular .code 18 that is already installed keeps getting its updates.
+
 ## 18.1.23
 
 This release fixes uninstalling .code 18, clears the computer of the retired `dotcode package` command and brings everyone the extensions for the editor, which 18.1.22 got after it was first published.

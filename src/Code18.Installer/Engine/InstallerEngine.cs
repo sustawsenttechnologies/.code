@@ -56,6 +56,31 @@ public sealed class InstallerEngine(InstallOptions options)
 
     public static InstalledProduct? FindInstalled() => FindInstalled(false) ?? FindInstalled(true);
 
+    /// <summary>An installed .code 18 LTS: its folder, version, scope and Setup.</summary>
+    public sealed record LtsProduct(string Directory, string Version, bool AllUsers, string? Setup);
+
+    /// <summary>
+    /// .code 18 LTS (Long-Term Support), a product of its own, when it is installed for this user or for all users. A new
+    /// .code 18 is not installed next to it: one edition is uninstalled first. A .code 18 that is already there still updates.
+    /// </summary>
+    public static LtsProduct? FindLts()
+    {
+        foreach (bool allUsers in new[] { false, true })
+        {
+            try
+            {
+                using var key = (allUsers ? Registry.LocalMachine : Registry.CurrentUser).OpenSubKey(@"Software\code18-lts\Setup");
+                if (key?.GetValue("InstallDir") is not string dir || key.GetValue(UninstallingValue) is not null) continue;
+                string setup = Path.Combine(dir, "Setup", "Code18LTSSetup.exe");
+                bool hasSetup = File.Exists(setup);
+                if (!hasSetup && !File.Exists(Path.Combine(dir, "IDE", "Code18LTS.IDE.exe"))) continue;
+                return new LtsProduct(dir, key.GetValue("Version") as string ?? "?", allUsers, hasSetup ? setup : null);
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException or ArgumentException) { }
+        }
+        return null;
+    }
+
     public static string Version =>
         Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
         ?? "18.0.0";
@@ -99,6 +124,8 @@ public sealed class InstallerEngine(InstallOptions options)
     public InstalledProduct Install(Payload payload, IProgress<InstallProgress> progress, CancellationToken ct)
     {
         string dir = options.InstallDirectory;
+        if (FindInstalled() is null && FindLts() is { } lts)
+            throw new InstallerException(Loc.T("setup.other.text", $".code 18 LTS {lts.Version}", lts.Directory));
         var previous = FindInstalled(options.AllUsers);
         // Installing the Redistributable over a full install keeps the IDE (it is just refreshed).
         // Only the full product is installed; the Redistributable comes with it (InstallRuntime).
@@ -684,6 +711,7 @@ public sealed class InstallerEngine(InstallOptions options)
         key.SetValue("InstallDir", dir);
         key.SetValue("Mode", mode.ToString());
         key.SetValue("Version", Version);
+        key.DeleteValue("Edition", false);   // written by .code 18 LTS for Build Tools
         key.DeleteValue(UninstallingValue, false);
     }
 

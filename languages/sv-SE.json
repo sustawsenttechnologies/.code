@@ -340,6 +340,10 @@
     "set.theme.desc": "Välj hur redigerarfönstret och koden ser ut. Ändringarna gäller direkt.",
     "set.theme.window.desc": "Färger för fönsterram, paneler och flikar.",
     "set.theme.editor.desc": "Färger för koden i redigeraren.",
-    "set.theme.menu": "Båda temana kan också ändras på menyn Visa."
+    "set.theme.menu": "Båda temana kan också ändras på menyn Visa.",
+    "setup.other.title": "En annan utgåva av .code 18 är installerad",
+    "setup.other.text": "{0} är installerad i {1}. En utgåva av .code 18 kan inte ändras till en annan. Avinstallera den först; sedan fortsätter installationen med .code 18.",
+    "setup.other.kept": "Dina projekt ändras inte. Välj \"{0}\" när du avinstallerar, så tar .code 18 över de installerade språken utan att hämta dem igen.",
+    "setup.other.uninstall": "Avinstallera .code 18 LTS..."
   }
 }

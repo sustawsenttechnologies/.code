@@ -54,7 +54,7 @@ compilers. They differ in how they are serviced.
 | **Extensions** | Git, HTTP Client, Markdown Preview and every new one | The same three, and three that only LTS has |
 | **Runs on** | .NET 8 | .NET 11 |
 | **Setup** | `Code18Setup.exe` | `Code18LTSSetup.exe` |
-| **Updates from** | Releases tagged `v18.1.23` | Releases tagged `lts-18.1.23` |
+| **Updates from** | Releases tagged `v<version>` | Releases tagged `lts-<version>` |
 | **Source** | Branch `main` | Branch [`lts`](https://github.com/sustawsenttechnologies/.code/tree/lts) |
 | **.code 18 Build Tools** (`dotcode`) | Shared by both editions | Shared by both editions |
 
@@ -73,7 +73,7 @@ compilers. They differ in how they are serviced.
 ### Changing the edition
 
 The editions are separate products, and one cannot be turned into the other. Uninstall the one you have, then install the other
-with its own Setup. Your projects and their Local History stay. Choose *Keep the languages and tools* when you uninstall, and
+with its own Setup, which opens the uninstaller for you when it finds the other edition. Your projects and their Local History stay. Choose *Keep the languages and tools* when you uninstall, and
 the installed languages are taken over without downloading them again. Settings and extensions belong to one edition.
 
 More about LTS is in the [README of its branch](https://github.com/sustawsenttechnologies/.code/tree/lts#readme).

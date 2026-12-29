@@ -340,6 +340,10 @@
     "set.theme.desc": "Velg hvordan redigeringsvinduet og koden skal se ut. Endringene gjelder med en gang.",
     "set.theme.window.desc": "Farger for vindusrammen, panelene og fanene.",
     "set.theme.editor.desc": "Farger for koden i redigeringsprogrammet.",
-    "set.theme.menu": "Begge temaene kan også endres på Vis-menyen."
+    "set.theme.menu": "Begge temaene kan også endres på Vis-menyen.",
+    "setup.other.title": "En annen utgave av .code 18 er installert",
+    "setup.other.text": "{0} er installert i {1}. En utgave av .code 18 kan ikke endres til en annen. Avinstaller den først; deretter fortsetter installasjonen med .code 18.",
+    "setup.other.kept": "Prosjektene dine endres ikke. Velg «{0}» når du avinstallerer, så overtar .code 18 de installerte språkene uten å laste dem ned på nytt.",
+    "setup.other.uninstall": "Avinstaller .code 18 LTS..."
   }
 }

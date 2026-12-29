@@ -736,6 +736,10 @@
     "chg.versions": "Versionen",
     "chg.installed": "Installiert",
     "chg.subtitle": "{0} Versionen, {1} Änderungen. Die neueste steht oben.",
-    "chg.footer": "Installierte Version: {0}"
+    "chg.footer": "Installierte Version: {0}",
+    "setup.other.title": "Eine andere Edition von .code 18 ist installiert",
+    "setup.other.text": "{0} ist in {1} installiert. Eine Edition von .code 18 kann nicht in eine andere umgewandelt werden. Deinstallieren Sie sie zuerst; das Setup fährt dann mit .code 18 fort.",
+    "setup.other.kept": "Ihre Projekte bleiben unverändert. Wählen Sie bei der Deinstallation „{0}“, dann übernimmt .code 18 die installierten Sprachen ohne erneuten Download.",
+    "setup.other.uninstall": ".code 18 LTS deinstallieren..."
   }
 }
