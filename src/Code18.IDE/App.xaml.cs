@@ -51,6 +51,13 @@ public partial class App : Application
         if (exe is not null)
             _ = Task.Run(() =>
             {
+                // Build Tools find the languages of LTS again after a regular .code 18 was removed.
+                try
+                {
+                    using var state = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(Code18.Toolchains.Edition.SetupStatePath);
+                    if (state?.GetValue("InstallDir") is string dir && Directory.Exists(dir)) Code18.Toolchains.Edition.LinkBuildTools(Microsoft.Win32.Registry.CurrentUser, dir);
+                }
+                catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException) { }
                 try { ShellIntegration.EnsureForCurrentUser(exe, language, description, textDescription); }
                 catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException) { }
             });

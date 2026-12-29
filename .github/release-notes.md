@@ -10,8 +10,8 @@ LTS 18.1.23 receives security updates until November 14, 2028. This date is subj
 Download **Code18LTSSetup.exe** below and run it. The installer contains the complete environment; nothing has to be built.
 Already using .code 18 LTS? Open **.code 18 LTS Setup** and choose **Update**.
 
-LTS is a separate product: the regular .code 18 has to be uninstalled first. Setup opens its uninstaller for you, and your
-projects stay. The regular edition is in the [latest release](https://github.com/sustawsenttechnologies/.code/releases/latest).
+LTS is a separate product and can be installed next to the regular .code 18: each edition has its own folder, settings and
+updates. The regular edition is in the [latest release](https://github.com/sustawsenttechnologies/.code/releases/latest).
 
 SHA-256 of Code18LTSSetup.exe: `{{SHA256}}`
 (check it in PowerShell with `Get-FileHash Code18LTSSetup.exe`).

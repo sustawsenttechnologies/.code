@@ -341,11 +341,6 @@
     "set.theme.window.desc": "Färger för fönsterram, paneler och flikar.",
     "set.theme.editor.desc": "Färger för koden i redigeraren.",
     "set.theme.menu": "Båda temana kan också ändras på menyn Visa.",
-    "setup.lts.other.title": "En annan utgåva av .code 18 är installerad",
-    "setup.lts.other.text": "{0} är installerad i {1}. En utgåva av .code 18 kan inte ändras till en annan. Avinstallera den först; sedan fortsätter installationen med .code 18 LTS.",
-    "setup.lts.other.kept": "Dina projekt ändras inte. Välj \"{0}\" när du avinstallerar, så tar LTS över de installerade språken utan att hämta dem igen.",
-    "setup.lts.other.uninstall": "Avinstallera .code 18...",
-    "setup.lts.unin.other": "Installera en annan utgåva av .code 18 med dess eget installationsprogram för att använda den.",
     "setup.lts.fix.link": "Installerade språk för .code 18 Build Tools",
     "setup.lts.desc": "För datorer där funktioner inte får ändras över tid. Får säkerhetsuppdateringar; funktionsuppdateringar släpps mycket sällan."
   }

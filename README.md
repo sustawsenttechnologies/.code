@@ -45,11 +45,13 @@ major change of the whole product requires it.
 | **Releases** | [`lts-*`](https://github.com/sustawsenttechnologies/.code/releases?q=LTS), with `Code18LTSSetup.exe` | [`v*`](https://github.com/sustawsenttechnologies/.code/releases/latest), with `Code18Setup.exe` |
 | **.code 18 Build Tools** (`dotcode`) | The same ones: they have no LTS edition | The same ones |
 
-- **One edition cannot be changed into another.** Setup does not install LTS over or next to the regular .code 18. It opens
-  the uninstaller of the regular one and goes on with LTS when that is done. To go back, uninstall LTS and install the
-  regular .code 18 with its own Setup.
-- **What stays when you change the edition.** Your projects and their Local History, and the installed languages when you
-  choose *Keep the languages and tools* in the uninstaller. Settings and extensions belong to one edition.
+- **Side by side.** LTS and the regular .code 18 can be installed on one computer at the same time. Each has its own Setup,
+  folder, settings, extensions and entry in the installed apps, and neither is turned into the other.
+- **Files.** Both editions are in *Open with* and in the right-click menu of Explorer. The edition installed first stays the
+  default program for `.code`, `.code18` and `.txt18` files; when it is uninstalled, the other one takes over.
+- **Languages and tools.** Each edition installs its own. With *Keep the languages and tools* in the uninstaller, the next
+  installation takes them over. Local History and .code 18 Build Tools are shared; Build Tools use the languages of the
+  regular .code 18, or the ones of LTS when only LTS is installed.
 - **Servicing.** LTS does not receive the feature updates of the regular .code 18. Security updates are released when they are
   needed. A feature update of LTS is released very rarely and without a fixed schedule; it is a new version of LTS, based on a
   newer regular .code 18.
@@ -172,8 +174,8 @@ There are two ways to get .code 18 LTS. Choose the one that fits you.
 ### Option 1: Installer (recommended)
 
 1. Download **`Code18LTSSetup.exe`** from the newest [LTS release](https://github.com/sustawsenttechnologies/.code/releases?q=LTS).
-2. Run it and follow the steps: display language, installation, then the languages and tools you want to use. When the
-   regular .code 18 is installed, Setup asks you to uninstall it first and opens its uninstaller.
+2. Run it and follow the steps: display language, installation, then the languages and tools you want to use.
+   A regular .code 18 on the computer stays as it is.
 
 That is all: the installer contains the complete environment, nothing has to be built.
 If the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) is missing, Windows offers to install it.

@@ -33,8 +33,8 @@ public sealed class InstallerEngine(InstallOptions options)
 
     private static readonly (string Ext, string ProgId, string Description, Code18Icon Icon)[] FileTypes =
     [
-        (".code", "Code18.Code.1", "setup.reg.code", Code18Icon.CodeFile),
-        (".code18", "Code18.Code18.1", "setup.reg.code18", Code18Icon.Code18File),
+        (".code", FileTypeOwner.Prefix + "Code.1", "setup.reg.code", Code18Icon.CodeFile),
+        (".code18", FileTypeOwner.Prefix + "Code18.1", "setup.reg.code18", Code18Icon.Code18File),
     ];
 
     private RegistryKey Root => options.AllUsers ? Registry.LocalMachine : Registry.CurrentUser;
@@ -100,9 +100,6 @@ public sealed class InstallerEngine(InstallOptions options)
     public InstalledProduct Install(Payload payload, IProgress<InstallProgress> progress, CancellationToken ct)
     {
         string dir = options.InstallDirectory;
-        // LTS is a product of its own: it neither replaces the regular .code 18 nor is installed next to it.
-        if (Edition.FindRegular() is { } other)
-            throw new InstallerException(Loc.T("setup.lts.other.text", $".code 18 {other.Version}", other.Directory));
         var previous = FindInstalled(options.AllUsers);
         // Installing the Redistributable over a full install keeps the IDE (it is just refreshed).
         // Only the full product is installed; the Redistributable comes with it (InstallRuntime).
@@ -428,12 +425,17 @@ public sealed class InstallerEngine(InstallOptions options)
 
         if (ide)
         {
-            bool types = FileTypes.All(t => Has(@"Software\Classes\" + t.Ext, "", v => v == t.ProgId)
+            bool types = FileTypes.All(t => HasOwner(t.Ext, t.ProgId)
                                          && Has($@"Software\Classes\{t.ProgId}\shell\open\command", "", PointsToIde)
                                          && Has($@"Software\Classes\{t.ProgId}\DefaultIcon", "", v => v.Contains(IconFactory.FileNames[t.Icon], StringComparison.OrdinalIgnoreCase))
                                          && File.Exists(Path.Combine(dir, "Icons", IconFactory.FileNames[t.Icon])))
                          && ShellIntegration.IsTextTypeRegistered(Root, ideExe)
                          && IconExtensions.All(ext => Logos.IconKeyFor("x" + ext) is not { } key || HasIconType(ext, key));
+            bool HasOwner(string ext, string progId)
+            {
+                using var classes = Root.OpenSubKey(@"Software\Classes");
+                return classes is not null && FileTypeOwner.HasOwner(classes, ext, progId);
+            }
             bool HasIconType(string ext, string key)
             {
                 using var owp = Root.OpenSubKey($@"Software\Classes\{ext}\OpenWithProgids");
@@ -504,10 +506,7 @@ public sealed class InstallerEngine(InstallOptions options)
         using var classes = Root.CreateSubKey(@"Software\Classes");
         string ideExe = Path.Combine(dir, IdeExe);
         string icons = Path.Combine(dir, "Icons");
-        // Earlier registrations: the Redistributable opened .code / .code18, and one generic entry covered all sources.
-        RemoveContainerTypes(classes);
-        RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]);
-        RemoveSourceAssociation(classes, SourceProgId, SourceExtensions);
+        RemoveFormerNames(classes);
         if (!ide) return;
 
         // .code / .code18 belong to .code 18: the IDE opens them as a project (their stored source) with the Inspector.
@@ -515,10 +514,7 @@ public sealed class InstallerEngine(InstallOptions options)
         foreach (var (ext, progId, description, icon) in FileTypes)
         {
             Register(classes, progId, Loc.T(description), Path.Combine(icons, IconFactory.FileNames[icon]), ideExe);
-            using var e = classes.CreateSubKey(ext);
-            e.SetValue("", progId);
-            using (var owp = e.CreateSubKey("OpenWithProgids"))
-                owp.SetValue(progId, Array.Empty<byte>(), RegistryValueKind.None);
+            FileTypeOwner.Claim(classes, ext, progId);
         }
         // .txt18: the same type the IDE puts back by itself, with the New menu, search and preview handlers.
         ShellIntegration.RegisterTextType(classes, ideExe, Loc.T("setup.reg.txt18"));
@@ -551,7 +547,7 @@ public sealed class InstallerEngine(InstallOptions options)
         cmd.SetValue("", $"\"{ideExe}\" \"%1\"");
     }
 
-    private static string SourceProgIdFor(string logoKey) => "Code18.Source." + logoKey;
+    private static string SourceProgIdFor(string logoKey) => FileTypeOwner.Prefix + "Source." + logoKey;
 
     /// <summary>Extensions with a logo icon: the languages .code 18 builds and the developer file types with a logo.</summary>
     private static IEnumerable<string> IconExtensions =>
@@ -567,7 +563,7 @@ public sealed class InstallerEngine(InstallOptions options)
             Guarded(ext, () =>
             {
                 using var e = classes.OpenSubKey(ext, writable: true);
-                if (e?.GetValue("") is string current && current == progId) e.DeleteValue("", false);
+                if (e?.GetValue("") is string current && current == progId && !FileTypeOwner.Release(classes, ext, progId)) e.DeleteValue("", false);
             });
             RemoveSourceAssociation(classes, progId, [ext]);
         }
@@ -582,17 +578,44 @@ public sealed class InstallerEngine(InstallOptions options)
         foreach (var (ext, progId, _, _) in FileTypes)
         {
             classes.DeleteSubKeyTree(progId, false);
+            if (FileTypeOwner.Release(classes, ext, progId)) continue;   // the other edition opens these files now
             using var e = classes.OpenSubKey(ext, writable: true);
             if (e is null) continue;
             bool ours = string.Equals(e.GetValue("") as string, progId, StringComparison.Ordinal);
-            using (var owp = e.OpenSubKey("OpenWithProgids", writable: true)) owp?.DeleteValue(progId, false);
             if (ours) { e.Close(); classes.DeleteSubKeyTree(ext, false); }
         }
         ShellIntegration.UnregisterTextType(classes);
     }
 
-    private const string SourceProgId = "Code18.Source.1";
-    private const string LegacySourceProgId = "Code18.PySource.1";
+    /// <summary>
+    /// The first builds of LTS 18.1.23 used the names of the regular .code 18 for their file types and Explorer commands.
+    /// The ones that still open LTS are removed; the ones of an installed regular .code 18 are left alone.
+    /// </summary>
+    private static void RemoveFormerNames(RegistryKey classes)
+    {
+        bool OpensLts(string key)
+        {
+            using var k = classes.OpenSubKey(key);
+            return k?.GetValue("") is string command && command.Contains(Edition.IdeFile, StringComparison.OrdinalIgnoreCase);
+        }
+        foreach (string progId in classes.GetSubKeyNames().Where(n => n.StartsWith("Code18.", StringComparison.OrdinalIgnoreCase)).ToList())
+        {
+            if (!OpensLts(progId + @"\shell\open\command")) continue;
+            foreach (string ext in IconExtensions.Concat(DevFileTypes.All.Select(t => t.Ext)).Concat([".code", ".code18", ShellIntegration.TextExtension]).Distinct(StringComparer.OrdinalIgnoreCase))
+                Guarded(ext, () =>
+                {
+                    using (var owp = classes.OpenSubKey(ext + @"\OpenWithProgids", writable: true)) owp?.DeleteValue(progId, false);
+                    using var e = classes.OpenSubKey(ext, writable: true);
+                    if (e?.GetValue("") as string == progId) e.DeleteValue("", false);
+                });
+            Guarded(progId, () => classes.DeleteSubKeyTree(progId, false));
+        }
+        var parents = new List<string> { @"Directory\shell", @"Directory\Background\shell" };
+        using (var types = classes.OpenSubKey("SystemFileAssociations"))
+            if (types is not null) parents.AddRange(types.GetSubKeyNames().Select(n => $@"SystemFileAssociations\{n}\shell"));
+        foreach (string parent in parents)
+            if (OpensLts(parent + @"\Code18.Open\command")) Guarded(parent, () => classes.DeleteSubKeyTree(parent + @"\Code18.Open", false));
+    }
 
     /// <summary>Source files offered in "Open with" (project files included).</summary>
     public static readonly string[] SourceExtensions =
@@ -836,8 +859,7 @@ public sealed class InstallerEngine(InstallOptions options)
             using var classes = Root.OpenSubKey(@"Software\Classes", writable: true);
             if (classes is null) return;
             Step("container types", () => RemoveContainerTypes(classes));
-            Step("source types", () => RemoveSourceAssociation(classes, LegacySourceProgId, [".py"]));
-            Step("source types", () => RemoveSourceAssociation(classes, SourceProgId, SourceExtensions));
+            Step("former names", () => RemoveFormerNames(classes));
             Step("language types", () => RemoveLanguageTypes(classes));
             Step("applications", () => classes.DeleteSubKeyTree(@"Applications\Code18.Runtime.exe", false));
             Step("applications", () => classes.DeleteSubKeyTree(@"Applications\" + Edition.IdeFile, false));

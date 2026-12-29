@@ -144,6 +144,17 @@ public static class ToolchainState
         }
     }
 
+    /// <summary>Another Toolchains folder (the one of the other edition) has this toolchain in its list.</summary>
+    public static bool Records(string toolchains, string id)
+    {
+        try
+        {
+            string file = Path.Combine(toolchains, "toolchains.json");
+            return File.Exists(file) && (JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(file)) ?? []).Any(e => e.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return false; }
+    }
+
     public static void Upsert(Entry entry) => Update(list =>
     {
         list.RemoveAll(e => e.Id.Equals(entry.Id, StringComparison.OrdinalIgnoreCase));

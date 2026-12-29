@@ -4,8 +4,8 @@ namespace Code18.Toolchains;
 
 /// <summary>
 /// .code 18 LTS (Long-Term Support) is a product of its own, like an edition of Windows: it has its own folder, registry
-/// entries, settings, extensions and releases, it is never updated from the regular .code 18, and neither edition can be
-/// turned into the other. Changing the edition means uninstalling one and installing the other.
+/// entries, file types, settings, extensions and releases, it is never updated from the regular .code 18, and neither
+/// edition is turned into the other. Both can be installed on one computer at the same time.
 /// Shared with the regular edition on purpose: .code 18 Build Tools (there is only one), the file formats, Local History
 /// and languages kept by an uninstall.
 /// </summary>
@@ -72,7 +72,7 @@ public static class Edition
     /// <summary>An installed regular .code 18: its folder, version, scope and Setup.</summary>
     public sealed record Other(string Directory, string Version, bool AllUsers, string? Setup);
 
-    /// <summary>The regular .code 18 when it is installed for this user or for all users; LTS is not installed next to it.</summary>
+    /// <summary>The regular .code 18 when it is installed for this user or for all users, next to LTS.</summary>
     public static Other? FindRegular()
     {
         foreach (bool allUsers in new[] { false, true })
@@ -93,22 +93,28 @@ public static class Edition
 
     /// <summary>
     /// The shared Build Tools (dotcode) look for the installed languages in the folder recorded in Software\code18\Setup.
-    /// LTS records its folder there under the name of the edition; the regular Setup does not take it for its own
-    /// installation, because the folder has none of its programs. True when something had to be written.
+    /// Without a regular .code 18, LTS records its folder there under the name of the edition; the regular Setup does not
+    /// take it for its own installation, because the folder has none of its programs. With a regular .code 18 on the
+    /// computer the entry is that one's. True when something had to be written.
     /// </summary>
     public static bool LinkBuildTools(RegistryKey root, string directory)
     {
         const string Path18 = @"Software\code18\Setup";
+        if (FindRegular() is not null)
+        {
+            UnlinkBuildTools(root);
+            return false;
+        }
         if (IsLinked(root, directory)) return false;
-        using (var key = root.OpenSubKey(Path18))
-            if (key?.GetValue("InstallDir") is string dir
-                && (File.Exists(Path.Combine(dir, "IDE", "Code18.IDE.exe")) || File.Exists(Path.Combine(dir, "Setup", "Code18Setup.exe")))) return false;
         root.DeleteSubKeyTree(Path18, false);
         using var link = root.CreateSubKey(Path18);
         link.SetValue("InstallDir", directory);
         link.SetValue("Edition", Name);
         return true;
     }
+
+    /// <summary>The regular .code 18 has this language too, so its shared installation stays when LTS removes it.</summary>
+    public static bool RegularUses(string toolchain) => FindRegular() is { } other && ToolchainState.Records(Path.Combine(other.Directory, "Toolchains"), toolchain);
 
     private static bool IsLinked(RegistryKey root, string directory)
     {

@@ -404,7 +404,8 @@ public sealed class ToolchainInstaller(HttpClient http)
                 : $"{def.Name} is installed system-wide. Remove it with the Visual Studio Installer.");
         if (def.Kind == InstallKind.UserBundle)
         {
-            UninstallBundle(def);
+            // Installed once for both editions: it goes with the last one that uses it.
+            if (!Edition.RegularUses(id)) UninstallBundle(def);
             ToolchainState.Remove(id);
             ToolchainLocator.Refresh();
             return;

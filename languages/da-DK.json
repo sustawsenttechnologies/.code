@@ -341,11 +341,6 @@
     "set.theme.window.desc": "Farver på vinduesrammen, panelerne og fanerne.",
     "set.theme.editor.desc": "Farver på koden i editoren.",
     "set.theme.menu": "Begge temaer kan også ændres i menuen Vis.",
-    "setup.lts.other.title": "En anden udgave af .code 18 er installeret",
-    "setup.lts.other.text": "{0} er installeret i {1}. En udgave af .code 18 kan ikke ændres til en anden. Fjern den først; derefter fortsætter installationen med .code 18 LTS.",
-    "setup.lts.other.kept": "Dine projekter ændres ikke. Vælg \"{0}\", når du fjerner den, så overtager LTS de installerede sprog uden at hente dem igen.",
-    "setup.lts.other.uninstall": "Fjern .code 18...",
-    "setup.lts.unin.other": "Installer en anden udgave af .code 18 med dens eget installationsprogram for at bruge den.",
     "setup.lts.fix.link": "Installerede sprog til .code 18 Build Tools",
     "setup.lts.desc": "Til computere, hvor funktioner ikke må ændre sig over tid. Modtager sikkerhedsopdateringer; funktionsopdateringer udgives meget sjældent."
   }

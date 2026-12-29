@@ -10,9 +10,8 @@ The first release of .code 18 LTS. It contains everything of the regular .code 1
 
 - LTS is a separate product with its own Setup (`Code18LTSSetup.exe`), folder, settings, Start menu entry and entry in the installed apps. The start page, Settings and Setup show the edition.
 - LTS runs on .NET 11, which gets security fixes from Microsoft until November 14, 2028. When the .NET 11 Desktop Runtime is missing, Windows offers to install it. The regular .code 18 stays on .NET 8.
-- One edition cannot be changed into another. When the regular .code 18 is installed, Setup says so and opens its uninstaller; once it is gone, the installation of LTS goes on. Changing back works the same way: uninstall LTS, then install the regular .code 18.
-- Your projects, their Local History and, with "Keep the languages and tools", the installed languages are there again after changing the edition.
-- Uninstall removes only what belongs to LTS. Setup files of the regular .code 18 stay.
+- LTS and the regular .code 18 can be installed on one computer at the same time. Neither is turned into the other. Both are in "Open with" and in the right-click menu of Explorer; the one installed first stays the default program for `.code`, `.code18` and `.txt18` files, and when it is uninstalled, the other one takes over.
+- Uninstall removes only what belongs to LTS. The regular .code 18 stays complete, with its languages. Swift, which is installed once for both, is removed together with the last edition that uses it.
 
 ### Updates
 
