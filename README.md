@@ -76,7 +76,7 @@ regular .code 18 does not install them.
 
 | Version | Released | Security updates until |
 |---|---|---|
-| **.code 18 LTS 18.1.23** | December 29, 2026 | **December 29, 2029** |
+| **.code 18 LTS 18.1.23** | December 29, 2026 | **November 14, 2028** |
 
 The date covers version 18.1.23 and its security updates (18.1.23.1 and later). A feature update of LTS adds a line of its own.
 

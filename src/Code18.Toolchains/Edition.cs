@@ -31,8 +31,9 @@ public static class Edition
     /// <summary>
     /// Last day this version of LTS (18.1.23 with its security updates) is supported. The same date is in the lifecycle
     /// table of README.md, SECURITY.md and .github/release-notes.md. A feature update sets a new one.
+    /// It is the day Microsoft ends the support of .NET 11, which this version runs on.
     /// </summary>
-    public static DateTime SupportedUntil { get; } = new(2029, 12, 29);
+    public static DateTime SupportedUntil { get; } = new(2028, 11, 14);
 
     /// <summary>Branch with the sources, the changelog and the extension list of this edition.</summary>
     public const string Branch = "lts";

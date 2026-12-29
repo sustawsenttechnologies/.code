@@ -4,7 +4,7 @@
 
 | Version | Security updates |
 |---|---|
-| The latest release of .code 18 LTS 18.1.23 | Yes, until December 29, 2029 |
+| The latest release of .code 18 LTS 18.1.23 | Yes, until November 14, 2028 |
 | Earlier releases of .code 18 LTS | No, update to the latest one |
 
 A security update is released separately, as soon as it is ready, with a fourth version number (18.1.23.1, 18.1.23.2 and so on). It
