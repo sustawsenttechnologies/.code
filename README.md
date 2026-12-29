@@ -6,7 +6,8 @@
 
 <p align="center">
   The Long-Term Support edition of .code 18: a complete development environment for Windows<br />
-  for computers and environments where features and functionality must not change over time.
+  for computers and environments where features and functionality must not change over time.<br />
+  (The release that GitHub marks as <em>Latest</em> is the regular edition. To download the LTS edition, select the LTS badge below or choose a release designated LTS on the <a href="https://github.com/sustawsenttechnologies/.code/releases">Releases</a> page.)
 </p>
 
 <p align="center">
