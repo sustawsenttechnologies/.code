@@ -36,10 +36,14 @@ The **.code 18 Build Tools** folder in the Start menu has two shortcuts:
 | `help` | Lists every command. `help <command>` shows its options and examples. |
 | `new <template> <name>` | Creates a project from a template. |
 | `build` | Builds the project in the current folder. `build --code` also packs it into a `.code` file. |
+| `build --all` | Builds every project in the folder and below it, several at the same time. `--changed` leaves out the ones that have not changed. |
 | `run <program>` | Runs a `.code` or `.code18` program in this window. |
 | `watch --run` | Builds and runs the project again every time a file changes. |
 | `doctor` | Checks Build Tools, every language, `PATH` and Windows settings, and says what to fix. |
 | `versions` | Shows every installed language with its version. |
+| `toolchains update` | Updates the languages installed by .code 18. `--check` only shows what is new. |
+| `config export` | Saves the installed languages to `.dotcodeconfig`. `config install` sets up another computer from that file. |
+| `binary <file>` | Shows what is inside an EXE or DLL and which DLLs are missing. |
 
 ## Removing Build Tools
 

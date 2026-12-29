@@ -9,17 +9,7 @@ internal static class EnvironmentCommands
 {
     public static IEnumerable<Command> All =>
     [
-        new("toolchains", "Environment", "toolchains [list | resolve [id|all] | install <id>... | remove <id>]", "Lists, finds, installs and removes the languages .code 18 manages.", Toolchains)
-        {
-            Aliases = ["tc"],
-            Details = """
-                  dotcode toolchains list                 installed and available toolchains
-                  dotcode toolchains resolve [id|all]     latest version and download URL, no download
-                  dotcode toolchains install <id> [...]   download, verify and install (with what it needs)
-                  dotcode toolchains remove <id>          remove a toolchain installed by .code 18
-                """,
-        },
-        new("versions", "Environment", "versions", "Shows every installed language with its version in one short table.", Versions),
+        new("versions", "Environment", "versions [--json]", "Shows every installed language with its version in one short table.", Versions) { Flags = ["--json"] },
         new("doctor", "Environment", "doctor", "Checks Build Tools, every language, PATH and Windows settings, and says what to fix.", Doctor),
         new("which", "Environment", "which <tool> [--all]", "Shows which file a command runs on the Build Tools command line, and its version.", Which)
         {
@@ -31,18 +21,19 @@ internal static class EnvironmentCommands
             Flags = ["--system"],
             Details = "Without options: the PATH of the Build Tools command line. --system: the PATH of this window as it is.",
         },
-        new("exec", "Environment", "exec [--msvc] <command> [args...]", "Runs a command with every installed language ready (as in the Build Tools command line).", Exec)
+        new("exec", "Environment", "exec [--msvc | --arch <cpu>] <command> [args...]", "Runs a command with every installed language ready (as in the Build Tools command line).", Exec)
         {
             PassThrough = true,
             Details = """
                   dotcode exec cargo build --release
-                  dotcode exec --msvc cl /EHsc main.cpp      with the MSVC C++ tools too
+                  dotcode exec --msvc cl /EHsc main.cpp           with the MSVC C++ tools too
+                  dotcode exec --arch arm64 cl /EHsc main.cpp     the MSVC tools for x64, x86 or arm64 programs
                 """,
         },
-        new("shell", "Environment", "shell [cmd | powershell | pwsh] [--msvc]", "Opens a command line in this window with every installed language ready.", Shell)
+        new("shell", "Environment", "shell [cmd | powershell | pwsh] [--msvc | --arch <cpu>]", "Opens a command line in this window with every installed language ready.", Shell)
         {
             PassThrough = true,
-            Details = "exit returns to this window. --msvc adds the MSVC C++ tools (takes a few seconds).",
+            Details = "exit returns to this window. --msvc adds the MSVC C++ tools (takes a few seconds), --arch x86 or arm64 the ones\nthat make programs for another processor.",
         },
         new("env", "Environment", "env [--cmd | --vcvars | --banner]", "Prints the variables of the Build Tools command line (used by dotcodevars).", Env)
         {
@@ -62,120 +53,25 @@ internal static class EnvironmentCommands
         },
     ];
 
-    // ------------------------------------------------------------------ toolchains / versions
-
-    private static int Toolchains(Args a)
-    {
-        string verb = a.Optional(0) ?? "list";
-        switch (verb)
-        {
-            case "list":
-            {
-                Out.Dim($"Toolchains folder: {ToolchainPaths.Root}");
-                Out.Table(["id", "name", "download", "disk", "installed"], ToolchainCatalog.All.Select(d =>
-                {
-                    var t = ToolchainLocator.Find(d.Id);
-                    string state = t is null ? "-" : $"{t.Version} ({(t.Managed ? "managed" : "system")}) {t.Executable}";
-                    return new[] { d.Id, d.Name, Out.Size(d.DownloadBytes), Out.Size(d.DiskBytes), state };
-                }), 2, 3);
-                return 0;
-            }
-            case "resolve":
-            {
-                var ids = a.Positional.Count < 2 || a.Positional[1] == "all" ? ToolchainCatalog.All.Select(d => d.Id).ToList() : a.Positional.Skip(1).ToList();
-                using var http = ResolveContext.CreateClient();
-                var ctx = new ResolveContext(http, CancellationToken.None);
-                int failed = 0;
-                var tasks = ids.Select(id => (id, task: ToolchainCatalog.Get(id) is { } def
-                    ? def.Resolve(ctx)
-                    : Task.FromException<ResolvedPackage>(new ToolchainException($"unknown toolchain '{id}'")))).ToList();
-                foreach (var (id, task) in tasks)
-                {
-                    try
-                    {
-                        var p = task.GetAwaiter().GetResult();
-                        string size = p.Size is > 0 ? Out.Size(p.Size.Value) : "?";
-                        string h = p.Hash ?? "";
-                        string hash = p.HashKind == HashKind.None ? "no checksum" : $"{p.HashKind} {h[..Math.Min(16, h.Length)]}...";
-                        Console.WriteLine($"{id,-15} {p.Version,-14} {size,9}  {hash,-30} {p.Url}");
-                    }
-                    catch (Exception ex)
-                    {
-                        failed++;
-                        Out.Line($"{id,-15} FAILED: {ex.GetBaseException().Message}", ConsoleColor.Red);
-                    }
-                }
-                return failed == 0 ? 0 : 1;
-            }
-            case "install":
-            {
-                if (a.Positional.Count < 2) throw new UsageException("name at least one toolchain.");
-                var installed = ToolchainState.Load().Select(e => e.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                var defs = ToolchainCatalog.WithDependencies(a.Positional.Skip(1).ToArray(), id => installed.Contains(id) || ToolchainLocator.Find(id) is not null);
-                using var http = ResolveContext.CreateClient();
-                var installer = new ToolchainInstaller(http);
-                Out.Line($"Installing {string.Join(", ", defs.Select(d => d.Name))}", ConsoleColor.White);
-                using var line = new LiveLine();
-                var state = new Dictionary<string, ToolchainProgress>();
-                var gate = new object();
-                var frames = new[] { '|', '/', '-', '\\' };
-                int frame = 0;
-                void Redraw()
-                {
-                    var active = state.Values.Where(p => p.Phase is ToolchainPhase.Resolving or ToolchainPhase.Downloading or ToolchainPhase.Verifying or ToolchainPhase.Installing)
-                        .OrderBy(p => p.Phase == ToolchainPhase.Downloading ? 1 : 0).ThenByDescending(p => p.Fraction).ToList();
-                    if (active.Count == 0) return;
-                    var p = active[0];
-                    string name = ToolchainCatalog.Get(p.Id)?.Name ?? p.Id;
-                    string more = active.Count > 1 ? $"  (+{active.Count - 1} more)" : "";
-                    string text = p.Phase == ToolchainPhase.Downloading && p.TotalBytes > 0
-                        ? $"  {name}  [{ProgressBar.Bar(p.Fraction)}] {p.Fraction * 100,3:0}%  {Out.Size(p.Bytes)} / {Out.Size(p.TotalBytes)}{(p.BytesPerSecond > 0 ? $"  {Out.Size((long)p.BytesPerSecond)}/s" : "")}{more}"
-                        : $"  {frames[frame++ % frames.Length]} {name}: {p.Phase switch
-                        {
-                            ToolchainPhase.Resolving => "finding the latest version",
-                            ToolchainPhase.Downloading => $"downloading {Out.Size(p.Bytes)}",
-                            ToolchainPhase.Verifying => "verifying the checksum",
-                            _ => "installing",
-                        }}{(string.IsNullOrEmpty(p.Message) ? "" : " - " + p.Message)}{more}";
-                    line.Update(text);
-                }
-                installer.Progress += p =>
-                {
-                    lock (gate)
-                    {
-                        state[p.Id] = p;
-                        string name = ToolchainCatalog.Get(p.Id)?.Name ?? p.Id;
-                        if (p.Phase == ToolchainPhase.Done) line.Print($"  {ProgressBar.Ok} {name} {p.Version}".TrimEnd() + " installed", ConsoleColor.Green);
-                        else if (p.Phase == ToolchainPhase.Failed) line.Print($"  {ProgressBar.No} {name}: {p.Message}", ConsoleColor.Red);
-                        else if (p.Phase == ToolchainPhase.Skipped) line.Print($"  - {name}: {p.Message}", ConsoleColor.Yellow);
-                        Redraw();
-                    }
-                };
-                using var ticker = LiveLine.Live ? new Timer(_ => { lock (gate) Redraw(); }, null, 100, 100) : null;
-                var results = installer.InstallAsync(defs, CancellationToken.None).GetAwaiter().GetResult();
-                ticker?.Dispose();
-                line.Clear();
-                int ok = results.Count(r => r.Installed is not null);
-                foreach (var r in results.Where(r => r.Installed is { } t))
-                    Out.Dim($"  {r.Definition.Id}: {r.Installed!.Home}");
-                Out.Line(ok == results.Count ? $"Installed {ok} toolchain(s)." : $"{results.Count - ok} of {results.Count} toolchain(s) failed.",
-                    ok == results.Count ? ConsoleColor.Green : ConsoleColor.Red);
-                return results.All(r => r.Installed is not null) ? 0 : 1;
-            }
-            case "remove":
-                if (a.Positional.Count < 2) throw new UsageException("name a toolchain.");
-                ToolchainInstaller.Uninstall(a.Positional[1]);
-                Console.WriteLine($"{a.Positional[1]}: removed");
-                return 0;
-            default:
-                throw new UsageException($"unknown command '{verb}'.");
-        }
-    }
+    // ------------------------------------------------------------------ versions
 
     private static int Versions(Args a)
     {
         a.MaxPositional(0);
         var found = ToolchainLocator.FindAll().Where(t => t.Id != BuildTools.Id).ToList();
+        if (a.Has("--json"))
+        {
+            Console.WriteLine(new System.Text.Json.Nodes.JsonObject
+            {
+                ["dotcode"] = BuildTools.ProductVersion,
+                ["buildTools"] = BuildTools.InstallDirectory,
+                ["languages"] = new System.Text.Json.Nodes.JsonArray([.. found.Select(t => (System.Text.Json.Nodes.JsonNode)new System.Text.Json.Nodes.JsonObject
+                {
+                    ["id"] = t.Id, ["name"] = ToolchainCatalog.Get(t.Id)?.Name ?? t.Id, ["version"] = t.Version, ["managed"] = t.Managed, ["home"] = t.Home, ["executable"] = t.Executable,
+                })]),
+            }.ToJsonString(Out.Json));
+            return 0;
+        }
         Out.Line($"dotcode {BuildTools.ProductVersion}" + (BuildTools.InstallDirectory is { } dir ? $"  ({BuildTools.DisplayName} in {dir})" : ""), ConsoleColor.White);
         if (found.Count == 0)
         {
@@ -348,19 +244,38 @@ internal static class EnvironmentCommands
     private static int Exec(Args a)
     {
         var list = a.Positional.ToList();
-        bool msvc = list.Count > 0 && list[0] == "--msvc";
-        if (msvc) list.RemoveAt(0);
+        // Only the options before the command are dotcode's.
+        bool msvc = false;
+        string? arch = null;
+        while (list.Count > 0 && list[0] is "--msvc" or "--arch") msvc |= TakeMsvc(list, 0, ref arch);
         if (list.Count == 0) throw new UsageException("missing command.");
-        var env = ToolRunner.Environment(msvc);
+        var env = ToolRunner.Environment(msvc, arch);
         return ToolRunner.Run(list[0], list.Skip(1), Environment.CurrentDirectory, env, echo: false);
+    }
+
+    /// <summary>Takes "--msvc" or "--arch &lt;cpu&gt;" (which asks for the MSVC tools too) out of the arguments.</summary>
+    private static bool TakeMsvc(List<string> list, int at, ref string? arch)
+    {
+        bool named = list[at] == "--arch";
+        list.RemoveAt(at);
+        if (!named) return true;
+        if (at >= list.Count) throw new UsageException("--arch needs a value: x64, x86 or arm64.");
+        arch = list[at].ToLowerInvariant();
+        list.RemoveAt(at);
+        if (arch is not ("x64" or "x86" or "arm64")) throw new UsageException($"unknown processor '{arch}': x64, x86 or arm64.");
+        return true;
     }
 
     private static int Shell(Args a)
     {
         var list = a.Positional.ToList();
-        bool msvc = list.Remove("--msvc");
+        bool msvc = false;
+        string? arch = null;
+        for (int i = 0; i < list.Count;)
+            if (list[i] is "--msvc" or "--arch") msvc |= TakeMsvc(list, i, ref arch);
+            else i++;
         string kind = list.FirstOrDefault()?.ToLowerInvariant() ?? (ToolRunner.Find("pwsh") is not null ? "pwsh" : "powershell");
-        var env = ToolRunner.Environment(msvc);
+        var env = ToolRunner.Environment(msvc, arch);
         env["DOTCODE_SHELL"] = "1";
         Env(new Args(), banner: true);
         return kind switch

@@ -36,10 +36,14 @@ Le dossier **.code 18 Build Tools** du menu Démarrer contient deux raccourcis :
 | `help` | Liste toutes les commandes. `help <commande>` affiche ses options et des exemples. |
 | `new <modèle> <nom>` | Crée un projet à partir d'un modèle. |
 | `build` | Compile le projet du dossier actuel. `build --code` l'empaquette aussi dans un fichier `.code`. |
+| `build --all` | Compile tous les projets du dossier et de ses sous-dossiers, plusieurs à la fois. `--changed` ignore ceux qui n'ont pas changé. |
 | `run <programme>` | Exécute un programme `.code` ou `.code18` dans cette fenêtre. |
 | `watch --run` | Compile et exécute de nouveau le projet à chaque modification d'un fichier. |
 | `doctor` | Vérifie Build Tools, chaque langage, le `PATH` et les paramètres de Windows, et indique quoi corriger. |
 | `versions` | Affiche tous les langages installés avec leur version. |
+| `toolchains update` | Met à jour les langages installés par .code 18. `--check` indique seulement les nouveautés. |
+| `config export` | Enregistre les langages installés dans `.dotcodeconfig`. `config install` prépare un autre ordinateur à partir de ce fichier. |
+| `binary <file>` | Montre le contenu d'un EXE ou d'une DLL et les DLL manquantes. |
 
 ## Supprimer Build Tools
 

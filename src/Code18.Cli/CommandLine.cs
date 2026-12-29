@@ -34,7 +34,7 @@ internal static class CommandLine
     public static IReadOnlyList<Command> All { get; } =
     [
         .. ProjectCommands.All, .. ProgramCommands.All, .. ExtensionCommands.All, .. CodeCommands.All,
-        .. EnvironmentCommands.All, .. ReleaseCommands.All, .. ToolCommands.All,
+        .. ToolchainCommands.All, .. EnvironmentCommands.All, .. BinaryCommands.All, .. ReleaseCommands.All, .. ToolCommands.All,
     ];
 
     public static Command? Find(string name) =>
@@ -77,7 +77,7 @@ internal static class CommandLine
             return 130;
         }
         catch (Exception ex) when (ex is ContainerFormatException or PythonNotFoundException or IOException or ToolchainException
-            or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException or System.ComponentModel.Win32Exception)
+            or UnauthorizedAccessException or InvalidDataException or HttpRequestException or System.Text.Json.JsonException or System.ComponentModel.Win32Exception)
         {
             return Out.Fail($"{command.Name}: {ex.Message}");
         }
@@ -193,6 +193,9 @@ internal sealed class Args
 /// <summary>Console output: colours only on a real console (not when redirected, not with NO_COLOR).</summary>
 internal static class Out
 {
+    /// <summary>Every --json output: indented, with letters of all languages as they are.</summary>
+    public static readonly System.Text.Json.JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
     public static bool Color { get; private set; }
 
     /// <summary>Box-drawing characters only on a real console; redirected output stays ASCII.</summary>
@@ -202,7 +205,8 @@ internal static class Out
     {
         Color = !Console.IsOutputRedirected && Environment.GetEnvironmentVariable("NO_COLOR") is null;
         Unicode = !Console.IsOutputRedirected;
-        if (!Console.IsOutputRedirected)
+        // DOTCODE_OUTPUT=utf-8: dotcode build --all reads the output of the builds it starts.
+        if (!Console.IsOutputRedirected || Environment.GetEnvironmentVariable("DOTCODE_OUTPUT") == "utf-8")
         {
             try { Console.OutputEncoding = new UTF8Encoding(false); } catch (IOException) { }
         }

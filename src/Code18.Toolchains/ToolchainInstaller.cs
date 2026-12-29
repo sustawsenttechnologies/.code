@@ -18,6 +18,9 @@ public sealed class ToolchainInstaller(HttpClient http)
 {
     public event Action<ToolchainProgress>? Progress;
 
+    /// <summary>Packages downloaded earlier (dotcode toolchains install --from): nothing is looked up on the internet.</summary>
+    public ToolchainLayout? Layout { get; init; }
+
     public async Task<IReadOnlyList<ToolchainResult>> InstallAsync(IReadOnlyList<ToolchainDef> items, CancellationToken ct)
     {
         Directory.CreateDirectory(ToolchainPaths.Root);
@@ -72,20 +75,31 @@ public sealed class ToolchainInstaller(HttpClient http)
     private async Task<(ResolvedPackage, string)> ResolveAndDownloadAsync(ToolchainDef def, CancellationToken ct)
     {
         Report(new(def.Id, ToolchainPhase.Resolving, 0));
-        var package = await def.Resolve(new ResolveContext(http, ct)).ConfigureAwait(false);
-        string file = await DownloadAsync(def, package, ct).ConfigureAwait(false);
-        foreach (var extra in package.Extras) await DownloadAsync(def, extra, ct).ConfigureAwait(false);
+        var package = Layout is not null ? Layout.Resolve(def) : await def.Resolve(new ResolveContext(http, ct)).ConfigureAwait(false);
+        string file = await DownloadAsync(def, package, DownloadPath(def, package), ct).ConfigureAwait(false);
+        foreach (var extra in package.Extras) await DownloadAsync(def, extra, DownloadPath(def, extra), ct).ConfigureAwait(false);
         return (package, file);
+    }
+
+    /// <summary>Downloads the newest version of a toolchain into a layout, without installing it.</summary>
+    public async Task<ResolvedPackage> DownloadAsync(ToolchainDef def, ToolchainLayout layout, CancellationToken ct)
+    {
+        Report(new(def.Id, ToolchainPhase.Resolving, 0));
+        var package = await def.Resolve(new ResolveContext(http, ct)).ConfigureAwait(false);
+        foreach (var p in new[] { package }.Concat(package.Extras))
+            await DownloadAsync(def, p, Path.Combine(layout.Folder, def.Id, p.FileName), ct).ConfigureAwait(false);
+        layout.Add(def, package);
+        Report(new(def.Id, ToolchainPhase.Done, 1, Version: package.Version));
+        return package;
     }
 
     /// <summary>Where a package of a toolchain is downloaded, under the publisher's own file name.</summary>
     private static string DownloadPath(ToolchainDef def, ResolvedPackage package) =>
         Path.Combine(ToolchainPaths.DownloadsDirectory, def.Id, package.FileName);
 
-    private async Task<string> DownloadAsync(ToolchainDef def, ResolvedPackage package, CancellationToken ct)
+    /// <param name="file">Has the publisher's file name: some installers (rustup-init) choose what to do from their own name.</param>
+    private async Task<string> DownloadAsync(ToolchainDef def, ResolvedPackage package, string file, CancellationToken ct)
     {
-        // Keep the publisher's file name: some installers (rustup-init) choose what to do from their own name.
-        string file = DownloadPath(def, package);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, package.Url);
@@ -263,10 +277,28 @@ public sealed class ToolchainInstaller(HttpClient http)
         }
         if (!Directory.Exists(content)) throw new ToolchainException($"{def.Name}: unexpected package layout.");
 
+        // The old version is moved away in one step before the new one takes its place. Windows refuses that while a
+        // program of it is running, and then nothing has been changed; deleting it file by file would leave half of it.
         Report(new(def.Id, ToolchainPhase.Installing, 0.92));
-        TryDeleteDirectory(home);
         Directory.CreateDirectory(Path.GetDirectoryName(home)!);
-        Directory.Move(content, home);
+        string old = Path.Combine(ToolchainPaths.StagingDirectory, def.Id + "-old");
+        TryDeleteDirectory(old);
+        bool replaced = Directory.Exists(home);
+        if (replaced)
+        {
+            try { Directory.Move(home, old); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new ToolchainException($"{def.Name} is in use. Close programs that use it and try again.", ex);
+            }
+        }
+        try { Directory.Move(content, home); }
+        catch (Exception ex) when (replaced && ex is IOException or UnauthorizedAccessException)
+        {
+            if (!Directory.Exists(home)) Directory.Move(old, home);
+            throw;
+        }
+        TryDeleteDirectory(old);
         TryDeleteDirectory(staging);
     }
 

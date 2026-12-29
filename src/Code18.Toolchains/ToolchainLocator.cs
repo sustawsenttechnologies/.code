@@ -165,6 +165,10 @@ public static class ToolchainLocator
         return File.Exists(vcvars) ? vcvars : null;
     }
 
+    /// <summary>vcvarsall.bat next to vcvars64.bat: the MSVC tools for a chosen processor (x64_x86, x64_arm64).</summary>
+    public static string? FindVcVarsAll() =>
+        FindVcVars() is { } vcvars && Path.Combine(Path.GetDirectoryName(vcvars)!, "vcvarsall.bat") is var all && File.Exists(all) ? all : null;
+
     /// <summary>Version reported by the tool, or null when it does not start or reports no version.</summary>
     /// <param name="home">Toolchain folder; its own settings (RUSTUP_HOME, JAVA_HOME, ...) are used for the check.</param>
     public static string? ProbeVersion(string id, string exe, string? home = null) => Check(id, exe, home, out _);

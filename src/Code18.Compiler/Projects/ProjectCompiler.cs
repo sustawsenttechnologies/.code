@@ -72,7 +72,11 @@ public static class ProjectCompiler
         return start;
     }
 
-    private static bool HasBuildableSources(string dir)
+    /// <summary>The folder has a project file (Cargo.toml, *.csproj, package.json ...), not only loose sources.</summary>
+    public static bool HasProjectFile(string dir) => RootMarkers.Any(m => SafeAny(dir, m));
+
+    /// <summary>The folder has sources .code 18 can build without a project file (main.py, main.zig ...).</summary>
+    public static bool HasBuildableSources(string dir)
     {
         try
         {

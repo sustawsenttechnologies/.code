@@ -36,10 +36,14 @@ dotcode buildtools update
 | `help` | すべてのコマンドを一覧表示します。`help <コマンド>` でオプションと例を表示します。 |
 | `new <テンプレート> <名前>` | テンプレートからプロジェクトを作成します。 |
 | `build` | 現在のフォルダーのプロジェクトをビルドします。`build --code` は `.code` ファイルにもパックします。 |
+| `build --all` | フォルダーとその下にあるすべてのプロジェクトを、複数同時にビルドします。`--changed` は変更のないプロジェクトを省きます。 |
 | `run <プログラム>` | `.code` または `.code18` プログラムをこのウィンドウで実行します。 |
 | `watch --run` | ファイルが変わるたびにプロジェクトをビルドして実行し直します。 |
 | `doctor` | Build Tools、各言語、`PATH`、Windows の設定を確認し、直すべき点を示します。 |
 | `versions` | インストール済みのすべての言語とバージョンを表示します。 |
+| `toolchains update` | .code 18 がインストールした言語を更新します。`--check` は新しいものを表示するだけです。 |
+| `config export` | インストール済みの言語を `.dotcodeconfig` に保存します。`config install` はそのファイルから別のコンピューターを準備します。 |
+| `binary <file>` | EXE や DLL の中身と、足りない DLL を表示します。 |
 
 ## Build Tools の削除
 

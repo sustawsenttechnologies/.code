@@ -36,10 +36,14 @@ Der Ordner **.code 18 Build Tools** im Startmenü enthält zwei Verknüpfungen:
 | `help` | Listet alle Befehle auf. `help <Befehl>` zeigt dessen Optionen und Beispiele. |
 | `new <Vorlage> <Name>` | Erstellt ein Projekt aus einer Vorlage. |
 | `build` | Erstellt das Projekt im aktuellen Ordner. `build --code` packt es zusätzlich in eine `.code`-Datei. |
+| `build --all` | Erstellt alle Projekte im Ordner und darunter, mehrere gleichzeitig. `--changed` lässt unveränderte Projekte aus. |
 | `run <Programm>` | Führt ein `.code`- oder `.code18`-Programm in diesem Fenster aus. |
 | `watch --run` | Erstellt und startet das Projekt bei jeder Dateiänderung neu. |
 | `doctor` | Prüft Build Tools, jede Sprache, `PATH` und Windows-Einstellungen und nennt, was zu beheben ist. |
 | `versions` | Zeigt alle installierten Sprachen mit ihrer Version. |
+| `toolchains update` | Aktualisiert die von .code 18 installierten Sprachen. `--check` zeigt nur, was neu ist. |
+| `config export` | Speichert die installierten Sprachen in `.dotcodeconfig`. `config install` richtet damit einen anderen Computer ein. |
+| `binary <file>` | Zeigt, was in einer EXE oder DLL steckt und welche DLLs fehlen. |
 
 ## Build Tools entfernen
 

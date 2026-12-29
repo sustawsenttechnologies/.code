@@ -36,10 +36,14 @@ De map **.code 18 Build Tools** in het Startmenu heeft twee snelkoppelingen:
 | `help` | Toont alle opdrachten. `help <opdracht>` toont de opties en voorbeelden. |
 | `new <sjabloon> <naam>` | Maakt een project op basis van een sjabloon. |
 | `build` | Bouwt het project in de huidige map. `build --code` verpakt het ook in een `.code`-bestand. |
+| `build --all` | Bouwt alle projecten in de map en de mappen daaronder, meerdere tegelijk. `--changed` slaat ongewijzigde projecten over. |
 | `run <programma>` | Voert een `.code`- of `.code18`-programma uit in dit venster. |
 | `watch --run` | Bouwt en start het project opnieuw telkens als een bestand verandert. |
 | `doctor` | Controleert Build Tools, elke taal, `PATH` en Windows-instellingen, en zegt wat er hersteld moet worden. |
 | `versions` | Toont alle geïnstalleerde talen met hun versie. |
+| `toolchains update` | Werkt de talen bij die .code 18 heeft geïnstalleerd. `--check` toont alleen wat nieuw is. |
+| `config export` | Slaat de geïnstalleerde talen op in `.dotcodeconfig`. `config install` richt daarmee een andere computer in. |
+| `binary <file>` | Toont wat er in een EXE of DLL zit en welke DLL's ontbreken. |
 
 ## Build Tools verwijderen
 

@@ -179,13 +179,22 @@ internal static class ToolRunner
     /// The process environment plus every installed toolchain (managed ones are put on PATH with their own variables)
     /// and dotcode itself; with <paramref name="msvc"/> also the variables of the MSVC C++ tools (vcvars64.bat).
     /// </summary>
-    public static Dictionary<string, string> Environment(bool msvc = false)
+    /// <param name="arch">With <paramref name="msvc"/>: the processor the programs are for (x64, x86, arm64).</param>
+    public static Dictionary<string, string> Environment(bool msvc = false, string? arch = null)
     {
         if (_environment is not null && !msvc) return _environment;
         var env = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (System.Collections.DictionaryEntry e in System.Environment.GetEnvironmentVariables())
             env[(string)e.Key] = (string?)e.Value ?? "";
-        if (msvc && ToolchainLocator.FindVcVars() is { } vcvars)
+        if (arch is not null and not "x64")
+        {
+            string all = ToolchainLocator.FindVcVarsAll() ?? throw new ToolchainException("the MSVC C++ tools are not installed: dotcode toolchains install msvc");
+            foreach (var (name, value) in VcVars(all, "x64_" + arch)) env[name] = value;
+            // Without the tools of that processor the script only prints an error, and cl would be another one or none.
+            if (!env.TryGetValue("VSCMD_ARG_TGT_ARCH", out var target) || target != arch || !FindAll("cl", env).Any(f => f.Contains($"\\{arch}\\", StringComparison.OrdinalIgnoreCase)))
+                throw new ToolchainException($"the MSVC C++ tools for {arch} are not installed. Add \"MSVC C++ {(arch == "arm64" ? "ARM64/ARM64EC" : "x64/x86")} build tools\" in the Visual Studio Installer.");
+        }
+        else if (msvc && ToolchainLocator.FindVcVars() is { } vcvars)
         {
             foreach (var (name, value) in VcVars(vcvars)) env[name] = value;
         }
@@ -204,10 +213,10 @@ internal static class ToolRunner
         return env;
     }
 
-    private static IEnumerable<(string, string)> VcVars(string vcvars)
+    private static IEnumerable<(string, string)> VcVars(string vcvars, string arguments = "")
     {
         string script = Path.Combine(Path.GetTempPath(), $"dotcode-vcvars-{System.Environment.ProcessId}.cmd");
-        File.WriteAllText(script, $"@call \"{vcvars}\" >nul 2>&1\r\n@set\r\n");
+        File.WriteAllText(script, $"@call \"{vcvars}\" {arguments} >nul 2>&1\r\n@set\r\n");
         try
         {
             var psi = new ProcessStartInfo("cmd.exe") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };

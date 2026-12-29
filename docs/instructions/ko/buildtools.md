@@ -36,10 +36,14 @@ dotcode buildtools update
 | `help` | 모든 명령을 나열합니다. `help <명령>`은 옵션과 예제를 보여 줍니다. |
 | `new <템플릿> <이름>` | 템플릿으로 프로젝트를 만듭니다. |
 | `build` | 현재 폴더의 프로젝트를 빌드합니다. `build --code`는 `.code` 파일로도 묶습니다. |
+| `build --all` | 폴더와 하위 폴더의 모든 프로젝트를 여러 개씩 동시에 빌드합니다. `--changed`는 바뀌지 않은 프로젝트를 건너뜁니다. |
 | `run <프로그램>` | `.code` 또는 `.code18` 프로그램을 이 창에서 실행합니다. |
 | `watch --run` | 파일이 바뀔 때마다 프로젝트를 다시 빌드하고 실행합니다. |
 | `doctor` | Build Tools, 각 언어, `PATH`, Windows 설정을 확인하고 고칠 점을 알려 줍니다. |
 | `versions` | 설치된 모든 언어와 버전을 보여 줍니다. |
+| `toolchains update` | .code 18이 설치한 언어를 업데이트합니다. `--check`는 새로운 버전만 보여 줍니다. |
+| `config export` | 설치된 언어를 `.dotcodeconfig`에 저장합니다. `config install`은 이 파일로 다른 컴퓨터를 준비합니다. |
+| `binary <file>` | EXE나 DLL의 내용과 없는 DLL을 보여 줍니다. |
 
 ## Build Tools 제거
 

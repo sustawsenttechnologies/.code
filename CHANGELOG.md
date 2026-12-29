@@ -14,6 +14,18 @@ This release lets both editions, .code 18 and .code 18 LTS, live on one computer
 - Uninstalling one edition leaves the other complete, with its languages. Swift, which is installed once for both, is removed together with the last edition that uses it.
 - .code 18 Build Tools are shared. They use the languages of .code 18, and the ones of LTS when only LTS is installed.
 
+### .code 18 Build Tools
+
+- `dotcode build --all` builds every project of a folder, several at the same time. `--changed` leaves out projects that have not changed since the last build, and `--dry-run` only lists them. Projects that share files are built one after another.
+- `dotcode toolchains update` updates the languages installed by .code 18; `--check` only reports. Packages of `pip`, `php.ini` and what `rustup` and `cargo` installed are kept, and a language that is in use is left alone.
+- `dotcode config export` saves the installed languages, or the ones a project needs, to `.dotcodeconfig`. `dotcode config install` sets up another computer or a build server from it, and `dotcode config check` shows what is missing.
+- `dotcode toolchains download` collects languages in a folder, and `dotcode toolchains install --from` installs them on a computer without the internet.
+- `dotcode binary` shows what is inside an EXE or DLL: processor, protection, imports, exports, and the DLLs that are missing. The MSVC tools are not needed.
+- `dotcode error` explains error codes of Windows and the exit codes of crashed programs.
+- `dotcode exec` and `dotcode shell` have `--arch x64`, `x86` and `arm64` for the MSVC C++ tools.
+- `dotcode versions` and `dotcode toolchains list` have `--json` for scripts.
+- Installing a language again replaces it in one step. An installation that fails no longer leaves half of it behind.
+
 ## 18.1.23
 
 This release fixes uninstalling .code 18, clears the computer of the retired `dotcode package` command and brings everyone the extensions for the editor, which 18.1.22 got after it was first published.

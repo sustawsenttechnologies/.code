@@ -36,10 +36,14 @@ Başlat menüsündeki **.code 18 Build Tools** klasöründe iki kısayol vardır
 | `help` | Tüm komutları listeler. `help <komut>` seçeneklerini ve örneklerini gösterir. |
 | `new <şablon> <ad>` | Bir şablondan proje oluşturur. |
 | `build` | Geçerli klasördeki projeyi derler. `build --code` onu ayrıca bir `.code` dosyasına paketler. |
+| `build --all` | Klasördeki ve alt klasörlerdeki tüm projeleri, birkaçını aynı anda derler. `--changed` değişmeyenleri atlar. |
 | `run <program>` | Bir `.code` ya da `.code18` programını bu pencerede çalıştırır. |
 | `watch --run` | Bir dosya her değiştiğinde projeyi yeniden derler ve çalıştırır. |
 | `doctor` | Build Tools'u, her dili, `PATH`'i ve Windows ayarlarını denetler ve neyin düzeltileceğini söyler. |
 | `versions` | Yüklü tüm dilleri sürümleriyle gösterir. |
+| `toolchains update` | .code 18 tarafından yüklenen dilleri günceller. `--check` yalnızca yenilikleri gösterir. |
+| `config export` | Yüklü dilleri `.dotcodeconfig` dosyasına kaydeder. `config install` başka bir bilgisayarı bu dosyadan hazırlar. |
+| `binary <file>` | Bir EXE veya DLL dosyasının içeriğini ve eksik DLL'leri gösterir. |
 
 ## Build Tools'u kaldırma
 

@@ -36,10 +36,14 @@ A pasta **.code 18 Build Tools** do menu Iniciar tem dois atalhos:
 | `help` | Lista todos os comandos. `help <comando>` mostra suas opções e exemplos. |
 | `new <modelo> <nome>` | Cria um projeto a partir de um modelo. |
 | `build` | Compila o projeto da pasta atual. `build --code` também o empacota em um arquivo `.code`. |
+| `build --all` | Compila todos os projetos da pasta e das subpastas, vários ao mesmo tempo. `--changed` ignora os que não mudaram. |
 | `run <programa>` | Executa um programa `.code` ou `.code18` nesta janela. |
 | `watch --run` | Compila e executa o projeto de novo sempre que um arquivo muda. |
 | `doctor` | Verifica as Build Tools, cada linguagem, o `PATH` e as configurações do Windows, e diz o que corrigir. |
 | `versions` | Mostra todas as linguagens instaladas com suas versões. |
+| `toolchains update` | Atualiza as linguagens instaladas pelo .code 18. `--check` só mostra o que há de novo. |
+| `config export` | Salva as linguagens instaladas em `.dotcodeconfig`. `config install` prepara outro computador com esse arquivo. |
+| `binary <file>` | Mostra o conteúdo de um EXE ou DLL e quais DLLs estão faltando. |
 
 ## Remover as Build Tools
 

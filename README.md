@@ -240,19 +240,24 @@ window, and in the terminal of the editor. Before that, none of these names exis
 | Projects | `new`, `init`, `build`, `rebuild`, `clean`, `detect`, `watch`, `test`, `fmt`, `lint` |
 | .code and .code18 programs | `run`, `info`, `inspect`, `unpack`, `verify`, `diff` |
 | Source code | `stats`, `tree`, `todo`, `deps`, `encoding` |
-| Languages and environment | `toolchains`, `versions`, `doctor`, `which`, `path`, `exec`, `shell`, `env`, `buildtools` |
+| Languages and environment | `toolchains`, `config`, `versions`, `doctor`, `which`, `path`, `exec`, `shell`, `env`, `buildtools` |
 | Extensions for the editor | `extension` (`new`, `validate`, `pack`, `list`, `source`, `index`) |
 | Releases | `pack`, `checksum`, `version`, `changelog` |
-| Tools | `serve`, `bench`, `history`, `completion`, `help` |
+| Tools | `binary`, `error`, `serve`, `bench`, `history`, `completion`, `help` |
 
 ```powershell
 dotcode new rust "Hello World"          # a project from a template of the editor
 dotcode build "Hello World"              # a .code18 program; --native for the language's own build
+dotcode build . --all --changed          # every project of a folder, several at once, without the unchanged ones
 dotcode watch . --run                    # build and start again on every change
 dotcode test                             # the test runner of the project's language
 dotcode inspect app.code18               # what is inside a program
 dotcode doctor                           # check Build Tools, languages, PATH and Windows settings
-dotcode exec --msvc cl /EHsc main.cpp    # any tool with every installed language ready
+dotcode toolchains update                # new versions of the installed languages; --check only reports
+dotcode config export                    # the installed languages as a file, for the next computer
+dotcode binary app.exe                   # processor, protection and missing DLLs of any EXE or DLL
+dotcode error 0xC0000135                 # what an error code or the exit code of a crash means
+dotcode exec --msvc cl /EHsc main.cpp    # any tool with every installed language ready; --arch x86 or arm64
 dotcode version bump patch               # one version number in every manifest
 dotcode completion powershell | Out-String | Invoke-Expression
 ```
@@ -261,6 +266,14 @@ The Start menu folder *.code 18 Build Tools* has a Command Prompt and a PowerShe
 
 A script prepares its own window with `call "%ProgramFiles%\.code 18 Build Tools\dotcodevars.cmd"` (or
 `dotcodevars.ps1`). To remove them, use *Settings > Apps* or `dotcode buildtools uninstall`.
+
+**The same tools on every computer.** `dotcode config export --project .` writes the languages a project needs, with their
+versions, to `.dotcodeconfig`. Keep the file with the project: `dotcode config install` installs and updates what is missing
+on another computer or a build server, and `dotcode config check` only reports it.
+
+**Without the internet.** `dotcode toolchains download go node -o D:\layout` collects languages in a folder on a computer that
+has a connection. `dotcode toolchains install --from D:\layout` installs them on one that has none. Every package is checked
+against its SHA-256. Rust and MSVC need the internet, because their own installers download the rest.
 
 **Updates.** Setup > Update brings installed Build Tools to the new version together with the editor, and updates
 them on their own when only a new Build Tools package was published. Without the editor (build servers, CI),
@@ -380,6 +393,7 @@ following connections are made only when you ask for them:
 |---|---|---|
 | You install or update languages and tools in Setup | The publisher of each tool (for example nodejs.org, python.org, go.dev, static.rust-lang.org) and `api.github.com` for tools published on GitHub | Find the current version and download it |
 | You select or update .code 18 Build Tools in Setup, or run `dotcode buildtools update` | `ghcr.io` (GitHub Packages of this repository) | Find and download the package |
+| You run `dotcode toolchains` with `resolve`, `install`, `update` or `download`, or `dotcode config install` | The publisher of each tool, as in Setup; an update of Python also contacts the package index `pip` uses | Find the current version and download it; put the packages of `pip` back |
 | You open Extensions in .code 18 or install one | `raw.githubusercontent.com` (the extension list of this repository) and the download address of the extension you install | Read the list, show the logos and download the extension |
 | You use an extension that has access to the internet | The addresses that extension was allowed when you installed it | What the extension does, for example sending your request in HTTP Client |
 | You choose Update in Setup, Check for updates in .code 18, or open Repair | `github.com`, `api.github.com` and `raw.githubusercontent.com` (this repository) | Find a newer release, download it and show its release notes |

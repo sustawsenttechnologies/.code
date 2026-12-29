@@ -36,10 +36,14 @@ La carpeta **.code 18 Build Tools** del menú Inicio tiene dos accesos directos:
 | `help` | Muestra todos los comandos. `help <comando>` muestra sus opciones y ejemplos. |
 | `new <plantilla> <nombre>` | Crea un proyecto a partir de una plantilla. |
 | `build` | Compila el proyecto de la carpeta actual. `build --code` además lo empaqueta en un archivo `.code`. |
+| `build --all` | Compila todos los proyectos de la carpeta y sus subcarpetas, varios a la vez. `--changed` omite los que no han cambiado. |
 | `run <programa>` | Ejecuta un programa `.code` o `.code18` en esta ventana. |
 | `watch --run` | Compila y ejecuta el proyecto de nuevo cada vez que cambia un archivo. |
 | `doctor` | Comprueba Build Tools, cada lenguaje, `PATH` y la configuración de Windows, e indica qué corregir. |
 | `versions` | Muestra todos los lenguajes instalados con su versión. |
+| `toolchains update` | Actualiza los lenguajes instalados por .code 18. `--check` solo muestra las novedades. |
+| `config export` | Guarda los lenguajes instalados en `.dotcodeconfig`. `config install` prepara otro equipo con ese archivo. |
+| `binary <file>` | Muestra el contenido de un EXE o DLL y qué DLL faltan. |
 
 ## Quitar Build Tools
 

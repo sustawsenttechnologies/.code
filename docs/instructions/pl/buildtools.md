@@ -36,10 +36,14 @@ Folder **.code 18 Build Tools** w menu Start ma dwa skróty:
 | `help` | Wypisuje wszystkie polecenia. `help <polecenie>` pokazuje jego opcje i przykłady. |
 | `new <szablon> <nazwa>` | Tworzy projekt z szablonu. |
 | `build` | Kompiluje projekt w bieżącym folderze. `build --code` pakuje go też do pliku `.code`. |
+| `build --all` | Kompiluje wszystkie projekty w folderze i jego podfolderach, kilka naraz. `--changed` pomija te, w których nic się nie zmieniło. |
 | `run <program>` | Uruchamia program `.code` albo `.code18` w tym oknie. |
 | `watch --run` | Kompiluje i uruchamia projekt po każdej zmianie pliku. |
 | `doctor` | Sprawdza Build Tools, każdy język, `PATH` i ustawienia Windows oraz mówi, co naprawić. |
 | `versions` | Pokazuje wszystkie zainstalowane języki z wersjami. |
+| `toolchains update` | Aktualizuje języki zainstalowane przez .code 18. `--check` tylko pokazuje, co jest nowe. |
+| `config export` | Zapisuje zainstalowane języki do pliku `.dotcodeconfig`. `config install` przygotowuje z niego inny komputer. |
+| `binary <file>` | Pokazuje, co jest w pliku EXE lub DLL i których bibliotek DLL brakuje. |
 
 ## Usuwanie Build Tools
 

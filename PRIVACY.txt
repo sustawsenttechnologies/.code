@@ -22,8 +22,9 @@ Connections made only when you ask for them
 3. Installing .code 18 Build Tools in Setup: Setup contacts ghcr.io (GitHub
    Packages of the .code 18 repository) to find and download the package.
    The dotcode command line of Build Tools connects only when you run
-   "dotcode toolchains resolve", "dotcode toolchains install" or
-   "dotcode buildtools update".
+   "dotcode toolchains" with resolve, install, update or download,
+   "dotcode config install" or "dotcode buildtools update". An update of
+   Python installs the packages you added again, with pip from its own index.
 4. Extensions in .code 18: opening the Extensions window reads the extension
    list and logos from raw.githubusercontent.com (the .code 18 repository), and
    installing an extension downloads it from the address in the list. An

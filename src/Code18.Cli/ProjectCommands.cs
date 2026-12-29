@@ -34,9 +34,9 @@ internal static partial class ProjectCommands
             Flags = ["--force"],
             Details = "Existing files are kept; --force writes them again.",
         },
-        new("build", "Projects", "build [folder | file] [-o <out>] [--code] [--debug] [--native] [--no-source] [-v]", "Builds a project into a .code18 program (or .code with --code).", Build)
+        new("build", "Projects", "build [folder | file] [--all] [-o <out>] [--code] [--debug] [--native] [--no-source] [-v]", "Builds a project into a .code18 program (or .code with --code), or every project of a folder with --all.", Build)
         {
-            Flags = BuildFlags, Values = BuildValues,
+            Flags = [.. BuildFlags, "--all", "--changed", "-n|--dry-run"], Values = [.. BuildValues, "-j|--jobs"],
             Details = """
                 The language is recognised from the project files (Cargo.toml, *.csproj, go.mod, package.json ...).
                   -o <out>      program file (with --native: the output folder)
@@ -46,6 +46,15 @@ internal static partial class ProjectCommands
                   --no-source   leave the project's sources out of the program
                   -v            every line of the compiler's output
                 Python only: --no-shake (keep unused code), --keep-docs, --include <module>
+
+                Many projects at once:
+                  --all         builds every project in the folder and below it, several at the same time;
+                                libraries and tests are left to the projects that use them
+                  -j <n>        how many at the same time (half of the processor's threads, at most 4)
+                  --changed     leaves out projects whose files have not changed since the last build
+                  --dry-run     only lists the projects
+
+                  dotcode build . --all --changed
                 """,
         },
         new("rebuild", "Projects", "rebuild [folder | file] [build options]", "Cleans the build output, then builds again.", Rebuild)
@@ -278,6 +287,10 @@ internal static partial class ProjectCommands
         a.MaxPositional(1);
         // Without a folder: the project in the current folder (as rebuild, clean and watch).
         string path = a.PathArg();
+        if (a.Has("--all")) return ProjectSet.Build(path, a);
+        foreach (string option in new[] { "--changed", "-n" })
+            if (a.Has(option)) throw new UsageException($"{(option == "-n" ? "--dry-run" : option)} belongs to --all.");
+        if (a.Value("-j") is not null) throw new UsageException("-j belongs to --all.");
         var options = Options(a, out bool verbose);
         return BuildOnce(path, options, verbose).Success ? 0 : 1;
     }
