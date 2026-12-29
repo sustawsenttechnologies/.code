@@ -26,6 +26,23 @@
 
 ---
 
+<a id="lifecycle"></a>
+
+## Support roadmap
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/lts-roadmap-dark.svg" />
+  <img src="assets/lts-roadmap-light.svg" alt="Support roadmap: LTS 18.1.23.x receives security updates until November 14, 2028" />
+</picture>
+
+Dates in *italics* are planned and may change.
+
+| Version | Status | First release | End of support |
+| :-- | :-- | :-- | :-- |
+| **18.1.23.x** | supported | December 29, 2026 | *November 14, 2028* |
+
+The **x** stands for the security updates of a version: 18.1.23.1, 18.1.23.2 and so on.
+
 ## LTS (Long-Term Support)
 
 This branch, `lts`, holds .code 18 LTS. It is based on .code 18 18.1.23 and is a product of its own, the way the editions of
@@ -73,17 +90,6 @@ regular .code 18 does not install them.
 <p align="center">
   <img src="assets/screenshots/lts-extensions.png" width="640" alt="Extensions window of .code 18 LTS with the filter Only for LTS" />
 </p>
-
-### Lifecycle
-
-| Version | Released | Security updates until |
-|---|---|---|
-| **.code 18 LTS 18.1.23** | December 29, 2026 | **November 14, 2028** |
-
-The date covers version 18.1.23 and its security updates (18.1.23.1 and later). A feature update of LTS adds a line of its own.
-
-> [!NOTE]
-> The end date is subject to change. The current dates are always listed here.
 
 ## Overview
 
