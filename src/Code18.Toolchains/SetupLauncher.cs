@@ -87,7 +87,7 @@ public static class SetupLauncher
 
     private static void OpenReleases()
     {
-        try { Process.Start(new ProcessStartInfo($"https://github.com/{Repository}/releases?q=LTS") { UseShellExecute = true })?.Dispose(); }
+        try { Process.Start(new ProcessStartInfo($"https://github.com/{Repository}/releases/tag/{Edition.TagPrefix}{BuildTools.ProductVersion}") { UseShellExecute = true })?.Dispose(); }
         catch (Win32Exception) { }
     }
 

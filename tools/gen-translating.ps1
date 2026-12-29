@@ -51,3 +51,14 @@ if ($new -ne $text) {
     [IO.File]::WriteAllText($path, $new, [Text.UTF8Encoding]::new($false))
     Write-Host 'TRANSLATING.md: language table updated'
 }
+
+# The links of README.md to the newest LTS release follow the version. A search (releases?q=LTS) is no use for them: it also
+# finds regular releases whose notes mention LTS.
+$version = [regex]::Match($props, '<Version>([\d.]+)</Version>').Groups[1].Value
+$path = Join-Path $Root 'README.md'
+$text = [IO.File]::ReadAllText($path)
+$new = [regex]::Replace($text, 'releases/tag/lts-\d+(\.\d+)+', "releases/tag/lts-$version")
+if ($version -and $new -ne $text) {
+    [IO.File]::WriteAllText($path, $new, [Text.UTF8Encoding]::new($false))
+    Write-Host "README.md: links to LTS $version"
+}
