@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/sustawsenttechnologies/.code/releases/latest"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?label=release" alt="Latest release" /></a>
-  <a href="https://github.com/sustawsenttechnologies/.code/releases?q=LTS"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?filter=lts-*&label=LTS&color=1b3a60" alt="Latest LTS release" /></a>
+  <a href="https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?filter=lts-*&label=LTS&color=1b3a60" alt="Latest LTS release" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0a72c2" alt="Platform" />
   <img src="https://img.shields.io/badge/.NET-8-512bd4" alt=".NET 8" />
 </p>
@@ -43,7 +43,7 @@ compilers. They differ in how they are serviced.
   </tr>
   <tr>
     <td align="center"><a href="https://github.com/sustawsenttechnologies/.code/releases/latest"><img src="https://img.shields.io/badge/Download-.code%2018-0a72c2?style=for-the-badge" alt="Download .code 18" /></a></td>
-    <td align="center"><a href="https://github.com/sustawsenttechnologies/.code/releases?q=LTS"><img src="https://img.shields.io/badge/Download-.code%2018%20LTS-1b3a60?style=for-the-badge" alt="Download .code 18 LTS" /></a></td>
+    <td align="center"><a href="https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23"><img src="https://img.shields.io/badge/Download-.code%2018%20LTS-1b3a60?style=for-the-badge" alt="Download .code 18 LTS" /></a></td>
   </tr>
 </table>
 
@@ -172,7 +172,7 @@ There are two ways to get .code 18. Choose the one that fits you.
 ### Option 1: Installer (recommended)
 
 1. Download **`Code18Setup.exe`** from the [latest release](https://github.com/sustawsenttechnologies/.code/releases/latest), or `Code18LTSSetup.exe`
-   from the newest [LTS release](https://github.com/sustawsenttechnologies/.code/releases?q=LTS). [Two editions](#two-editions) shows the difference.
+   from the newest [LTS release](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23). [Two editions](#two-editions) shows the difference.
 2. Run it and follow the steps: display language, installation, then the languages and tools you want to use.
 
 That is all: the installer contains the complete environment, nothing has to be built.
