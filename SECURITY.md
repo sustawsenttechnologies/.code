@@ -3,7 +3,8 @@
 ## Supported versions
 
 Only the latest release of .code 18 receives security fixes. Setup can update an installation to it at any time
-(**.code 18 Setup > Update**).
+(**.code 18 Setup > Update**). .code 18 LTS (Long-Term Support) has
+[its own security policy](https://github.com/sustawsenttechnologies/.code/blob/lts/SECURITY.md).
 
 ## Reporting a vulnerability
 

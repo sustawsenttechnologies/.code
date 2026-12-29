@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/sustawsenttechnologies/.code/releases/latest"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?label=release" alt="Latest release" /></a>
+  <a href="https://github.com/sustawsenttechnologies/.code/releases?q=LTS"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?filter=lts-*&label=LTS&color=1b3a60" alt="Latest LTS release" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0a72c2" alt="Platform" />
   <img src="https://img.shields.io/badge/.NET-8-512bd4" alt=".NET 8" />
 </p>
@@ -21,6 +22,61 @@
 </p>
 
 ---
+
+## Two editions
+
+.code 18 comes in two editions. Both are free, open source and complete: the same editor, the same 17 languages and the same
+compilers. They differ in how they are serviced.
+
+<table>
+  <tr>
+    <th width="50%">.code 18</th>
+    <th width="50%">.code 18 LTS (Long-Term Support)</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/screenshots/start.png" width="400" alt="Start page of .code 18" /></td>
+    <td align="center"><img src="assets/screenshots/lts-start.png" width="400" alt="Start page of .code 18 LTS" /></td>
+  </tr>
+  <tr>
+    <td>For general use. New features arrive continuously, as soon as they are ready.</td>
+    <td>For computers and environments where features and functionality must not change over time.</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/sustawsenttechnologies/.code/releases/latest"><img src="https://img.shields.io/badge/Download-.code%2018-0a72c2?style=for-the-badge" alt="Download .code 18" /></a></td>
+    <td align="center"><a href="https://github.com/sustawsenttechnologies/.code/releases?q=LTS"><img src="https://img.shields.io/badge/Download-.code%2018%20LTS-1b3a60?style=for-the-badge" alt="Download .code 18 LTS" /></a></td>
+  </tr>
+</table>
+
+| | .code 18 | .code 18 LTS |
+|---|---|---|
+| **Feature updates** | In every release | Very rarely, and only for a major change of the whole product |
+| **Security updates** | Yes | Yes, released separately and without new features |
+| **Extensions** | Git, HTTP Client, Markdown Preview and every new one | The same three, and three that only LTS has |
+| **Runs on** | .NET 8 | .NET 11 |
+| **Setup** | `Code18Setup.exe` | `Code18LTSSetup.exe` |
+| **Updates from** | Releases tagged `v18.1.23` | Releases tagged `lts-18.1.23` |
+| **Source** | Branch `main` | Branch [`lts`](https://github.com/sustawsenttechnologies/.code/tree/lts) |
+| **.code 18 Build Tools** (`dotcode`) | Shared by both editions | Shared by both editions |
+
+### Only in LTS
+
+| Extension | What it does |
+|---|---|
+| **Dependency Security** | Finds known vulnerabilities in the packages of a project, shows the version that fixes them, and writes a report and an SBOM |
+| **Support Dates** | Shows until when the languages, runtimes and frameworks of a project get security fixes, and which version to move to |
+| **Secret Scan** | Finds passwords, private keys and access tokens in the files of a project before they reach a repository |
+
+<p align="center">
+  <img src="assets/screenshots/lts-extensions.png" width="640" alt="Extensions window of .code 18 LTS with the extensions only LTS has" />
+</p>
+
+### Changing the edition
+
+The editions are separate products, and one cannot be turned into the other. Uninstall the one you have, then install the other
+with its own Setup. Your projects and their Local History stay. Choose *Keep the languages and tools* when you uninstall, and
+the installed languages are taken over without downloading them again. Settings and extensions belong to one edition.
+
+More about LTS is in the [README of its branch](https://github.com/sustawsenttechnologies/.code/tree/lts#readme).
 
 ## Overview
 
@@ -108,7 +164,8 @@ There are two ways to get .code 18. Choose the one that fits you.
 
 ### Option 1: Installer (recommended)
 
-1. Download **`Code18Setup.exe`** from the [latest release](https://github.com/sustawsenttechnologies/.code/releases/latest).
+1. Download **`Code18Setup.exe`** from the [latest release](https://github.com/sustawsenttechnologies/.code/releases/latest), or `Code18LTSSetup.exe`
+   from the newest [LTS release](https://github.com/sustawsenttechnologies/.code/releases?q=LTS). [Two editions](#two-editions) shows the difference.
 2. Run it and follow the steps: display language, installation, then the languages and tools you want to use.
 
 That is all: the installer contains the complete environment, nothing has to be built.
@@ -330,8 +387,8 @@ loads Monaco from [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdel
 
 ## License
 
-.code 18 is free and open source software under the [MIT License](LICENSE.txt). There is one edition: every feature
-is available to everyone, free of charge and without a product key, including for commercial use. All of the source
+.code 18 is free and open source software under the [MIT License](LICENSE.txt). Both [editions](#two-editions)
+are free of charge and need no product key, including for commercial use. All of the source
 code is in this repository. Third-party components keep their own
 licenses; they are listed with their full license texts in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and in
 .code 18 under Settings > Product information > Licenses. To report a security problem, see [SECURITY.md](SECURITY.md).
