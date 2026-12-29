@@ -31,13 +31,13 @@ public partial class SettingsWindow : Window
         {
             new(Loc.T("set.fact.version"), $"{Edition.Text(AppVersion)} ({BuildDate.ToString("d", Loc.Culture)})"),
             new(Loc.T("set.lts.fact.receives"), Loc.T("set.lts.receives")),
-            new(Loc.T("set.lts.fact.until"), LongDate(Edition.SupportedUntil)),
+            new(Loc.T("set.lts.fact.until"), SupportText),
         };
     }
 
-    /// <summary>A date in words in the display language, without the day of the week.</summary>
-    private static string LongDate(DateTime date) =>
-        date.ToString(System.Text.RegularExpressions.Regex.Replace(Loc.Culture.DateTimeFormat.LongDatePattern, @"\s*,?\s*dddd\s*,?\s*", " ").Trim(), Loc.Culture);
+    /// <summary>Until when this version of LTS is supported, or that its support has ended.</summary>
+    private static string SupportText => Edition.SupportedUntil(AppVersion) is not { } until ? "-"
+        : Edition.HasEnded(until) ? Loc.T("set.lts.ended", Loc.LongDate(until)) : Loc.LongDate(until);
 
     private static DateTime BuildDate => File.GetLastWriteTime(typeof(SettingsWindow).Assembly.Location);
 
@@ -198,7 +198,7 @@ public partial class SettingsWindow : Window
         {
             new(Loc.T("set.upd.fact.installed"), Edition.Text(AppVersion)),
             new(Loc.T("set.lts.fact.receives"), Loc.T("set.lts.receives")),
-            new(Loc.T("set.lts.fact.until"), LongDate(Edition.SupportedUntil)),
+            new(Loc.T("set.lts.fact.until"), SupportText),
             new(Loc.T("set.upd.fact.source"), $"github.com/{Repository}, {Edition.ShortName}"),
             new(Loc.T("set.upd.fact.setup"), SetupLauncher.FindSetup() is { } s ? s : Loc.T("set.upd.setupMissing")),
         };

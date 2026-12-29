@@ -325,7 +325,7 @@ public partial class SetupWindow : Window
         _options.DesktopShortcut = DesktopBox.IsChecked == true;
         _options.AllUsers = AllUsersBox.IsChecked == true;
 
-        // .code 18 is installed and this Setup is not newer: Update looks for the latest release online.
+        // .code 18 is installed and this Setup is not newer: Update looks for its updates online.
         if (InstallerEngine.FindInstalled() is { } existing && UpdateFeed.Parse(InstallerEngine.Version) <= UpdateFeed.Parse(existing.Version))
         {
             StartUpdate(existing);
@@ -355,8 +355,8 @@ public partial class SetupWindow : Window
     private UpdateOffer? _offer;
 
     /// <summary>
-    /// Asks GitHub for the latest release and a newer pre-release; shows what is new, or that .code 18 is up to date.
-    /// The newest is shown first; a pre-release is marked as such and can be swapped for the regular version.
+    /// Asks GitHub for updates of the installed version of LTS; shows what is new, or that it is up to date. A newer
+    /// version of LTS is shown below that as a choice of its own and is never installed as an update.
     /// </summary>
     private void StartUpdate(InstalledProduct existing)
     {
@@ -373,7 +373,7 @@ public partial class SetupWindow : Window
             using var http = UpdateFeed.CreateClient();
             progress.Report(new(0.3, Loc.T("setup.upd.searching"), Loc.T("setup.upd.source", UpdateFeed.Source)));
             _offer = UpdateFeed.FindUpdatesAsync(http, existing.Version, CancellationToken.None).GetAwaiter().GetResult();
-            _release = _offer.Newest;
+            _release = _offer.Update;
             // .code 18 itself is up to date: installed Build Tools may still have a newer package (published again).
             buildToolsUpdate = false;
             if (_release is null) RetiredPackages.RemoveEverywhere();
@@ -401,35 +401,79 @@ public partial class SetupWindow : Window
         });
     }
 
-    /// <summary>Fills the update page with one release: a regular one, or a pre-release with its notice.</summary>
+    /// <summary>Fills the update page: an update of the installed version of LTS, or a newer version of LTS to move to.</summary>
     private void ShowRelease(UpdateRelease r)
     {
         if (_updateTarget is not { } existing) return;
         _release = r;
-        string v = Edition.Text(r.Version);
-        UpdTitle.Text = Loc.T(r.PreRelease ? "setup.upd.pre.title" : "setup.upd.available.title");
-        UpdSubtitle.Text = Loc.T(r.PreRelease ? "setup.upd.pre.subtitle" : "setup.upd.available.subtitle", v);
+        var installed = UpdateFeed.Parse(existing.Version);
+        bool next = Edition.LineOf(r.Version) != Edition.LineOf(installed);
+        string v = Edition.Text(r.Version), line = Edition.LineText(r.Version), installedLine = Edition.LineText(installed);
+        UpdTitle.Text = next ? Loc.T("setup.upd.next.title", line) : Loc.T("setup.upd.available.title");
+        UpdSubtitle.Text = next ? OwnUpdatesText(installed) : Loc.T("setup.upd.available.subtitle", v);
         UpdOld.Text = existing.Version;
         UpdNew.Text = v;
-        UpdPreBadge.Visibility = r.PreRelease ? Visibility.Visible : Visibility.Collapsed;
-        UpdMeta.Text = (r.Published is { } p ? Loc.T("setup.upd.published", p.LocalDateTime.ToString("d MMMM yyyy", Loc.Culture)) + Environment.NewLine : "")
+        FillUntil(UpdOldUntil, installed, next);
+        FillUntil(UpdNewUntil, r.Version, next);
+        UpdMeta.Text = (r.Published is { } p ? Loc.T("setup.upd.published", Loc.LongDate(p.LocalDateTime)) + Environment.NewLine : "")
                        + Loc.T("setup.upd.size", Loc.Size(r.Size));
         UpdNotes.Text = r.Notes.Length > 0 ? r.Notes : Loc.T("setup.upd.noNotes");
         UpdSource.Text = Loc.T("setup.upd.source", UpdateFeed.Source);
-        UpdNowButton.Content = Loc.T(r.PreRelease ? "setup.upd.pre.install" : "setup.upd.now");
-
-        // The other choice, when there is one: the regular version instead of the pre-release, or back.
-        var other = r.PreRelease ? _offer?.Stable : _offer?.PreRelease;
-        UpdPreNotice.Visibility = r.PreRelease ? Visibility.Visible : Visibility.Collapsed;
-        UpdSwitchLine.Visibility = other is null ? Visibility.Collapsed : Visibility.Visible;
-        if (other is not null)
-            UpdSwitchText.Text = Loc.T(r.PreRelease ? "setup.upd.pre.useStable" : "setup.upd.pre.usePre", Edition.Text(other.Version));
+        UpdBefore.Visibility = next ? Visibility.Visible : Visibility.Collapsed;
+        UpdBeforeText.Text = Loc.T("setup.upd.next.before", installedLine);
+        UpdNowButton.Content = next ? Loc.T("setup.upd.next.install", line) : Loc.T("setup.upd.now");
+        UpdNowButton.IsDefault = !next;   // Enter installs an update, but never moves to another version of LTS
+        UpdLaterButton.Content = next ? Loc.T("setup.upd.next.stay", installedLine) : Loc.T("setup.upd.later");
+        FillNext(UpdNext, UpdNextTitle, UpdNextText, !next);
     }
 
-    private void UpdSwitch_Click(object sender, RoutedEventArgs e)
+    private void FillUntil(System.Windows.Controls.TextBlock text, Version version, bool show)
     {
-        var other = _release?.PreRelease == true ? _offer?.Stable : _offer?.PreRelease;
-        if (other is not null) ShowRelease(other);
+        var until = show ? Edition.SupportedUntil(version, _offer?.SupportDates) : null;
+        text.Visibility = until is null ? Visibility.Collapsed : Visibility.Visible;
+        if (until is { } day) text.Text = Edition.HasEnded(day) ? Loc.T("set.lts.ended", Loc.LongDate(day)) : Loc.T("setup.upd.until", Loc.LongDate(day));
+    }
+
+    /// <summary>The newer version of LTS as a choice of its own: until when it is supported, and that nobody has to move to it.</summary>
+    private void FillNext(FrameworkElement row, System.Windows.Controls.TextBlock title, System.Windows.Controls.TextBlock text, bool show)
+    {
+        var next = show ? _offer?.NewVersion : null;
+        row.Visibility = next is null ? Visibility.Collapsed : Visibility.Visible;
+        if (next is null || _updateTarget is not { } existing) return;
+        title.Text = Loc.T("setup.upd.next.title", Edition.LineText(next.Version));
+        string until = Edition.SupportedUntil(next.Version, _offer!.SupportDates) is { } day ? Loc.T("setup.upd.until", Loc.LongDate(day)) + Environment.NewLine : "";
+        var installed = UpdateFeed.Parse(existing.Version);
+        // The result page already says that the support of the installed version has ended.
+        bool told = row == ResultNext && Edition.SupportedUntil(installed, _offer.SupportDates) is { } last && Edition.HasEnded(last);
+        text.Text = (until + (told ? "" : OwnUpdatesText(installed))).Trim();
+    }
+
+    /// <summary>What the installed version of LTS gets without moving to the newer one.</summary>
+    private string OwnUpdatesText(Version installed)
+    {
+        string line = Edition.LineText(installed);
+        return Edition.SupportedUntil(installed, _offer?.SupportDates) switch
+        {
+            { } day when Edition.HasEnded(day) => Loc.T("setup.upd.ended.text", line, Loc.LongDate(day)),
+            { } day => Loc.T("setup.upd.next.optional", line, Loc.LongDate(day)),
+            null => "",
+        };
+    }
+
+    private void ShowNext_Click(object sender, RoutedEventArgs e)
+    {
+        if (_offer?.NewVersion is not { } next) return;
+        ShowRelease(next);
+        ShowPage(Page.Update);
+    }
+
+    /// <summary>"Later" closes Setup; "Stay on LTS 18.1.23" goes back to the updates of the installed version.</summary>
+    private void UpdateLater_Click(object sender, RoutedEventArgs e)
+    {
+        if (_release is null || _release != _offer?.NewVersion) { Close(); return; }
+        if (_offer.Update is { } update) { ShowRelease(update); return; }
+        _release = null;
+        ShowResult(ResultKind.UpToDate);
     }
 
     /// <summary>Downloads the newer Setup (size and SHA-256 checked); it replaces this window and installs in place.</summary>
@@ -532,11 +576,13 @@ public partial class SetupWindow : Window
             row.Children.Add(text);
             FixLegend.Children.Add(row);
         }
+        FixUntil.Text = Edition.SupportedUntil(UpdateFeed.Parse(product.Version)) is not { } until ? "-"
+            : Edition.HasEnded(until) ? Loc.T("set.lts.ended", Loc.LongDate(until)) : Loc.LongDate(until);
         SetUpdateState("Icon.Info", Loc.T("setup.fix.upd.checking"), Loc.T("setup.upd.source", UpdateFeed.Source));
         _ = Task.Run(async () =>
         {
             using var http = UpdateFeed.CreateClient();
-            return await UpdateFeed.FindNewerAsync(http, product.Version, CancellationToken.None);
+            return await UpdateFeed.FindUpdateAsync(http, product.Version, CancellationToken.None);
         }).ContinueWith(t => Dispatcher.BeginInvoke(() =>
         {
             if (t.IsFaulted)
@@ -1154,6 +1200,7 @@ public partial class SetupWindow : Window
         if (kind is ResultKind.Installed or ResultKind.Modified or ResultKind.Repaired) SetStep(Step.Finish, compact: _heroCompact || _options.Modify || _options.Repair);
         ResultExtra.Visibility = Visibility.Collapsed;
         ResultFailed.Visibility = Visibility.Collapsed;
+        ResultNext.Visibility = Visibility.Collapsed;
         UninstallChoices.Visibility = Visibility.Collapsed;
         TertiaryButton.Visibility = Visibility.Collapsed;
         SecondaryButton.Visibility = Visibility.Visible;
@@ -1270,15 +1317,22 @@ public partial class SetupWindow : Window
                 SecondaryButton.Visibility = Visibility.Collapsed;
                 break;
             case ResultKind.UpToDate:
-                SetBadge(blue, check);
-                ResultTitle.Text = Loc.T("setup.upd.latest.title");
-                ResultText.Text = Loc.T("setup.upd.latest.text", InstallerEngine.FindInstalled()?.Version ?? InstallerEngine.Version);
-                ResultExtra.Text = Loc.T("setup.upd.checked", UpdateFeed.Source);
+            {
+                string installed = _updateTarget?.Version ?? InstallerEngine.FindInstalled()?.Version ?? InstallerEngine.Version;
+                var version = UpdateFeed.Parse(installed);
+                var until = Edition.SupportedUntil(version, _offer?.SupportDates);
+                bool ended = until is { } last && Edition.HasEnded(last);
+                SetBadge(ended ? amber : blue, ended ? bang : check);
+                ResultTitle.Text = Loc.T(ended ? "setup.upd.ended.title" : "setup.upd.latest.title");
+                ResultText.Text = ended ? Loc.T("setup.upd.ended.text", Edition.LineText(version), Loc.LongDate(until!.Value)) : Loc.T("setup.upd.latest.text", installed, Edition.LineText(version));
+                ResultExtra.Text = (until is { } day && !ended ? Loc.T("setup.upd.until", Loc.LongDate(day)) + Environment.NewLine : "") + Loc.T("setup.upd.checked", UpdateFeed.Source);
+                FillNext(ResultNext, ResultNextTitle, ResultNextText, true);
                 ResultExtra.Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x8C));
                 ResultExtra.Visibility = Visibility.Visible;
                 PrimaryButton.Content = Loc.T("setup.closeButton");
                 SecondaryButton.Visibility = Visibility.Collapsed;
                 break;
+            }
             case ResultKind.Failed:
                 SetBadge(red, cross);
                 ResultTitle.Text = Loc.T(_options.Uninstall ? "setup.result.failed.uninstall" : "setup.result.failed.title");

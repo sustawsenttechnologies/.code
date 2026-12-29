@@ -14,7 +14,7 @@
 > choose a release designated LTS on the [Releases](https://github.com/sustawsenttechnologies/.code/releases) page.
 
 <p align="center">
-  <a href="https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?filter=lts-*&label=LTS" alt="Latest LTS release" /></a>
+  <a href="https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?filter=lts-*&label=LTS" alt="Latest LTS release" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0a72c2" alt="Platform" />
   <img src="https://img.shields.io/badge/.NET-11-512bd4" alt=".NET 11" />
 </p>
@@ -32,7 +32,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/lts-roadmap-dark.svg" />
-  <img src="assets/lts-roadmap-light.svg" alt="Support roadmap: LTS 18.1.23.x receives security updates until November 14, 2028" />
+  <img src="assets/lts-roadmap-light.svg" alt="Support roadmap: LTS 18.1.23.x receives security updates and minor fixes until November 14, 2028" />
 </picture>
 
 Dates in *italics* are planned and may change.
@@ -41,7 +41,8 @@ Dates in *italics* are planned and may change.
 | :-- | :-- | :-- | :-- |
 | **18.1.23.x** | supported | December 29, 2026 | *November 14, 2028* |
 
-The **x** stands for the security updates of a version: 18.1.23.1, 18.1.23.2 and so on.
+The **x** stands for the updates of a version, 18.1.23.1, 18.1.23.2 and so on: security updates and minor fixes. A new version of LTS
+gets a row of its own, with its own dates.
 
 ## LTS (Long-Term Support)
 
@@ -49,17 +50,19 @@ This branch, `lts`, holds .code 18 LTS. It is based on .code 18 18.1.23 and is a
 Windows are. The regular .code 18 is in the branch [`main`](https://github.com/sustawsenttechnologies/.code).
 
 LTS is designed for computers and environments where the key requirement is that features and functionality do not change over
-time. It receives security updates. Feature updates are an exception: a new version of LTS is released only very rarely, when a
-major change of the whole product requires it.
+time. Each version of LTS is serviced on its own: until the end of its support it receives security updates and minor fixes, and no
+new features. New versions of LTS are released without a fixed schedule. Each is based on a newer version of the regular .code 18
+and has its own support period, and moving to it is optional.
 
 | | .code 18 LTS | Regular .code 18 |
 |---|---|---|
-| **Security updates** | Yes, released separately and without new features | Yes |
-| **Feature updates** | Very rarely, and only for a major change of the whole product | In every release |
+| **Security updates and fixes** | Yes, without new features | Yes, together with new features |
+| **New features** | Only in a new version of LTS, which is optional | In every release |
+| **Support** | Every version until [its own date](#lifecycle) | The latest release |
 | **New extensions** | Only the ones made for LTS | Every new one |
 | **Runs on** | .NET 11, which gets security fixes from Microsoft until November 14, 2028 | .NET 8 |
-| **Versions** | 18.1.23; security updates are 18.1.23.1, 18.1.23.2 and so on; a feature update takes the number of the regular version it is based on | 18.1.24 and later |
-| **Releases** | [`lts-*`](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23), with `Code18LTSSetup.exe` | [`v*`](https://github.com/sustawsenttechnologies/.code/releases/latest), with `Code18Setup.exe` |
+| **Versions** | 18.1.23.x: 18.1.23 and its updates 18.1.23.1, 18.1.23.2 and so on | 18.1.24 and later |
+| **Releases** | [`lts-*`](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1), with `Code18LTSSetup.exe` | [`v*`](https://github.com/sustawsenttechnologies/.code/releases/latest), with `Code18Setup.exe` |
 | **.code 18 Build Tools** (`dotcode`) | The same ones: they have no LTS edition | The same ones |
 
 - **Side by side.** LTS and the regular .code 18 can be installed on one computer at the same time. Each has its own Setup,
@@ -69,9 +72,12 @@ major change of the whole product requires it.
 - **Languages and tools.** Each edition installs its own. With *Keep the languages and tools* in the uninstaller, the next
   installation takes them over. Local History and .code 18 Build Tools are shared; Build Tools use the languages of the
   regular .code 18, or the ones of LTS when only LTS is installed.
-- **Servicing.** LTS does not receive the feature updates of the regular .code 18. Security updates are released when they are
-  needed. A feature update of LTS is released very rarely and without a fixed schedule; it is a new version of LTS, based on a
-  newer regular .code 18.
+- **Updates.** Setup updates LTS only within the installed version: 18.1.23.1 is followed by 18.1.23.2, never by a newer version
+  of LTS. Updates are released when they are needed and contain security updates and minor fixes.
+- **New versions of LTS.** Update shows a new version separately, with its end of support. You can move to it, or stay on the
+  installed one and keep receiving its updates. Settings, projects, languages and tools are kept. To return to the older version,
+  uninstall the new one first.
+- **End of support.** A version keeps working after its support has ended, but receives no more updates. Settings and Setup show it.
 - **Updates only from LTS.** Update, Check for updates and Repair read only the `lts-*` releases and never the ones of `main`.
 - **Not a warranty.** LTS describes which updates the edition gets. The software is provided as is, under the
   [MIT License](LICENSE.txt), like the regular .code 18.
@@ -128,8 +134,8 @@ language normally runs. When a single file is more convenient, the same project 
   preview of each theme.
 - **Consistent dialogs.** Settings, New Project, message boxes and every other window share the editor's frame and
   follow the selected theme.
-- **Stable by design.** Features and functionality stay the same between the very rare feature updates. Setup installs security
-  updates in place, and the IDE shows what changed.
+- **Stable by design.** Features and functionality stay the same within a version of LTS. Setup installs security updates and
+  minor fixes in place, and the IDE shows what changed.
 - **Localized.** 21 interface languages with regional variants (Swedish, Norwegian and Danish are still incomplete). English, Polish, Spanish and French are complete.
   The Instructions pages are complete in 13 languages: English, Polish, German, Spanish, French, Italian, Portuguese,
   Dutch, Turkish, Russian, Japanese, Chinese and Korean.
@@ -179,7 +185,7 @@ There are two ways to get .code 18 LTS. Choose the one that fits you.
 
 ### Option 1: Installer (recommended)
 
-1. Download **`Code18LTSSetup.exe`** from the newest [LTS release](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23).
+1. Download **`Code18LTSSetup.exe`** from the newest [LTS release](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1).
 2. Run it and follow the steps: display language, installation, then the languages and tools you want to use.
    A regular .code 18 on the computer stays as it is.
 
@@ -347,11 +353,12 @@ contains `Code18LTSSetup.exe`. It is never marked as the latest release of the r
 release is built from the source code in this branch at the tagged commit; nothing is added by hand.
 
 GitHub lists the releases of a repository together for all its branches, so the page of this branch shows the regular releases
-too. The LTS releases are the ones called LTS; the newest is [.code 18 LTS](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23).
+too. The LTS releases are the ones called LTS; the newest is [.code 18 LTS](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1).
 
-This branch receives security updates and extensions made for LTS. A security update raises the fourth number of the version
-(18.1.23.1). A feature update is released very rarely; it moves LTS to a newer version of the regular .code 18 and takes its
-number. An extension needs no release: the editor reads the list `extensions/index.json` of this branch.
+This branch has the newest version of LTS. An update raises the fourth number of the version (18.1.23.1). A new version of LTS takes
+the number of the regular .code 18 it is based on; the older one then gets its updates from a branch of its own,
+`servicing/<version>`, until its support ends. The versions and their dates are in [`lts-support.json`](lts-support.json), which
+Setup reads. An extension needs no release: the editor reads the list `extensions/index.json` of this branch.
 
 ## Code signing policy
 

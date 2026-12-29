@@ -2,16 +2,18 @@
 
 ## Supported versions
 
-| Version | Security updates |
+Every version of LTS has its own support period:
+
+| Version | Security updates and minor fixes |
 |---|---|
-| The latest release of .code 18 LTS 18.1.23 | Yes, until November 14, 2028 |
-| Earlier releases of .code 18 LTS | No, update to the latest one |
+| 18.1.23.x | Until November 14, 2028 |
 
-A security update is released separately, as soon as it is ready, with a fourth version number (18.1.23.1, 18.1.23.2 and so on). It
-contains security fixes only and does not change features or functionality. Setup installs it at any time
-(**.code 18 LTS Setup > Update**).
+Updates are released as soon as they are ready and raise the fourth number of the version (18.1.23.1, 18.1.23.2 and so on). They
+contain security updates and minor fixes only and do not change features or functionality. A fix is made for the latest update of a
+version, so install every one of them (**.code 18 LTS Setup > Update**). Moving to a newer version of LTS is not required while
+the installed one is supported.
 
-The end date is subject to change; the current one is in the [lifecycle table](README.md#lifecycle).
+The dates are subject to change; the current ones are in the [support roadmap](README.md#lifecycle).
 
 The regular .code 18 has [its own security policy](https://github.com/sustawsenttechnologies/.code/security/policy).
 

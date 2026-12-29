@@ -4,4 +4,8 @@
     <RootNamespace>Code18.Toolchains</RootNamespace>
     <Description>.code 18 toolchain catalog, locator and installer</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The versions of LTS and until when each is supported (Edition.SupportedUntil). -->
+    <EmbeddedResource Include="$(Code18Root)lts-support.json" LogicalName="Code18.lts-support.json" />
+  </ItemGroup>
 </Project>

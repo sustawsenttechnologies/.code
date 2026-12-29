@@ -17,8 +17,9 @@ Connections made only when you ask for them
    GitHub, to find the current version and download it.
 2. Update in Setup, Check for updates in .code 18 LTS, and Repair: Setup contacts
    github.com, api.github.com and raw.githubusercontent.com (the .code 18
-   repository) to find a newer LTS release, download it and show its release
-   notes. Regular releases of .code 18 are not used.
+   repository) to find updates and new versions of LTS, read until when each
+   version is supported, download the one you choose and show its release notes.
+   Regular releases of .code 18 are not used.
 3. Installing .code 18 Build Tools in Setup: Setup contacts ghcr.io (GitHub
    Packages of the .code 18 repository) to find and download the package.
    The dotcode command line of Build Tools connects only when you run

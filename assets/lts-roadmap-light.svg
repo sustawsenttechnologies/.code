@@ -4,6 +4,6 @@
 <path d="M455.5 28V90" stroke="#afb8c1"/><text x="455" y="17" font-size="14" fill="#59636e" text-anchor="middle">Jan 2028</text>
 <path d="M619.5 28V90" stroke="#afb8c1"/><text x="619" y="17" font-size="14" fill="#59636e" text-anchor="middle">Jul 2028</text>
 <path d="M785.5 28V90" stroke="#afb8c1"/><text x="785" y="17" font-size="14" fill="#59636e" text-anchor="middle">Jan 2029</text>
-<path d="M124 59.5H838" stroke="#e4e8ec"/><rect x="124" y="40" width="618" height="38" fill="#0a72c2"/><text x="0" y="64.5" fill="#1f2328">LTS 18.1.23.x</text><text x="138" y="64.5" fill="#ffffff">Security updates until November 14, 2028</text>
+<path d="M124 59.5H838" stroke="#e4e8ec"/><rect x="124" y="40" width="618" height="38" fill="#0a72c2"/><text x="0" y="64.5" fill="#1f2328">LTS 18.1.23.x</text><text x="138" y="64.5" fill="#ffffff">Security updates and fixes until November 14, 2028</text>
 <path d="M124 90.5H838" stroke="#afb8c1"/>
 </svg>

@@ -9,11 +9,12 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Code18Root>$(MSBuildThisFileDirectory)</Code18Root>
 
-    <!-- .code 18 LTS (Long-Term Support), branch "lts": based on 18.1.23. A security update adds a fourth number that
-         counts up (18.1.23.1, 18.1.23.2, ...). The first three change only with a feature update (very rare), to the number of the
-         regular version it is based on. The GitHub release tag is lts-<Version>. -->
-    <Version>18.1.23</Version>
-    <FileVersion>18.1.23.0</FileVersion>
+    <!-- .code 18 LTS (Long-Term Support), branch "lts". The first three numbers are the version of LTS, taken from the
+         regular version it is based on (18.1.23); the fourth counts its updates, which have security updates and minor
+         fixes only (18.1.23.1, 18.1.23.2, ...). A new version of LTS needs an entry with its end of support in
+         lts-support.json. The GitHub release tag is lts-<Version>. -->
+    <Version>18.1.23.1</Version>
+    <FileVersion>18.1.23.1</FileVersion>
     <!-- Setup looks for updates in the LTS releases (lts-*) of this GitHub repository (owner/name). Detected automatically:
          GitHub Actions sets GITHUB_REPOSITORY; local builds read the git remote "origin" (Code18.Installer.csproj). -->
     <UpdateRepository Condition="'$(UpdateRepository)' == ''">$(GITHUB_REPOSITORY)</UpdateRepository>

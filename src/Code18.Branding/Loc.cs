@@ -131,6 +131,10 @@ public sealed class Loc : INotifyPropertyChanged
         catch (FormatException) { return text; }
     }
 
+    /// <summary>A date in words in the display language, without the day of the week.</summary>
+    public static string LongDate(DateTime date) =>
+        date.ToString(System.Text.RegularExpressions.Regex.Replace(Culture.DateTimeFormat.LongDatePattern, @"\s*,?\s*dddd\s*,?\s*", " ").Trim(), Culture);
+
     /// <summary>"850 MB", "1,6 GB" (decimal separator of the current language).</summary>
     public static string Size(long bytes) => bytes switch
     {

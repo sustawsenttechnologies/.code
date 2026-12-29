@@ -1,13 +1,16 @@
 # Builds .code 18 LTS (Long-Term Support) and publishes Code18LTSSetup.exe as a GitHub release when the version changes.
-# Runs only for the branch "lts". Version: <Version> in Directory.Build.props (18.1.23, then 18.1.23.1, 18.1.23.2 ... for
-# security updates; a feature update, which is very rare, takes the number of the regular version it is based on). Release tag: lts-<Version>. The release never becomes "latest": that is the regular .code 18.
+# Version: <Version> in Directory.Build.props. The first three numbers are the version of LTS (18.1.23), the fourth counts its
+# updates (18.1.23.1, 18.1.23.2 ...). Every version of LTS has its own support period, listed in lts-support.json.
+# The branch "lts" has the newest version of LTS. An older one that is still supported is updated from its own branch,
+# servicing/<version> (servicing/18.1.23); its changes are also added to CHANGELOG.md of "lts", which lists all of them.
+# Release tag: lts-<Version>. The release never becomes "latest": that is the regular .code 18.
 # Installed copies of .code 18 LTS find the release through Setup > Update; the regular .code 18 does not read lts-* tags.
 # .code 18 Build Tools have no LTS edition and are published by the branch "main" only.
 name: Release
 
 on:
   push:
-    branches: [lts]
+    branches: [lts, 'servicing/**']
     paths: [Directory.Build.props]
   workflow_dispatch:
     inputs:
@@ -21,7 +24,7 @@ permissions:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/lts'
+    if: github.ref == 'refs/heads/lts' || startsWith(github.ref, 'refs/heads/servicing/')
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,6 +67,8 @@ jobs:
           $match = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## $([regex]::Escape($v)) LTS\b[^\n]*\n(.*?)(?=^## |\z)")
           $section = $match.Groups[1].Value.Trim()
           if (-not $section) { throw "CHANGELOG.md has no section '## $v LTS'." }
+          $line = ($v -split '\.')[0..2] -join '.'
+          if ((Get-Content lts-support.json -Raw | ConvertFrom-Json).versions.version -notcontains $line) { throw "lts-support.json has no end of support for LTS $line." }
           # GitHub turns @word into a link to that user and lists them as a contributor of the release:
           # attributes and package names (@main, @types/node) must be written as code, `@main`.
           $mentions = [regex]::Matches(($section -replace '`[^`]*`', ''), '(?<![\w./-])@[A-Za-z0-9][A-Za-z0-9-]*') | ForEach-Object Value

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.Json;
 using Microsoft.Win32;
 
 namespace Code18.Toolchains;
@@ -29,13 +31,9 @@ public static class Edition
     public const string SetupFile = "Code18LTSSetup.exe";
 
     /// <summary>
-    /// Last day this version of LTS (18.1.23 with its security updates) is supported. The same date is in the lifecycle
-    /// table of README.md, SECURITY.md and .github/release-notes.md. A feature update sets a new one.
-    /// It is the day Microsoft ends the support of .NET 11, which this version runs on.
+    /// Branch with the newest version of LTS, the changelog and support dates of all its versions, and the extension list.
+    /// An older version that is still supported gets its updates from the branch servicing/&lt;version&gt;.
     /// </summary>
-    public static DateTime SupportedUntil { get; } = new(2028, 11, 14);
-
-    /// <summary>Branch with the sources, the changelog and the extension list of this edition.</summary>
     public const string Branch = "lts";
     /// <summary>Releases of this edition are tagged lts-18.1.23; the tags of the regular edition (v18.1.23) are never read.</summary>
     public const string TagPrefix = "lts-";
@@ -57,8 +55,8 @@ public static class Edition
     }
 
     /// <summary>
-    /// 18.1.23 for the version LTS started from, 18.1.23.1 for its first security update: the fourth number counts them,
-    /// the first three are the ones of the regular version LTS is based on (a feature update, which is very rare, moves it to a newer one).
+    /// 18.1.23 for a version of LTS, 18.1.23.1 for its first update (security updates and minor fixes): the fourth number
+    /// counts them, the first three are the ones of the regular version it is based on.
     /// </summary>
     public static string Text(Version v) => v.Revision > 0 ? v.ToString(4) : v.ToString(3);
 
@@ -66,6 +64,51 @@ public static class Edition
     public static string TextOf(System.Reflection.Assembly assembly) => Text(assembly.GetName().Version ?? new Version(18, 0, 0));
 
     public static string Tag(Version v) => TagPrefix + Text(v);
+
+    /// <summary>
+    /// The version of LTS an update belongs to: 18.1.23 for 18.1.23.4. Each one is serviced on its own and has its own
+    /// support period. An installation is only updated within it; moving to a newer one is offered separately.
+    /// </summary>
+    public static Version LineOf(Version v) => new(v.Major, v.Minor, Math.Max(v.Build, 0), 0);
+
+    public static string LineText(Version v) => v.ToString(3);
+
+    // ================================================================== support periods
+
+    /// <summary>lts-support.json as it was when this program was built; Setup also reads the current one from GitHub.</summary>
+    public static IReadOnlyDictionary<Version, DateTime> SupportDates { get; } = BuiltInSupport();
+
+    /// <summary>Last day the version of LTS that <paramref name="v"/> belongs to is supported; null when the date is not known.</summary>
+    public static DateTime? SupportedUntil(Version v, IReadOnlyDictionary<Version, DateTime>? dates = null) =>
+        dates is not null && dates.TryGetValue(LineOf(v), out var current) ? current
+        : SupportDates.TryGetValue(LineOf(v), out var known) ? known : null;
+
+    public static bool HasEnded(DateTime supportedUntil) => DateTime.Today > supportedUntil.Date;
+
+    /// <summary>Reads lts-support.json: the last supported day of every version of LTS.</summary>
+    /// <exception cref="JsonException">The text is not such a list.</exception>
+    public static IReadOnlyDictionary<Version, DateTime> ReadSupport(string json)
+    {
+        var dates = new Dictionary<Version, DateTime>();
+        using var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("versions", out var versions) || versions.ValueKind != JsonValueKind.Array)
+            throw new JsonException("No list of versions.");
+        foreach (var entry in versions.EnumerateArray())
+        {
+            if (entry.ValueKind != JsonValueKind.Object || !entry.TryGetProperty("version", out var version) || version.ValueKind != JsonValueKind.String
+                || !entry.TryGetProperty("supportedUntil", out var until) || until.ValueKind != JsonValueKind.String) continue;
+            var line = LineOf(Parse(version.GetString()));
+            if (line.Major > 0 && DateTime.TryParseExact(until.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)) dates[line] = day;
+        }
+        return dates;
+    }
+
+    private static IReadOnlyDictionary<Version, DateTime> BuiltInSupport()
+    {
+        using var stream = typeof(Edition).Assembly.GetManifestResourceStream("Code18.lts-support.json")!;
+        using var reader = new StreamReader(stream);
+        return ReadSupport(reader.ReadToEnd());
+    }
 
     // ================================================================== the regular edition on this computer
 

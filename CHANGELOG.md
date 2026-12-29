@@ -1,6 +1,17 @@
 # Changelog of .code 18 LTS (Long-Term Support)
 
-Each release of .code 18 LTS is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new". LTS is designed for computers and environments where features and functionality must not change over time. It receives security updates; feature updates are released very rarely, and only for a major change of the whole product. The changes of the regular .code 18, up to 18.1.23 all part of LTS, are in [its own changelog](https://github.com/sustawsenttechnologies/.code/blob/main/CHANGELOG.md).
+Each release of .code 18 LTS is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new". LTS is designed for computers and environments where features and functionality must not change over time. Every version of LTS (18.1.23, for example) receives security updates and minor fixes until the end of its support; each of them raises the fourth number (18.1.23.1). A new version of LTS is a release of its own with its own support period, and moving to it is optional. The changes of the regular .code 18, up to 18.1.23 all part of LTS, are in [its own changelog](https://github.com/sustawsenttechnologies/.code/blob/main/CHANGELOG.md).
+
+## 18.1.23.1 LTS
+
+Every version of LTS is now serviced on its own, with its own support period.
+
+- Update stays within the installed version of LTS. LTS 18.1.23 is updated to 18.1.23.1, 18.1.23.2 and so on, and never to a newer version of LTS on its own.
+- When a new version of LTS is released, Update shows it separately, with its end of support and what is new. Moving to it is optional: the installed version keeps receiving its updates until its own support ends. Settings, projects, languages and tools are kept.
+- Besides security updates, LTS now also receives minor fixes. Neither changes features or functionality.
+- Setup and Repair show until when the installed version is supported. After that day LTS keeps working; Settings, Repair and Update then say that its support has ended.
+
+LTS 18.1.23 is supported until November 14, 2028, as before.
 
 ## 18.1.23 LTS
 
@@ -16,9 +27,9 @@ The first release of .code 18 LTS. It contains everything of the regular .code 1
 ### Updates
 
 - Setup > Update, Check for updates and Repair use only LTS releases. The regular releases are never offered or installed.
-- LTS receives security updates. It does not receive the feature updates of the regular .code 18: a feature update of LTS is released very rarely, and only for a major change of the whole product.
+- LTS receives security updates. It does not receive the feature updates of the regular .code 18.
 - LTS 18.1.23 receives security updates until November 14, 2028. Settings shows the date.
-- A security update raises a fourth number: 18.1.23.1, 18.1.23.2 and so on. A feature update takes the number of the regular version it is based on.
+- An update raises a fourth number: 18.1.23.1, 18.1.23.2 and so on.
 - The list of changes in LTS shows only LTS releases.
 - .code 18 Build Tools (dotcode) have no LTS edition. LTS installs and updates the same ones as the regular .code 18, and they find the languages installed by LTS.
 

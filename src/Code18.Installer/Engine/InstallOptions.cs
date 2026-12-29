@@ -30,7 +30,7 @@ public enum InstallMode
 ///   /components=a,b   toolchains to download and install after the program (e.g. rust,python)
 ///   /lang=pl-PL       display language
 ///   /langpacks=a,b    additional language packs ("all" for every language)
-///   /update           search GitHub for a newer LTS release and install it
+///   /update           search GitHub for updates of the installed version of LTS and install them
 ///   /repair           check the installed files against the release of the installed version and fix them
 ///   /relaunch         start the IDE when the installation has finished (used after a licence change)
 /// </code>
@@ -54,7 +54,7 @@ public sealed class InstallOptions
     public bool LanguagePage { get; set; }
     public bool Relaunch { get; set; }
     public bool AutoClose { get; set; }
-    /// <summary>/update: look for a newer release of .code 18 and install it.</summary>
+    /// <summary>/update: look for updates of the installed version of LTS and install them.</summary>
     public bool Update { get; set; }
     /// <summary>/removesetups: with /uninstall, also delete .code 18 Setup copies and older versions.</summary>
     public bool RemoveSetups { get; set; }

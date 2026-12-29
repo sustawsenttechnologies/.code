@@ -8,20 +8,21 @@ using Code18.Toolchains;
 
 namespace Code18.Installer.Engine;
 
-/// <summary>A newer .code 18 LTS Setup published as a GitHub release; <paramref name="PreRelease"/> for releases marked as pre-release.</summary>
-public sealed record UpdateRelease(Version Version, string Url, long Size, string? Sha256, string Notes, DateTimeOffset? Published, bool PreRelease = false);
+/// <summary>A .code 18 LTS Setup published as a GitHub release.</summary>
+public sealed record UpdateRelease(Version Version, string Url, long Size, string? Sha256, string Notes, DateTimeOffset? Published);
 
-/// <summary>What can be installed over the current version. LTS has no pre-releases, so only <paramref name="Stable"/> is ever set.</summary>
-public sealed record UpdateOffer(UpdateRelease? Stable, UpdateRelease? PreRelease)
-{
-    /// <summary>The newest of the two.</summary>
-    public UpdateRelease? Newest => PreRelease is { } p && (Stable is null || p.Version > Stable.Version) ? p : Stable;
-}
+/// <summary>
+/// What can be installed over the current version. <paramref name="Update"/> has the security updates and minor fixes of
+/// the installed version of LTS (18.1.23.2 for 18.1.23.1). <paramref name="NewVersion"/> is a newer version of LTS
+/// (18.2.10), which is optional: the installed one keeps its own updates until its support ends.
+/// </summary>
+public sealed record UpdateOffer(UpdateRelease? Update, UpdateRelease? NewVersion, IReadOnlyDictionary<Version, DateTime> SupportDates);
 
 /// <summary>
 /// Updates of .code 18 LTS (Long-Term Support) come only from its own releases in the GitHub repository set in
 /// Directory.Build.props (UpdateRepository): the tag is lts-&lt;version&gt; (lts-18.1.23, lts-18.1.23.1) and
 /// Code18LTSSetup.exe is attached. The releases of the regular .code 18 (v&lt;version&gt;) and "latest" are never read.
+/// Every version of LTS (the first three numbers) is updated on its own; a newer one never arrives as an update.
 /// </summary>
 public static class UpdateFeed
 {
@@ -35,18 +36,52 @@ public static class UpdateFeed
 
     public static Version Parse(string? text) => Edition.Parse(text);
 
-    /// <summary>The newest LTS release when it is newer than <paramref name="installed"/>, else null.</summary>
-    public static async Task<UpdateRelease?> FindNewerAsync(HttpClient http, string installed, CancellationToken ct)
+    /// <summary>The newest update of the installed version of LTS, else null. A newer version of LTS is not one.</summary>
+    public static async Task<UpdateRelease?> FindUpdateAsync(HttpClient http, string installed, CancellationToken ct)
+    {
+        if (Repository.Length == 0) throw new InstallerException(Loc.T("setup.upd.notConfigured"));
+        return await NewestAsync(http, UpdatesOf(Parse(installed), await VersionsAsync(http, ct)), ct);
+    }
+
+    /// <summary>The newest update of the installed version of LTS, and the newest version of LTS after it.</summary>
+    public static async Task<UpdateOffer> FindUpdatesAsync(HttpClient http, string installed, CancellationToken ct)
     {
         if (Repository.Length == 0) throw new InstallerException(Loc.T("setup.upd.notConfigured"));
         var current = Parse(installed);
-        foreach (var version in (await VersionsAsync(http, ct)).Where(v => v > current).Distinct().OrderDescending())
+        var versions = await VersionsAsync(http, ct);
+        var update = await NewestAsync(http, UpdatesOf(current, versions), ct);
+        var next = await NewestAsync(http, versions.Where(v => Edition.LineOf(v) > Edition.LineOf(current)), ct);
+        // What is new in LTS 18.2.10 is told by its first release, not by its latest update (18.2.10.3).
+        if (next is not null && next.Version != Edition.LineOf(next.Version) && await GetAsync(http, Edition.LineOf(next.Version), ct) is { Notes.Length: > 0 } first)
+            next = next with { Notes = first.Notes };
+        return new(update, next, await SupportDatesAsync(http, ct));
+    }
+
+    private static IEnumerable<Version> UpdatesOf(Version current, IEnumerable<Version> versions) =>
+        versions.Where(v => v > current && Edition.LineOf(v) == Edition.LineOf(current));
+
+    private static async Task<UpdateRelease?> NewestAsync(HttpClient http, IEnumerable<Version> versions, CancellationToken ct)
+    {
+        foreach (var version in versions.Distinct().OrderDescending())
             if (await GetAsync(http, version, ct) is { } release) return release;
         return null;
     }
 
-    public static async Task<UpdateOffer> FindUpdatesAsync(HttpClient http, string installed, CancellationToken ct) =>
-        new(await FindNewerAsync(http, installed, ct), null);
+    /// <summary>
+    /// The support dates of every version of LTS as they are now: a date can be moved after a version was released, and
+    /// this Setup does not know the versions that came after it. Without them, the dates this Setup was built with are used.
+    /// </summary>
+    private static async Task<IReadOnlyDictionary<Version, DateTime>> SupportDatesAsync(HttpClient http, CancellationToken ct)
+    {
+        try
+        {
+            return Edition.ReadSupport(await http.GetStringAsync($"https://raw.githubusercontent.com/{Repository}/{Edition.Branch}/lts-support.json", ct));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException || ex is TaskCanceledException && !ct.IsCancellationRequested)
+        {
+            return Edition.SupportDates;
+        }
+    }
 
     /// <summary>
     /// Every published LTS version, from the tags of the repository that start with lts-. The list of releases is not
