@@ -769,9 +769,9 @@
     "setup.lts.other.uninstall": ".code 18 제거...",
     "setup.lts.unin.other": ".code 18의 다른 에디션을 사용하려면 해당 에디션의 설치 프로그램으로 설치하세요.",
     "setup.lts.fix.link": ".code 18 Build Tools용 설치된 언어",
-    "setup.lts.desc": "거의 바뀌지 않습니다. 보안 수정과 가끔 매우 큰 업데이트가 제공됩니다.",
+    "setup.lts.desc": "시간이 지나도 기능이 바뀌지 않아야 하는 컴퓨터용입니다. 보안 업데이트를 받으며, 기능 업데이트는 매우 드물게 제공됩니다.",
     "set.lts.fact.receives": "제공 내용",
-    "set.lts.receives": "보안 수정 및 드물게 매우 큰 업데이트",
+    "set.lts.receives": "보안 업데이트, 기능 업데이트는 매우 드물게",
     "ide.lts.ext.only": "LTS 전용",
     "ide.ext.category.security": "보안"
   }

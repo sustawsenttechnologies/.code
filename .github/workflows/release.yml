@@ -1,6 +1,6 @@
 # Builds .code 18 LTS (Long-Term Support) and publishes Code18LTSSetup.exe as a GitHub release when the version changes.
 # Runs only for the branch "lts". Version: <Version> in Directory.Build.props (18.1.23, then 18.1.23.1, 18.1.23.2 ... for
-# security fixes; a very large update takes the number of the regular version it is based on). Release tag: lts-<Version>. The release never becomes "latest": that is the regular .code 18.
+# security updates; a feature update, which is very rare, takes the number of the regular version it is based on). Release tag: lts-<Version>. The release never becomes "latest": that is the regular .code 18.
 # Installed copies of .code 18 LTS find the release through Setup > Update; the regular .code 18 does not read lts-* tags.
 # .code 18 Build Tools have no LTS edition and are published by the branch "main" only.
 name: Release

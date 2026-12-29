@@ -1,8 +1,8 @@
 ## Install
 
-.code 18 LTS is the edition of .code 18 that rarely changes: a development environment for Windows for C#, C++, Rust, Go,
-Python, JavaScript and many other languages, with each language's own compiler. It gets security fixes and, once in a while, a
-very large update.
+.code 18 LTS is the Long-Term Support edition of .code 18, a development environment for Windows for C#, C++, Rust, Go, Python,
+JavaScript and many other languages. It is designed for computers and environments where features and functionality must not
+change over time. It receives security updates; feature updates are released very rarely.
 
 Download **Code18LTSSetup.exe** below and run it. The installer contains the complete environment; nothing has to be built.
 Already using .code 18 LTS? Open **.code 18 LTS Setup** and choose **Update**.

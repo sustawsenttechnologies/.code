@@ -2,13 +2,14 @@
 
 ## Supported versions
 
-| Version | Security fixes |
+| Version | Security updates |
 |---|---|
 | The latest release of .code 18 LTS | Yes |
 | Earlier releases of .code 18 LTS | No, update to the latest one |
 
-A security fix is a release of its own with a fourth version number (18.1.23.1, 18.1.23.2 and so on), so it does not have to wait
-for the next very large update of LTS and brings nothing else. Setup installs it at any time (**.code 18 LTS Setup > Update**).
+A security update is released separately, as soon as it is ready, with a fourth version number (18.1.23.1, 18.1.23.2 and so on). It
+contains security fixes only and does not change features or functionality. Setup installs it at any time
+(**.code 18 LTS Setup > Update**).
 
 The regular .code 18 has [its own security policy](https://github.com/sustawsenttechnologies/.code/security/policy).
 

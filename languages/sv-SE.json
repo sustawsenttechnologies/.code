@@ -347,6 +347,6 @@
     "setup.lts.other.uninstall": "Avinstallera .code 18...",
     "setup.lts.unin.other": "Installera en annan utgåva av .code 18 med dess eget installationsprogram för att använda den.",
     "setup.lts.fix.link": "Installerade språk för .code 18 Build Tools",
-    "setup.lts.desc": "Ändras sällan: säkerhetskorrigeringar och då och då en mycket stor uppdatering."
+    "setup.lts.desc": "För datorer där funktioner inte får ändras över tid. Får säkerhetsuppdateringar; funktionsuppdateringar släpps mycket sällan."
   }
 }

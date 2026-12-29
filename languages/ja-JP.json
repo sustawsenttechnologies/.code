@@ -769,9 +769,9 @@
     "setup.lts.other.uninstall": ".code 18 をアンインストール...",
     "setup.lts.unin.other": ".code 18 の別のエディションを使うには、そのエディションのセットアップでインストールしてください。",
     "setup.lts.fix.link": ".code 18 Build Tools 用のインストール済み言語",
-    "setup.lts.desc": "変更はまれです。セキュリティ修正と、ときどき非常に大きな更新が提供されます。",
+    "setup.lts.desc": "機能が長期にわたって変わってはならないコンピューター向けです。セキュリティ更新プログラムを受け取ります。機能更新プログラムの提供はごくまれです。",
     "set.lts.fact.receives": "提供される更新",
-    "set.lts.receives": "セキュリティ修正と、まれに非常に大きな更新",
+    "set.lts.receives": "セキュリティ更新プログラム。機能更新プログラムはごくまれ",
     "ide.lts.ext.only": "LTS 専用",
     "ide.ext.category.security": "セキュリティ"
   }

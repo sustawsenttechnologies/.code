@@ -41,8 +41,8 @@ Edition
 
 This is the license of .code 18 LTS. It has the same terms
 as the license of the regular .code 18: both are free and open source software,
-without a product key. "Long-Term Support" says which updates the edition
-gets (security fixes and, rarely, very large updates). It is not a warranty or
+without a product key. "Long-Term Support" describes how the edition is
+serviced (security updates; feature updates very rarely). It is not a warranty or
 a support contract: the software stays provided "as is", as written above.
 
 -------------------------------------------------------------------------------

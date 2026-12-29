@@ -10,7 +10,7 @@
     <Code18Root>$(MSBuildThisFileDirectory)</Code18Root>
 
     <!-- .code 18 LTS (Long-Term Support), branch "lts": based on 18.1.23. A security update adds a fourth number that
-         counts up (18.1.23.1, 18.1.23.2, ...). The first three change only with a very large update, to the number of the
+         counts up (18.1.23.1, 18.1.23.2, ...). The first three change only with a feature update (very rare), to the number of the
          regular version it is based on. The GitHub release tag is lts-<Version>. -->
     <Version>18.1.23</Version>
     <FileVersion>18.1.23.0</FileVersion>

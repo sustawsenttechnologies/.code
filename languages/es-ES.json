@@ -812,9 +812,9 @@
     "setup.lts.other.uninstall": "Desinstalar .code 18...",
     "setup.lts.unin.other": "Para usar otra edición de .code 18, instálela con su propio programa de instalación.",
     "setup.lts.fix.link": "Lenguajes instalados para .code 18 Build Tools",
-    "setup.lts.desc": "Cambia pocas veces: correcciones de seguridad y, de vez en cuando, una actualización muy grande.",
+    "setup.lts.desc": "Para equipos en los que las funciones no deben cambiar con el tiempo. Recibe actualizaciones de seguridad; las actualizaciones de características se publican muy rara vez.",
     "set.lts.fact.receives": "Recibe",
-    "set.lts.receives": "Correcciones de seguridad y, rara vez, actualizaciones muy grandes",
+    "set.lts.receives": "Actualizaciones de seguridad; de características, muy rara vez",
     "ide.lts.ext.only": "Solo para LTS",
     "ide.ext.category.security": "Seguridad"
   }

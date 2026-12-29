@@ -5,8 +5,8 @@
 <h1 align="center">.code 18 (2018)<br />LTS (Long-Term Support)</h1>
 
 <p align="center">
-  The edition of .code 18 that rarely changes: a complete development environment for Windows for 17 languages,<br />
-  with security fixes and, once in a while, a very large update.
+  The Long-Term Support edition of .code 18: a complete development environment for Windows<br />
+  for computers and environments where features and functionality must not change over time.
 </p>
 
 <p align="center">
@@ -27,13 +27,17 @@
 This branch, `lts`, holds .code 18 LTS. It is based on .code 18 18.1.23 and is a product of its own, the way the editions of
 Windows are. The regular .code 18 is in the branch [`main`](https://github.com/sustawsenttechnologies/.code).
 
+LTS is designed for computers and environments where the key requirement is that features and functionality do not change over
+time. It receives security updates. Feature updates are an exception: a new version of LTS is released only very rarely, when a
+major change of the whole product requires it.
+
 | | .code 18 LTS | Regular .code 18 |
 |---|---|---|
-| **Security fixes** | Yes | Yes |
-| **New features** | Rarely, all at once in a very large update or one that changes the whole system | Yes, in every release |
+| **Security updates** | Yes, released separately and without new features | Yes |
+| **Feature updates** | Very rarely, and only for a major change of the whole product | In every release |
 | **New extensions** | Only the ones made for LTS | Every new one |
 | **Runs on** | .NET 11, which gets security fixes from Microsoft until November 14, 2028 | .NET 8 |
-| **Versions** | 18.1.23; a security fix is 18.1.23.1, a very large update takes the number of the version it is based on | 18.1.24 and later |
+| **Versions** | 18.1.23; security updates are 18.1.23.1, 18.1.23.2 and so on; a feature update takes the number of the regular version it is based on | 18.1.24 and later |
 | **Releases** | [`lts-*`](https://github.com/sustawsenttechnologies/.code/releases?q=LTS), with `Code18LTSSetup.exe` | [`v*`](https://github.com/sustawsenttechnologies/.code/releases/latest), with `Code18Setup.exe` |
 | **.code 18 Build Tools** (`dotcode`) | The same ones: they have no LTS edition | The same ones |
 
@@ -42,9 +46,9 @@ Windows are. The regular .code 18 is in the branch [`main`](https://github.com/s
   regular .code 18 with its own Setup.
 - **What stays when you change the edition.** Your projects and their Local History, and the installed languages when you
   choose *Keep the languages and tools* in the uninstaller. Settings and extensions belong to one edition.
-- **Few updates.** The smaller releases of the regular .code 18 do not come to LTS one by one. LTS gets security fixes when they
-  are needed and is brought up to date only for very large updates or ones that change the whole system. There is no fixed
-  schedule for them.
+- **Servicing.** LTS does not receive the feature updates of the regular .code 18. Security updates are released when they are
+  needed. A feature update of LTS is released very rarely and without a fixed schedule; it is a new version of LTS, based on a
+  newer regular .code 18.
 - **Updates only from LTS.** Update, Check for updates and Repair read only the `lts-*` releases and never the ones of `main`.
 - **Not a warranty.** LTS describes which updates the edition gets. The software is provided as is, under the
   [MIT License](LICENSE.txt), like the regular .code 18.
@@ -101,8 +105,8 @@ language normally runs. When a single file is more convenient, the same project 
   preview of each theme.
 - **Consistent dialogs.** Settings, New Project, message boxes and every other window share the editor's frame and
   follow the selected theme.
-- **Few updates.** Setup checks for new LTS releases, which are security fixes and, rarely, very large updates, and installs
-  them in place. The IDE shows what changed after an update.
+- **Stable by design.** Features and functionality stay the same between the very rare feature updates. Setup installs security
+  updates in place, and the IDE shows what changed.
 - **Localized.** 21 interface languages with regional variants (Swedish, Norwegian and Danish are still incomplete). English, Polish, Spanish and French are complete.
   The Instructions pages are complete in 13 languages: English, Polish, German, Spanish, French, Italian, Portuguese,
   Dutch, Turkish, Russian, Japanese, Chinese and Korean.
@@ -322,9 +326,9 @@ release is built from the source code in this branch at the tagged commit; nothi
 GitHub lists the releases of a repository together for all its branches, so the page of this branch shows the regular releases
 too. The [LTS releases](https://github.com/sustawsenttechnologies/.code/releases?q=LTS) are the ones called LTS.
 
-This branch gets security fixes, extensions made for LTS and, rarely, a very large update. A security fix raises the fourth number
-of the version (18.1.23.1). A very large update moves LTS to a newer version of the regular .code 18 and takes its number. An
-extension needs no release: the editor reads the list `extensions/index.json` of this branch.
+This branch receives security updates and extensions made for LTS. A security update raises the fourth number of the version
+(18.1.23.1). A feature update is released very rarely; it moves LTS to a newer version of the regular .code 18 and takes its
+number. An extension needs no release: the editor reads the list `extensions/index.json` of this branch.
 
 ## Code signing policy
 

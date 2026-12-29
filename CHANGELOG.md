@@ -1,10 +1,10 @@
 # Changelog of .code 18 LTS (Long-Term Support)
 
-Each release of .code 18 LTS is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new". LTS gets security fixes and, once in a while, a very large update or one that changes the whole system. The changes of the regular .code 18, up to 18.1.23 all part of LTS, are in [its own changelog](https://github.com/sustawsenttechnologies/.code/blob/main/CHANGELOG.md).
+Each release of .code 18 LTS is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new". LTS is designed for computers and environments where features and functionality must not change over time. It receives security updates; feature updates are released very rarely, and only for a major change of the whole product. The changes of the regular .code 18, up to 18.1.23 all part of LTS, are in [its own changelog](https://github.com/sustawsenttechnologies/.code/blob/main/CHANGELOG.md).
 
 ## 18.1.23 LTS
 
-The first release of .code 18 LTS. It has everything of the regular .code 18 18.1.23. From now on it changes rarely: it gets security fixes and, once in a while, a very large update.
+The first release of .code 18 LTS. It contains everything of the regular .code 18 18.1.23 and is designed for computers and environments where features and functionality must not change over time.
 
 ### An edition of its own
 
@@ -17,8 +17,8 @@ The first release of .code 18 LTS. It has everything of the regular .code 18 18.
 ### Updates
 
 - Setup > Update, Check for updates and Repair use only LTS releases. The regular releases are never offered or installed.
-- The smaller releases of the regular .code 18 do not come to LTS one by one. LTS is brought up to date only for very large updates or ones that change the whole system.
-- A security fix raises a fourth number: 18.1.23.1, 18.1.23.2 and so on. A very large update takes the number of the regular version it is based on.
+- LTS receives security updates. It does not receive the feature updates of the regular .code 18: a feature update of LTS is released very rarely, and only for a major change of the whole product.
+- A security update raises a fourth number: 18.1.23.1, 18.1.23.2 and so on. A feature update takes the number of the regular version it is based on.
 - The list of changes in LTS shows only LTS releases.
 - .code 18 Build Tools (dotcode) have no LTS edition. LTS installs and updates the same ones as the regular .code 18, and they find the languages installed by LTS.
 

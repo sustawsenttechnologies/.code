@@ -911,9 +911,9 @@
     "setup.lts.other.uninstall": "Uninstall .code 18...",
     "setup.lts.unin.other": "To use another edition of .code 18, install it with its own Setup.",
     "setup.lts.fix.link": "Installed languages for .code 18 Build Tools",
-    "setup.lts.desc": "Changes rarely: security fixes and, once in a while, a very large update.",
+    "setup.lts.desc": "For computers where features must not change over time. Receives security updates; feature updates are released very rarely.",
     "set.lts.fact.receives": "Receives",
-    "set.lts.receives": "Security fixes and, rarely, very large updates",
+    "set.lts.receives": "Security updates; feature updates very rarely",
     "ide.lts.ext.only": "Only for LTS",
     "ide.ext.category.security": "Security"
   }

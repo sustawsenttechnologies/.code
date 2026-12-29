@@ -771,9 +771,9 @@
     "setup.lts.other.uninstall": ".code 18'i kaldır...",
     "setup.lts.unin.other": ".code 18'in başka bir sürümünü kullanmak için onu kendi kurulumuyla yükleyin.",
     "setup.lts.fix.link": ".code 18 Build Tools için yüklü diller",
-    "setup.lts.desc": "Nadiren değişir: güvenlik düzeltmeleri ve ara sıra çok büyük bir güncelleme.",
+    "setup.lts.desc": "Özelliklerin zamanla değişmemesi gereken bilgisayarlar için. Güvenlik güncelleştirmeleri alır; özellik güncelleştirmeleri çok nadiren yayımlanır.",
     "set.lts.fact.receives": "Aldığı güncellemeler",
-    "set.lts.receives": "Güvenlik düzeltmeleri ve nadiren çok büyük güncellemeler",
+    "set.lts.receives": "Güvenlik güncelleştirmeleri; özellik güncelleştirmeleri çok nadiren",
     "ide.lts.ext.only": "Yalnızca LTS için",
     "ide.ext.category.security": "Güvenlik"
   }

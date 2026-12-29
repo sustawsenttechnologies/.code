@@ -743,9 +743,9 @@
     "setup.lts.other.uninstall": ".code 18 deinstallieren...",
     "setup.lts.unin.other": "Um eine andere Edition von .code 18 zu verwenden, installieren Sie sie mit ihrem eigenen Setup.",
     "setup.lts.fix.link": "Installierte Sprachen für .code 18 Build Tools",
-    "setup.lts.desc": "Ändert sich selten: Sicherheitskorrekturen und ab und zu ein sehr großes Update.",
+    "setup.lts.desc": "Für Computer, auf denen sich Funktionen im Lauf der Zeit nicht ändern dürfen. Erhält Sicherheitsupdates; Funktionsupdates erscheinen sehr selten.",
     "set.lts.fact.receives": "Erhält",
-    "set.lts.receives": "Sicherheitskorrekturen und selten sehr große Updates",
+    "set.lts.receives": "Sicherheitsupdates; Funktionsupdates sehr selten",
     "ide.lts.ext.only": "Nur für LTS",
     "ide.ext.category.security": "Sicherheit"
   }

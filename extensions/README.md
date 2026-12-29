@@ -131,7 +131,7 @@ Every call returns a promise and fails with an error when a permission is missin
 
 3. Run `dotcode extension index extensions` and open a pull request. `dotcode extension pack` prints the SHA-256.
 
-Between its very large updates LTS gets no other new extensions than the ones made for it, so this list takes only extensions with
+LTS receives no other new extensions than the ones made for it, so this list takes only extensions with
 `edition:lts` and security fixes of the ones that are in it. Everything else belongs in the
 [list of the regular .code 18](https://github.com/sustawsenttechnologies/.code/tree/main/extensions). An extension reaches every
 .code 18 LTS as soon as it is in this list; no new release is needed. Keep `minVersion` at the oldest LTS version it works with.
