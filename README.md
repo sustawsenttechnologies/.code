@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/sustawsenttechnologies/.code/releases/latest"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?label=release" alt="Latest release" /></a>
-  <a href="https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?filter=lts-*&label=LTS&color=1b3a60" alt="Latest LTS release" /></a>
+  <a href="https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?filter=lts-*&label=LTS&color=1b3a60" alt="Latest LTS release" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0a72c2" alt="Platform" />
   <img src="https://img.shields.io/badge/.NET-8-512bd4" alt=".NET 8" />
 </p>
@@ -43,14 +43,14 @@ compilers. They differ in how they are serviced.
   </tr>
   <tr>
     <td align="center"><a href="https://github.com/sustawsenttechnologies/.code/releases/latest"><img src="https://img.shields.io/badge/Download-.code%2018-0a72c2?style=for-the-badge" alt="Download .code 18" /></a></td>
-    <td align="center"><a href="https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23"><img src="https://img.shields.io/badge/Download-.code%2018%20LTS-1b3a60?style=for-the-badge" alt="Download .code 18 LTS" /></a></td>
+    <td align="center"><a href="https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1"><img src="https://img.shields.io/badge/Download-.code%2018%20LTS-1b3a60?style=for-the-badge" alt="Download .code 18 LTS" /></a></td>
   </tr>
 </table>
 
 | | .code 18 | .code 18 LTS |
 |---|---|---|
-| **Feature updates** | In every release | Very rarely, and only for a major change of the whole product |
-| **Security updates** | Yes | Yes, released separately and without new features |
+| **New features** | In every release | Only in a new version of LTS, which is optional |
+| **Security updates and fixes** | Yes, together with new features | Yes, without new features, until the end of support of each version |
 | **Extensions** | Git, HTTP Client, Markdown Preview and every new one | The same three, and three that only LTS has |
 | **Runs on** | .NET 8 | .NET 11 |
 | **Setup** | `Code18Setup.exe` | `Code18LTSSetup.exe` |
@@ -83,7 +83,9 @@ settings, extensions and updates, and neither is turned into the other.
 - **Shared.** Local History and .code 18 Build Tools, which use the languages of .code 18, or the ones of LTS when only LTS is
   installed.
 
-More about LTS is in the [README of its branch](https://github.com/sustawsenttechnologies/.code/tree/lts#readme).
+Every version of LTS has its own end of support, listed in the
+[support roadmap](https://github.com/sustawsenttechnologies/.code/tree/lts#lifecycle). More about LTS is in the
+[README of its branch](https://github.com/sustawsenttechnologies/.code/tree/lts#readme).
 
 ## Overview
 
@@ -172,7 +174,7 @@ There are two ways to get .code 18. Choose the one that fits you.
 ### Option 1: Installer (recommended)
 
 1. Download **`Code18Setup.exe`** from the [latest release](https://github.com/sustawsenttechnologies/.code/releases/latest), or `Code18LTSSetup.exe`
-   from the newest [LTS release](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23). [Two editions](#two-editions) shows the difference.
+   from the newest [LTS release](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1). [Two editions](#two-editions) shows the difference.
 2. Run it and follow the steps: display language, installation, then the languages and tools you want to use.
 
 That is all: the installer contains the complete environment, nothing has to be built.
