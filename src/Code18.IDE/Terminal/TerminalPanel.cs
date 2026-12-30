@@ -188,9 +188,9 @@ public sealed class TerminalPanel : DockPanel
 #if !DEBUG
         core.Settings.AreDevToolsEnabled = false;
 #endif
-        core.SetVirtualHostNameToFolderMapping(VirtualHost, Path.Combine(AppContext.BaseDirectory, "wwwroot"), CoreWebView2HostResourceAccessKind.Allow);
+        core.SetVirtualHostNameToFolderMapping(VirtualHost, Path.Combine(AppContext.BaseDirectory, "wwwroot"), CoreWebView2HostResourceAccessKind.DenyCors);
+        EditorView.KeepToOwnPage(core, VirtualHost);
         core.WebMessageReceived += OnMessage;
-        core.NewWindowRequested += (_, e) => e.Handled = true;
         _web.Source = new Uri($"https://{VirtualHost}/terminal.html");
     }
 
@@ -202,6 +202,8 @@ public sealed class TerminalPanel : DockPanel
 
     private void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
+        // What this page sends is typed into a shell.
+        if (!EditorView.IsFrom(e.Source, VirtualHost)) return;
         using var doc = JsonDocument.Parse(e.WebMessageAsJson);
         var m = doc.RootElement;
         Session? S() => m.TryGetProperty("id", out var id) && _sessions.TryGetValue(id.GetInt32(), out var s) ? s : null;

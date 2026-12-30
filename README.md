@@ -405,8 +405,7 @@ privacy policies: [GitHub](https://docs.github.com/site-policy/privacy-policies/
 [Microsoft](https://privacy.microsoft.com/privacystatement) (.NET, Visual Studio Build Tools and the Microsoft Edge
 WebView2 runtime that shows the code editor) and the publishers of the tools you choose to install.
 
-The code editor (Monaco) and the terminal (xterm.js) are included in every release. Only a build from source without the downloaded editor files
-loads Monaco from [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
+The code editor (Monaco) and the terminal (xterm.js) are included. They load nothing from the internet.
 
 ## License
 

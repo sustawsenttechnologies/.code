@@ -31,7 +31,9 @@ public static class RuntimeLauncher
     /// <exception cref="RuntimeNotFoundException">The runtime the program needs is not installed.</exception>
     public static LaunchPlan Plan(ContainerManifest m, string appDirectory)
     {
-        string entry = Path.Combine(appDirectory, (m.Entry ?? "").Replace('/', Path.DirectorySeparatorChar));
+        // The program that starts is one of the container's own files, never another one of this computer.
+        string entry = m.Runtime == ContainerRuntimes.Electron ? appDirectory
+            : SafePath.Combine(appDirectory, m.Entry ?? "") ?? throw new ContainerFormatException($"'{m.Entry}' is not a file of the container.");
         var leading = new List<string>();
         string[] ids = ToolchainsFor(m.Runtime);
         InstalledToolchain? tool = ids.Length == 0 ? null : ToolchainLocator.FindAny(ids);

@@ -193,6 +193,10 @@ internal sealed class Args
 /// <summary>Console output: colours only on a real console (not when redirected, not with NO_COLOR).</summary>
 internal static class Out
 {
+    /// <summary>The console as it is, for the output of a program that was started (dotcode run).</summary>
+    public static TextWriter Raw { get; private set; } = Console.Out;
+    public static TextWriter RawError { get; private set; } = Console.Error;
+
     /// <summary>Every --json output: indented, with letters of all languages as they are.</summary>
     public static readonly System.Text.Json.JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -210,6 +214,10 @@ internal static class Out
         {
             try { Console.OutputEncoding = new UTF8Encoding(false); } catch (IOException) { }
         }
+        Raw = Console.Out;
+        RawError = Console.Error;
+        if (!Console.IsOutputRedirected) Console.SetOut(new PlainWriter(Console.Out));
+        if (!Console.IsErrorRedirected) Console.SetError(new PlainWriter(Console.Error));
     }
 
     public static void Write(string text, ConsoleColor? color = null)
@@ -301,6 +309,30 @@ internal static class Out
         int full = (int)Math.Round(Math.Clamp(fraction, 0, 1) * width);
         return new string('#', full) + new string('.', width - full);
     }
+}
+
+/// <summary>
+/// The console without control characters: names and texts dotcode shows can come from files of others, and escape
+/// sequences in them could change what is on the screen, the title of the window or the clipboard.
+/// </summary>
+internal sealed class PlainWriter(TextWriter console) : TextWriter
+{
+    public override Encoding Encoding => console.Encoding;
+
+    public override void Write(char value) => console.Write(Plain(value) ? value : '\uFFFD');
+
+    public override void Write(string? value)
+    {
+        if (value is not null) console.Write(value.All(Plain) ? value : string.Concat(value.Select(c => Plain(c) ? c : '\uFFFD')));
+    }
+
+    public override void Write(char[] buffer, int index, int count) => Write(new string(buffer, index, count));
+
+    public override void WriteLine(string? value) => Write(value + "\r\n");
+    public override void WriteLine() => console.WriteLine();
+    public override void Flush() => console.Flush();
+
+    private static bool Plain(char c) => c is '\r' or '\n' or '\t' or '\b' || !char.IsControl(c);
 }
 
 internal enum Mark { Ok, Warn, Fail, Skip }

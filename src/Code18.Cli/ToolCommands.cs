@@ -105,11 +105,18 @@ internal static class ToolCommands
             response.AddHeader("Cache-Control", "no-store");
             response.AddHeader("Cross-Origin-Opener-Policy", "same-origin");
             response.AddHeader("Cross-Origin-Embedder-Policy", "require-corp");
+            // Any website open in the browser can ask localhost for files: it does not get to use them.
+            response.AddHeader("Cross-Origin-Resource-Policy", "same-origin");
+            response.AddHeader("X-Content-Type-Options", "nosniff");
             string full = Path.GetFullPath(Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar)));
             string rootPrefix = Path.TrimEndingDirectorySeparator(root);
             if (!full.Equals(rootPrefix, StringComparison.OrdinalIgnoreCase) && !full.StartsWith(rootPrefix + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             {
                 status = 403;
+            }
+            else if (rel.Split('/', '\\').Any(p => p.Equals(".git", StringComparison.OrdinalIgnoreCase) || p.StartsWith(".env", StringComparison.OrdinalIgnoreCase)) || full.AsSpan(rootPrefix.Length).Contains(':'))
+            {
+                status = 403;   // the history of a project and its secrets are not a part of the page
             }
             else if (Directory.Exists(full))
             {
@@ -141,7 +148,7 @@ internal static class ToolCommands
                 SendText(response, status == 404 ? "404 Not Found" : "403 Forbidden", "text/plain; charset=utf-8");
             }
         }
-        catch (Exception ex) when (ex is IOException or HttpListenerException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or HttpListenerException or UnauthorizedAccessException or ArgumentException)
         {
             status = 500;
         }

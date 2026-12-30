@@ -215,11 +215,11 @@ internal static class ToolRunner
 
     private static IEnumerable<(string, string)> VcVars(string vcvars, string arguments = "")
     {
-        string script = Path.Combine(Path.GetTempPath(), $"dotcode-vcvars-{System.Environment.ProcessId}.cmd");
+        string folder = Directory.CreateTempSubdirectory("dotcode-vcvars-").FullName, script = Path.Combine(folder, "vcvars.cmd");
         File.WriteAllText(script, $"@call \"{vcvars}\" {arguments} >nul 2>&1\r\n@set\r\n");
         try
         {
-            var psi = new ProcessStartInfo("cmd.exe") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+            var psi = new ProcessStartInfo(SystemPrograms.Cmd) { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
             psi.ArgumentList.Add("/d");
             psi.ArgumentList.Add("/c");
             psi.ArgumentList.Add(script);
@@ -236,7 +236,7 @@ internal static class ToolRunner
         }
         finally
         {
-            try { File.Delete(script); } catch (IOException) { }
+            try { Directory.Delete(folder, recursive: true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
     }
 
@@ -255,6 +255,7 @@ internal static class ToolRunner
             {
                 if (ext == "" && !Path.HasExtension(name)) continue;
                 string candidate;
+                if (!Path.IsPathFullyQualified(dir.Trim().Trim('"'))) continue;   // "." is the folder of the project
                 try { candidate = Path.Combine(dir.Trim().Trim('"'), name + ext); }
                 catch (ArgumentException) { continue; }
                 if (File.Exists(candidate) && seen.Add(candidate)) yield return candidate;

@@ -438,18 +438,20 @@ public partial class SetupWindow : Window
         if (_release is not { } release || _updateTarget is not { } existing) return;
         string v = release.Version.ToString(3);
         string? setup = null;
+        var download = new DownloadedSetup();
         var progress = Reporter();
         RunWork(() =>
         {
             using var http = UpdateFeed.CreateClient();
             progress.Report(new(0.02, Loc.T("setup.upd.downloading", v), Loc.Size(release.Size)));
-            setup = UpdateFeed.DownloadAsync(http, release,
+            setup = UpdateFeed.DownloadAsync(http, release, download,
                 (done, total) => progress.Report(new(0.02 + 0.94 * done / total, Loc.T("setup.upd.downloading", v), $"{Loc.Size(done)} / {Loc.Size(total)}")),
                 CancellationToken.None).GetAwaiter().GetResult();
             progress.Report(new(1.0, Loc.T("setup.upd.starting", v), Path.GetFileName(setup)));
         }, () =>
         {
-            var psi = new ProcessStartInfo(setup!) { UseShellExecute = true, WorkingDirectory = Path.GetTempPath() };
+            using var checkedFile = download;   // let go only when the new Setup runs
+            var psi = new ProcessStartInfo(setup!) { UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory };
             foreach (string a in new[] { "/ide", "/passive", "/lang=" + Loc.Language, "/dir", existing.Directory }) psi.ArgumentList.Add(a);
             if (existing.AllUsers) psi.ArgumentList.Add("/allusers");
             if (!InstallerEngine.HasDesktopShortcut()) psi.ArgumentList.Add("/nodesktop");
@@ -1347,7 +1349,7 @@ public partial class SetupWindow : Window
     /// with the user's normal rights.
     /// </summary>
     private static void StartAsUser(string exe) =>
-        Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { exe }, UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) })?.Dispose();
+        Process.Start(new ProcessStartInfo(SystemPrograms.Explorer) { ArgumentList = { exe }, UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) })?.Dispose();
 
     // ================================================================== page transitions and window chrome
 

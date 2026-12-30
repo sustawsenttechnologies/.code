@@ -129,12 +129,11 @@ public static class SourceBundle
     /// </summary>
     public static int Recover(ContainerReader reader, string destination)
     {
-        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(destination)) + Path.DirectorySeparatorChar;
         int count = 0;
+        long total = 0;
         void Write(string rel, byte[] data)
         {
-            string full = Path.GetFullPath(Path.Combine(root, rel));
-            if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return;
+            if (Target(destination, rel) is not { } full || count >= MaxFiles || (total += data.Length) > MaxTotalBytes) return;
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             File.WriteAllBytes(full, data);
             count++;
@@ -164,19 +163,26 @@ public static class SourceBundle
         return count;
     }
 
+    /// <summary>
+    /// Where a stored file goes, or null when it is left out. Folders that start with a dot are never stored by .code 18;
+    /// a .git folder in a container could make Git run a program as soon as the project is open.
+    /// </summary>
+    private static string? Target(string destination, string relative) =>
+        relative.Replace('\\', '/').Split('/').SkipLast(1).Any(p => p.StartsWith('.')) || relative.StartsWith(".git", StringComparison.OrdinalIgnoreCase) && !relative.Equals(".gitignore", StringComparison.OrdinalIgnoreCase)
+            ? null : SafePath.Combine(destination, relative);
+
     private static string Indent(string text, string indent) =>
         indent.Length == 0 ? text : string.Join('\n', text.Split('\n').Select(l => l.Length == 0 ? l : indent + l));
 
     /// <summary>Writes the stored source files into <paramref name="destination"/>; returns how many were written.</summary>
     public static int Extract(ContainerReader reader, string destination)
     {
-        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(destination)) + Path.DirectorySeparatorChar;
         int count = 0;
+        long total = 0;
         foreach (var s in reader.Sections.Where(IsSource))
         {
-            string full = Path.GetFullPath(Path.Combine(root, s.Name[Prefix.Length..]));
-            // Never write outside the destination folder.
-            if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) continue;
+            // Never write outside the destination folder, and never more than .code 18 itself stores.
+            if (Target(destination, s.Name[Prefix.Length..]) is not { } full || s.RawSize > MaxFileBytes || count >= MaxFiles || (total += s.RawSize) > MaxTotalBytes) continue;
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             File.WriteAllBytes(full, reader.ReadSection(s.Index));
             count++;

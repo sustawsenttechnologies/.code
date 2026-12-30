@@ -2,6 +2,7 @@ using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
 using Code18.Branding;
+using Code18.Toolchains;
 
 namespace Code18.Installer.Engine;
 
@@ -54,6 +55,7 @@ public static class Repair
         // ---- 2. the files of the installed version (0.1 .. 0.5): this Setup when it is that version (its files are the
         // ones that belong here, and no connection is needed), otherwise the release on GitHub.
         string? setup = null;
+        using var download = new DownloadedSetup();   // nobody can change the file while its content is used
         Payload? own = null;
         if (UpdateFeed.Parse(InstallerEngine.Version) == UpdateFeed.Parse(version) && Environment.ProcessPath is { } self)
         {
@@ -68,7 +70,7 @@ public static class Repair
             {
                 var release = UpdateFeed.FindVersionAsync(http, version, ct).GetAwaiter().GetResult()
                               ?? throw new InstallerException(Loc.T("setup.fix.noRelease", version));
-                setup = UpdateFeed.DownloadAsync(http, release,
+                setup = UpdateFeed.DownloadAsync(http, release, download,
                     (done, total) => progress.Report(new(0.1 + 0.4 * done / total, Loc.T("setup.fix.downloading", version), $"{Loc.Size(done)} / {Loc.Size(total)}")),
                     ct).GetAwaiter().GetResult();
             }
@@ -116,8 +118,7 @@ public static class Repair
                     Check(Path.Combine("Languages", code + ".json"), () => new MemoryStream(pack), pack.Length);
         }
         progress.Report(new(0.95, Loc.T("setup.fix.checking"), @"Icons\*.ico"));
-        string fresh = Path.Combine(Path.GetTempPath(), "code18-repair-icons");
-        Directory.CreateDirectory(fresh);
+        string fresh = Directory.CreateTempSubdirectory("code18-icons-").FullName;
         IconFactory.WriteAll(fresh);
         foreach (string ico in Directory.EnumerateFiles(fresh))
             Check(Path.Combine("Icons", Path.GetFileName(ico)), () => File.OpenRead(ico), new FileInfo(ico).Length);
@@ -131,6 +132,7 @@ public static class Repair
         progress.Report(new(0.96, Loc.T("setup.fix.system"), InstallerEngine.SetupBackupPath(product.AllUsers)));
         string backup = InstallerEngine.SetupBackupPath(product.AllUsers);
         checkedCount++;
+        if (product.AllUsers && !ProtectedFolder.IsProtected(Path.GetDirectoryName(backup)!)) InstallerEngine.PrepareBackupFolder(true);
         if (!File.Exists(backup) || new FileInfo(backup).Length != new FileInfo(setup).Length || !SameHash(backup, () => File.OpenRead(setup)))
         {
             Write(backup, () => File.OpenRead(setup));

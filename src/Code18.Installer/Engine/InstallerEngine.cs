@@ -392,16 +392,24 @@ public sealed class InstallerEngine(InstallOptions options)
         Environment.GetFolderPath(allUsers ? Environment.SpecialFolder.CommonApplicationData : Environment.SpecialFolder.LocalApplicationData),
         "code18", "Setup", "Code18Setup.exe");
 
+    /// <summary>For all users the copy is in %ProgramData%, where every user may write: its folder is only for administrators.</summary>
+    public static void PrepareBackupFolder(bool allUsers)
+    {
+        string folder = Path.GetDirectoryName(SetupBackupPath(allUsers))!;
+        if (allUsers) ProtectedFolder.Create(folder);
+        else Directory.CreateDirectory(folder);
+    }
+
     public static void BackupSetup(string setup, bool allUsers)
     {
         try
         {
             string backup = SetupBackupPath(allUsers);
             if (!File.Exists(setup) || string.Equals(Path.GetFullPath(setup), backup, StringComparison.OrdinalIgnoreCase)) return;
-            Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+            PrepareBackupFolder(allUsers);
             File.Copy(setup, backup, overwrite: true);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { }
     }
 
     /// <summary>
@@ -902,7 +910,7 @@ public sealed class InstallerEngine(InstallOptions options)
             (Path.Combine(profile, "Downloads"), 3),
             (Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), 3),
             (Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), 3),
-            (Path.Combine(Path.GetTempPath(), "code18-update"), 1),
+            (Path.Combine(Path.GetTempPath(), "code18-update"), 2),
             (Path.GetTempPath(), 1),
         };
         var found = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -982,12 +990,12 @@ public sealed class InstallerEngine(InstallOptions options)
         foreach (string path in paths.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             string delete = Directory.Exists(path) ? $"rd /s /q \"{path}\"" : $"del /f /q \"{path}\"";
-            string command = $"for /l %i in (1,1,40) do @if exist \"{LaterMark}\" if exist \"{path}\" (ping 127.0.0.1 -n 4 >nul & if exist \"{LaterMark}\" {delete} 2>nul)";
-            Process.Start(new ProcessStartInfo("cmd.exe", $"/d /s /c \"{command}\"")
+            string command = $"for /l %i in (1,1,40) do @if exist \"{LaterMark}\" if exist \"{path}\" ({SystemPrograms.Ping} 127.0.0.1 -n 4 >nul & if exist \"{LaterMark}\" {delete} 2>nul)";
+            Process.Start(new ProcessStartInfo(SystemPrograms.Cmd, $"/d /s /c \"{command}\"")
             {
                 CreateNoWindow = true,
                 UseShellExecute = false,
-                WorkingDirectory = Path.GetTempPath(),
+                WorkingDirectory = Environment.SystemDirectory,
             })?.Dispose();
         }
     }

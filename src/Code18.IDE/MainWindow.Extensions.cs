@@ -635,6 +635,23 @@ public partial class MainWindow : IExtensionShell
         GlassMessageBox.Show(this, text, title, MessageBoxButton.OK,
             kind switch { "error" => MessageBoxImage.Error, "warning" => MessageBoxImage.Warning, _ => MessageBoxImage.Information });
 
+    /// <summary>Repositories the user said No to: not asked again until the editor starts again.</summary>
+    private readonly HashSet<string> _refusedRepositories = new(StringComparer.OrdinalIgnoreCase);
+
+    bool IExtensionShell.TrustRepository(string title, string repository, IReadOnlyList<string> programs)
+    {
+        string fingerprint = RepositoryTrust.Fingerprint(programs), key = repository + "|" + fingerprint;
+        if (_settings.TrustedRepositories.Contains(key, StringComparer.OrdinalIgnoreCase)) return true;
+        if (_refusedRepositories.Contains(key)) return false;
+        string list = string.Join("\n", programs.Take(8).Select(p => p.Length > 120 ? p[..120] + "..." : p)) + (programs.Count > 8 ? "\n..." : "");
+        bool yes = GlassMessageBox.Show(this, Loc.T("ide.ext.gitTrust", Path.GetDirectoryName(repository) ?? repository, list), title, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        if (!yes) { _refusedRepositories.Add(key); return false; }
+        _settings.TrustedRepositories.Add(key);
+        if (_settings.TrustedRepositories.Count > 200) _settings.TrustedRepositories.RemoveAt(0);
+        _settings.Save();
+        return true;
+    }
+
     bool IExtensionShell.ConfirmLink(string title, Uri uri) =>
         GlassMessageBox.Show(this, Loc.T("ide.ext.openLink", title) + "\n\n" + uri.AbsoluteUri, title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 }

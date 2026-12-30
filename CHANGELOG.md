@@ -2,6 +2,21 @@
 
 Each release of .code 18 is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new".
 
+## 18.1.25
+
+This release is a security update. The whole of .code 18 was reviewed for security, which led to the fixes below. No misuse of these problems is known. Installing this version is recommended for everyone.
+
+### Security
+
+- Setup and updates are better protected against files that other programs put in their place, also in an installation for all users.
+- An update, and every language Setup or `dotcode` downloads, is installed only after its checksum or the signature of its publisher was checked.
+- `.code` and `.code18` files that are damaged or were manipulated are handled safely.
+- The code editor, Terminal and Instructions are closed off from the internet and from other pages.
+- The editor asks before Git works in a repository whose own settings or hooks start other programs. Cloned repositories normally have none.
+- DOMPurify, a component of the code editor, was updated from 3.1.7 to 3.5.2 because of known vulnerabilities.
+- `dotcode serve` keeps `.git` and `.env` files to itself and does not let other websites use its files.
+- `dotcode` shows texts from files of others without control characters, and never starts a program from the current folder by its name alone.
+
 ## 18.1.24
 
 This release lets both editions, .code 18 and .code 18 LTS, live on one computer at the same time.

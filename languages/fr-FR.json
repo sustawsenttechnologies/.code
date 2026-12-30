@@ -245,6 +245,8 @@
     "ide.ext.installFailed": "L'extension n'a pas pu être installée.",
     "ide.ext.removeConfirm": "Supprimer {0} et tout ce qu'elle a enregistré ?",
     "ide.ext.openLink": "{0} veut ouvrir cette adresse dans votre navigateur :",
+    "ide.ext.gitTrust": "Git démarre dans ce dépôt des programmes indiqués dans ses propres paramètres :\n{0}\n\n{1}\n\nAutorisez-le uniquement si vous faites confiance aux personnes dont il provient. Autoriser ?",
+    "ide.ext.gitRefused": "Git n'a pas été utilisé : ce dépôt démarre ses propres programmes, qui n'ont pas été autorisés.",
     "ide.ext.crashed": "L'extension s'est arrêtée de façon inattendue. Elle redémarre à la prochaine utilisation.",
     "ide.ext.failed": "{0} ne fonctionne pas. Les détails sont dans Sortie.",
     "ide.ext.broken": "Les fichiers de {0} sont endommagés. Réinstallez-la.",

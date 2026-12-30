@@ -116,9 +116,8 @@ internal static class BuildToolsCommands
             return 1;
         }
 
-        string folder = Path.Combine(Path.GetTempPath(), "code18-buildtools-update");
-        Directory.CreateDirectory(folder);
-        string file = from is null ? Path.Combine(folder, package.FileName) : package.Url.LocalPath;
+        string? folder = from is null ? Directory.CreateTempSubdirectory("code18-buildtools-update-").FullName : null;
+        string file = folder is not null ? Path.Combine(folder, package.FileName) : package.Url.LocalPath;
         try
         {
             if (from is null) Download(http, package, file);
@@ -147,9 +146,9 @@ internal static class BuildToolsCommands
         }
         finally
         {
-            if (from is null)
+            if (folder is not null)
             {
-                try { File.Delete(file); }
+                try { Directory.Delete(folder, recursive: true); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
         }

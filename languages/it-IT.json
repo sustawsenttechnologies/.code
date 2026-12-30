@@ -339,6 +339,8 @@
     "ide.ext.installFailed": "Impossibile installare l'estensione.",
     "ide.ext.removeConfirm": "Rimuovere {0} e tutto ciò che ha salvato?",
     "ide.ext.openLink": "{0} vuole aprire questo indirizzo nel browser:",
+    "ide.ext.gitTrust": "In questo repository Git avvia programmi indicati nelle sue impostazioni:\n{0}\n\n{1}\n\nConsentilo solo se ti fidi delle persone da cui proviene. Consentire?",
+    "ide.ext.gitRefused": "Git non è stato usato: questo repository avvia programmi propri, che non sono stati consentiti.",
     "ide.ext.crashed": "L'estensione si è arrestata in modo imprevisto. Si riavvia al prossimo uso.",
     "ide.ext.failed": "{0} non funziona. I dettagli sono in Output.",
     "ide.ext.broken": "I file di {0} sono danneggiati. Installala di nuovo.",

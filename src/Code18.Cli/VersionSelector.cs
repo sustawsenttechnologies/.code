@@ -52,7 +52,8 @@ internal static partial class VersionSelector
         foreach (string folder in folders)
         {
             string dir;
-            try { dir = Path.GetFullPath(folder.Trim().Trim('"')); } catch (Exception) { continue; }
+            // "." on PATH is the current folder, often a project somebody else made.
+            try { dir = folder.Trim().Trim('"'); if (!Path.IsPathFullyQualified(dir)) continue; dir = Path.GetFullPath(dir); } catch (Exception) { continue; }
             if (dir.Length == 0 || !seen.Add(dir) || !Directory.Exists(dir)) continue;
             IEnumerable<string> files;
             try { files = Directory.EnumerateFiles(dir, "dotcode*.exe"); } catch (Exception) { continue; }

@@ -339,6 +339,8 @@
     "ide.ext.installFailed": "De extensie kon niet worden geïnstalleerd.",
     "ide.ext.removeConfirm": "{0} en alles wat is opgeslagen verwijderen?",
     "ide.ext.openLink": "{0} wil dit adres in uw browser openen:",
+    "ide.ext.gitTrust": "Git start in deze opslagplaats programma's die in de eigen instellingen staan:\n{0}\n\n{1}\n\nSta dit alleen toe als u de mensen vertrouwt van wie deze afkomstig is. Toestaan?",
+    "ide.ext.gitRefused": "Git is niet gebruikt: deze opslagplaats start eigen programma's en die zijn niet toegestaan.",
     "ide.ext.crashed": "De extensie is onverwacht gestopt. Bij het volgende gebruik start ze opnieuw.",
     "ide.ext.failed": "{0} werkt niet. Details staan in Uitvoer.",
     "ide.ext.broken": "De bestanden van {0} zijn beschadigd. Installeer de extensie opnieuw.",

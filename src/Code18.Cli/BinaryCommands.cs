@@ -215,6 +215,9 @@ internal static partial class BinaryCommands
     }
 
     // Import table: 20-byte entries ended by an empty one; delay-load table: 32-byte entries.
+    // More than any real program has: a made-up file must not keep dotcode busy or fill the memory.
+    private const int MaxDlls = 2000, MaxFunctions = 100_000;
+
     private static List<Import> Imports(PEReader pe)
     {
         var header = pe.PEHeaders.PEHeader!;
@@ -224,26 +227,26 @@ internal static partial class BinaryCommands
         {
             if (header.ImportTableDirectory.Size > 0)
             {
-                for (int at = header.ImportTableDirectory.RelativeVirtualAddress; ; at += 20)
+                for (int at = header.ImportTableDirectory.RelativeVirtualAddress; list.Count < MaxDlls; at += 20)
                 {
                     var r = pe.GetSectionData(at).GetReader();
                     int names = r.ReadInt32();
                     r.Offset = 12;
                     int name = r.ReadInt32(), addresses = r.ReadInt32();
                     if (name == 0) break;
-                    list.Add(new(Text(pe, name), false, Functions(pe, names != 0 ? names : addresses, wide)));
+                    list.Add(new(Text(pe, name), false, Functions(pe, names != 0 ? names : addresses, wide, list)));
                 }
             }
             if (header.DelayImportTableDirectory.Size > 0)
             {
-                for (int at = header.DelayImportTableDirectory.RelativeVirtualAddress; ; at += 32)
+                for (int at = header.DelayImportTableDirectory.RelativeVirtualAddress; list.Count < MaxDlls; at += 32)
                 {
                     var r = pe.GetSectionData(at).GetReader();
                     int attributes = r.ReadInt32(), name = r.ReadInt32();
                     r.Offset = 16;
                     int names = r.ReadInt32();
                     if (name == 0 || (attributes & 1) == 0) break;   // very old files use addresses instead of offsets
-                    list.Add(new(Text(pe, name), true, Functions(pe, names, wide)));
+                    list.Add(new(Text(pe, name), true, Functions(pe, names, wide, list)));
                 }
             }
         }
@@ -251,11 +254,12 @@ internal static partial class BinaryCommands
         return list;
     }
 
-    private static List<string> Functions(PEReader pe, int table, bool wide)
+    private static List<string> Functions(PEReader pe, int table, bool wide, List<Import> before)
     {
+        int left = MaxFunctions - before.Sum(i => i.Functions.Count);
         var list = new List<string>();
         var r = pe.GetSectionData(table).GetReader();
-        while (r.RemainingBytes >= (wide ? 8 : 4))
+        while (r.RemainingBytes >= (wide ? 8 : 4) && list.Count < left)
         {
             ulong value = wide ? r.ReadUInt64() : r.ReadUInt32();
             if (value == 0) break;
@@ -284,7 +288,7 @@ internal static partial class BinaryCommands
             int count = r.ReadInt32();
             r.Offset = 32;
             var names = pe.GetSectionData(r.ReadInt32()).GetReader();
-            for (int i = 0; i < count; i++) list.Add(Text(pe, names.ReadInt32()));
+            for (int i = 0; i < count && i < MaxFunctions; i++) list.Add(Text(pe, names.ReadInt32()));
         }
         catch (BadImageFormatException) { }
         return list;

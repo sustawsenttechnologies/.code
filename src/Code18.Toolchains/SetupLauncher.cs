@@ -18,7 +18,8 @@ public static class SetupLauncher
         candidates.Add(Path.GetFullPath(Path.Combine(baseDir, "..", "Setup", "Code18Setup.exe")));
         // The second copy Setup keeps outside the installation (Setup repairs .code 18, so it must not get lost).
         candidates.Add(BackupPath(false));
-        candidates.Add(BackupPath(true));
+        // In %ProgramData% every user can put a file: only one that an administrator put there is Setup.
+        if (ProtectedFolder.IsProtected(BackupPath(true)) && ProtectedFolder.IsProtected(Path.GetDirectoryName(BackupPath(true))!)) candidates.Add(BackupPath(true));
         // Development layout: src\<app>\bin\<cfg>\<tfm> -> src\Code18.Installer\bin\<cfg>\<tfm>
         var dir = new DirectoryInfo(baseDir.TrimEnd('\\'));
         if (dir.Parent?.Parent?.Parent?.Parent is { } src)
@@ -62,7 +63,10 @@ public static class SetupLauncher
             .OfType<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "UpdateRepository")?.Value is { Length: > 0 } r
             ? r : "sustawsenttechnologies/.code";
 
-    /// <summary>Downloads Code18Setup.exe of the running version into the backup place; null when it is not available.</summary>
+    /// <summary>
+    /// Downloads Code18Setup.exe of the running version into the backup place and checks it against the checksum of its
+    /// release; null when it is not available or not the published file.
+    /// </summary>
     private static async Task<string?> DownloadAsync()
     {
         try
@@ -72,10 +76,19 @@ public static class SetupLauncher
             string target = BackupPath(false);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             using var http = ResolveContext.CreateClient();
+            string? expected = await new ResolveContext(http, CancellationToken.None).Sha256FromFileAsync(url + ".sha256");
+            if (expected is null) return null;
             using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
             response.EnsureSuccessStatusCode();
             string part = target + ".part";
             await using (var file = File.Create(part)) await response.Content.CopyToAsync(file);
+            string actual;
+            await using (var file = File.OpenRead(part)) actual = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(file));
+            if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
+            {
+                File.Delete(part);
+                return null;
+            }
             File.Move(part, target, overwrite: true);
             return target;
         }

@@ -11,6 +11,36 @@ namespace Code18.Installer.Engine;
 /// <summary>A newer .code 18 Setup published as a GitHub release; <paramref name="PreRelease"/> for releases marked as pre-release.</summary>
 public sealed record UpdateRelease(Version Version, string Url, long Size, string? Sha256, string Notes, DateTimeOffset? Published, bool PreRelease = false);
 
+/// <summary>
+/// A downloaded Setup that has been checked. The file stays open until this is disposed, so between the check and its
+/// start no other program can put another one in its place.
+/// </summary>
+public sealed class DownloadedSetup : IDisposable
+{
+    private FileStream? _file;
+
+    /// <summary>Opens the file for reading only by others and checks its size and SHA-256.</summary>
+    public bool Hold(string path, UpdateRelease release)
+    {
+        Dispose();
+        var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if ((release.Size <= 0 || file.Length == release.Size) && release.Sha256 is { } expected
+            && Convert.ToHexString(SHA256.HashData(file)).Equals(expected, StringComparison.OrdinalIgnoreCase))
+        {
+            _file = file;
+            return true;
+        }
+        file.Dispose();
+        return false;
+    }
+
+    public void Dispose()
+    {
+        _file?.Dispose();
+        _file = null;
+    }
+}
+
 /// <summary>What can be installed over the current version: the newest regular release and a newer pre-release, each when there is one.</summary>
 public sealed record UpdateOffer(UpdateRelease? Stable, UpdateRelease? PreRelease)
 {
@@ -147,6 +177,10 @@ public static class UpdateFeed
         using var asset = await http.SendAsync(head, ct);
         if (asset.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
         asset.EnsureSuccessStatusCode();
+        // The checksum file of the release: the download is checked on this way too.
+        string? sha = null;
+        using (var sums = await http.GetAsync(url + ".sha256", ct))
+            if (sums.IsSuccessStatusCode && System.Text.RegularExpressions.Regex.Match(await sums.Content.ReadAsStringAsync(ct), "[0-9A-Fa-f]{64}") is { Success: true } hash) sha = hash.Value;
         string notes = "";
         try
         {
@@ -155,7 +189,7 @@ public static class UpdateFeed
                 $@"(?ms)^## {System.Text.RegularExpressions.Regex.Escape(version.ToString(3))}\b[^\n]*\n(.*?)(?=^## |\z)").Groups[1].Value.Trim();
         }
         catch (HttpRequestException) { }
-        return new UpdateRelease(version, url, asset.Content.Headers.ContentLength ?? 0, null, CleanNotes(notes), null);
+        return new UpdateRelease(version, url, asset.Content.Headers.ContentLength ?? 0, sha, CleanNotes(notes), null);
     }
 
     private static async Task<UpdateRelease?> GetFromApiAsync(HttpClient http, string which, Version? newerThan, CancellationToken ct)
@@ -175,15 +209,20 @@ public static class UpdateFeed
             : throw new InstallerException(Loc.T("setup.upd.noAsset", version.ToString(3)));
     }
 
-    /// <summary>Downloads the new Setup to %TEMP%\code18-update and checks its size and SHA-256.</summary>
-    public static async Task<string> DownloadAsync(HttpClient http, UpdateRelease release, Action<long, long> progress, CancellationToken ct)
+    /// <summary>
+    /// Downloads the new Setup to a new folder in %TEMP%\code18-update and checks its size and SHA-256. A release without a
+    /// checksum is not installed. <paramref name="hold"/> keeps the checked file as it is.
+    /// </summary>
+    public static async Task<string> DownloadAsync(HttpClient http, UpdateRelease release, DownloadedSetup hold, Action<long, long> progress, CancellationToken ct)
     {
-        string dir = Path.Combine(Path.GetTempPath(), "code18-update");
+        if (release.Sha256 is not { Length: 64 }) throw new InstallerException(Loc.T("setup.upd.corrupt"));
+        string dir = Path.Combine(Path.GetTempPath(), "code18-update", Path.GetRandomFileName());
         Directory.CreateDirectory(dir);
         string path = Path.Combine(dir, $"Code18Setup-{release.Version.ToString(3)}.exe");
         using (var response = await http.GetAsync(release.Url, HttpCompletionOption.ResponseHeadersRead, ct))
         {
             response.EnsureSuccessStatusCode();
+            if (!FromGitHub(response.RequestMessage?.RequestUri)) throw new InstallerException(Loc.T("setup.upd.corrupt"));
             long total = response.Content.Headers.ContentLength ?? release.Size;
             using var src = await response.Content.ReadAsStreamAsync(ct);
             using var dst = File.Create(path);
@@ -197,19 +236,17 @@ public static class UpdateFeed
                 progress(done, Math.Max(total, 1));
             }
         }
-        bool ok = release.Size <= 0 || new FileInfo(path).Length == release.Size;
-        if (ok && release.Sha256 is { } expected)
-        {
-            using var f = File.OpenRead(path);
-            ok = Convert.ToHexString(SHA256.HashData(f)).Equals(expected, StringComparison.OrdinalIgnoreCase);
-        }
-        if (!ok)
+        if (!hold.Hold(path, release))
         {
             File.Delete(path);
             throw new InstallerException(Loc.T("setup.upd.corrupt"));
         }
         return path;
     }
+
+    /// <summary>Releases are downloaded from GitHub and the servers it keeps its files on, over https only.</summary>
+    private static bool FromGitHub(Uri? address) => address is { Scheme: "https" } && (address.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+        || address.Host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// The changelog part of a release body as plain text: the text before the first "---" line, without Markdown marks.

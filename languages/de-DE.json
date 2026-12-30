@@ -327,6 +327,8 @@
     "ide.ext.installFailed": "Die Erweiterung konnte nicht installiert werden.",
     "ide.ext.removeConfirm": "{0} und alles, was sie gespeichert hat, entfernen?",
     "ide.ext.openLink": "{0} möchte diese Adresse im Browser öffnen:",
+    "ide.ext.gitTrust": "Git startet in diesem Repository Programme, die in dessen eigenen Einstellungen stehen:\n{0}\n\n{1}\n\nErlauben Sie das nur, wenn Sie den Personen vertrauen, von denen es stammt. Erlauben?",
+    "ide.ext.gitRefused": "Git wurde nicht verwendet: Dieses Repository startet eigene Programme, und sie wurden nicht erlaubt.",
     "ide.ext.crashed": "Die Erweiterung wurde unerwartet beendet. Sie startet bei der nächsten Verwendung neu.",
     "ide.ext.failed": "{0} funktioniert nicht. Einzelheiten stehen in der Ausgabe.",
     "ide.ext.broken": "Die Dateien von {0} sind beschädigt. Installieren Sie die Erweiterung erneut.",

@@ -245,6 +245,8 @@
     "ide.ext.installFailed": "No se pudo instalar la extensión.",
     "ide.ext.removeConfirm": "¿Quitar {0} y todo lo que guardó?",
     "ide.ext.openLink": "{0} quiere abrir esta dirección en el navegador:",
+    "ide.ext.gitTrust": "Git inicia en este repositorio programas indicados en su propia configuración:\n{0}\n\n{1}\n\nPermítalo solo si confía en las personas de las que procede. ¿Permitirlo?",
+    "ide.ext.gitRefused": "No se ha usado Git: este repositorio inicia programas propios y no se han permitido.",
     "ide.ext.crashed": "La extensión se detuvo de forma inesperada. Se iniciará de nuevo cuando la uses.",
     "ide.ext.failed": "{0} no funciona. Los detalles están en Salida.",
     "ide.ext.broken": "Los archivos de {0} están dañados. Instálala de nuevo.",
