@@ -13,8 +13,8 @@
          regular version it is based on (18.1.23); the fourth counts its updates, which have security updates and minor
          fixes only (18.1.23.1, 18.1.23.2, ...). A new version of LTS needs an entry with its end of support in
          lts-support.json. The GitHub release tag is lts-<Version>. -->
-    <Version>18.1.23.1</Version>
-    <FileVersion>18.1.23.1</FileVersion>
+    <Version>18.1.23.2</Version>
+    <FileVersion>18.1.23.2</FileVersion>
     <!-- Setup looks for updates in the LTS releases (lts-*) of this GitHub repository (owner/name). Detected automatically:
          GitHub Actions sets GITHUB_REPOSITORY; local builds read the git remote "origin" (Code18.Installer.csproj). -->
     <UpdateRepository Condition="'$(UpdateRepository)' == ''">$(GITHUB_REPOSITORY)</UpdateRepository>

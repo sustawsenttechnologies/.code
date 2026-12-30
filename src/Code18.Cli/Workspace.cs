@@ -210,7 +210,7 @@ internal static class ToolRunner
         File.WriteAllText(script, $"@call \"{vcvars}\" >nul 2>&1\r\n@set\r\n");
         try
         {
-            var psi = new ProcessStartInfo("cmd.exe") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+            var psi = new ProcessStartInfo(SystemPrograms.Cmd) { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
             psi.ArgumentList.Add("/d");
             psi.ArgumentList.Add("/c");
             psi.ArgumentList.Add(script);

@@ -1371,7 +1371,7 @@ public partial class MainWindow : Window, HistoryWindow.IHost
         // Explorer with the built file selected, so the exact path is visible.
         if (_lastContainer is not null && File.Exists(_lastContainer))
         {
-            Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { "/select,", _lastContainer } });
+            Process.Start(new ProcessStartInfo(SystemPrograms.Explorer) { ArgumentList = { "/select,", _lastContainer } });
             return;
         }
         string? dir = _projectRoot is not null ? Path.Combine(_projectRoot, "bin", Configuration) : null;

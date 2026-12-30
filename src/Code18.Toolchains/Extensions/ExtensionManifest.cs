@@ -185,6 +185,10 @@ public static partial class ExtensionRules
     private static readonly HashSet<string> Forbidden = new(StringComparer.OrdinalIgnoreCase)
         { ".exe", ".dll", ".com", ".scr", ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".jse", ".wsf", ".wsh", ".msi", ".lnk", ".hta", ".cpl", ".sys", ".reg" };
 
+    /// <summary>Names that are devices of Windows in every folder.</summary>
+    private static readonly HashSet<string> Devices = new(StringComparer.OrdinalIgnoreCase)
+        { "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9" };
+
     /// <summary>This .code 18 is new enough for an extension that names <paramref name="minVersion"/>.</summary>
     public static bool Supports(string? minVersion) => Edition.Parse(minVersion) <= Edition.Parse(BuildTools.ProductVersion);
 
@@ -212,7 +216,7 @@ public static partial class ExtensionRules
         path = path.Replace('\\', '/');
         if (path.StartsWith("./", StringComparison.Ordinal)) path = path[2..];
         var parts = path.Split('/');
-        return path.Contains(':') || parts.Any(p => p.Length == 0 || p is "." or ".." || p.EndsWith('.') || p.EndsWith(' ')
+        return path.Contains(':') || parts.Any(p => p.Length == 0 || Devices.Contains(p.Split('.')[0].TrimEnd()) || p is "." or ".." || p.EndsWith('.') || p.EndsWith(' ')
                                                     || p.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) ? null : path;
     }
 

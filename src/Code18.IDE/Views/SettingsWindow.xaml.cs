@@ -137,7 +137,7 @@ public partial class SettingsWindow : Window
     private void HistOpen_Click(object sender, RoutedEventArgs e)
     {
         Directory.CreateDirectory(Services.LocalHistory.Root);
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{Services.LocalHistory.Root}\"") { UseShellExecute = true })?.Dispose();
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(SystemPrograms.Explorer, $"\"{Services.LocalHistory.Root}\"") { UseShellExecute = true })?.Dispose();
     }
 
     private async void HistClear_Click(object sender, RoutedEventArgs e)

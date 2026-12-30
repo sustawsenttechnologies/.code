@@ -22,16 +22,12 @@ public static class AppCache
         string staging = dir + ".tmp-" + Environment.ProcessId;
         if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
         Directory.CreateDirectory(staging);
-        string stagingFull = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
 
         foreach (var s in reader.Sections)
         {
             if (s.Kind != SectionKind.File) continue;
-            string rel = s.Name.Replace('/', Path.DirectorySeparatorChar);
-            string target = Path.GetFullPath(Path.Combine(staging, rel));
             // Never write outside the extraction folder, whatever the section name says.
-            if (Path.IsPathRooted(rel) || !target.StartsWith(stagingFull, StringComparison.OrdinalIgnoreCase))
-                throw new ContainerFormatException($"Section '{s.Name}' has an invalid path.");
+            string target = SafePath.Combine(staging, s.Name) ?? throw new ContainerFormatException($"Section '{s.Name}' has an invalid path.");
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.WriteAllBytes(target, reader.ReadSection(s.Index));
         }

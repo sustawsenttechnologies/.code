@@ -70,7 +70,13 @@ public sealed unsafe class ContainerReader : IDisposable
 
     public int Find(string name)
     {
-        _byName ??= _sections.ToDictionary(s => s.Name, s => s.Index, StringComparer.Ordinal);
+        if (_byName is null)
+        {
+            var names = new Dictionary<string, int>(_sections.Length, StringComparer.Ordinal);
+            foreach (var s in _sections)
+                if (!names.TryAdd(s.Name, s.Index)) throw new ContainerFormatException($"Section '{s.Name}' is there twice.");
+            _byName = names;
+        }
         return _byName.TryGetValue(name, out int i) ? i : -1;
     }
 
@@ -92,6 +98,9 @@ public sealed unsafe class ContainerReader : IDisposable
                 raw = stored.ToArray();
                 break;
             case SectionCodec.Zlib:
+                // Deflate makes data at most about 1032 times smaller: a larger claim is made up, and would take memory
+                // for nothing before the first byte is read.
+                if (s.RawSize > Array.MaxLength || s.RawSize > s.StoredSize * 1040L + 64) throw new ContainerFormatException($"Section '{s.Name}' has an impossible size.");
                 raw = new byte[s.RawSize];
                 using (var src = new UnmanagedMemoryStream(_base + (long)s.DataOffset, s.StoredSize))
                 using (var z = new ZLibStream(src, CompressionMode.Decompress))
@@ -144,7 +153,7 @@ public sealed unsafe class ContainerReader : IDisposable
     private ReadOnlySpan<byte> Span(long offset, int length)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (offset < 0 || length < 0 || offset + length > _length)
+        if (offset < 0 || length < 0 || offset > _length - length)   // a sum could overflow and pass
             throw new ContainerFormatException("Section points outside of the file.");
         return new ReadOnlySpan<byte>(_base + offset, length);
     }
@@ -189,8 +198,9 @@ public sealed unsafe class ContainerReader : IDisposable
             var e = table.Slice(i * ContainerSpec.EntrySize, ContainerSpec.EntrySize);
             uint nameOff = BinaryPrimitives.ReadUInt32LittleEndian(e);
             ushort nameLen = BinaryPrimitives.ReadUInt16LittleEndian(e[4..]);
-            if (nameOff + nameLen > strings.Length) throw new ContainerFormatException("Corrupted string table.");
+            if ((long)nameOff + nameLen > strings.Length) throw new ContainerFormatException("Corrupted string table.");
             uint parent = BinaryPrimitives.ReadUInt32LittleEndian(e[24..]);
+            if (parent != ContainerSpec.NoParent && parent >= hd.SectionCount) throw new ContainerFormatException("A section belongs to one that does not exist.");
             var info = new SectionInfo(
                 i,
                 Encoding.UTF8.GetString(strings.Slice((int)nameOff, nameLen)),
@@ -201,7 +211,7 @@ public sealed unsafe class ContainerReader : IDisposable
                 BinaryPrimitives.ReadUInt32LittleEndian(e[20..]),
                 parent == ContainerSpec.NoParent ? -1 : (int)parent,
                 BinaryPrimitives.ReadUInt32LittleEndian(e[28..]));
-            if (info.DataOffset + info.StoredSize > (ulong)_length)
+            if (info.DataOffset > (ulong)_length || info.StoredSize > (ulong)_length - info.DataOffset)
                 throw new ContainerFormatException($"Section '{info.Name}' points outside of the file.");
             result[i] = info;
         }

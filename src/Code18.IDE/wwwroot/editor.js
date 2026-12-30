@@ -6,10 +6,9 @@
 
     const MONACO_VERSION = '0.52.2';
     const params = new URLSearchParams(location.search);
-    const useCdn = params.get('cdn') === '1';
     // ?diff=1: a read-only side-by-side comparison (Local History) instead of the editor.
     const diffMode = params.get('diff') === '1';
-    const base = useCdn ? `https://cdn.jsdelivr.net/npm/monaco-editor@${MONACO_VERSION}/min` : './monaco';
+    const base = './monaco';
     const host = window.chrome && window.chrome.webview;
     const post = (msg) => host && host.postMessage(msg);
 
@@ -202,20 +201,13 @@
         post({ type: 'command', name });
     }, true);
 
-    // Workers must be same-origin; when Monaco comes from the CDN wrap them in a data: URL.
-    window.MonacoEnvironment = {
-        getWorkerUrl: function () {
-            if (!useCdn) return `${base}/vs/base/worker/workerMain.js`;
-            const src = `self.MonacoEnvironment={baseUrl:'${base}/'};importScripts('${base}/vs/base/worker/workerMain.js');`;
-            return 'data:text/javascript;charset=utf-8,' + encodeURIComponent(src);
-        }
-    };
+    window.MonacoEnvironment = { getWorkerUrl: () => `${base}/vs/base/worker/workerMain.js` };
 
     const loader = document.createElement('script');
     loader.src = `${base}/vs/loader.js`;
     loader.onerror = () => {
         document.getElementById('loading').textContent =
-            'Monaco Editor could not be loaded. Run tools\\fetch-monaco.ps1 (offline copy) or check the internet connection.';
+            'The code editor could not be loaded: files are missing. Repair .code 18 LTS in Setup.';
         post({ type: 'error', message: 'monaco-load-failed' });
     };
     loader.onload = () => {
@@ -297,7 +289,7 @@
 
         document.getElementById('loading').remove();
         pending.splice(0).forEach((f) => f());
-        post({ type: 'ready', cdn: useCdn, version: MONACO_VERSION });
+        post({ type: 'ready', version: MONACO_VERSION });
     }
 
     function initDiff() {
@@ -329,7 +321,7 @@
         });
         document.getElementById('loading').remove();
         pending.splice(0).forEach((f) => f());
-        post({ type: 'ready', cdn: useCdn, version: MONACO_VERSION });
+        post({ type: 'ready', version: MONACO_VERSION });
     }
 
     const builtInThemes = {

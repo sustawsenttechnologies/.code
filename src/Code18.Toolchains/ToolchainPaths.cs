@@ -79,8 +79,12 @@ public static class ToolchainPaths
                 try
                 {
                     if (!File.Exists(marker)) continue;
+                    // The note for all users is in %ProgramData%, where every user can write one: it counts only when an
+                    // administrator wrote it, and only for a folder other users cannot change either.
+                    bool shared = marker == KeptMarkers[1];
+                    if (shared && !ProtectedFolder.IsProtected(marker)) continue;
                     var note = JsonSerializer.Deserialize<KeptNote>(File.ReadAllText(marker));
-                    if (note?.Toolchains is { Length: > 0 } dir && File.Exists(Path.Combine(dir, "toolchains.json"))) return dir;
+                    if (note?.Toolchains is { Length: > 0 } dir && File.Exists(Path.Combine(dir, "toolchains.json")) && (!shared || ProtectedFolder.IsProtected(dir))) return dir;
                 }
                 catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
             }

@@ -2,6 +2,19 @@
 
 Each release of .code 18 LTS is listed here. The section of a version is published with its GitHub release and shown by Setup under "What's new". LTS is designed for computers and environments where features and functionality must not change over time. Every version of LTS (18.1.23, for example) receives security updates and minor fixes until the end of its support; each of them raises the fourth number (18.1.23.1). A new version of LTS is a release of its own with its own support period, and moving to it is optional. The changes of the regular .code 18, up to 18.1.23 all part of LTS, are in [its own changelog](https://github.com/sustawsenttechnologies/.code/blob/main/CHANGELOG.md).
 
+## 18.1.23.2 LTS
+
+A security update. The whole of LTS was reviewed for security, and every problem found was fixed. No misuse of these problems is known. Installing this update is recommended for everyone.
+
+- Setup and updates are better protected against files that other programs put in their place, also in an installation for all users.
+- An update, and every language Setup downloads, is installed only after its checksum or the signature of its publisher was checked.
+- `.code` and `.code18` files that are damaged or were manipulated are handled safely.
+- The code editor, Terminal and Instructions are closed off from the internet and from other pages.
+- The editor asks before Git works in a repository whose own settings or hooks start other programs. Cloned repositories normally have none.
+- DOMPurify, a component of the code editor, was updated from 3.1.7 to 3.5.2 because of known vulnerabilities.
+
+Features and functionality are unchanged.
+
 ## 18.1.23.1 LTS
 
 Every version of LTS is now serviced on its own, with its own support period.

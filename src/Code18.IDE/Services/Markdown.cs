@@ -192,6 +192,8 @@ public static partial class Markdown
         text = Link().Replace(text, m =>
         {
             string url = WebUtility.HtmlDecode(m.Groups[2].Value);
+            // Links to pages, places in the text and the editor's own topics; "javascript:" and the like stay text.
+            if (!url.StartsWith('#') && !new[] { "https://", "http://", "code18:" }.Any(s => url.StartsWith(s, StringComparison.OrdinalIgnoreCase))) return m.Value;
             return $"<a href=\"{Attr(url)}\">{m.Groups[1].Value}</a>";
         });
         text = Bold().Replace(text, "<strong>$1</strong>");

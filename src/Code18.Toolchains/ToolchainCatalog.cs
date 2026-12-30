@@ -278,15 +278,14 @@ public static class ToolchainCatalog
     private static async Task<ResolvedPackage> ResolveRustup(ResolveContext c)
     {
         const string url = "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe";
-        string? sha = await c.Sha256FromFileAsync(url + ".sha256");
-        return new ResolvedPackage("stable", new Uri(url), "rustup-init.exe", null, sha is null ? HashKind.None : HashKind.Sha256Hex, sha);
+        return new ResolvedPackage("stable", new Uri(url), "rustup-init.exe", null, HashKind.Sha256Hex, await c.RequiredSha256Async(url + ".sha256"));
     }
 
     private static async Task<ResolvedPackage> ResolveLlvmMingw(ResolveContext c)
     {
         var rel = await c.GitHubLatestAsync("mstorsjo/llvm-mingw");
         var asset = ResolveContext.Asset(rel, n => n.EndsWith("-ucrt-x86_64.zip", StringComparison.Ordinal), "UCRT x86_64");
-        return new ResolvedPackage(rel.Tag, new Uri(asset.Url), asset.Name, asset.Size > 0 ? asset.Size : null);
+        return new ResolvedPackage(rel.Tag, new Uri(asset.Url), asset.Name, asset.Size > 0 ? asset.Size : null, asset.Sha256 is null ? HashKind.None : HashKind.Sha256Hex, asset.Sha256);
     }
 
     private static async Task<ResolvedPackage> ResolveGo(ResolveContext c)
@@ -336,9 +335,8 @@ public static class ToolchainCatalog
             r.GetProperty("files").EnumerateArray().Any(f => f.GetString() == "win-x64-zip"));
         string v = release.GetProperty("version").GetString()!;
         string name = $"node-{v}-win-x64.zip";
-        string? sha = await c.Sha256FromFileAsync($"https://nodejs.org/dist/{v}/SHASUMS256.txt", name);
         return new ResolvedPackage(v.TrimStart('v'), new Uri($"https://nodejs.org/dist/{v}/{name}"), name, null,
-            sha is null ? HashKind.None : HashKind.Sha256Hex, sha);
+            HashKind.Sha256Hex, await c.RequiredSha256Async($"https://nodejs.org/dist/{v}/SHASUMS256.txt", name));
     }
 
     private static async Task<ResolvedPackage> ResolveElectron(ResolveContext c)
@@ -346,7 +344,7 @@ public static class ToolchainCatalog
         var rel = await c.GitHubLatestAsync("electron/electron");
         var asset = ResolveContext.Asset(rel, n => n == $"electron-{rel.Tag}-win32-x64.zip", "Windows x64");
         var sums = rel.Assets.FirstOrDefault(a => a.Name == "SHASUMS256.txt");
-        string? sha = sums is null ? null : await c.Sha256FromFileAsync(sums.Url, asset.Name);
+        string? sha = asset.Sha256 ?? (sums is null ? null : await c.RequiredSha256Async(sums.Url, asset.Name));
         return new ResolvedPackage(rel.Tag.TrimStart('v'), new Uri(asset.Url), asset.Name, asset.Size > 0 ? asset.Size : null, sha is null ? HashKind.None : HashKind.Sha256Hex, sha);
     }
 
@@ -368,7 +366,12 @@ public static class ToolchainCatalog
         string v = doc.RootElement.GetProperty("versions").EnumerateArray()
             .Select(e => e.GetString()!).Where(s => !s.Contains('-') && Version.TryParse(s, out _))
             .OrderByDescending(Version.Parse).First();
-        return new ResolvedPackage(v, new Uri($"https://api.nuget.org/v3-flatcontainer/python/{v}/python.{v}.nupkg"), $"python.{v}.nupkg");
+        // The catalog of nuget.org has the SHA-512 of every package.
+        using var registration = await c.JsonAsync($"https://api.nuget.org/v3/registration5-gz-semver2/python/{v}.json");
+        using var entry = await c.JsonAsync(registration.RootElement.GetProperty("catalogEntry").GetString()!);
+        if (entry.RootElement.GetProperty("packageHashAlgorithm").GetString() != "SHA512") throw new ToolchainException("nuget.org gives no SHA-512 for the Python package.");
+        return new ResolvedPackage(v, new Uri($"https://api.nuget.org/v3-flatcontainer/python/{v}/python.{v}.nupkg"), $"python.{v}.nupkg", null,
+            HashKind.Sha512Base64, entry.RootElement.GetProperty("packageHash").GetString());
     }
 
     private static async Task<ResolvedPackage> ResolvePhp(ResolveContext c)
@@ -405,17 +408,16 @@ public static class ToolchainCatalog
         using var doc = await c.JsonAsync("https://storage.googleapis.com/dart-archive/channels/stable/release/latest/VERSION");
         string v = doc.RootElement.GetProperty("version").GetString()!;
         string url = $"https://storage.googleapis.com/dart-archive/channels/stable/release/{v}/sdk/dartsdk-windows-x64-release.zip";
-        string? sha = await c.Sha256FromFileAsync(url + ".sha256sum");
-        return new ResolvedPackage(v, new Uri(url), "dartsdk-windows-x64-release.zip", null, sha is null ? HashKind.None : HashKind.Sha256Hex, sha);
+        return new ResolvedPackage(v, new Uri(url), "dartsdk-windows-x64-release.zip", null, HashKind.Sha256Hex, await c.RequiredSha256Async(url + ".sha256sum"));
     }
 
     private static async Task<ResolvedPackage> ResolveGitHubZip(ResolveContext c, string repo, Func<string, bool> match, string what, Func<string, string>? checksumAsset)
     {
         var rel = await c.GitHubLatestAsync(repo);
         var asset = ResolveContext.Asset(rel, match, what);
-        string? sha = null;
-        if (checksumAsset is not null && rel.Assets.FirstOrDefault(a => a.Name == checksumAsset(asset.Name)) is { } sums)
-            sha = await c.Sha256FromFileAsync(sums.Url, asset.Name);
+        string? sha = asset.Sha256;
+        if (sha is null && checksumAsset is not null && rel.Assets.FirstOrDefault(a => a.Name == checksumAsset(asset.Name)) is { } sums)
+            sha = await c.RequiredSha256Async(sums.Url, asset.Name);
         string version = rel.Tag.Split('-').Select(p => p.TrimStart('v')).FirstOrDefault(p => p.Length > 0 && char.IsDigit(p[0])) ?? rel.Tag;
         return new ResolvedPackage(version, new Uri(asset.Url), asset.Name, asset.Size > 0 ? asset.Size : null, sha is null ? HashKind.None : HashKind.Sha256Hex, sha);
     }

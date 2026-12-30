@@ -338,6 +338,8 @@
     "ide.ext.installFailed": "无法安装该扩展。",
     "ide.ext.removeConfirm": "移除 {0} 及其保存的所有内容？",
     "ide.ext.openLink": "{0} 想要在浏览器中打开此地址：",
+    "ide.ext.gitTrust": "Git 会在此存储库中启动其自身设置里指定的程序：\n{0}\n\n{1}\n\n仅当你信任其提供者时才允许。是否允许？",
+    "ide.ext.gitRefused": "未使用 Git：此存储库会启动自己的程序，而这些程序未获允许。",
     "ide.ext.crashed": "扩展意外停止。下次使用时会重新启动。",
     "ide.ext.failed": "{0} 无法工作。详细信息在“输出”中。",
     "ide.ext.broken": "{0} 的文件已损坏。请重新安装。",

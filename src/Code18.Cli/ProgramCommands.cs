@@ -160,8 +160,7 @@ internal static class ProgramCommands
                 _ => null,   // function bodies of .code18 Python programs live inside their modules
             };
             if (rel is null) continue;
-            string target = Path.GetFullPath(Path.Combine(folder, rel.Replace('/', Path.DirectorySeparatorChar)));
-            if (!target.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (SafePath.Combine(folder, rel) is not { } target)
             {
                 Out.Line($"  skipped {s.Name}: points outside the folder", ConsoleColor.Yellow);
                 continue;

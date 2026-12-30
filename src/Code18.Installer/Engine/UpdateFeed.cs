@@ -12,6 +12,36 @@ namespace Code18.Installer.Engine;
 public sealed record UpdateRelease(Version Version, string Url, long Size, string? Sha256, string Notes, DateTimeOffset? Published);
 
 /// <summary>
+/// A downloaded Setup that has been checked. The file stays open until this is disposed, so between the check and its
+/// start no other program can put another one in its place.
+/// </summary>
+public sealed class DownloadedSetup : IDisposable
+{
+    private FileStream? _file;
+
+    /// <summary>Opens the file for reading only by others and checks its size and SHA-256.</summary>
+    public bool Hold(string path, UpdateRelease release)
+    {
+        Dispose();
+        var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if ((release.Size <= 0 || file.Length == release.Size) && release.Sha256 is { } expected
+            && Convert.ToHexString(SHA256.HashData(file)).Equals(expected, StringComparison.OrdinalIgnoreCase))
+        {
+            _file = file;
+            return true;
+        }
+        file.Dispose();
+        return false;
+    }
+
+    public void Dispose()
+    {
+        _file?.Dispose();
+        _file = null;
+    }
+}
+
+/// <summary>
 /// What can be installed over the current version. <paramref name="Update"/> has the security updates and minor fixes of
 /// the installed version of LTS (18.1.23.2 for 18.1.23.1). <paramref name="NewVersion"/> is a newer version of LTS
 /// (18.2.10), which is optional: the installed one keeps its own updates until its support ends.
@@ -176,15 +206,20 @@ public static class UpdateFeed
         return new UpdateRelease(version, url, asset.Content.Headers.ContentLength ?? 0, sha, CleanNotes(notes), null);
     }
 
-    /// <summary>Downloads the new Setup to %TEMP%\code18-lts-update and checks its size and SHA-256.</summary>
-    public static async Task<string> DownloadAsync(HttpClient http, UpdateRelease release, Action<long, long> progress, CancellationToken ct)
+    /// <summary>
+    /// Downloads the new Setup to a new folder in %TEMP%\code18-lts-update and checks its size and SHA-256. A release
+    /// without a checksum is not installed. <paramref name="hold"/> keeps the checked file as it is.
+    /// </summary>
+    public static async Task<string> DownloadAsync(HttpClient http, UpdateRelease release, DownloadedSetup hold, Action<long, long> progress, CancellationToken ct)
     {
-        string dir = Path.Combine(Path.GetTempPath(), Edition.Id + "-update");
+        if (release.Sha256 is not { Length: 64 }) throw new InstallerException(Loc.T("setup.upd.corrupt"));
+        string dir = Path.Combine(Path.GetTempPath(), Edition.Id + "-update", Path.GetRandomFileName());
         Directory.CreateDirectory(dir);
         string path = Path.Combine(dir, $"Code18LTSSetup-{Edition.Text(release.Version)}.exe");
         using (var response = await http.GetAsync(release.Url, HttpCompletionOption.ResponseHeadersRead, ct))
         {
             response.EnsureSuccessStatusCode();
+            if (!FromGitHub(response.RequestMessage?.RequestUri)) throw new InstallerException(Loc.T("setup.upd.corrupt"));
             long total = response.Content.Headers.ContentLength ?? release.Size;
             using var src = await response.Content.ReadAsStreamAsync(ct);
             using var dst = File.Create(path);
@@ -198,19 +233,17 @@ public static class UpdateFeed
                 progress(done, Math.Max(total, 1));
             }
         }
-        bool ok = release.Size <= 0 || new FileInfo(path).Length == release.Size;
-        if (ok && release.Sha256 is { } expected)
-        {
-            using var f = File.OpenRead(path);
-            ok = Convert.ToHexString(SHA256.HashData(f)).Equals(expected, StringComparison.OrdinalIgnoreCase);
-        }
-        if (!ok)
+        if (!hold.Hold(path, release))
         {
             File.Delete(path);
             throw new InstallerException(Loc.T("setup.upd.corrupt"));
         }
         return path;
     }
+
+    /// <summary>Releases are downloaded from GitHub and the servers it keeps its files on, over https only.</summary>
+    private static bool FromGitHub(Uri? address) => address is { Scheme: "https" } && (address.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+        || address.Host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// The changelog part of a release body as plain text: the text before the first "---" line, without Markdown marks.

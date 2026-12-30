@@ -16,6 +16,13 @@ public partial class App : Application
 {
     public const int ExitOk = 0, ExitFailed = 1, ExitCancelled = 1602;
 
+    /// <summary>
+    /// Before anything else: Setup is started from the downloads folder and may get administrator rights, so a DLL lying
+    /// next to it must never be loaded in place of the one of Windows.
+    /// </summary>
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void SearchLibrariesInWindowsOnly() => LibrarySearch.WindowsOnly();
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);

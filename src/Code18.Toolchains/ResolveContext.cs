@@ -62,7 +62,15 @@ public sealed partial class ResolveContext(HttpClient http, CancellationToken ca
         return m.Success ? m.Value.ToLowerInvariant() : null;
     }
 
-    public sealed record GitHubAsset(string Name, string Url, long Size);
+    /// <summary>
+    /// A checksum the publisher gives with every release. When its file cannot be read, the download is not taken
+    /// unchecked: that would make the check useless against exactly the ones it is for.
+    /// </summary>
+    public async Task<string> RequiredSha256Async(string url, string? fileName = null) =>
+        await Sha256FromFileAsync(url, fileName).ConfigureAwait(false) ?? throw new ToolchainException($"The checksum of the download could not be read ({new Uri(url).Host}). Try again later.");
+
+    /// <param name="Sha256">What GitHub computed when the file was uploaded; null for old files and without the API.</param>
+    public sealed record GitHubAsset(string Name, string Url, long Size, string? Sha256 = null);
     public sealed record GitHubRelease(string Tag, IReadOnlyList<GitHubAsset> Assets);
 
     /// <summary>Thrown when the GitHub API refuses more requests (60 an hour from one address without signing in).</summary>
@@ -84,7 +92,8 @@ public sealed partial class ResolveContext(HttpClient http, CancellationToken ca
             using var doc = await JsonAsync($"https://api.github.com/repos/{repo}/releases/latest", github: true).ConfigureAwait(false);
             var root = doc.RootElement;
             var assets = root.GetProperty("assets").EnumerateArray()
-                .Select(a => new GitHubAsset(a.GetProperty("name").GetString()!, a.GetProperty("browser_download_url").GetString()!, a.GetProperty("size").GetInt64()))
+                .Select(a => new GitHubAsset(a.GetProperty("name").GetString()!, a.GetProperty("browser_download_url").GetString()!, a.GetProperty("size").GetInt64(),
+                    a.TryGetProperty("digest", out var d) && d.GetString() is { } digest && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ? digest[7..] : null))
                 .ToList();
             release = new GitHubRelease(root.GetProperty("tag_name").GetString()!, assets);
         }

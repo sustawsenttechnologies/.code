@@ -252,6 +252,8 @@
     "ide.ext.installFailed": "The extension could not be installed.",
     "ide.ext.removeConfirm": "Remove {0} and everything it saved?",
     "ide.ext.openLink": "{0} wants to open this address in your browser:",
+    "ide.ext.gitTrust": "Git starts programs in this repository that its own settings name:\n{0}\n\n{1}\n\nAllow this only if you trust the people it comes from. Allow it?",
+    "ide.ext.gitRefused": "Git was not used: this repository starts programs of its own, and they were not allowed.",
     "ide.ext.crashed": "The extension stopped unexpectedly. It starts again when you use it.",
     "ide.ext.failed": "{0} does not work. Details are in Output.",
     "ide.ext.broken": "The files of {0} are damaged. Install it again.",

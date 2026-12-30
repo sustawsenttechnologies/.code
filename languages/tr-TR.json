@@ -339,6 +339,8 @@
     "ide.ext.installFailed": "Uzantı yüklenemedi.",
     "ide.ext.removeConfirm": "{0} ve kaydettiği her şey kaldırılsın mı?",
     "ide.ext.openLink": "{0} bu adresi tarayıcınızda açmak istiyor:",
+    "ide.ext.gitTrust": "Git, bu depoda deponun kendi ayarlarında yazan programları başlatır:\n{0}\n\n{1}\n\nBuna yalnızca deponun geldiği kişilere güveniyorsanız izin verin. İzin verilsin mi?",
+    "ide.ext.gitRefused": "Git kullanılmadı: bu depo kendi programlarını başlatıyor ve bunlara izin verilmedi.",
     "ide.ext.crashed": "Uzantı beklenmedik şekilde durdu. Bir sonraki kullanımda yeniden başlar.",
     "ide.ext.failed": "{0} çalışmıyor. Ayrıntılar Çıktı bölümünde.",
     "ide.ext.broken": "{0} dosyaları hasarlı. Uzantıyı yeniden yükleyin.",

@@ -36,6 +36,8 @@ public sealed class IdeSettings
     /// <summary>Files open when the IDE was closed (with <see cref="RestoreSession"/>).</summary>
     public List<string> OpenFiles { get; set; } = [];
     public string? OpenFolder { get; set; }
+    /// <summary>Git repositories whose own programs were allowed, each with a fingerprint of these programs.</summary>
+    public List<string> TrustedRepositories { get; set; } = [];
 
     public static IdeSettings Load()
     {

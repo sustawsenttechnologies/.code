@@ -229,11 +229,13 @@ public partial class InstructionsView : UserControl
     {
         string copy = JsonSerializer.Serialize(Loc.T("ide.instr.copy"));
         string copied = JsonSerializer.Serialize(Loc.T("ide.instr.copied"));
+        string nonce = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
         return $$"""
             <!DOCTYPE html>
             <html lang="{{WebUtility.HtmlEncode(Loc.Language)}}" class="{{(FileIcons.Dark ? "dark" : "light")}}">
             <head>
             <meta charset="utf-8">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-{{nonce}}'; img-src data:; base-uri 'none'; form-action 'none'">
             <style>
             html { background: #fff; }
             body { font: 14px/1.6 "Segoe UI", system-ui, sans-serif; color: #1e2a36; margin: 0; padding: 14px 32px 56px; max-width: 900px; }
@@ -284,7 +286,7 @@ public partial class InstructionsView : UserControl
             </head>
             <body>
             {{body}}
-            <script>
+            <script nonce="{{nonce}}">
             const COPY = {{copy}}, COPIED = {{copied}};
             document.querySelectorAll('pre').forEach(pre => {
               const button = document.createElement('button');

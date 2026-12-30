@@ -96,6 +96,7 @@ public sealed class ToolchainInstaller(HttpClient http)
             : await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         if (package.Url.IsFile) response.Content.Headers.ContentLength = new FileInfo(package.Url.LocalPath).Length;
         response.EnsureSuccessStatusCode();
+        if (!package.Url.IsFile && response.RequestMessage?.RequestUri?.Scheme != "https") throw new ToolchainException($"{def.Name}: the download left https and was stopped.");
         long total = response.Content.Headers.ContentLength ?? package.Size ?? def.DownloadBytes;
         using var hash = package.HashKind switch
         {
@@ -174,6 +175,9 @@ public sealed class ToolchainInstaller(HttpClient http)
                 break;
 
             case InstallKind.VisualStudio:
+                // It gets administrator rights, and Microsoft publishes no checksum for it: its signature is checked.
+                if (!Authenticode.IsSignedBy(file, "Microsoft Corporation"))
+                    throw new ToolchainException($"{def.Name}: the download is not signed by Microsoft and was discarded.");
                 if (ToolchainLocator.FindBuildToolsInstance() is { } instance)
                     UpdateBuildTools(def, file, instance, ct);
                 else
@@ -191,7 +195,10 @@ public sealed class ToolchainInstaller(HttpClient http)
                 break;
 
             case InstallKind.UserBundle:
-                // The vendor's installer puts the toolchain into its own folder (for this user, no elevation).
+                // The vendor's installer puts the toolchain into its own folder (for this user, no elevation). swift.org gives
+                // no checksum for it; it is signed by Apple.
+                if (package.HashKind == HashKind.None && !Authenticode.IsSignedBy(file, "Apple Inc."))
+                    throw new ToolchainException($"{def.Name}: the download is not signed by its publisher and was discarded.");
                 Report(new(def.Id, ToolchainPhase.Installing, 0.3, Message: def.Name));
                 RunProcess(def, file, def.InstallerArgs, null, elevate: false, ct);
                 ToolchainLocator.Refresh();

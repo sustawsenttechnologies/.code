@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $nuget = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget\packages' }
 
-$avalonVer = '4.72.1'; $wpfUiVer = '3.0.5'; $wv2Ver = '1.0.2903.40'; $monacoVer = '0.52.2'; $xtermVer = '6.0.0'
+$avalonVer = '4.72.1'; $wpfUiVer = '3.0.5'; $wv2Ver = '1.0.2903.40'; $monacoVer = '0.52.2'; $purifyVer = '3.5.2'; $xtermVer = '6.0.0'
 
 function Read-Required([string]$path) {
     if (-not (Test-Path $path)) { throw "Missing license source: $path (restore packages / run fetch-monaco.ps1 first)" }
@@ -37,6 +37,7 @@ Add $thin
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'Dirkster.AvalonDock (+ Aero, VS2013)', $avalonVer, 'MS-PL', 'IDE')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'WPF UI (WPF-UI)', $wpfUiVer, 'MIT', 'IDE')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'Monaco Editor', $monacoVer, 'MIT', 'IDE (wwwroot\monaco)')
+Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'DOMPurify (inside Monaco Editor)', $purifyVer, 'Apache-2.0', 'IDE (wwwroot\monaco)')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'xterm.js (+ fit, web-links, unicode11)', $xtermVer, 'MIT', 'IDE (wwwroot\xterm)')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'Microsoft.Web.WebView2 SDK', $wv2Ver, 'BSD-3-Clause (MS)', 'IDE')
 Add ("{0,-40}{1,-15}{2,-19}{3}" -f '.NET runtime (self-contained only)', '11.0', 'MIT', 'IDE, Runtime, Setup')
@@ -46,7 +47,7 @@ Add ("{0,-40}{1,-15}{2,-19}{3}" -f 'JetBrains Mono (font, Bold)', '2.305', 'OFL-
 Add $thin
 Add
 Add 'IMPORTANT NOTE ABOUT LICENSE TYPES'
-Add 'AvalonDock is MS-PL, WPF UI, Monaco, xterm.js and .NET are MIT. The WebView2 SDK (the managed wrapper and loader DLLs) is'
+Add 'AvalonDock is MS-PL, WPF UI, Monaco, xterm.js and .NET are MIT, DOMPurify is Apache-2.0. The WebView2 SDK (the managed wrapper and loader DLLs) is'
 Add 'distributed by Microsoft under its own BSD-3-Clause-style license reproduced below — it is a permissive license'
 Add 'that allows commercial redistribution, but it is NOT one of MIT / Apache-2.0 / MS-PL. The WebView2 *Runtime*'
 Add '(Microsoft Edge engine) is not redistributed by .code 18 LTS; it is part of Windows 10/11 or installed by Microsoft.'
@@ -113,6 +114,14 @@ Version $monacoVer — https://github.com/microsoft/monaco-editor
 License: MIT — text copied from the package's LICENSE file
 "@
 Add (Read-Required (Join-Path $monacoDir 'LICENSE.txt'))
+Add
+
+# ---------------------------------------------------------------- DOMPurify (tools\fetch-monaco.ps1 puts it into Monaco)
+Section 'DOMPurify (npm: dompurify), in place of the version inside Monaco Editor' @"
+Version $purifyVer — https://github.com/cure53/DOMPurify
+License: Apache License 2.0 (offered under Apache-2.0 or MPL-2.0) — text copied from the package's LICENSE file
+"@
+Add (Read-Required (Join-Path $monacoDir 'DOMPurify-LICENSE.txt'))
 Add
 
 # ---------------------------------------------------------------- xterm.js (Terminal panel)

@@ -40,6 +40,7 @@ internal interface IExtensionShell
     bool Confirm(string title, string text);
     void Message(string title, string text, string kind);
     bool ConfirmLink(string title, Uri uri);
+    bool TrustRepository(string title, string repository, IReadOnlyList<string> programs);
 }
 
 /// <summary>
@@ -440,6 +441,8 @@ internal sealed class ExtensionHost : IDisposable
         string root = Path.TrimEndingDirectorySeparator(_shell.ProjectRoot ?? throw new InvalidOperationException("no folder is open"));
         string full = Path.GetFullPath(Path.Combine(root, path.Replace('/', Path.DirectorySeparatorChar)));
         if (!full.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new UnauthorizedAccessException("the file is not in the open project");
+        // "file:stream" is another file than its name says. (The short name of .git, GIT~1, is already written out here.)
+        if (full.AsSpan(root.Length).Contains(':')) throw new UnauthorizedAccessException("the path is not a plain path");
         for (string? at = full; at is not null && at.Length > root.Length; at = Path.GetDirectoryName(at))
             if ((File.Exists(at) || Directory.Exists(at)) && File.GetAttributes(at).HasFlag(FileAttributes.ReparsePoint)
                 && (File.Exists(at) ? new FileInfo(at).LinkTarget : new DirectoryInfo(at).LinkTarget) is not null)
@@ -477,6 +480,12 @@ internal sealed class ExtensionHost : IDisposable
         }
         if (exe is null) return new { found = false, code = -1, stdout = "", stderr = $"{program} was not found" };
         string cwd = Str(p, "cwd") is { Length: > 0 } sub ? ProjectPath(sub) : root;
+        if (Path.GetFileNameWithoutExtension(exe).Equals("git", StringComparison.OrdinalIgnoreCase))
+        {
+            string[] words = p.TryGetProperty("args", out var list) && list.ValueKind == JsonValueKind.Array ? list.EnumerateArray().Select(a => a.ValueKind == JsonValueKind.String ? a.GetString()! : a.GetRawText()).ToArray() : [];
+            var programs = RepositoryTrust.Programs(cwd, words, out string repository);
+            if (programs.Count > 0 && !_shell.TrustRepository(Title, repository, programs)) return new { found = true, code = 1, stdout = "", stderr = Loc.T("ide.ext.gitRefused") };
+        }
         var psi = new ProcessStartInfo(exe)
         {
             WorkingDirectory = cwd, UseShellExecute = false, CreateNoWindow = true,

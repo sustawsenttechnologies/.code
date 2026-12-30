@@ -338,7 +338,9 @@ public static class BuildTools
     {
         if (!IsAdministrator)
             throw new ToolchainException($"{DisplayName} are installed for all users and need administrator rights. Install them in Setup > Languages and tools.");
-        string root = InstallDirectory ?? DefaultDirectory;
+        // Its bin goes on the PATH of every user: only a folder that administrators alone can change is used again, never one
+        // that was merely found through a variable of the user.
+        string root = InstallDirectory is { } found && ProtectedFolder.IsProtected(found) ? found : DefaultDirectory;
         string versions = Path.Combine(root, "versions");
         string name = string.Concat(version.Split(Path.GetInvalidFileNameChars())) + (digest is { Length: >= 8 } ? "-" + digest[..8].ToLowerInvariant() : "");
         string target = Path.Combine(versions, name);
@@ -493,8 +495,8 @@ public static class BuildTools
         {
             UseShellExecute = false,
             CreateNoWindow = true,
-            WorkingDirectory = Path.GetTempPath(),
-            Arguments = $"/d /c ping -n 6 127.0.0.1 >nul & {string.Join(" & ", commands)}",
+            WorkingDirectory = Environment.SystemDirectory,
+            Arguments = $"/d /c {SystemPrograms.Ping} -n 6 127.0.0.1 >nul & {string.Join(" & ", commands)}",
         };
         try { Process.Start(psi)?.Dispose(); }
         catch (System.ComponentModel.Win32Exception) { }
@@ -749,8 +751,8 @@ public static class BuildTools
         {
             UseShellExecute = false,
             CreateNoWindow = true,
-            WorkingDirectory = Path.GetTempPath(),
-            Arguments = $"/d /c ping -n 4 127.0.0.1 >nul & rd /s /q \"{dir}\"",
+            WorkingDirectory = Environment.SystemDirectory,
+            Arguments = $"/d /c {SystemPrograms.Ping} -n 4 127.0.0.1 >nul & rd /s /q \"{dir}\"",
         };
         Process.Start(psi)?.Dispose();
     }

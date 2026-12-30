@@ -113,15 +113,30 @@ public sealed class EditorView : Border
         core.Settings.AreDevToolsEnabled = false;
 #endif
         string wwwroot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
-        core.SetVirtualHostNameToFolderMapping(VirtualHost, wwwroot, CoreWebView2HostResourceAccessKind.Allow);
+        core.SetVirtualHostNameToFolderMapping(VirtualHost, wwwroot, CoreWebView2HostResourceAccessKind.DenyCors);
+        KeepToOwnPage(core, VirtualHost);
         core.WebMessageReceived += OnMessage;
-        core.NewWindowRequested += (_, e) => e.Handled = true;
-        bool offline = File.Exists(Path.Combine(wwwroot, "monaco", "vs", "loader.js"));
-        var query = new List<string>();
-        if (!offline) query.Add("cdn=1");
-        if (_diff) query.Add("diff=1");
-        _web.Source = new Uri($"https://{VirtualHost}/editor.html{(query.Count == 0 ? "" : "?" + string.Join('&', query))}");
+        _web.Source = new Uri($"https://{VirtualHost}/editor.html{(_diff ? "?diff=1" : "")}");
     }
+
+    /// <summary>
+    /// A page of the editor stays the page it is: a link or a file dropped on it does not open there, and it gets no
+    /// windows, downloads or rights. Whatever page is in the view can send messages the editor acts on.
+    /// </summary>
+    internal static void KeepToOwnPage(CoreWebView2 core, string host)
+    {
+        core.NavigationStarting += (_, e) => { if (!IsFrom(e.Uri, host)) e.Cancel = true; };
+        core.FrameNavigationStarting += (_, e) => { if (!IsFrom(e.Uri, host) && e.Uri != "about:blank") e.Cancel = true; };
+        core.NewWindowRequested += (_, e) => e.Handled = true;
+        core.DownloadStarting += (_, e) => e.Cancel = true;
+        // The clipboard is what the editor itself needs (paste from its own menu).
+        core.PermissionRequested += (_, e) => { if (e.PermissionKind != CoreWebView2PermissionKind.ClipboardRead || !IsFrom(e.Uri, host)) { e.State = CoreWebView2PermissionState.Deny; e.Handled = true; } };
+        core.Settings.AreHostObjectsAllowed = false;
+        core.Settings.IsGeneralAutofillEnabled = false;
+        core.Settings.IsPasswordAutosaveEnabled = false;
+    }
+
+    internal static bool IsFrom(string uri, string host) => uri.StartsWith($"https://{host}/", StringComparison.OrdinalIgnoreCase);
 
     private void ShowRuntimeMissing(string? detail = null)
     {
@@ -137,6 +152,7 @@ public sealed class EditorView : Border
 
     private void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
+        if (!IsFrom(e.Source, VirtualHost)) return;
         using var doc = JsonDocument.Parse(e.WebMessageAsJson);
         var root = doc.RootElement;
         switch (root.GetProperty("type").GetString())

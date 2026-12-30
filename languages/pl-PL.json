@@ -242,6 +242,8 @@
     "ide.ext.installFailed": "Nie udało się zainstalować rozszerzenia.",
     "ide.ext.removeConfirm": "Usunąć {0} i wszystko, co zapisało?",
     "ide.ext.openLink": "{0} chce otworzyć ten adres w przeglądarce:",
+    "ide.ext.gitTrust": "Git uruchamia w tym repozytorium programy zapisane w jego ustawieniach:\n{0}\n\n{1}\n\nZezwól tylko wtedy, gdy ufasz osobom, od których pochodzi. Zezwolić?",
+    "ide.ext.gitRefused": "Git nie został użyty: to repozytorium uruchamia własne programy, a nie zezwolono na nie.",
     "ide.ext.crashed": "Rozszerzenie niespodziewanie się zatrzymało. Uruchomi się ponownie przy następnym użyciu.",
     "ide.ext.failed": "{0} nie działa. Szczegóły są w oknie Dane wyjściowe.",
     "ide.ext.broken": "Pliki rozszerzenia {0} są uszkodzone. Zainstaluj je ponownie.",

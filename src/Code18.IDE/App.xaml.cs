@@ -14,6 +14,10 @@ public partial class App : Application
     /// <summary>Files sent by "Open in .code 18" or "Open with" go to the window that is already open (one per user session).</summary>
     private static readonly string PipeName = $"Code18LTS.IDE.Open.{Environment.UserName}.{Process.GetCurrentProcess().SessionId}";
 
+    /// <summary>Opened with a double-click, the editor starts in the folder of the file: no DLL is taken from there.</summary>
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void SearchLibrariesInOwnFoldersOnly() => Code18.Toolchains.LibrarySearch.ProgramAndWindows();
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);

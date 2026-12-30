@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using AvalonDock.Layout;
 using Code18.Branding;
+using Code18.Toolchains;
 using Code18.Format;
 using Code18.IDE.Models;
 using Code18.IDE.Services;
@@ -467,7 +468,7 @@ public partial class MainWindow
     {
         if (SelectedNode is not { } node) return;
         string args = node.IsDirectory ? $"\"{node.Path}\"" : $"/select,\"{node.Path}\"";
-        Process.Start(new ProcessStartInfo("explorer.exe", args) { UseShellExecute = true });
+        Process.Start(new ProcessStartInfo(SystemPrograms.Explorer, args));
     }
 
     private void TreeTerminal_Click(object sender, RoutedEventArgs e)
