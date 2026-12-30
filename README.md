@@ -14,7 +14,7 @@
 > choose a release designated LTS on the [Releases](https://github.com/sustawsenttechnologies/.code/releases) page.
 
 <p align="center">
-  <a href="https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.2"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?filter=lts-*&label=LTS" alt="Latest LTS release" /></a>
+  <a href="https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1"><img src="https://img.shields.io/github/v/release/sustawsenttechnologies/.code?filter=lts-*&label=LTS" alt="Latest LTS release" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0a72c2" alt="Platform" />
   <img src="https://img.shields.io/badge/.NET-11-512bd4" alt=".NET 11" />
 </p>
@@ -62,7 +62,7 @@ and has its own support period, and moving to it is optional.
 | **New extensions** | Only the ones made for LTS | Every new one |
 | **Runs on** | .NET 11, which gets security fixes from Microsoft until November 14, 2028 | .NET 8 |
 | **Versions** | 18.1.23.x: 18.1.23 and its updates 18.1.23.1, 18.1.23.2 and so on | 18.1.24 and later |
-| **Releases** | [`lts-*`](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.2), with `Code18LTSSetup.exe` | [`v*`](https://github.com/sustawsenttechnologies/.code/releases/latest), with `Code18Setup.exe` |
+| **Releases** | [`lts-*`](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1), with `Code18LTSSetup.exe` | [`v*`](https://github.com/sustawsenttechnologies/.code/releases/latest), with `Code18Setup.exe` |
 | **.code 18 Build Tools** (`dotcode`) | The same ones: they have no LTS edition | The same ones |
 
 - **Side by side.** LTS and the regular .code 18 can be installed on one computer at the same time. Each has its own Setup,
@@ -185,7 +185,7 @@ There are two ways to get .code 18 LTS. Choose the one that fits you.
 
 ### Option 1: Installer (recommended)
 
-1. Download **`Code18LTSSetup.exe`** from the newest [LTS release](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.2).
+1. Download **`Code18LTSSetup.exe`** from the newest [LTS release](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1).
 2. Run it and follow the steps: display language, installation, then the languages and tools you want to use.
    A regular .code 18 on the computer stays as it is.
 
@@ -353,7 +353,7 @@ contains `Code18LTSSetup.exe`. It is never marked as the latest release of the r
 release is built from the source code in this branch at the tagged commit; nothing is added by hand.
 
 GitHub lists the releases of a repository together for all its branches, so the page of this branch shows the regular releases
-too. The LTS releases are the ones called LTS; the newest is [.code 18 LTS](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.2).
+too. The LTS releases are the ones called LTS; the newest is [.code 18 LTS](https://github.com/sustawsenttechnologies/.code/releases/tag/lts-18.1.23.1).
 
 This branch has the newest version of LTS. An update raises the fourth number of the version (18.1.23.1). A new version of LTS takes
 the number of the regular .code 18 it is based on; the older one then gets its updates from a branch of its own,
